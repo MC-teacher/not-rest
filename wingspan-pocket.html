@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>윙스팬 포켓 — 컴퓨터 대전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 탐조 수첩처럼 차분하고 따뜻하게
+   IDEA: 들판에 펼친 새 카드 — 위는 공급처, 아래는 내 보금자리
+   PICTURE: 카드 자체가 그림 — 둥지에서 오른쪽으로 이어지는 새 줄과 알
+   COLOUR and TYPE: 하늘빛 바탕 · 갈색/녹색 능력 띠 · 노란 알 / Gowun Batang + Noto Sans KR
+   LAYOUT: 상태줄 → 공급처 4열 → 컴퓨터 → 결정 패널 → 나 → 기록 */
+:root{color-scheme:light dark;--bg:light-dark(#eef4f1,#101a17);--ink:light-dark(#1d2a24,#e7efe9);--card:light-dark(#fffdf7,#1b2722);--line:light-dark(#d3ddd6,#2f3f37);--mute:light-dark(#5f7066,#9db0a5);
+--brown:#8a5a2b;--green:#3f8a4a;--sky:light-dark(#d9ebf2,#1a2b33);--acc:#e2a227;--red:#c8402f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(24px,4.5vw,36px)/1.1 "Gowun Batang",serif;margin:0}
+h2{font:700 18px "Gowun Batang",serif;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(3vw,10px) 40px}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;justify-content:space-between}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.tb{display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 14px "Noto Sans KR";cursor:pointer;text-align:left}
+.btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0 6px;font-size:14px}
+.status .score{margin-left:auto;font-size:16px}.status b{font-size:20px}
+.warn{background:var(--red);color:#fff;border-radius:8px;padding:1px 8px;font-weight:700}
+.goals{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:13px}.goal.dim{color:var(--mute)}
+.supply{background:var(--sky);border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative}
+.supply .col{display:grid;gap:6px;align-content:start}
+.pile{display:grid;gap:2px;justify-items:center}.pile small{color:var(--mute);font-size:12px}
+.disc{position:absolute;right:12px;top:-22px;font-size:12px;color:var(--mute)}
+.bc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--brown);border-radius:10px;padding:6px 7px;font-size:12px;line-height:1.35;display:grid;gap:3px;width:100%}
+.bc.green{border-left-color:var(--green)}.bc.act{box-shadow:0 0 0 3px var(--acc)}
+.bc.empty{border:2px dashed var(--line);color:var(--mute);text-align:center;min-height:90px;place-content:center}
+.bh{display:flex;justify-content:space-between;gap:4px;align-items:baseline}.bh b{font-size:13px}
+.vp{font-weight:900;color:var(--acc);white-space:nowrap}
+.cost{font-size:14px;letter-spacing:1px}
+.pw{font-size:11.5px;color:var(--mute)}
+.bf{display:flex;justify-content:space-between;gap:4px;color:var(--mute);font-size:11px}
+.eggs{font-size:12px;letter-spacing:-1px}.eggs i{font-style:normal;color:var(--mute)}.eggs.dim{letter-spacing:0}
+.tk{font-size:11px;font-weight:700;color:var(--brown)}.gl{font-size:11px;font-weight:700;color:var(--green)}
+.fc{background:#fff6dd;color:#3a2c12;border:1px solid #e5d29b;border-radius:9px;padding:4px 8px;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;font-size:18px;min-width:58px}
+.fc em{font-style:normal;color:#a08850;font-size:13px}.fc small{flex-basis:100%;text-align:center;font-size:10.5px;color:#7a6634}
+.fc.empty{background:transparent;border-style:dashed;color:var(--mute);font-size:12px}
+.pb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px}
+.pb.turn{box-shadow:0 0 0 3px var(--acc)}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:baseline}
+.ph small{font:400 12px "Noto Sans KR";color:var(--mute)}.sc{font-weight:900;font-size:17px}
+.lbl{font-size:12px;color:var(--mute);margin:8px 0 4px}
+.row{display:grid;grid-template-columns:90px repeat(auto-fill,minmax(150px,1fr));gap:6px;align-items:start}
+.nest{background:light-dark(#efe2c8,#3a2f1e);border-radius:10px;padding:8px;text-align:center;display:grid;gap:4px;align-content:center;min-height:90px}
+.wait{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+.wb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.wf{display:flex;flex-wrap:wrap;gap:4px;align-content:start}
+.empty{color:var(--mute);font-size:12px}
+.prompt{position:sticky;bottom:0;z-index:5;margin-top:10px;background:light-dark(#fffaf0,#22302a);border:2px solid var(--acc);border-radius:16px;padding:10px 12px;box-shadow:0 -6px 20px rgba(0,0,0,.08);max-height:55vh;overflow:auto}
+.prompt h3{margin:0 0 6px;font-size:16px}.note{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn.opt{display:grid;gap:1px;background:var(--card);border-width:1px;border-color:var(--line);max-width:100%}
+.btn.opt small{font-weight:400;font-size:12px;color:var(--mute)}
+.btn.ghost{border-style:dashed;border-width:1px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.lock{font-size:13px;color:var(--mute)}
+.adv{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-bottom:6px}
+.advc{background:none;border:3px solid transparent;border-radius:12px;padding:2px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.advc.on{border-color:var(--acc)}.advc .back{font-size:12px;color:var(--mute);display:flex;gap:4px;align-items:center;margin-top:3px}
+details{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+summary{cursor:pointer;font-weight:700;min-height:30px}
+.log{max-height:260px;overflow:auto;font-size:13px;padding-left:18px;margin:6px 0 0}
+dialog{border:0;border-radius:16px;padding:18px;max-width:min(640px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog label{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+dialog select{font:inherit;padding:6px;border-radius:8px}
+dialog input[type=checkbox]{width:20px;height:20px}
+.rules{font-size:14px}.rules li{margin-bottom:5px}
+@media(max-width:640px){.supply{grid-template-columns:repeat(2,minmax(0,1fr))}.wait{grid-template-columns:1fr}.row{grid-template-columns:76px repeat(auto-fill,minmax(130px,1fr))}.wb{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>윙스팬 포켓</h1><p>새와 먹이 양면 카드로 보금자리를 채우는 한글판 · 컴퓨터와 1대1</p></div>
+  <div class="tb"><button class="btn" id="undoBtn">↶ 무르기</button><button class="btn" id="rulesBtn">규칙</button><button class="btn main" id="newBtn">새 게임</button></div>
+</header>
+<div class="status" id="status"></div>
+<div class="goals" id="goals"></div>
+<section class="supply" id="supply" aria-label="공급처"></section>
+<section id="cpu"></section>
+<section class="prompt" id="prompt" aria-live="polite"></section>
+<div class="ctl"><span class="lock" id="lockMsg"></span></div>
+<section id="me"></section>
+<details><summary>게임 기록</summary><ol class="log" id="log"></ol></details>
+</div>
+
+<dialog id="setup">
+  <h2>새 게임</h2>
+  <label><input type="checkbox" id="optGoals" checked> 목표 카드 2장 사용 (익숙한 분용 추가 규칙)</label>
+  <label><input type="checkbox" id="optAdv"> 고급 준비: 처음 받은 6장의 앞뒤를 보고 새 2장 고르기</label>
+  <label>시작 플레이어 <select id="optFirst"><option value="r">무작위</option><option value="0">나</option><option value="1">컴퓨터</option></select></label>
+  <label>컴퓨터 속도 <select id="optSpeed"><option value="1100">천천히</option><option value="700" selected>보통</option><option value="250">빠르게</option></select></label>
+  <p style="font-size:13px;color:var(--mute)">무르기: 내 차례 안에서 되돌릴 수 있어요. 먹이 더미의 다음 카드, 사냥한 카드의 새 면처럼 숨은 카드가 드러나면 그 이전으로는 무를 수 없어요.</p>
+  <div class="btns"><button class="btn main" id="startBtn">시작하기</button></div>
+</dialog>
+
+<dialog id="rules">
+  <h2>규칙 요약</h2>
+  <ol class="rules">
+    <li><b>카드</b>: 모든 카드는 한쪽이 새, 다른 쪽이 먹이입니다. 공급처에는 먹이가 보이는 더미 4개와, 각 더미 아래 새 1장이 있습니다.</li>
+    <li><b>준비</b>: 각자 카드 6장을 받아 2장은 새, 4장은 먹이로 대기소에 둡니다(손에 들지 않아 서로 보입니다). 둥지에 알 1개로 시작합니다.</li>
+    <li><b>차례</b>: 둥지 행동 1가지 → 보금자리 갈색 능력을 왼쪽부터 → 공급처의 빈 새 자리 채우기.</li>
+    <li><b>새 놓기</b>: 대기소의 새를 둥지 오른쪽에 놓습니다. 비용의 먹이는 대기소 먹이 카드로, 알은 보금자리의 알로 냅니다. 🌈는 아무 먹이, 먹이 사이 / 는 둘 중 하나. 아무 먹이 카드 2장 = 원하는 먹이 1장.</li>
+    <li><b>카드 2장 가져오기</b>: 먹이 더미 맨 위 또는 그 아래 새 카드를 2번 가져옵니다. 먹이를 가져오면 다음 카드가 드러나고, 새의 빈자리는 차례 끝에 채웁니다. 같은 먹이가 3장 이상 맨 위에 보이면 모두 버릴 수 있어요.</li>
+    <li><b>알 낳기</b>: 둥지와 새 중 알 제한이 남은 카드 최대 3장에 1개씩 놓습니다.</li>
+    <li><b>능력</b>: 🟤 갈색은 매 차례 행동 뒤 발동(원하지 않으면 생략 가능), 🟢 녹색은 항상 적용됩니다.</li>
+    <li><b>끝</b>: 누군가 보금자리에 새 6마리를 놓으면(또는 먹이 더미를 채울 수 없으면) 그 바퀴의 마지막 플레이어 차례까지 하고 끝납니다.</li>
+    <li><b>점수</b>: 새 점수 + 알 1개당 1점 + 끼운 카드 1장당 1점 + 목표에 맞는 새 위의 알 1개당 1점. 동점이면 대기소 카드가 많은 쪽 승리.</li>
+  </ol>
+  <p style="font-size:13px;color:var(--mute)">규칙은 코리아보드게임즈 공식 규칙 영상을 따랐습니다. 영상에 없는 부분은 이렇게 정했어요: 둥지 알 제한 3개 · 사냥은 고른 먹이 더미 맨 위 카드의 새 면 날개 길이로 판정 · "얻기"는 버린 카드 더미에서 · 금조는 놓을 때 고른 녹색 능력 1개를 따라 함. 새 이름은 표준 한글 조류명 기준으로 옮겼습니다. 개인 플레이용 비공식 구현입니다.</p>
+  <div class="btns"><button class="btn" data-close>닫기</button></div>
+</dialog>
+<script>
+const CARDS=[{"id":0,"kr":"아메리카솔새","en":"American Redstart","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"inv"}]},{"cost":[],"gain":[{"a":"draw","f":"fruit"}]}]},"pkr":"벌레 먹이 1장 가져오기 또는 열매 먹이 1장 가져오기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":20,"beak":"L","food":["inv"]},{"id":1,"kr":"아메리카울새","en":"American Robin","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"tuck","t":"bird"}],"gain":[{"a":"drawBird","flt":null}]}]},"pkr":"대기소의 새 1장을 이 새 아래 끼우기 → 새 1장 가져오기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":43,"beak":"R","food":["inv","seed"]},{"id":2,"kr":"아메리카흰펠리컨","en":"American White Pelican","vp":5,"egg":1,"col":"green","pw":{"type":"green","g":"asAny","f":"fish"},"pkr":"새를 놓을 때 물고기 먹이를 아무 먹이로 쓸 수 있음","cost":{"egg":0,"inv":0,"seed":0,"fish":2,"fruit":0,"rod":0,"any":0},"ws":274,"beak":"R","food":["seed"]},{"id":3,"kr":"안데스바위새","en":"Andean Cock-of-the-rock","vp":6,"egg":1,"col":"brown","pw":{"type":"copy","k":"oppRight"},"pkr":"상대 보금자리 맨 오른쪽 갈색 새의 능력을 따라 하기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":2,"rod":0,"any":0},"ws":63,"beak":"L","food":["inv"]},{"id":4,"kr":"대서양퍼핀","en":"Atlantic Puffin","vp":4,"egg":1,"col":"green","pw":{"type":"green","g":"powAny","f":"fish"},"pkr":"능력에 나오는 물고기 먹이를 아무 먹이로 취급","cost":{"egg":1,"inv":0,"seed":0,"fish":1,"fruit":0,"rod":0,"any":0},"ws":53,"beak":"L","food":["inv","seed"]},{"id":5,"kr":"흰머리수리","en":"Bald Eagle","vp":6,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"fish"}],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"물고기 먹이 1장 버리기 → 알 1개 낳기","cost":{"egg":1,"inv":0,"seed":0,"fish":1,"fruit":0,"rod":1,"any":0},"ws":203,"beak":"R","food":["inv","seed"]},{"id":6,"kr":"볼티모어꾀꼬리","en":"Baltimore Oriole","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":"cost:fruit"}]}]},"pkr":"새 1장 가져오기 (비용에 열매가 있는 새)","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":30,"beak":"R","food":["seed","fruit"]},{"id":7,"kr":"원숭이올빼미","en":"Barn Owl","vp":6,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"rod"},{"a":"tuck","t":"food","f":"rod"}]}]},"pkr":"설치류 먹이 1장 가져오기, 대기소의 설치류 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":3,"any":0},"ws":107,"beak":"L","food":["rod"]},{"id":8,"kr":"제비","en":"Barn Swallow","vp":1,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"inv"},{"a":"tuck","t":"bird"}]}]},"pkr":"벌레 먹이 1장 가져오기, 대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":38,"beak":"L","food":["inv"]},{"id":9,"kr":"수염오목눈이","en":"Bearded Reedling","vp":4,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"inv"},{"a":"discard","t":"food","f":"seed"}],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"벌레 먹이 1장 버리기 또는 씨앗 먹이 1장 버리기 → 알 1개 낳기","cost":{"egg":1,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":17,"beak":"R","food":["rod"]},{"id":10,"kr":"꿀벌벌새","en":"Bee Hummingbird","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":"small"}]}]},"pkr":"새 1장 가져오기 (공급처에서 날개가 가장 짧은 새)","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":0,"any":2},"ws":6,"beak":"R","food":["fish"]},{"id":11,"kr":"솔개","en":"Black Kite","vp":3,"egg":1,"col":"green","pw":{"type":"green","g":"ignore","f":"rod"},"pkr":"새 비용에서 설치류 1개 무시","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":1,"any":0},"ws":137,"beak":"R","food":["seed","fruit"]},{"id":12,"kr":"해오라기","en":"Black-crowned Night Heron","vp":5,"egg":1,"col":"green","pw":{"type":"green","g":"powAny","f":"rod"},"pkr":"능력에 나오는 설치류 먹이를 아무 먹이로 취급","cost":{"egg":0,"inv":0,"seed":0,"fish":1,"fruit":0,"rod":1,"any":0},"ws":112,"beak":"L","food":["fruit"]},{"id":13,"kr":"붉은부리갈매기","en":"Black-headed Gull","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"}]}]},"pkr":"아무 먹이 1장 가져오기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":2},"ws":102,"beak":"L","food":["fruit"]},{"id":14,"kr":"큰어치","en":"Blue Jay","vp":4,"egg":1,"col":"brown","pw":{"type":"copy","k":"oppRight"},"pkr":"상대 보금자리 맨 오른쪽 갈색 새의 능력을 따라 하기","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":1},"ws":41,"beak":"R","food":["inv"]},{"id":15,"kr":"푸른발부비","en":"Blue-Footed Booby","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"}]},{"cost":[],"gain":[{"a":"tuck","t":"food","f":"fish"}]}]},"pkr":"아무 먹이 1장 가져오기 또는 대기소의 물고기 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":0,"fish":2,"fruit":0,"rod":0,"any":0},"ws":152,"beak":"R","food":["inv","rod"]},{"id":16,"kr":"흰눈썹울새","en":"Bluethroat","vp":2,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":null}]}]},"pkr":"새 1장 가져오기","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":1,"rod":0,"any":0},"ws":22,"beak":"R","food":["seed","fruit"]},{"id":17,"kr":"왕관앵무","en":"Cockatiel","vp":2,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"tuck","t":"bird"}],"gain":[{"a":"draw","f":"seed"}]}]},"pkr":"대기소의 새 1장을 이 새 아래 끼우기 → 씨앗 먹이 1장 가져오기","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":32,"beak":"R","food":["seed"]},{"id":18,"kr":"대륙검은지빠귀","en":"Common Blackbird","vp":3,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"egg"}],"gain":[{"a":"draw","f":"inv"},{"a":"draw","f":"fruit"}]}]},"pkr":"알 1개 버리기 → 벌레 먹이 1장 가져오기, 열매 먹이 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":36,"beak":"L","food":["rod"]},{"id":19,"kr":"아프리카직박구리","en":"Common Bulbul","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"tuck","t":"bird"}],"gain":[{"a":"draw","f":"any"}]}]},"pkr":"대기소의 새 1장을 이 새 아래 끼우기 → 아무 먹이 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":23,"beak":"L","food":["inv","rod"]},{"id":20,"kr":"말똥가리","en":"Common Buzzard","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"hunt","n":100}]}]},"pkr":"사냥: 먹이 더미 1개의 맨 위 카드를 새 면으로 확인해 날개 길이 100cm 미만이면 이 새 아래 끼우기(아니면 버림)","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":1,"any":1},"ws":123,"beak":"R","food":["inv","fruit"]},{"id":21,"kr":"검은다리솔새","en":"Common Chiffchaff","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"}]},{"cost":[],"gain":[{"a":"tuck","t":"bird"}]}]},"pkr":"아무 먹이 1장 가져오기 또는 대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":1,"rod":0,"any":0},"ws":20,"beak":"L","food":["inv","rod"]},{"id":22,"kr":"뻐꾸기","en":"Common Cuckoo","vp":2,"egg":0,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"lay","w":"other"}]}]},"pkr":"다른 새 1마리에 알 1개 낳기","cost":{"egg":0,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":57,"beak":"L","food":["inv"]},{"id":23,"kr":"인도구관조","en":"Common Myna","vp":4,"egg":2,"col":"brown","pw":{"type":"copy","k":"own"},"pkr":"내 보금자리 다른 갈색 새 1마리의 능력을 따라 하기","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":2},"ws":35,"beak":"L","food":["rod"]},{"id":24,"kr":"타조","en":"Common Ostrich","vp":4,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"tuck","t":"card"}]}]},"pkr":"대기소의 카드 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":1},"ws":201,"beak":"L","food":["inv","rod"]},{"id":25,"kr":"큰까마귀","en":"Common Raven","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"egg"}],"gain":[{"a":"draw","f":"any"},{"a":"draw","f":"any"}]}]},"pkr":"알 1개 버리기 → 아무 먹이 1장 가져오기, 아무 먹이 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":1,"any":1},"ws":135,"beak":"L","food":["fruit"]},{"id":26,"kr":"큰흰목물떼새","en":"Common Ringed Plover","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"}]},{"cost":[],"gain":[{"a":"tuck","t":"food","f":"inv"}]}]},"pkr":"아무 먹이 1장 가져오기 또는 대기소의 벌레 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":53,"beak":"L","food":["seed","fruit"]},{"id":27,"kr":"깝작도요","en":"Common Sandpiper","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":null}]},{"cost":[],"gain":[{"a":"tuck","t":"food","f":"inv"}]}]},"pkr":"새 1장 가져오기 또는 대기소의 벌레 먹이 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":2,"seed":0,"fish":1,"fruit":0,"rod":0,"any":0},"ws":40,"beak":"L","food":["inv","fish"]},{"id":28,"kr":"흰점찌르레기","en":"Common Starling","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"egg"}],"gain":[{"a":"drawCard"},{"a":"drawCard"}]}]},"pkr":"알 1개 버리기 → 아무 카드 1장 가져오기, 아무 카드 1장 가져오기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":0,"any":2},"ws":38,"beak":"L","food":["inv"]},{"id":29,"kr":"유럽칼새","en":"Common Swift","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"tuck","t":"food","f":"inv"}]}]},"pkr":"대기소의 벌레 먹이 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":46,"beak":"L","food":["inv","fish"]},{"id":30,"kr":"뿔종다리","en":"Crested Lark","vp":3,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"seed"}],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"씨앗 먹이 1장 버리기 → 알 1개 낳기","cost":{"egg":0,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":34,"beak":"R","food":["inv"]},{"id":31,"kr":"볏오로펜돌라","en":"Crested Oropendola","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"},{"a":"tuck","t":"bird"}]}]},"pkr":"아무 먹이 1장 가져오기, 대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":65,"beak":"L","food":["rod"]},{"id":32,"kr":"이집트기러기","en":"Egyptian Goose","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"seed"}]}]},"pkr":"씨앗 먹이 1장 가져오기","cost":{"egg":0,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":1},"ws":164,"beak":"L","food":["inv","rod"]},{"id":33,"kr":"황제펭귄","en":"Emperor Penguin","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fish"}]}]},"pkr":"물고기 먹이 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":2,"fruit":0,"rod":0,"any":0},"ws":80,"beak":"L","food":["inv","seed"]},{"id":34,"kr":"후투티","en":"Eurasian Hoopoe","vp":4,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"inv"}],"gain":[{"a":"drawCard"},{"a":"drawCard"}]}]},"pkr":"벌레 먹이 1장 버리기 → 아무 카드 1장 가져오기, 아무 카드 1장 가져오기","cost":{"egg":1,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":1,"any":0},"ws":46,"beak":"R","food":["fish"]},{"id":35,"kr":"황조롱이","en":"Eurasian Kestrel","vp":4,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"hunt","n":75}]}]},"pkr":"사냥: 먹이 더미 1개의 맨 위 카드를 새 면으로 확인해 날개 길이 75cm 미만이면 이 새 아래 끼우기(아니면 버림)","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":2,"any":0},"ws":68,"beak":"R","food":["fish"]},{"id":36,"kr":"까치","en":"Eurasian Magpie","vp":4,"egg":2,"col":"brown","pw":{"type":"copy","k":"own"},"pkr":"내 보금자리 다른 갈색 새 1마리의 능력을 따라 하기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":0,"any":3},"ws":56,"beak":"R","food":["seed"]},{"id":37,"kr":"유럽방울새","en":"European Goldfinch","vp":4,"egg":2,"col":"brown","pw":{"type":"copy","k":"oppAny"},"pkr":"상대 보금자리 갈색 새 1마리의 능력을 따라 하기","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":1,"rod":0,"any":0},"ws":23,"beak":"R","food":["inv","seed"]},{"id":38,"kr":"유럽울새","en":"European Robin","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"}]}]},"pkr":"아무 먹이 1장 가져오기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":22,"beak":"R","food":["rod"]},{"id":39,"kr":"갈색꼬마올빼미","en":"Ferruginous Pygmy-Owl","vp":3,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"tuck","t":"food","f":"rod"}],"gain":[{"a":"draw","f":"any"}]}]},"pkr":"대기소의 설치류 먹이 1장을 이 새 아래 끼우기 → 아무 먹이 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":1,"any":0},"ws":39,"beak":"R","food":["inv"]},{"id":40,"kr":"분홍앵무","en":"Galah","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"},{"a":"tuck","t":"bird"}]}]},"pkr":"아무 먹이 1장 가져오기, 대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":2,"fish":0,"fruit":0,"rod":0,"any":0},"ws":75,"beak":"R","food":["seed"]},{"id":41,"kr":"민물가마우지","en":"Great Cormorant","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"tuck","t":"food","f":"fish"}],"gain":[{"a":"draw","f":"any"}]}]},"pkr":"대기소의 물고기 먹이 1장을 이 새 아래 끼우기 → 아무 먹이 1장 가져오기","cost":{"egg":1,"inv":0,"seed":0,"fish":2,"fruit":0,"rod":0,"any":0},"ws":145,"beak":"R","food":["inv","fruit"]},{"id":42,"kr":"큰코뿔새","en":"Great Hornbill","vp":6,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fruit"},{"a":"tuck","t":"food","f":"fruit"}]}]},"pkr":"열매 먹이 1장 가져오기, 대기소의 열매 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":1,"any":0},"ws":160,"beak":"L","food":["fish"]},{"id":43,"kr":"큰키스카디","en":"Great Kiskadee","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"inv"}],"gain":[{"a":"draw","f":"any"},{"a":"draw","f":"any"}]}]},"pkr":"벌레 먹이 1장 버리기 → 아무 먹이 1장 가져오기, 아무 먹이 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":2},"ws":38,"beak":"L","food":["seed"]},{"id":44,"kr":"박새","en":"Great Tit","vp":3,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"inv"},{"a":"discard","t":"food","f":"seed"}],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"벌레 먹이 1장 버리기 또는 씨앗 먹이 1장 버리기 → 알 1개 낳기","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":24,"beak":"L","food":["rod"]},{"id":45,"kr":"큰홍학","en":"Greater Flamingo","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"tuck","t":"bird"}],"gain":[{"a":"drawBird","flt":null}]}]},"pkr":"대기소의 새 1장을 이 새 아래 끼우기 → 새 1장 가져오기","cost":{"egg":1,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":1},"ws":152,"beak":"L","food":["seed"]},{"id":46,"kr":"아메리카레아","en":"Greater Rhea","vp":3,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"lay","w":"this"}]}]},"pkr":"이 새에 알 1개 낳기","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":2},"ws":150,"beak":"R","food":["inv","rod"]},{"id":47,"kr":"큰길달리기새","en":"Greater Roadrunner","vp":4,"egg":1,"col":"green","pw":{"type":"green","g":"asAny","f":"rod"},"pkr":"새를 놓을 때 설치류 먹이를 아무 먹이로 쓸 수 있음","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":1,"any":0},"ws":56,"beak":"L","food":["inv","fish"]},{"id":48,"kr":"녹색벌잡이새","en":"Green Bee-eater","vp":4,"egg":2,"col":"green","pw":{"type":"green","g":"asAny","f":"inv"},"pkr":"새를 놓을 때 벌레 먹이를 아무 먹이로 쓸 수 있음","cost":{"egg":0,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":29,"beak":"R","food":["inv","rod"]},{"id":49,"kr":"녹색등카마롭테라","en":"Green-backed Camaroptera","vp":1,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"inv"}]},{"cost":[],"gain":[{"a":"tuck","t":"food","f":"inv"}]}]},"pkr":"벌레 먹이 1장 가져오기 또는 대기소의 벌레 먹이 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":15,"beak":"R","food":["rod"]},{"id":50,"kr":"회색고어웨이새","en":"Grey Go-away-bird","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"bird"}],"gain":[{"a":"gain","f":"any"},{"a":"gain","f":"any"}]}]},"pkr":"대기소의 새 1장 버리기 → 버린 카드 더미에서 아무 먹이 1장 얻기, 버린 카드 더미에서 아무 먹이 1장 얻기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":2,"rod":0,"any":0},"ws":73,"beak":"L","food":["fruit"]},{"id":51,"kr":"왜가리","en":"Grey Heron","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fish"}]}]},"pkr":"물고기 먹이 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":1,"fruit":0,"rod":1,"any":0},"ws":185,"beak":"R","food":["seed"]},{"id":52,"kr":"뿔닭","en":"Helmeted Guineafowl","vp":4,"egg":3,"col":"green","pw":{"type":"green","g":"powAny","f":"seed"},"pkr":"능력에 나오는 씨앗 먹이를 아무 먹이로 취급","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":1},"ws":100,"beak":"R","food":["inv"]},{"id":53,"kr":"집참새","en":"House Sparrow","vp":2,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"알 1개 낳기","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":1,"rod":0,"any":0},"ws":22,"beak":"R","food":["fish"]},{"id":54,"kr":"집굴뚝새","en":"House Wren","vp":1,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"알 1개 낳기","cost":{"egg":1,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":15,"beak":"L","food":["rod"]},{"id":55,"kr":"잉카제비갈매기","en":"Inca Tern","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"fish"}],"gain":[{"a":"drawCard"},{"a":"drawCard"}]}]},"pkr":"물고기 먹이 1장 버리기 → 아무 카드 1장 가져오기, 아무 카드 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":1,"fruit":0,"rod":0,"any":0},"ws":80,"beak":"L","food":["fruit"]},{"id":56,"kr":"인도공작","en":"Indian Peafowl","vp":5,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"allBlind"}]}]},"pkr":"모든 플레이어: 먹이 더미 1개를 골라 나부터 맨 위 카드를 새 면으로 1장씩 가져가기","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":145,"beak":"L","food":["inv","seed"]},{"id":57,"kr":"용골부리투칸","en":"Keel-billed Toucan","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fruit"}]},{"cost":[],"gain":[{"a":"tuck","t":"food","f":"fruit"}]}]},"pkr":"열매 먹이 1장 가져오기 또는 대기소의 열매 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":1,"rod":1,"any":0},"ws":130,"beak":"L","food":["inv"]},{"id":58,"kr":"왕대머리수리","en":"King Vulture","vp":0,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"any"}],"gain":[{"a":"drawCard"},{"a":"drawCard"}]}]},"pkr":"아무 먹이 1장 버리기 → 아무 카드 1장 가져오기, 아무 카드 1장 가져오기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":185,"beak":"L","food":["inv","seed"]},{"id":59,"kr":"웃는물총새","en":"Laughing Kookaburra","vp":5,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fish"}]},{"cost":[],"gain":[{"a":"draw","f":"rod"}]}]},"pkr":"물고기 먹이 1장 가져오기 또는 설치류 먹이 1장 가져오기","cost":{"egg":1,"inv":1,"seed":0,"fish":1,"fruit":0,"rod":1,"any":0},"ws":60,"beak":"R","food":["fruit"]},{"id":60,"kr":"라일락가슴파랑새","en":"Lilac-breasted roller","vp":3,"egg":2,"col":"green","pw":{"type":"green","g":"powAny","f":"inv"},"pkr":"능력에 나오는 벌레 먹이를 아무 먹이로 취급","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":54,"beak":"L","food":["fish"]},{"id":61,"kr":"논병아리","en":"Little Grebe","vp":4,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"inv"},{"a":"discard","t":"food","f":"fish"}],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"벌레 먹이 1장 버리기 또는 물고기 먹이 1장 버리기 → 알 1개 낳기","cost":{"egg":1,"inv":1,"seed":0,"fish":1,"fruit":0,"rod":0,"any":0},"ws":42,"beak":"L","food":["inv","rod"]},{"id":62,"kr":"쇠푸른펭귄","en":"Little Penguin","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fish"},{"a":"tuck","t":"food","f":"fish"}]}]},"pkr":"물고기 먹이 1장 가져오기, 대기소의 물고기 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":0,"fish":2,"fruit":0,"rod":0,"any":0},"ws":12,"beak":"R","food":["inv","fruit"]},{"id":63,"kr":"아메리카때까치","en":"Loggerhead Shrike","vp":4,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"rod"},{"a":"tuck","t":"food","f":"rod"}]}]},"pkr":"설치류 먹이 1장 가져오기, 대기소의 설치류 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":2,"any":0},"ws":30,"beak":"R","food":["inv","fish"]},{"id":64,"kr":"아메리카군함조","en":"Magnificent Frigatebird","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fish"}]},{"cost":[],"gain":[{"a":"draw","f":"inv"}]}]},"pkr":"물고기 먹이 1장 가져오기 또는 벌레 먹이 1장 가져오기","cost":{"egg":1,"inv":2,"seed":0,"fish":1,"fruit":0,"rod":0,"any":0},"ws":230,"beak":"L","food":["inv","fruit"]},{"id":65,"kr":"청둥오리","en":"Mallard","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":"egg2"}]}]},"pkr":"새 1장 가져오기 (알 제한 2 이상인 새)","cost":{"egg":1,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":89,"beak":"L","food":["inv","fish"]},{"id":66,"kr":"원앙","en":"Mandarin Duck","vp":1,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":null}]},{"cost":[],"gain":[{"a":"tuck","t":"bird"}]}]},"pkr":"새 1장 가져오기 또는 대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":71,"beak":"R","food":["inv","fruit"]},{"id":67,"kr":"오색과일비둘기","en":"Many-colored Fruit-Dove","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fruit"}]}]},"pkr":"열매 먹이 1장 가져오기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":30,"beak":"R","food":["inv","seed"]},{"id":68,"kr":"대머리황새","en":"Marabou Stork","vp":1,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":"cost:rod"}]}]},"pkr":"새 1장 가져오기 (비용에 설치류가 있는 새)","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":256,"beak":"R","food":["fish"]},{"id":69,"kr":"혹고니","en":"Mute Swan","vp":5,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"tuck","t":"bird"}]}]},"pkr":"대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":1},"ws":220,"beak":"L","food":["fruit"]},{"id":70,"kr":"북섬갈색키위","en":"North Island Brown Kiwi","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawCard"}]}]},"pkr":"아무 카드 1장 가져오기","cost":{"egg":1,"inv":2,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":5,"beak":"L","food":["fruit"]},{"id":71,"kr":"홍관조","en":"Northern Cardinal","vp":3,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"seed"}]},{"cost":[],"gain":[{"a":"draw","f":"fruit"}]}]},"pkr":"씨앗 먹이 1장 가져오기 또는 열매 먹이 1장 가져오기","cost":{"egg":0,"inv":0,"seed":2,"fish":0,"fruit":1,"rod":0,"any":0},"ws":30,"beak":"R","food":["inv"]},{"id":72,"kr":"물수리","en":"Osprey","vp":3,"egg":1,"col":"green","pw":{"type":"green","g":"ignore","f":"fish"},"pkr":"새 비용에서 물고기 1개 무시","cost":{"egg":1,"inv":0,"seed":0,"fish":1,"fruit":0,"rod":0,"any":0},"ws":160,"beak":"L","food":["seed","fruit"]},{"id":73,"kr":"낙원풍금조","en":"Paradise Tanager","vp":3,"egg":1,"col":"green","pw":{"type":"green","g":"powAny","f":"fruit"},"pkr":"능력에 나오는 열매 먹이를 아무 먹이로 취급","cost":{"egg":0,"inv":0,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":20,"beak":"R","food":["rod"]},{"id":74,"kr":"매","en":"Peregrine Falcon","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"hunt","n":100}]}]},"pkr":"사냥: 먹이 더미 1개의 맨 위 카드를 새 면으로 확인해 날개 길이 100cm 미만이면 이 새 아래 끼우기(아니면 버림)","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":2,"any":0},"ws":104,"beak":"L","food":["inv","seed"]},{"id":75,"kr":"얼룩까마귀","en":"Pied Crow","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"egg"}],"gain":[{"a":"draw","f":"any"},{"a":"draw","f":"any"}]}]},"pkr":"알 1개 버리기 → 아무 먹이 1장 가져오기, 아무 먹이 1장 가져오기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":0,"any":3},"ws":90,"beak":"R","food":["inv"]},{"id":76,"kr":"볏딱따구리","en":"Pileated Woodpecker","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"lay","w":"any"},{"a":"allLay"}]}]},"pkr":"알 1개 낳기, 모든 플레이어도 알 1개 낳기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":74,"beak":"R","food":["seed"]},{"id":77,"kr":"무지개오색앵무","en":"Rainbow Lorikeet","vp":4,"egg":1,"col":"green","pw":{"type":"green","g":"asAny","f":"fruit"},"pkr":"새를 놓을 때 열매 먹이를 아무 먹이로 쓸 수 있음","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":46,"beak":"L","food":["inv","fish"]},{"id":78,"kr":"홍작","en":"Red Avadavat","vp":2,"egg":2,"col":"green","pw":{"type":"green","g":"ignore","f":"seed"},"pkr":"새 비용에서 씨앗 1개 무시","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":13,"beak":"L","food":["inv"]},{"id":79,"kr":"적색야계","en":"Red Junglefowl","vp":3,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"lay","w":"any"},{"a":"allLay"}]}]},"pkr":"알 1개 낳기, 모든 플레이어도 알 1개 낳기","cost":{"egg":1,"inv":1,"seed":2,"fish":0,"fruit":0,"rod":0,"any":0},"ws":75,"beak":"L","food":["fruit"]},{"id":80,"kr":"붉은부리퀠레아","en":"Red-billed Quelea","vp":3,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"tuck","t":"bird"},{"a":"tuck","t":"bird"}]}]},"pkr":"대기소의 새 1장을 이 새 아래 끼우기, 대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":19,"beak":"R","food":["inv","fish"]},{"id":81,"kr":"두루미","en":"Red-crowned Crane","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"egg"}],"gain":[{"a":"drawCard"},{"a":"drawCard"}]}]},"pkr":"알 1개 버리기 → 아무 카드 1장 가져오기, 아무 카드 1장 가져오기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":1},"ws":235,"beak":"R","food":["inv"]},{"id":82,"kr":"붉은머리오색조","en":"Red-headed Barbet","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fruit"}]},{"cost":[],"gain":[{"a":"tuck","t":"food","f":"any"}]}]},"pkr":"열매 먹이 1장 가져오기 또는 대기소의 아무 먹이 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":26,"beak":"R","food":["seed"]},{"id":83,"kr":"케찰","en":"Resplendent Quetzal","vp":2,"egg":2,"col":"green","pw":{"type":"green","g":"ignore","f":"fruit"},"pkr":"새 비용에서 열매 1개 무시","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":53,"beak":"R","food":["inv","fish"]},{"id":84,"kr":"바위비둘기","en":"Rock Pigeon","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"lay","w":"any"},{"a":"allLay"}]}]},"pkr":"알 1개 낳기, 모든 플레이어도 알 1개 낳기","cost":{"egg":1,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":64,"beak":"L","food":["fish"]},{"id":85,"kr":"붉은저어새","en":"Roseate Spoonbill","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"inv"},{"a":"draw","f":"fish"}]}]},"pkr":"벌레 먹이 1장 가져오기, 물고기 먹이 1장 가져오기","cost":{"egg":1,"inv":1,"seed":1,"fish":1,"fruit":0,"rod":0,"any":0},"ws":127,"beak":"R","food":["inv","fish"]},{"id":86,"kr":"붉은목벌새","en":"Ruby-throated Hummingbird","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"allFood"}]}]},"pkr":"모든 플레이어: 먹이 더미 1개를 골라 나부터 맨 위 먹이를 1장씩 가져가기","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":0,"any":1},"ws":10,"beak":"R","food":["inv","fruit"]},{"id":87,"kr":"홍따오기","en":"Scarlet Ibis","vp":3,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":"egg1"}]}]},"pkr":"새 1장 가져오기 (알 제한이 1인 새)","cost":{"egg":1,"inv":1,"seed":0,"fish":1,"fruit":0,"rod":0,"any":0},"ws":100,"beak":"R","food":["seed"]},{"id":88,"kr":"홍금강앵무","en":"Scarlet Macaw","vp":6,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"tuck","t":"bird"}]}]},"pkr":"대기소의 새 1장을 이 새 아래 끼우기","cost":{"egg":0,"inv":0,"seed":2,"fish":0,"fruit":1,"rod":0,"any":0},"ws":100,"beak":"R","food":["inv"]},{"id":89,"kr":"붉은가슴태양새","en":"Scarlet-chested Sunbird","vp":2,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"any"}]}]},"pkr":"아무 먹이 1장 가져오기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":1},"ws":22,"beak":"L","food":["fruit"]},{"id":90,"kr":"가위꼬리딱새","en":"Scissor-tailed Flycatcher","vp":7,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"allFood"}]}]},"pkr":"모든 플레이어: 먹이 더미 1개를 골라 나부터 맨 위 먹이를 1장씩 가져가기","cost":{"egg":1,"inv":2,"seed":0,"fish":0,"fruit":1,"rod":0,"any":0},"ws":38,"beak":"R","food":["rod"]},{"id":91,"kr":"뱀잡이수리","en":"Secretarybird","vp":6,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"rod"}],"gain":[{"a":"drawCard"},{"a":"drawCard"}]}]},"pkr":"설치류 먹이 1장 버리기 → 아무 카드 1장 가져오기, 아무 카드 1장 가져오기","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":2,"any":0},"ws":203,"beak":"R","food":["fruit"]},{"id":92,"kr":"넓적부리황새","en":"Shoebill","vp":6,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"draw","f":"fish"},{"a":"draw","f":"rod"}]}]},"pkr":"물고기 먹이 1장 가져오기, 설치류 먹이 1장 가져오기","cost":{"egg":1,"inv":0,"seed":0,"fish":2,"fruit":0,"rod":1,"any":0},"ws":245,"beak":"L","food":["inv","rod"]},{"id":93,"kr":"나그네알바트로스","en":"Snowy Albatross","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":"large"}]}]},"pkr":"새 1장 가져오기 (공급처에서 날개가 가장 긴 새)","cost":{"egg":1,"inv":1,"seed":0,"fish":2,"fruit":0,"rod":0,"any":0},"ws":303,"beak":"L","food":["inv"]},{"id":94,"kr":"흰올빼미","en":"Snowy Owl","vp":6,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"hunt","n":100}]}]},"pkr":"사냥: 먹이 더미 1개의 맨 위 카드를 새 면으로 확인해 날개 길이 100cm 미만이면 이 새 아래 끼우기(아니면 버림)","cost":{"egg":1,"inv":0,"seed":0,"fish":0,"fruit":0,"rod":3,"any":0},"ws":138,"beak":"R","food":["fish"]},{"id":95,"kr":"화식조","en":"Southern Cassowary","vp":6,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"bird"}],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"대기소의 새 1장 버리기 → 알 1개 낳기","cost":{"egg":0,"inv":0,"seed":0,"fish":0,"fruit":2,"rod":0,"any":1},"ws":152,"beak":"R","food":["inv","rod"]},{"id":96,"kr":"화려한요정굴뚝새","en":"Splendid Fairywren","vp":3,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"any"}],"gain":[{"a":"lay","w":"any"}]}]},"pkr":"아무 먹이 1장 버리기 → 알 1개 낳기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":15,"beak":"R","food":["inv"]},{"id":97,"kr":"황새부리물총새","en":"Stork-billed Kingfisher","vp":5,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"tuck","t":"food","f":"fish"},{"a":"draw","f":"rod"}]}]},"pkr":"대기소의 물고기 먹이 1장을 이 새 아래 끼우기, 설치류 먹이 1장 가져오기","cost":{"egg":1,"inv":0,"seed":0,"fish":1,"fruit":0,"rod":1,"any":0},"ws":56,"beak":"L","food":["fruit"]},{"id":98,"kr":"금조","en":"Superb Lyrebird","vp":1,"egg":1,"col":"green","pw":{"type":"green","g":"lyre"},"pkr":"모든 보금자리의 녹색 능력 1개를 따라 함(차례당 1번)","cost":{"egg":0,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":0,"any":1},"ws":73,"beak":"L","food":["fish"]},{"id":99,"kr":"개구리입쏙독새","en":"Tawny Frogmouth","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"gain","f":"inv"}]},{"cost":[],"gain":[{"a":"tuck","t":"food","f":"any"}]}]},"pkr":"버린 카드 더미에서 벌레 먹이 1장 얻기 또는 대기소의 아무 먹이 1장을 이 새 아래 끼우기","cost":{"egg":1,"inv":1,"seed":0,"fish":0,"fruit":0,"rod":1,"any":0},"ws":82,"beak":"L","food":["inv","seed"]},{"id":100,"kr":"왕관딱새","en":"Tropical Royal Flycatcher","vp":3,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"gain","f":"inv"}]}]},"pkr":"버린 카드 더미에서 벌레 먹이 1장 얻기","cost":{"egg":1,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":27,"beak":"R","food":["seed"]},{"id":101,"kr":"청록눈썹모트모트","en":"Turquoise-browed Motmot","vp":4,"egg":2,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"allBlind"}]}]},"pkr":"모든 플레이어: 먹이 더미 1개를 골라 나부터 맨 위 카드를 새 면으로 1장씩 가져가기","cost":{"egg":0,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":55,"beak":"R","food":["fish"]},{"id":102,"kr":"마을베짜기새","en":"Village Weaver","vp":4,"egg":1,"col":"brown","pw":{"type":"brown","opts":[{"cost":[{"a":"discard","t":"food","f":"seed"}],"gain":[{"a":"drawCard"},{"a":"drawCard"}]}]},"pkr":"씨앗 먹이 1장 버리기 → 아무 카드 1장 가져오기, 아무 카드 1장 가져오기","cost":{"egg":0,"inv":1,"seed":1,"fish":0,"fruit":0,"rod":0,"any":0},"ws":25,"beak":"L","food":["inv","fish"]},{"id":103,"kr":"황로","en":"Western Cattle Egret","vp":2,"egg":1,"col":"green","pw":{"type":"green","g":"ignore","f":"inv"},"pkr":"새 비용에서 벌레 1개 무시","cost":{"egg":0,"inv":2,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":92,"beak":"L","food":["seed"]},{"id":104,"kr":"백할미새","en":"White Wagtail","vp":3,"egg":3,"col":"brown","pw":{"type":"brown","opts":[{"cost":[],"gain":[{"a":"drawBird","flt":"cost:inv"}]}]},"pkr":"새 1장 가져오기 (비용에 벌레가 있는 새)","cost":{"egg":1,"inv":3,"seed":0,"fish":0,"fruit":0,"rod":0,"any":0},"ws":28,"beak":"L","food":["rod"]},{"id":105,"kr":"야생칠면조","en":"Wild Turkey","vp":4,"egg":3,"col":"green","pw":{"type":"green","g":"asAny","f":"seed"},"pkr":"새를 놓을 때 씨앗 먹이를 아무 먹이로 쓸 수 있음","cost":{"egg":1,"inv":0,"seed":1,"fish":0,"fruit":1,"rod":0,"any":0},"ws":135,"beak":"R","food":["fish"]}];
+const GOALS=[{"k": "beakL", "kr": "부리가 왼쪽을 향한 새"}, {"k": "beakR", "kr": "부리가 오른쪽을 향한 새"}, {"k": "even", "kr": "점수가 짝수(0·2·4·6)인 새"}, {"k": "odd", "kr": "점수가 홀수(1·3·5·7)인 새"}, {"k": "cFish", "kr": "비용에 물고기 또는 아무 먹이가 있는 새"}, {"k": "cFruit", "kr": "비용에 열매 또는 아무 먹이가 있는 새"}, {"k": "cInv", "kr": "비용에 벌레가 있는 새(아무 먹이는 해당 없음)"}, {"k": "notFull", "kr": "알이 가득 차지 않은 새"}, {"k": "egg1", "kr": "알 제한이 정확히 1인 새"}, {"k": "cRod", "kr": "비용에 설치류 또는 아무 먹이가 있는 새"}, {"k": "cSeed", "kr": "비용에 씨앗 또는 아무 먹이가 있는 새"}, {"k": "vpUp", "kr": "왼쪽의 모든 새보다 점수가 높은 새"}, {"k": "wsUp", "kr": "왼쪽의 모든 새보다 날개가 긴 새"}, {"k": "tucked", "kr": "아래에 카드가 1장 이상 끼워진 새"}, {"k": "wsS", "kr": "날개 길이 50cm 이하인 새"}, {"k": "wsL", "kr": "날개 길이 66cm 이상인 새"}, {"k": "vpLo", "kr": "점수가 3점 이하인 새"}, {"k": "vpHi", "kr": "점수가 4점 이상인 새"}];
+</script>
+<script>
+{
+const FI={inv:"🐛",seed:"🌾",fish:"🐟",fruit:"🍒",rod:"🐭",any:"🌈"};
+const FK={inv:"벌레",seed:"씨앗",fish:"물고기",fruit:"열매",rod:"설치류",any:"아무 먹이"};
+const FT=["inv","seed","fish","fruit","rod"];
+const NEST_CAP=3;
+const ABORT={abort:true};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const C=CARDS;
+let S=null,UNDO=[],PEND=null,SPEED=700,RUNID=0;
+const nm=p=>p===0?"나":"컴퓨터";
+const foodTxt=id=>C[id].food.map(f=>FI[f]+FK[f]).join(" / ");
+const costTxt=c=>{const k=c.cost,a=[];if(k.egg)a.push("🥚".repeat(k.egg));FT.forEach(f=>{for(let i=0;i<k[f];i++)a.push(FI[f])});for(let i=0;i<k.any;i++)a.push(FI.any);return a.join("")||"무료"};
+function log(t){S.log.unshift(t);if(S.log.length>300)S.log.pop()}
+
+/* ---------- 카드 더미 ---------- */
+function lock(){UNDO=[];S.locked=true}
+function refillPile(pi){
+  if(S.piles[pi].length)return;
+  if(S.discard.length){const n=Math.ceil(S.discard.length/2);S.piles[pi]=shuffle(S.discard.splice(0,n));log(`먹이 더미 ${pi+1}이 바닥나 버린 카드 ${n}장을 섞어 채웠습니다.`);lock();return}
+  let big=-1;S.piles.forEach((p,i)=>{if(i!==pi&&(big<0||p.length>S.piles[big].length))big=i});
+  if(big<0||S.piles[big].length<=2){S.deckEnd=true;log("먹이 더미를 채울 수 없어 게임 종료 절차에 들어갑니다.");return}
+  const h=Math.floor(S.piles[big].length/2);S.piles[pi]=shuffle(S.piles[big].splice(0,h));log(`먹이 더미 ${pi+1}을 더미 ${big+1}의 아래쪽 절반으로 채웠습니다.`);lock();
+}
+const top=pi=>{const p=S.piles[pi];return p.length?p[p.length-1]:null};
+function takeFood(p,pi){const id=S.piles[pi].pop();S.P[p].wait.push({id,side:"food"});refillPile(pi);lock();return id}
+function takeBird(p,si){const id=S.supply[si];S.supply[si]=null;S.P[p].wait.push({id,side:"bird"});return id}
+function sameTops(){const g={};S.piles.forEach((p,i)=>{const t=top(i);if(t==null)return;const k=C[t].food.slice().sort().join("+");(g[k]=g[k]||[]).push(i)});return Object.values(g).find(a=>a.length>=3)||null}
+function discardSame(){const a=sameTops();if(!a)return;a.forEach(i=>{S.discard.push(S.piles[i].pop())});a.forEach(i=>refillPile(i));lock();log(`같은 먹이 ${a.length}장을 버렸습니다.`)}
+
+/* ---------- 녹색 능력 ---------- */
+function greens(p){const out=[];for(const b of S.P[p].row){const pw=C[b.id].pw;if(pw.type!=="green")continue;
+  if(pw.g==="lyre"){let g=b.copyG;if(!g){for(const q of [1-p,p])for(const x of S.P[q].row){const y=C[x.id].pw;if(y.type==="green"&&y.g!=="lyre"&&!g)g=y}}if(g)out.push(g)}else out.push(pw)}return out}
+const conv=(p,f)=>f==="any"||greens(p).some(g=>g.g==="powAny"&&g.f===f);
+const matchF=(id,f)=>f==="any"||C[id].food.includes(f);
+
+/* ---------- 비용 계산 ---------- */
+function keepVal(p,wi){const w=S.P[p].wait[wi];if(w.side==="bird")return 2+C[w.id].vp/3;let v=0.5;for(const x of S.P[p].wait)if(x.side==="bird"){const k=C[x.id].cost;C[w.id].food.forEach(f=>{if(k[f])v+=0.6})}return v}
+function totalEggs(p){const P=S.P[p];return P.nest+P.row.reduce((a,b)=>a+b.eggs,0)}
+function solvePay(p,id){
+  const c=C[id],G=greens(p),need={...c.cost};let egg=need.egg||0;
+  G.filter(g=>g.g==="ignore").forEach(g=>{if(need[g.f]>0)need[g.f]--});
+  const asAny=new Set(G.filter(g=>g.g==="asAny").map(g=>g.f));
+  const slots=[];FT.forEach(f=>{for(let i=0;i<need[f];i++)slots.push(f)});for(let i=0;i<need.any;i++)slots.push("any");
+  if(totalEggs(p)<egg)return null;
+  const foods=S.P[p].wait.map((w,i)=>({i,w})).filter(x=>x.w.side==="food").map(x=>({i:x.i,id:x.w.id,v:keepVal(p,x.i)}));
+  if(foods.length<slots.length)return null;
+  let best=null;const used=new Set(),ch=[];
+  const ok=(x,s)=>s==="any"||C[x.id].food.includes(s)||C[x.id].food.some(f=>asAny.has(f));
+  let steps=0;
+  (function rec(si,cnt,val){
+    if(++steps>60000)return;
+    if(best&&(cnt>best.cnt||(cnt===best.cnt&&val>=best.val)))return;
+    if(si===slots.length){best={cnt,val,cards:ch.slice()};return}
+    const s=slots[si];
+    for(const x of foods){if(used.has(x.i)||!ok(x,s))continue;used.add(x.i);ch.push(x.i);rec(si+1,cnt+1,val+x.v);ch.pop();used.delete(x.i)}
+    if(s!=="any")for(let a=0;a<foods.length;a++)for(let b=a+1;b<foods.length;b++){const A=foods[a],B=foods[b];if(used.has(A.i)||used.has(B.i))continue;used.add(A.i);used.add(B.i);ch.push(A.i,B.i);rec(si+1,cnt+2,val+A.v+B.v);ch.splice(-2);used.delete(A.i);used.delete(B.i)}
+  })(0,0,0);
+  return best?{cards:best.cards,egg}:null;
+}
+function payEggs(p,n){const P=S.P[p];for(let k=0;k<n;k++){if(P.nest>0){P.nest--;continue}let bi=-1;P.row.forEach((b,i)=>{if(b.eggs>0&&(bi<0||b.eggs>P.row[bi].eggs))bi=i});if(bi>=0)P.row[bi].eggs--}}
+function removeWait(p,idxs){const P=S.P[p];const out=[];idxs.slice().sort((a,b)=>b-a).forEach(i=>out.push(P.wait.splice(i,1)[0]));return out}
+
+/* ---------- 점수 ---------- */
+function goalOk(k,p,i){const P=S.P[p],b=P.row[i],c=C[b.id],co=c.cost,left=P.row.slice(0,i).map(x=>C[x.id]);
+  switch(k){case"beakL":return c.beak.includes("L");case"beakR":return c.beak.includes("R");case"even":return c.vp%2===0;case"odd":return c.vp%2===1;
+  case"cFish":return co.fish>0||co.any>0;case"cFruit":return co.fruit>0||co.any>0;case"cRod":return co.rod>0||co.any>0;case"cSeed":return co.seed>0||co.any>0;case"cInv":return co.inv>0;
+  case"notFull":return b.eggs<c.egg;case"egg1":return c.egg===1;case"vpUp":return left.every(x=>x.vp<c.vp);case"wsUp":return left.every(x=>x.ws<c.ws);
+  case"tucked":return b.tucked.length>0;case"wsS":return c.ws<=50;case"wsL":return c.ws>=66;case"vpLo":return c.vp<=3;case"vpHi":return c.vp>=4}return false}
+function scoreOf(p){const P=S.P[p];let vp=0,eggs=P.nest,tuck=0,goal=0;P.row.forEach((b,i)=>{vp+=C[b.id].vp;eggs+=b.eggs;tuck+=b.tucked.length;S.goals.forEach(g=>{if(goalOk(g,p,i))goal+=b.eggs})});return {vp,eggs,tuck,goal,total:vp+eggs+tuck+goal}}
+
+/* ---------- 결정 (사람: 버튼 / 컴퓨터: 판단) ---------- */
+function ask(title,choices,note){return new Promise((res,rej)=>{PEND={title,choices,note,res,rej,run:RUNID};render()})}
+async function decide(p,title,choices,ai,note){
+  choices=choices.filter(Boolean);
+  if(p===0)return await ask(title,choices,note);
+  const v=ai(choices);return v;
+}
+const bestBy=(arr,f)=>{let b=null,bv=-1e9;for(const x of arr){const v=f(x);if(v>bv){bv=v;b=x}}return b};
+
+/* ---------- AI 평가 ---------- */
+function missingFoods(p){const m={inv:0,seed:0,fish:0,fruit:0,rod:0,any:0};const have={inv:0,seed:0,fish:0,fruit:0,rod:0};
+  S.P[p].wait.forEach(w=>{if(w.side==="food")C[w.id].food.forEach(f=>have[f]+=1/C[w.id].food.length)});
+  S.P[p].wait.filter(w=>w.side==="bird").forEach(w=>{const k=C[w.id].cost;FT.forEach(f=>{m[f]+=Math.max(0,k[f]-have[f])});m.any+=k.any});return m}
+function birdVal(p,id){const c=C[id];let v=c.vp+(c.pw.type==="green"?1.2:1.8)+c.egg*0.4;S.goals.forEach(g=>{if(["beakL","beakR","even","odd","wsS","wsL","vpLo","vpHi","egg1"].includes(g)){const P={row:[{id,eggs:0,tucked:[]}]};}});
+  const rows=S.P[p].row.length;if(rows>=5)v-=c.pw.type==="brown"?1.2:0.5;return v}
+function foodVal(p,id){const m=missingFoods(p);let v=0.6;C[id].food.forEach(f=>{v=Math.max(v,1+1.5*m[f])});return v}
+
+/* ---------- 주행동 ---------- */
+function playable(p){return S.P[p].wait.map((w,i)=>({w,i})).filter(x=>x.w.side==="bird").map(x=>({...x,pay:solvePay(p,x.w.id)}))}
+async function actPlay(p){
+  const list=playable(p).filter(x=>x.pay);
+  if(!list.length){log(`${nm(p)}: 놓을 수 있는 새가 없습니다.`);return false}
+  const pick=await decide(p,"어떤 새를 놓을까요?",[...list.map(x=>({label:`${C[x.w.id].kr} ★${C[x.w.id].vp}`,sub:`비용 ${costTxt(C[x.w.id])} · 지불: ${x.pay.cards.map(i=>foodTxt(S.P[p].wait[i].id)).join(", ")||"먹이 없음"}${x.pay.egg?` + 알 ${x.pay.egg}개`:""}`,val:x.i})),p===0?{label:"← 다른 행동 고르기",val:"back",ghost:1}:null],
+    ch=>bestBy(ch.filter(c=>c.val!=="back"),c=>birdVal(p,S.P[p].wait[c.val].id)).val);
+  if(pick==="back")return "back";
+  const w=S.P[p].wait[pick],id=w.id,pay=solvePay(p,id);
+  payEggs(p,pay.egg);
+  const paid=removeWait(p,[...pay.cards,pick]);
+  paid.forEach(x=>{if(x.id!==id)S.discard.push(x.id)});
+  const b={id,eggs:0,tucked:[]};S.P[p].row.push(b);
+  if(C[id].pw.type==="green"&&C[id].pw.g==="lyre"){const opts=[];for(const q of [0,1])S.P[q].row.forEach(x=>{const y=C[x.id].pw;if(y.type==="green"&&y.g!=="lyre")opts.push({label:`${C[x.id].kr}: ${C[x.id].pkr}`,val:y})});
+    if(opts.length)b.copyG=await decide(p,"금조가 따라 할 녹색 능력을 고르세요",opts,ch=>ch[0].val)}
+  log(`${nm(p)}: ${C[id].kr}을(를) 보금자리에 놓았습니다 (비용 ${costTxt(C[id])}).`);
+  return true;
+}
+function layTargets(p){const P=S.P[p],out=[];if(P.nest<NEST_CAP)out.push({k:"nest"});P.row.forEach((b,i)=>{if(b.eggs<C[b.id].egg)out.push({k:i})});return out}
+function layOn(p,t){const P=S.P[p];if(t==="nest")P.nest++;else P.row[t].eggs++}
+function layLabel(p,t){const P=S.P[p];return t==="nest"?`둥지 (🥚${P.nest}/${NEST_CAP})`:`${C[P.row[t].id].kr} (🥚${P.row[t].eggs}/${C[P.row[t].id].egg})`}
+function aiLayScore(p,t){if(t==="nest")return 1;const b=S.P[p].row[t];let v=1.2;S.goals.forEach(g=>{if(goalOk(g,p,t))v+=1});return v}
+async function actLay(p){
+  let n=0;const done=new Set();
+  while(n<3){const ts=layTargets(p).filter(x=>!done.has(x.k));if(!ts.length)break;
+    const t=await decide(p,`알을 놓을 카드를 고르세요 (${n+1}/3)`,[...ts.map(x=>({label:layLabel(p,x.k),val:x.k})),n>0||p===0?{label:n>0?"그만 놓기":"← 다른 행동 고르기",val:n>0?"stop":"back",ghost:1}:null],ch=>bestBy(ch.filter(c=>c.val!=="stop"&&c.val!=="back"),c=>aiLayScore(p,c.val)).val);
+    if(t==="back")return "back";if(t==="stop")break;layOn(p,t);done.add(t);n++}
+  log(`${nm(p)}: 알 ${n}개를 낳았습니다.`);return true;
+}
+function drawChoices(p){const ch=[];S.piles.forEach((pl,i)=>{const t=top(i);if(t!=null)ch.push({label:`먹이 더미 ${i+1}: ${foodTxt(t)}`,sub:`남은 ${pl.length}장`,val:"f"+i})});
+  S.supply.forEach((id,i)=>{if(id!=null)ch.push({label:`새: ${C[id].kr} ★${C[id].vp}`,sub:`비용 ${costTxt(C[id])} · ${C[id].pkr}`,val:"b"+i})});return ch}
+function aiDrawScore(p,v){if(v==="same")return 0.5;const i=+v.slice(1);if(v[0]==="f")return foodVal(p,top(i));const id=S.supply[i];const c=C[id];const birds=S.P[p].wait.filter(w=>w.side==="bird").length;return (c.vp+(c.pw.type==="brown"?1.5:1))/2.4-(c.cost.inv+c.cost.seed+c.cost.fish+c.cost.fruit+c.cost.rod+c.cost.any)*0.25+(birds<2?1.2:0)-(S.P[p].row.length>=5?1:0)}
+async function actDraw(p){
+  for(let n=0;n<2;n++){
+    const ch=drawChoices(p);if(!ch.length)break;
+    const same=sameTops();if(same)ch.push({label:`같은 먹이 ${same.length}장 버리기 (맨 위 카드)`,val:"same",ghost:1});
+    if(n===0&&p===0)ch.push({label:"← 다른 행동 고르기",val:"back",ghost:1});
+    const v=await decide(p,`가져올 카드를 고르세요 (${n+1}/2)`,ch,cc=>bestBy(cc.filter(c=>c.val!=="back"),c=>aiDrawScore(p,c.val)).val,"먹이를 가져오면 그 더미의 다음 카드가 드러나서 무르기를 할 수 없어요.");
+    if(v==="back")return "back";
+    if(v==="same"){discardSame();n--;continue}
+    const i=+v.slice(1);
+    if(v[0]==="f"){const id=takeFood(p,i);log(`${nm(p)}: 먹이 더미 ${i+1}에서 ${foodTxt(id)} 가져옴.`)}
+    else{const id=takeBird(p,i);log(`${nm(p)}: 공급처에서 새 ${C[id].kr} 가져옴.`)}
+  }
+  return true;
+}
+
+/* ---------- 갈색 능력 ---------- */
+function brownSpec(id){return C[id].pw}
+function copyTargets(p,bi,k){const out=[];
+  if(k==="own")S.P[p].row.forEach((b,i)=>{const pw=C[b.id].pw;if(i!==bi&&pw.type==="brown")out.push({i,p,id:b.id})});
+  else{const q=1-p,row=S.P[q].row;const br=row.map((b,i)=>({b,i})).filter(x=>C[x.b.id].pw.type==="brown");
+    if(k==="oppRight"){if(br.length){const x=br[br.length-1];out.push({i:x.i,p:q,id:x.b.id})}}else br.forEach(x=>out.push({i:x.i,p:q,id:x.b.id}))}
+  return out}
+async function activate(p,bi){
+  const b=S.P[p].row[bi];let pw=C[b.id].pw;let srcName=C[b.id].kr;
+  if(pw.type==="copy"){const ts=copyTargets(p,bi,pw.k);if(!ts.length){log(`${nm(p)}: ${srcName} — 따라 할 갈색 능력이 없습니다.`);return}
+    const t=await decide(p,`${srcName}: 따라 할 능력을 고르세요`,[...ts.map(x=>({label:`${C[x.id].kr}: ${C[x.id].pkr}`,val:x.id})),{label:"사용 안 함",val:"skip",ghost:1}],ch=>ch[0].val);
+    if(t==="skip")return;pw=C[t].pw;srcName+=`(${C[t].kr} 따라 하기)`}
+  if(pw.type!=="brown")return;
+  await runBrown(p,bi,pw,srcName);
+}
+function canDo(p,bi,a){const P=S.P[p];const f=a.f&&conv(p,a.f)?"any":a.f;
+  switch(a.a){case"draw":return S.piles.some((_,i)=>top(i)!=null&&matchF(top(i),f));
+  case"drawCard":return S.piles.some((_,i)=>top(i)!=null)||S.supply.some(x=>x!=null);
+  case"drawBird":return birdCands(a.flt).length>0;
+  case"gain":return S.discard.some(id=>matchF(id,f));
+  case"tuck":return tuckCands(p,a).length>0;
+  case"discard":return discCands(p,a).length>0;
+  case"lay":return a.w==="this"?P.row[bi].eggs<C[P.row[bi].id].egg:a.w==="other"?P.row.some((b,i)=>i!==bi&&b.eggs<C[b.id].egg):layTargets(p).length>0;
+  case"hunt":case"allFood":case"allBlind":return S.piles.some(x=>x.length);
+  case"allLay":return true}return false}
+function birdCands(flt){const s=S.supply.map((id,i)=>({id,i})).filter(x=>x.id!=null);if(!flt)return s;
+  if(flt==="small"||flt==="large"){if(!s.length)return s;const ws=s.map(x=>C[x.id].ws);const t=flt==="small"?Math.min(...ws):Math.max(...ws);return s.filter(x=>C[x.id].ws===t)}
+  if(flt==="egg2")return s.filter(x=>C[x.id].egg>=2);if(flt==="egg1")return s.filter(x=>C[x.id].egg===1);
+  const f=flt.split(":")[1];return s.filter(x=>C[x.id].cost[f]>0)}
+function tuckCands(p,a){const f=a.f&&conv(p,a.f)?"any":a.f;return S.P[p].wait.map((w,i)=>({w,i})).filter(x=>a.t==="card"||(a.t==="bird"&&x.w.side==="bird")||(a.t==="food"&&x.w.side==="food"&&matchF(x.w.id,f)))}
+function discCands(p,a){if(a.t==="egg")return totalEggs(p)>0?[1]:[];const f=a.f&&conv(p,a.f)?"any":a.f;return S.P[p].wait.map((w,i)=>({w,i})).filter(x=>(a.t==="bird"&&x.w.side==="bird")||(a.t==="food"&&x.w.side==="food"&&matchF(x.w.id,f)))}
+const wLabel=(p,i)=>{const w=S.P[p].wait[i];return w.side==="bird"?`새 ${C[w.id].kr} ★${C[w.id].vp}`:`먹이 ${foodTxt(w.id)}`};
+function aiWantPower(p,opt){
+  for(const a of opt.cost){if(a.a==="discard"&&a.t==="egg"){const need=S.P[p].wait.filter(w=>w.side==="bird").some(w=>C[w.id].cost.egg>0);if(totalEggs(p)<2&&need)return false}}
+  return true}
+async function runBrown(p,bi,pw,srcName){
+  const opts=pw.opts.map((o,k)=>({o,k})).filter(x=>(!x.o.cost.length||x.o.cost.some(a=>canDo(p,bi,a)))&&x.o.gain.some(a=>canDo(p,bi,a)||a.a==="allLay"));
+  if(!opts.length){log(`${nm(p)}: ${srcName} — 지금은 쓸 수 없는 능력.`);return}
+  const txt=o=>{const t=C[S.P[p].row[bi].id].pkr;return pw.opts.length>1?t.split(" 또는 ")[o.k]||t:t};
+  const pick=await decide(p,`갈색 능력 · ${srcName}`,[...opts.map(x=>({label:"사용: "+txt(x),val:x.k})),{label:"사용 안 함",val:"skip",ghost:1}],
+    ch=>{const c=ch.filter(x=>x.val!=="skip"&&aiWantPower(p,pw.opts[x.val]));if(!c.length)return "skip";
+      return bestBy(c,x=>pw.opts[x.val].gain.reduce((s,a)=>s+(a.a==="lay"||a.a==="allLay"?1.2:a.a==="tuck"?0.9:1),0)+Math.random()*0.3).val},
+    C[S.P[p].row[bi].id].pkr);
+  if(pick==="skip"){log(`${nm(p)}: ${srcName} 능력을 쓰지 않음.`);return}
+  const o=pw.opts[pick];
+  if(o.cost.length){const alts=o.cost.filter(a=>canDo(p,bi,a));
+    let a=alts[0];if(alts.length>1){const k=await decide(p,"무엇을 버릴까요?",alts.map((x,i)=>({label:atomName(x),val:i})),ch=>ch[0].val);a=alts[k]}
+    const ok=await doDiscard(p,a);if(!ok)return}
+  for(const a of o.gain){if(a.a!=="allLay"&&!canDo(p,bi,a)){log(`${nm(p)}: ${atomName(a)} — 할 수 없음.`);continue}await doAtom(p,bi,a)}
+}
+function atomName(a){const f=a.f?FK[a.f]:"";return {draw:`${f} 가져오기`,drawCard:"아무 카드 가져오기",drawBird:"새 가져오기",gain:`버린 더미에서 ${f} 얻기`,tuck:a.t==="bird"?"새 끼우기":a.t==="card"?"카드 끼우기":`${f} 끼우기`,discard:a.t==="egg"?"알 1개 버리기":a.t==="bird"?"새 1장 버리기":`${f} 1장 버리기`,lay:"알 낳기",hunt:"사냥",allFood:"모두 먹이 가져가기",allBlind:"모두 새 가져가기",allLay:"모두 알 낳기"}[a.a]}
+async function doDiscard(p,a){
+  if(a.t==="egg"){const P=S.P[p];const ts=[];if(P.nest)ts.push({label:`둥지의 알 (🥚${P.nest})`,val:"nest"});P.row.forEach((b,i)=>{if(b.eggs)ts.push({label:`${C[b.id].kr}의 알 (🥚${b.eggs})`,val:i})});
+    const t=await decide(p,"버릴 알을 고르세요",ts,ch=>bestBy(ch,c=>c.val==="nest"?2:-S.goals.filter(g=>goalOk(g,p,c.val)).length).val);
+    if(t==="nest")P.nest--;else P.row[t].eggs--;log(`${nm(p)}: 알 1개를 버림.`);return true}
+  const cs=discCands(p,a);
+  const i=await decide(p,`버릴 카드를 고르세요 (${atomName(a)})`,cs.map(x=>({label:wLabel(p,x.i),val:x.i})),ch=>bestBy(ch,c=>-keepVal(p,c.val)).val);
+  const [w]=removeWait(p,[i]);S.discard.push(w.id);log(`${nm(p)}: ${w.side==="bird"?C[w.id].kr:foodTxt(w.id)} 카드를 버림.`);return true}
+async function doAtom(p,bi,a){
+  const P=S.P[p],me=P.row[bi],f=a.f&&conv(p,a.f)?"any":a.f;
+  switch(a.a){
+  case"draw":{const ps=S.piles.map((_,i)=>i).filter(i=>top(i)!=null&&matchF(top(i),f));
+    const i=await decide(p,`${atomName(a)}: 먹이 더미를 고르세요`,ps.map(i=>({label:`더미 ${i+1}: ${foodTxt(top(i))}`,val:i})),ch=>bestBy(ch,c=>foodVal(p,top(c.val))).val,"가져오면 다음 카드가 드러나 무르기를 할 수 없어요.");
+    const id=takeFood(p,i);log(`${nm(p)}: 능력으로 ${foodTxt(id)} 가져옴.`);break}
+  case"drawCard":{const ch=drawChoices(p);const v=await decide(p,"아무 카드 1장을 가져오세요",ch,cc=>bestBy(cc,c=>aiDrawScore(p,c.val)).val);const i=+v.slice(1);
+    if(v[0]==="f"){const id=takeFood(p,i);log(`${nm(p)}: 능력으로 ${foodTxt(id)} 가져옴.`)}else{const id=takeBird(p,i);log(`${nm(p)}: 능력으로 새 ${C[id].kr} 가져옴.`)}break}
+  case"drawBird":{const cs=birdCands(a.flt);const si=await decide(p,"가져올 새를 고르세요",cs.map(x=>({label:`${C[x.id].kr} ★${C[x.id].vp}`,sub:`비용 ${costTxt(C[x.id])} · 날개 ${C[x.id].ws}cm`,val:x.i})),ch=>bestBy(ch,c=>birdVal(p,S.supply[c.val])).val);
+    const id=takeBird(p,si);log(`${nm(p)}: 능력으로 새 ${C[id].kr} 가져옴.`);break}
+  case"gain":{const k=S.discard.map((id,i)=>({id,i})).filter(x=>matchF(x.id,f));const seen=new Set();const opts=k.reverse().filter(x=>{const s=C[x.id].food.join();if(seen.has(s))return false;seen.add(s);return true});
+    const i=await decide(p,"버린 카드 더미에서 얻을 먹이를 고르세요",opts.map(x=>({label:foodTxt(x.id),val:x.i})),ch=>bestBy(ch,c=>foodVal(p,S.discard[c.val])).val);
+    const id=S.discard.splice(i,1)[0];P.wait.push({id,side:"food"});log(`${nm(p)}: 버린 더미에서 ${foodTxt(id)} 얻음.`);break}
+  case"tuck":{const cs=tuckCands(p,a);const i=await decide(p,`${C[me.id].kr} 아래 끼울 카드를 고르세요`,[...cs.map(x=>({label:wLabel(p,x.i),val:x.i})),{label:"끼우지 않음",val:"skip",ghost:1}],
+      ch=>{const c=ch.filter(x=>x.val!=="skip");const b=bestBy(c,x=>-keepVal(p,x.val));return keepVal(p,b.val)<3.2?b.val:"skip"});
+    if(i==="skip")break;const [w]=removeWait(p,[i]);me.tucked.push(w.id);log(`${nm(p)}: ${C[me.id].kr} 아래에 카드 1장을 끼움 (+1점).`);break}
+  case"discard":await doDiscard(p,a);break;
+  case"lay":{let t;if(a.w==="this")t=bi;else{const ts=a.w==="other"?P.row.map((b,i)=>i).filter(i=>i!==bi&&P.row[i].eggs<C[P.row[i].id].egg).map(k=>({k})):layTargets(p);
+      t=await decide(p,"알을 놓을 카드를 고르세요",ts.map(x=>({label:layLabel(p,x.k),val:x.k})),ch=>bestBy(ch,c=>aiLayScore(p,c.val)).val)}
+    layOn(p,t);log(`${nm(p)}: 능력으로 알 1개를 낳음.`);break}
+  case"hunt":{const ps=S.piles.map((_,i)=>i).filter(i=>S.piles[i].length);
+    const i=await decide(p,`사냥: 먹이 더미를 고르세요 (날개 ${a.n}cm 미만이면 성공)`,ps.map(i=>({label:`더미 ${i+1} (${S.piles[i].length}장)`,val:i})),ch=>ch[rnd(ch.length)].val,"맨 위 카드의 새 면이 공개되어 무르기를 할 수 없어요.");
+    const id=S.piles[i].pop();lock();
+    if(C[id].ws<a.n){me.tucked.push(id);log(`${nm(p)}: 사냥 성공! ${C[id].kr}(날개 ${C[id].ws}cm)을 ${C[me.id].kr} 아래 끼움 (+1점).`)}else{S.discard.push(id);log(`${nm(p)}: 사냥 실패 — ${C[id].kr}(날개 ${C[id].ws}cm).`)}
+    refillPile(i);break}
+  case"allFood":case"allBlind":{const ps=S.piles.map((_,i)=>i).filter(i=>S.piles[i].length);
+    const i=await decide(p,a.a==="allFood"?"모두가 먹이를 가져갈 더미를 고르세요":"모두가 새를 가져갈 더미를 고르세요",ps.map(i=>({label:`더미 ${i+1}: ${foodTxt(top(i))} (${S.piles[i].length}장)`,val:i})),ch=>bestBy(ch,c=>a.a==="allFood"?foodVal(p,top(c.val)):S.piles[c.val].length).val);
+    for(const q of [p,1-p]){if(!S.piles[i].length)refillPile(i);if(!S.piles[i].length)break;const id=S.piles[i].pop();
+      S.P[q].wait.push({id,side:a.a==="allFood"?"food":"bird"});log(`${nm(q)}: 더미 ${i+1}에서 ${a.a==="allFood"?foodTxt(id):"새 "+C[id].kr} 가져감.`)}
+    refillPile(i);lock();break}
+  case"allLay":{const q=1-p;const ts=layTargets(q);if(!ts.length)break;
+    const t=await decide(q,"모든 플레이어 알 낳기: 알을 놓을 카드를 고르세요",ts.map(x=>({label:layLabel(q,x.k),val:x.k})),ch=>bestBy(ch,c=>aiLayScore(q,c.val)).val);layOn(q,t);log(`${nm(q)}: 알 1개를 낳음.`);break}
+  }
+}
+
+/* ---------- 차례 진행 ---------- */
+function checkpoint(){const s=JSON.stringify(S);if(UNDO[UNDO.length-1]!==s)UNDO.push(s)}
+async function aiMain(p){
+  const list=playable(p).filter(x=>x.pay);
+  const near=S.P.some(P=>P.row.length>=5)||S.deckEnd;
+  const eggNeed=S.P[p].wait.filter(w=>w.side==="bird").some(w=>C[w.id].cost.egg>totalEggs(p));
+  if(list.length&&S.P[p].row.length<7){await actPlay(p);return}
+  if((eggNeed||near||S.P[p].row.length>=6)&&layTargets(p).length>=2){await actLay(p);return}
+  await actDraw(p);
+}
+async function turn(p){
+  if(S.stage.k==="main"){
+    if(p===0){
+      for(;;){const v=await ask("내 차례: 둥지 행동을 1가지 고르세요",[{label:"🐦 새 놓기",sub:`놓을 수 있는 새 ${playable(0).filter(x=>x.pay).length}마리`,val:"play"},{label:"🃏 카드 2장 가져오기",val:"draw"},{label:"🥚 알 낳기 (최대 3장에 1개씩)",sub:`놓을 곳 ${layTargets(0).length}곳`,val:"lay"}]);
+        const r=v==="play"?await actPlay(0):v==="draw"?await actDraw(0):await actLay(0);if(r!=="back"&&r!==false)break}
+    }else await aiMain(p);
+    S.stage={k:"powers",idx:0};
+  }
+  while(S.stage.k==="powers"){
+    const row=S.P[p].row;let i=S.stage.idx;while(i<row.length&&!["brown","copy"].includes(C[row[i].id].pw.type))i++;
+    if(i>=row.length)break;S.stage.idx=i;
+    if(p===0)checkpoint();else{render();await sleep(SPEED*0.6)}
+    await activate(p,i);S.stage.idx=i+1;
+  }
+  endTurn(p);
+}
+function endTurn(p){
+  S.supply.forEach((id,i)=>{if(id==null){if(!S.piles[i].length)refillPile(i);if(S.piles[i].length){S.supply[i]=S.piles[i].pop();refillPile(i);lock()}}});
+  if(!S.endRound&&(S.P.some(P=>P.row.length>=6)||S.deckEnd)){S.endRound=true;log("━━ 보금자리에 새 6마리 (또는 먹이 더미 소진) — 이번 바퀴가 마지막입니다! ━━")}
+  if(S.endRound&&p!==S.first){S.over=true;finish();return}
+  S.cur=1-p;S.stage={k:"main"};S.turnNo++;UNDO=[];S.locked=false;
+}
+function finish(){const a=scoreOf(0),b=scoreOf(1);let w;if(a.total!==b.total)w=a.total>b.total?0:1;else{const ca=S.P[0].wait.length,cb=S.P[1].wait.length;w=ca===cb?-1:ca>cb?0:1}
+  S.winner=w;log(`게임 종료! 나 ${a.total}점 : 컴퓨터 ${b.total}점`);UNDO=[];}
+async function loop(myRun){
+  while(!S.over&&myRun===RUNID){
+    const p=S.cur;
+    try{if(p===0){UNDO=[];checkpoint()}await turn(p)}
+    catch(e){if(e===ABORT)return;console.error(e);log("오류: "+e.message);render();return}
+    render();if(!S.over&&S.cur===1)await sleep(SPEED);
+  }
+  render();
+}
+function undo(){
+  if(!PEND||S.cur!==0||!UNDO.length)return;
+  const cur=JSON.stringify(S);let s=UNDO.pop();if(s===cur&&UNDO.length)s=UNDO.pop();else if(s===cur){UNDO.push(s);return}
+  const rej=PEND.rej;PEND=null;RUNID++;S=JSON.parse(s);S.log.unshift("↶ 무르기");
+  UNDO.push(JSON.stringify(S));
+  rej(ABORT);const id=RUNID;setTimeout(()=>{resume(id)},0);
+}
+async function resume(id){
+  // 되돌린 지점(차례 시작 또는 능력 직전)부터 다시 진행
+  try{await turn(0)}catch(e){if(e===ABORT)return;console.error(e);return}
+  render();if(!S.over&&S.cur===1)await sleep(SPEED);loop(id);
+}
+
+/* ---------- 새 게임 ---------- */
+function deal(opt){
+  const deck=shuffle(C.map(c=>c.id));
+  S={P:[0,1].map(()=>({row:[],nest:1,wait:[]})),piles:[[],[],[],[]],supply:[null,null,null,null],discard:[],goals:[],cur:0,first:0,stage:{k:"main"},log:[],turnNo:1,over:false,endRound:false,deckEnd:false,locked:false,adv:opt.adv};
+  const hands=[deck.splice(0,6),deck.splice(0,6)];
+  hands.forEach((h,p)=>{h.forEach((id,i)=>S.P[p].wait.push({id,side:i<2?"bird":"food"}))});
+  const q=Math.ceil(deck.length/4);for(let i=0;i<4;i++)S.piles[i]=deck.splice(0,q);
+  for(let i=0;i<4;i++)S.supply[i]=S.piles[i].pop();
+  if(opt.goals)S.goals=shuffle(GOALS.map(g=>g.k)).slice(0,2);
+  S.first=opt.first==="r"?rnd(2):+opt.first;S.cur=S.first;
+  if(opt.adv){// 컴퓨터: 비용 대비 점수가 좋은 새 2장
+    const h=S.P[1].wait;const sc=h.map((w,i)=>({i,v:C[w.id].vp-(Object.values(C[w.id].cost).reduce((a,b)=>a+b,0))*0.5}));sc.sort((a,b)=>b.v-a.v);h.forEach((w,i)=>w.side=sc.slice(0,2).some(x=>x.i===i)?"bird":"food");
+    S.setupPick=[]}
+  log(`새 게임 시작 — ${nm(S.first)} 먼저 시작합니다.${S.goals.length?" 목표: "+S.goals.map(k=>GOALS.find(g=>g.k===k).kr).join(", "):""}`);
+}
+function startGame(){
+  const opt={goals:$("optGoals").checked,adv:$("optAdv").checked,first:$("optFirst").value};SPEED=+$("optSpeed").value;
+  $("setup").close();RUNID++;PEND=null;UNDO=[];deal(opt);
+  if(opt.adv){render();return}
+  const id=RUNID;loop(id);render();
+}
+function confirmAdv(){if(S.setupPick.length!==2)return;S.P[0].wait.forEach((w,i)=>w.side=S.setupPick.includes(i)?"bird":"food");S.setupPick=null;S.adv=false;const id=RUNID;loop(id);render()}
+
+/* ---------- 화면 ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function birdCard(id,o={}){const c=C[id];const eg=o.eggs!=null?`<span class="eggs">${"🥚".repeat(o.eggs)}<i>${"○".repeat(Math.max(0,c.egg-o.eggs))}</i></span>`:`<span class="eggs dim">알 ${c.egg}</span>`;
+  return `<div class="bc ${c.col}${o.cls||""}" title="${esc(c.en)}"><div class="bh"><b>${esc(c.kr)}</b><span class="vp">★${c.vp}</span></div>
+  <div class="cost">${costTxt(c)}</div><div class="pw ${c.col}">${c.col==="green"?"🟢 ":"🟤 "}${esc(c.pkr)}</div>
+  <div class="bf">${eg}<span>${c.beak==="L"?"◀":"▶"} ${c.ws}cm</span></div>${o.tuck?`<div class="tk">끼운 카드 ${o.tuck}장 (+${o.tuck})</div>`:""}${o.extra||""}</div>`}
+function foodCard(id,cls=""){return `<div class="fc${cls}">${C[id].food.map(f=>`<span>${FI[f]}</span>`).join('<em>/</em>')}<small>${C[id].food.map(f=>FK[f]).join("/")}</small></div>`}
+function board(p){const P=S.P[p],sc=scoreOf(p);
+  const nest=`<div class="nest"><b>둥지</b><span class="eggs">${"🥚".repeat(P.nest)}<i>${"○".repeat(NEST_CAP-P.nest)}</i></span></div>`;
+  const row=P.row.map((b,i)=>birdCard(b.id,{eggs:b.eggs,tuck:b.tucked.length,cls:S.stage.k==="powers"&&S.cur===p&&S.stage.idx===i?" act":"",extra:S.goals.some(g=>goalOk(g,p,i))?`<div class="gl">목표 ${S.goals.filter(g=>goalOk(g,p,i)).length}개 해당</div>`:""})).join("");
+  const birds=P.wait.filter(w=>w.side==="bird"),foods=P.wait.filter(w=>w.side==="food");
+  return `<div class="pb ${p===0?"me":"cpu"}${S.cur===p&&!S.over?" turn":""}"><div class="ph"><h2>${p===0?"나":"컴퓨터"}${S.first===p?" <small>(시작 플레이어)</small>":""}</h2><span class="sc">${sc.total}점 <small>새 ${sc.vp} · 알 ${sc.eggs} · 끼움 ${sc.tuck}${S.goals.length?" · 목표 "+sc.goal:""}</small></span></div>
+  <div class="lbl">보금자리 (${P.row.length}/6)</div><div class="row">${nest}${row||'<div class="empty">아직 새가 없어요</div>'}</div>
+  <div class="lbl">대기소 — 새 ${birds.length} · 먹이 ${foods.length}</div><div class="wait"><div class="wb">${birds.map(w=>birdCard(w.id,{cls:" small"})).join("")||'<div class="empty">새 없음</div>'}</div><div class="wf">${foods.map(w=>foodCard(w.id)).join("")||'<div class="empty">먹이 없음</div>'}</div></div></div>`}
+function render(){
+  if(!S){return}
+  const a=scoreOf(0),b=scoreOf(1);
+  $("status").innerHTML=`<span>${S.over?"게임 종료":`${S.turnNo}번째 차례 · ${nm(S.cur)}의 차례`}</span>${S.endRound&&!S.over?'<span class="warn">마지막 바퀴!</span>':""}<span class="score">나 <b>${a.total}</b> : <b>${b.total}</b> 컴퓨터</span>`;
+  $("goals").innerHTML=S.goals.length?S.goals.map(k=>`<span class="goal">🎯 ${GOALS.find(g=>g.k===k).kr} <small>(이 새 위의 알 1개당 +1)</small></span>`).join(""):`<span class="goal dim">목표 카드 없이 진행</span>`;
+  $("supply").innerHTML=S.piles.map((pl,i)=>`<div class="col"><div class="pile">${top(i)!=null?foodCard(top(i)):'<div class="fc empty">비었음</div>'}<small>더미 ${i+1} · ${pl.length}장</small></div>${S.supply[i]!=null?birdCard(S.supply[i],{cls:" small"}):'<div class="bc empty">빈자리<br><small>차례 끝에 채움</small></div>'}</div>`).join("")+`<div class="disc">버린 카드 ${S.discard.length}장</div>`;
+  $("cpu").innerHTML=board(1);$("me").innerHTML=board(0);
+  // 프롬프트
+  let ph="";
+  if(S.setupPick){ph=`<h3>고급 준비: 처음 받은 6장 중 새로 쓸 2장을 고르세요 (나머지 4장은 먹이)</h3><div class="adv">${S.P[0].wait.map((w,i)=>`<button class="advc${S.setupPick.includes(i)?" on":""}" data-adv="${i}">${birdCard(w.id,{cls:" small"})}<div class="back">뒷면 ${foodCard(w.id)}</div></button>`).join("")}</div><div class="btns"><button class="btn main" id="advOk" ${S.setupPick.length===2?"":"disabled"}>이대로 시작</button></div>`}
+  else if(S.over){const w=S.winner;ph=`<h3>${w===0?"🎉 승리!":w===1?"패배":"무승부"} — 나 ${a.total}점 : 컴퓨터 ${b.total}점</h3><p class="note">새 점수 ${a.vp}:${b.vp} · 알 ${a.eggs}:${b.eggs} · 끼운 카드 ${a.tuck}:${b.tuck}${S.goals.length?` · 목표 ${a.goal}:${b.goal}`:""}${a.total===b.total?" · 동점이면 대기소 카드가 많은 쪽 승리":""}</p><div class="btns"><button class="btn main" id="again">새 게임</button></div>`}
+  else if(PEND){ph=`<h3>${esc(PEND.title)}</h3>${PEND.note?`<p class="note">${esc(PEND.note)}</p>`:""}<div class="btns">${PEND.choices.map((c,i)=>`<button class="btn ${c.ghost?"ghost":"opt"}" data-ch="${i}"><b>${esc(c.label)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:""}</button>`).join("")}</div>`}
+  else ph=`<h3>${S.cur===1?"컴퓨터가 생각 중…":"…"}</h3>`;
+  $("prompt").innerHTML=ph;
+  const ub=$("undoBtn");ub.disabled=!(PEND&&S.cur===0&&UNDO.length&&(UNDO.length>1||UNDO[0]!==JSON.stringify(S)));
+  ub.title=S.locked?"비공개 정보가 공개되어 그 이전으로는 무를 수 없어요":"주사위 없이, 비공개 카드가 드러나기 전까지 되돌립니다";
+  $("lockMsg").textContent=S.cur===0&&!S.over?(S.locked?"🔒 비공개 카드가 공개되어 그 이전으로는 무를 수 없어요":!ub.disabled?"↶ 무르기 가능":""):"";
+  $("log").innerHTML=S.log.slice(0,120).map(l=>`<li>${esc(l)}</li>`).join("");
+}
+$("prompt").addEventListener("click",e=>{
+  const ch=e.target.closest("[data-ch]");if(ch&&PEND){const c=PEND.choices[+ch.dataset.ch];const r=PEND.res;PEND=null;r(c.val);return}
+  const ad=e.target.closest("[data-adv]");if(ad&&S.setupPick){const i=+ad.dataset.adv;const k=S.setupPick.indexOf(i);if(k>=0)S.setupPick.splice(k,1);else if(S.setupPick.length<2)S.setupPick.push(i);render();return}
+  if(e.target.id==="advOk")confirmAdv();
+  if(e.target.id==="again")$("setup").showModal();
+});
+$("undoBtn").onclick=undo;
+$("newBtn").onclick=()=>$("setup").showModal();
+$("startBtn").onclick=startGame;
+$("rulesBtn").onclick=()=>$("rules").showModal();
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="z"){e.preventDefault();undo()}});
+$("setup").showModal();
+window.__wing={get S(){return S},get PEND(){return PEND},get UNDO(){return UNDO}};
+}
+
+</script>
+</body>
+</html>

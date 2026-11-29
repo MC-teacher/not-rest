@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>달 식민지 대참사 — 컴퓨터 대전</title>
+<style>
+:root{--bg:#0d1020;--panel:#171b33;--panel2:#1f2442;--line:#2e355e;--tx:#e8ebff;--mut:#9aa3d0;--acc:#ffcf4a;--red:#ff5d6c;--grn:#5fd38a}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#262c5a 0%,var(--bg) 60%);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:15px;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 12px}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--acc);color:#1b1600;border-color:var(--acc);font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:10px 10px 52vh}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+h1{font-size:20px;margin:0;letter-spacing:-.5px}
+h1 small{display:block;font-size:11px;color:var(--mut);font-weight:400;letter-spacing:0}
+.hbtn{display:flex;gap:6px;flex-wrap:wrap}
+.lock{font-size:12px;color:var(--red);margin:-2px 0 8px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stat{display:inline-flex;gap:3px;align-items:center;background:var(--panel2);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.stat b{font-size:16px}
+.mut{color:var(--mut);font-size:12.5px}
+.cur{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
+.pcard{min-width:190px;flex:0 0 auto;border-radius:12px;padding:10px;background:#2a2f55;border:2px solid var(--pc,#777)}
+.pcard .k{font-size:11px;color:var(--pc,#ccc);font-weight:700;letter-spacing:.5px}
+.pcard .n{font-size:18px;font-weight:800;margin:2px 0 6px}
+.pcard .t{font-size:13px;line-height:1.45}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{width:150px;border-radius:10px;background:#232849;border:1px solid var(--line);border-top:5px solid var(--tc);padding:6px 7px;font-size:12px;position:relative;line-height:1.35}
+.card .ch{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+.card .nm{font-weight:800;font-size:13px;flex:1;text-align:center}
+.card .cost,.card .pp{font-weight:700;white-space:nowrap}
+.card .cost s{opacity:.5;margin-right:2px}
+.card .ty{font-size:10px;color:var(--tc);font-weight:700}
+.card .ct{margin-top:3px;color:#cfd5ff}
+.card .bx{margin-top:4px;font-size:13px}
+.card.sel{outline:3px solid var(--acc);transform:translateY(-3px)}
+.card.ok{cursor:pointer}
+.card.ok:hover{border-color:var(--acc)}
+.card.no{opacity:.38}
+.opp{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.opp .panel{margin:0}
+.mini{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mini span{font-size:11.5px;background:#262b50;border-left:4px solid var(--tc);border-radius:5px;padding:2px 6px}
+.dead{opacity:.5}
+.log{max-height:260px;overflow:auto;font-size:12.5px;line-height:1.5;color:#c8cdf2}
+.log div{border-bottom:1px dashed #252a4c;padding:2px 0}
+.log .hd{color:var(--acc);font-weight:700;margin-top:4px}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:50vh;overflow:auto;background:#121630f2;backdrop-filter:blur(6px);border-top:2px solid var(--acc);padding:10px 12px calc(12px + env(safe-area-inset-bottom));z-index:20}
+#sheet .in{max-width:1100px;margin:0 auto}
+#sheet h3{margin:0 0 4px;font-size:15.5px}
+#sheet .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#sheet .opts button{text-align:left}
+#sheet .opts.h{flex-direction:row;flex-wrap:wrap}
+.chip{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;background:#333a6b;margin-left:4px}
+.modal{position:fixed;inset:0;background:#000a;z-index:40;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:720px;width:100%;max-height:86vh;overflow:auto;padding:16px;line-height:1.6;font-size:14px}
+.modal h2{margin:0 0 8px;font-size:18px}
+.modal h4{margin:12px 0 2px;color:var(--acc)}
+.setup{max-width:520px;margin:40px auto}
+.setup label{display:block;margin:10px 0 4px;color:var(--mut)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button.on{background:var(--acc);color:#1b1600;border-color:var(--acc);font-weight:700}
+.sec{font-size:12px;color:var(--mut);margin:8px 0 4px;font-weight:700;letter-spacing:.5px}
+.end{font-size:15px}
+.end li{margin:3px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============================================================
+   데이터
+   ============================================================ */
+const ACTS=['BUILD','MINE','FARM','RESEARCH','RESTOCK'];
+const ACT_KO={BUILD:'건설',MINE:'채굴',FARM:'농사',RESEARCH:'연구',RESTOCK:'보급'};
+const ACT_DESC={BUILD:'손의 카드 1장을 비용 내고 건설',MINE:'+4💰',FARM:'+4🍎',RESEARCH:'+2🎴',RESTOCK:'+2📦 (내 건물 위에)'};
+const TYPE_KO={RESEARCH:'연구',FARM:'농사',BUILD:'건설',RESTOCK:'보급',MINE:'채굴',Other:'기타'};
+const TYPE_COL={RESEARCH:'#4a90e2',FARM:'#3fae5a',BUILD:'#9b6cf0',RESTOCK:'#ee8a36',MINE:'#e2bd2a',Other:'#e05a9e'};
+const BOXUSER=['nursery','fuel','kitchen','helium','solar','organ','rnd','dust','greenhouse'];
+
+const BLD={};
+function B(id,o){BLD[id]=Object.assign({id},o);}
+/* --- 연구 --- */
+B('geo',{ko:'지질 연구소',c:4,p:7,t:'RESEARCH',ai:1.5,tx:['연구: +1🎴','잃을 때: 버리지 않고 손으로'],lostToHand:true,
+  on:{RESEARCH:['+1🎴',(g,p)=>g.draw(p,1)]}});
+B('clone',{ko:'클론 은행',c:5,p:4,t:'RESEARCH',ai:2,tx:['연구: +2🧑','굶주림 때 🧑를 안 잃으면 +3🧑'],
+  on:{RESEARCH:['+2🧑',(g,p)=>g.gainPop(p,2,'클론 은행')]}});
+B('tele',{ko:'망원경',c:7,p:4,t:'RESEARCH',ai:2.5,tx:['연구: +2🎴'],
+  on:{RESEARCH:['+2🎴',(g,p)=>g.draw(p,2)]}});
+B('animal',{ko:'동물 실험실',c:2,p:6,t:'RESEARCH',ai:1.2,tx:['연구: 💰가 10 이상이면 +2🧑','잃을 때: 특전 추가'],
+  on:{RESEARCH:['💰10↑이면 +2🧑',(g,p)=>{if(p.money>=10)g.gainPop(p,2,'동물 실험실');}]},
+  lost:['특전 추가',(g,p)=>g.addPerk(p)]});
+B('chem',{ko:'화학 실험실',c:6,p:4,t:'RESEARCH',ai:2,tx:['연구: +1🎴','건설 시: +2🍎, +1📦, +1🎴'],
+  on:{RESEARCH:['+1🎴',(g,p)=>g.draw(p,1)]},
+  play:['+2🍎, +1📦, +1🎴',async(g,p)=>{g.gainFood(p,2,'화학 실험실');await g.gainBoxes(p,1,'화학 실험실');g.draw(p,1);}]});
+B('rstation',{ko:'연구 기지',c:3,p:8,t:'RESEARCH',ai:1,tx:['연구: 3🍎를 써서 특전 추가 가능'],
+  on:{RESEARCH:['3🍎 → 특전',async(g,p)=>{if(p.food<3)return;
+    if(await g.yn(p,'연구 기지: 3🍎를 써서 특전을 추가할까요?',()=>foodNeed(g,p)<=-3)){p.food-=3;g.log(`${p.name}: -3🍎 (연구 기지)`);await g.addPerk(p);}}]}});
+/* --- 농사 --- */
+B('kale',{ko:'케일 농장',c:2,p:5,t:'FARM',ai:1.5,tx:['농사: +1🍎','건설 시: 농사 행동'],
+  on:{FARM:['+1🍎',(g,p)=>g.gainFood(p,1,'케일 농장')]},
+  play:['농사 행동',(g,p)=>g.doAction(p,'FARM')]});
+B('hydro',{ko:'수경 재배',c:0,p:4,t:'FARM',ai:1.5,tx:['농사: +1🧑','다른 건물을 잃을 때마다 +1💰'],
+  on:{FARM:['+1🧑',(g,p)=>g.gainPop(p,1,'수경 재배')]}});
+B('potato',{ko:'감자 농장',c:5,p:6,t:'FARM',ai:2.5,tx:['농사: +2🍎','💰 대신 🍎로 지불 가능'],
+  on:{FARM:['+2🍎',(g,p)=>g.gainFood(p,2,'감자 농장')]}});
+B('nursery',{ko:'육아원',c:6,p:5,t:'FARM',ai:2,tx:['농사: 여기 📦 1개를 써서 +4🧑 가능','건설 시: 특전 추가'],
+  on:{FARM:['여기 📦 → +4🧑',async(g,p,b)=>{if(await g.spendBox(p,'육아원: 📦를 써서 +4🧑?',()=>true,b))g.gainPop(p,4,'육아원');}]},
+  play:['특전 추가',(g,p)=>g.addPerk(p)]});
+B('restaurant',{ko:'레스토랑',c:8,p:3,t:'FARM',ai:2,tx:['농사: 1🍎를 써서 +4💰 가능','건설 시: 특전 추가'],
+  on:{FARM:['1🍎 → +4💰',async(g,p)=>{if(p.food<1)return;if(await g.yn(p,'레스토랑: 1🍎를 써서 +4💰?',()=>vals(g,p).f<3)){p.food--;g.gainMoney(p,4,'레스토랑');}}]},
+  play:['특전 추가',(g,p)=>g.addPerk(p)]});
+B('market',{ko:'시장',c:4,p:8,t:'FARM',ai:2,tx:['농사: 2🍎 또는 🎴 1장을 내고 +4💰 가능','건설 시: "교역" 추가'],
+  on:{FARM:['2🍎 또는 🎴 → +4💰',async(g,p)=>{
+    const o=[{l:'안 함',v:0}];if(p.food>=2)o.push({l:'2🍎 내고 +4💰',v:1});if(p.hand.length)o.push({l:'🎴 1장 버리고 +4💰',v:2});
+    if(o.length===1)return;
+    const v=await g.choose(p,'시장',o,()=>{const V=vals(g,p);if(p.food>=2&&2*V.f<3.5)return 1;if(p.hand.length>3)return 2;return 0;});
+    if(v===1){p.food-=2;g.log(`${p.name}: -2🍎 (시장)`);g.gainMoney(p,4,'시장');}
+    else if(v===2){await g.discard(p,1,'시장');g.gainMoney(p,4,'시장');}}]},
+  play:['"교역" 추가',(g,p)=>g.addDev(p,'trade')]});
+/* --- 건설 --- */
+B('luna',{ko:'월면 콘크리트 공장',c:10,p:7,t:'BUILD',ai:3,tx:['건물 비용 2💰 할인','건설 시: +2🎴'],
+  play:['+2🎴',(g,p)=>g.draw(p,2)]});
+B('assembly',{ko:'조립 라인',c:2,p:4,t:'BUILD',ai:2,tx:['건물 비용 1💰 할인','잃을 때: 건설 가능'],
+  lost:['건설 가능',(g,p)=>g.build(p)]});
+B('spaceport',{ko:'우주 공항',c:3,p:7,t:'BUILD',ai:2,tx:['다른 카드를 건설할 때마다: 3💰 내고 특전 추가 또는 +3🧑 가능'],
+  other:['3💰 → 특전/+3🧑',async(g,p)=>{if(!g.afford(p,3))return;
+    const v=await g.choose(p,'우주 공항: 3💰를 낼까요?',[{l:'안 함',v:0},{l:'3💰 → +3🧑',v:1},{l:'3💰 → 특전 추가',v:2}],()=>p.money>=6?1:0);
+    if(v){await g.pay(p,3);g.log(`${p.name}: 우주 공항 3💰 지불`);if(v===1)g.gainPop(p,3,'우주 공항');else await g.addPerk(p);}}]});
+B('solar',{ko:'태양광 패널',c:6,p:9,t:'BUILD',ai:2,tx:['다른 카드를 건설할 때마다: 여기 📦 2개당 +1🧑'],
+  other:['여기 📦 2개당 +1🧑',(g,p,b)=>{const n=Math.floor(b.boxes/2);if(n)g.gainPop(p,n,'태양광 패널');}]});
+B('reactor',{ko:'원자로',c:6,p:6,t:'BUILD',ai:2,tx:['비용 6💰 이상 건물 3💰 할인','잃을 때: "방사능" 추가'],
+  lost:['"방사능" 추가',(g,p)=>g.addDev(p,'radiation')]});
+B('cargo',{ko:'화물칸',c:4,p:5,t:'BUILD',ai:1.5,tx:['다른 카드를 건설할 때마다: 여기 +1📦','잃을 때: +2📦'],
+  other:['여기 +1📦',(g,p,b)=>g.boxHere(p,b,1,'화물칸')],
+  lost:['+2📦',(g,p)=>g.gainBoxes(p,2,'화물칸')]});
+/* --- 보급 --- */
+B('warehouse',{ko:'창고',c:4,p:8,t:'RESTOCK',ai:1.5,tx:['보급: +2💰, 📦 1개 옮기기 가능','건설 시: "정비" 추가'],
+  on:{RESTOCK:['+2💰, 📦 옮기기',async(g,p)=>{g.gainMoney(p,2,'창고');await g.moveBox(p,true);}]},
+  play:['"정비" 추가',(g,p)=>g.addDev(p,'maintain')]});
+B('fuel',{ko:'연료 전지',c:3,p:6,t:'RESTOCK',ai:1.5,tx:['보급: 여기 📦 1개를 써서 +4💰, +1🎴, -1🎴 가능'],
+  on:{RESTOCK:['여기 📦 → +4💰, +1🎴 -1🎴',async(g,p,b)=>{if(await g.spendBox(p,'연료 전지: 📦를 써서 +4💰, +1🎴, -1🎴?',()=>true,b)){g.gainMoney(p,4,'연료 전지');g.draw(p,1);await g.discard(p,1,'연료 전지');}}]}});
+B('tunnels',{ko:'터널',c:1,p:4,t:'RESTOCK',ai:1,tx:['보급: +2🍎 / +1📦 / +2💰 중 하나'],
+  on:{RESTOCK:['하나 고르기',async(g,p)=>{const v=await g.choose(p,'터널: 하나를 고르세요',[{l:'+2🍎',v:1},{l:'+1📦',v:2},{l:'+2💰',v:3}],()=>foodNeed(g,p)>0?1:(boxUse(p)?2:3));
+    if(v===1)g.gainFood(p,2,'터널');else if(v===2)await g.gainBoxes(p,1,'터널');else g.gainMoney(p,2,'터널');}]}});
+B('generator',{ko:'발전기',c:5,p:5,t:'RESTOCK',ai:1.5,tx:['보급: +1📦','건설 시: 채굴/농사/연구 중 하나 행동'],
+  on:{RESTOCK:['+1📦',(g,p)=>g.gainBoxes(p,1,'발전기')]},
+  play:['채굴/농사/연구 행동',async(g,p)=>{const a=await g.choose(p,'발전기: 어떤 행동을 할까요?',[{l:'채굴 (+4💰)',v:'MINE'},{l:'농사 (+4🍎)',v:'FARM'},{l:'연구 (+2🎴)',v:'RESEARCH'}],()=>aiPickAct(g,p,['MINE','FARM','RESEARCH']));await g.doAction(p,a);}]});
+B('launch',{ko:'발사대',c:4,p:3,t:'RESTOCK',ai:1.5,tx:['보급: +1📦','건설 시: 내 다른 건물의 건설 효과 1개 반복'],
+  on:{RESTOCK:['+1📦',(g,p)=>g.gainBoxes(p,1,'발사대')]},
+  play:['건설 효과 반복',async(g,p,b)=>{const c=p.blds.filter(x=>x!==b&&x.id!=='launch'&&BLD[x.id].play);if(!c.length){g.log('발사대: 반복할 건설 효과 없음');return;}
+    const uid=await g.ask(p,{kind:'bld',title:'발사대: 건설 효과를 반복할 건물',blds:c.map(x=>x.uid),optional:false,ai:()=>c.sort((x,y)=>BLD[y.id].ai-BLD[x.id].ai).find(x=>!['bunker','dome'].includes(x.id))?.uid??c[0].uid});
+    const x=p.blds.find(z=>z.uid===uid);g.log(`${p.name}: 발사대 → ${BLD[x.id].ko} 효과 반복`);await BLD[x.id].play[1](g,p,x);}]});
+B('kitchen',{ko:'주방',c:1,p:5,t:'RESTOCK',ai:1.5,tx:['보급: 여기 📦 1개를 써서 +4🍎 가능','건설 시: "자판기" 추가'],
+  on:{RESTOCK:['여기 📦 → +4🍎',async(g,p,b)=>{if(await g.spendBox(p,'주방: 📦를 써서 +4🍎?',()=>foodNeed(g,p)>-4,b))g.gainFood(p,4,'주방');}]},
+  play:['"자판기" 추가',(g,p)=>g.addDev(p,'vending')]});
+/* --- 채굴 --- */
+B('titanium',{ko:'티타늄 광산',c:7,p:2,t:'MINE',ai:2.5,tx:['채굴: +4💰, +1🎴, -1🎴','건설 시: "혁신" 추가'],
+  on:{MINE:['+4💰, +1🎴 -1🎴',async(g,p)=>{g.gainMoney(p,4,'티타늄 광산');g.draw(p,1);await g.discard(p,1,'티타늄 광산');}]},
+  play:['"혁신" 추가',(g,p)=>g.addDev(p,'innovation')]});
+B('dust',{ko:'먼지 광산',c:2,p:6,t:'MINE',ai:1.5,tx:['채굴: 여기 +1📦','잃을 때: 여기 있던 📦 1개당 +3💰'],
+  on:{MINE:['여기 +1📦',(g,p,b)=>g.boxHere(p,b,1,'먼지 광산')]},
+  lost:['📦당 +3💰',(g,p,b,was)=>{if(was)g.gainMoney(p,3*was,'먼지 광산');}]});
+B('iron',{ko:'철 광산',c:4,p:3,t:'MINE',ai:1.5,tx:['채굴: +1📦','건설 시: 특전 추가'],
+  on:{MINE:['+1📦',(g,p)=>g.gainBoxes(p,1,'철 광산')]},
+  play:['특전 추가',(g,p)=>g.addPerk(p)]});
+B('alum',{ko:'알루미늄 광산',c:7,p:7,t:'MINE',ai:2,tx:['채굴: 💰가 없으면 +5💰, 있으면 +2💰','건설 시: "예산 삭감" 추가'],
+  on:{MINE:['💰0이면 +5, 아니면 +2',(g,p)=>g.gainMoney(p,p.money===0?5:2,'알루미늄 광산')]},
+  play:['"예산 삭감" 추가',(g,p)=>g.addDev(p,'budget')]});
+B('helium',{ko:'헬륨-3 광산',c:5,p:8,t:'MINE',ai:1.5,tx:['채굴: 여기 📦 1개당 +1💰','건설 시: "월면 버기" 추가'],
+  on:{MINE:['여기 📦당 +1💰',(g,p,b)=>{if(b.boxes)g.gainMoney(p,b.boxes,'헬륨-3 광산');}]},
+  play:['"월면 버기" 추가',(g,p)=>g.addDev(p,'buggy')]});
+B('silica',{ko:'규소 광산',c:3,p:5,t:'MINE',ai:1.5,tx:['채굴: +2💰','잃을 때: +4💰'],
+  on:{MINE:['+2💰',(g,p)=>g.gainMoney(p,2,'규소 광산')]},
+  lost:['+4💰',(g,p)=>g.gainMoney(p,4,'규소 광산')]});
+/* --- 기타 --- */
+B('hacker',{ko:'해커 은신처',c:6,p:5,t:'Other',ai:1,tx:['"서류 작업"을 무시','건설 시: 특전 추가'],play:['특전 추가',(g,p)=>g.addPerk(p)]});
+B('rnd',{ko:'연구개발 창고',c:3,p:5,t:'Other',ai:1,tx:['건설 시: 여기 +3📦','언제든: 여기 📦 1개를 써서 +1🎴'],
+  play:['여기 +3📦',(g,p,b)=>g.boxHere(p,b,3,'연구개발 창고')]});
+B('flag',{ko:'깃발',c:0,p:0,t:'Other',ai:1.5,tx:['굶주림 때 🍎 불필요','건설 시: +6💰'],play:['+6💰',(g,p)=>g.gainMoney(p,6,'깃발')]});
+B('hotel',{ko:'달 호텔',c:6,p:10,t:'Other',ai:2,tx:['🍎를 얻을 때마다 +1🧑','건설 시: "관광객" 추가'],play:['"관광객" 추가',(g,p)=>g.addDev(p,'tourists')]});
+B('dome',{ko:'돔',c:15,p:20,t:'Other',ai:0,tx:['건설 시: 다음 이벤트 추가'],play:['다음 이벤트 추가',(g,p)=>g.addEvent(p)]});
+B('recycle',{ko:'재활용 센터',c:7,p:10,t:'Other',ai:1.5,tx:['🎴를 버릴 때마다 +1💰','건설 시: "정원" 추가'],play:['"정원" 추가',(g,p)=>g.addDev(p,'gardens')]});
+B('crater',{ko:'크레이터 주택',c:10,p:12,t:'Other',ai:1,tx:['건설 시: 📦를 원하는 만큼 써서 1개당 +2💰','잃을 때: +4🍎'],
+  play:['📦당 +2💰',async(g,p)=>{while(await g.spendBox(p,'크레이터 주택: 📦를 써서 +2💰? (반복)',()=>vals(g,p).b<2))g.gainMoney(p,2,'크레이터 주택');}],
+  lost:['+4🍎',(g,p)=>g.gainFood(p,4,'크레이터 주택')]});
+B('greenhouse',{ko:'온실',c:4,p:8,t:'Other',ai:2,tx:['📦가 있는 내 건물은 굶주림 때 🍎 불필요','건설 시: +1📦'],play:['+1📦',(g,p)=>g.gainBoxes(p,1,'온실')]});
+B('bunker',{ko:'벙커',c:9,p:14,t:'Other',ai:-0.5,tx:['건설 시: 로봇 추가'],play:['로봇 추가',(g,p)=>g.addRobot(p)]});
+B('complex',{ko:'복합 단지',c:12,p:16,t:'Other',ai:1,tx:['건설 시: 건물 2개당 +1🧑'],play:['건물 2개당 +1🧑',(g,p)=>{const n=Math.floor(p.blds.length/2);if(n)g.gainPop(p,n,'복합 단지');}]});
+B('makeshift',{ko:'임시 실험실',c:1,p:3,t:'Other',ai:1,tx:['건설 시: +2📦','잃을 때: +2🎴'],play:['+2📦',(g,p)=>g.gainBoxes(p,2,'임시 실험실')],lost:['+2🎴',(g,p)=>g.draw(p,2)]});
+B('radio',{ko:'전파 안테나',c:5,p:10,t:'Other',ai:1,tx:['손에 🎴 없이 작업을 시작하면 +1🎴','건설 시: "수리" 추가'],play:['"수리" 추가',(g,p)=>g.addDev(p,'repairs')]});
+B('cave',{ko:'동굴',c:10,p:9,t:'Other',ai:1.5,tx:['건설 시: 건설 가능','잃을 때: 채굴 행동'],play:['건설 가능',(g,p)=>g.build(p)],lost:['채굴 행동',(g,p)=>g.doAction(p,'MINE')]});
+B('trading',{ko:'교역소',c:4,p:8,t:'Other',ai:1.5,tx:['내가 진행 덱에 카드를 추가할 때마다 +2💰','건설 시: +2🎴, -2🎴'],play:['+2🎴, -2🎴',async(g,p)=>{g.draw(p,2);await g.discard(p,2,'교역소');}]});
+B('organ',{ko:'장기 은행',c:7,p:5,t:'Other',ai:1,tx:['"사고!" 때마다: 여기 📦 1개를 써서 무시 가능','건설 시: 특전 추가'],play:['특전 추가',(g,p)=>g.addPerk(p)]});
+
+const PERK={m:{l:'+2💰',v:2,f:(g,p)=>g.gainMoney(p,2,'특전')},f:{l:'+2🍎',f:(g,p)=>g.gainFood(p,2,'특전')},b:{l:'+1📦',f:(g,p)=>g.gainBoxes(p,1,'특전')},c:{l:'+1🎴',f:(g,p)=>g.draw(p,1)},p:{l:'+2🧑',f:(g,p)=>g.gainPop(p,2,'특전')}};
+
+/* --- 개발 --- */
+const DEV={
+ tourists:{ko:'관광객',tx:'2🍎를 써서 +3🧑 가능',f:async(g,p)=>{if(p.food<2)return;if(await g.yn(p,'관광객: 2🍎를 써서 +3🧑?',()=>true)){p.food-=2;g.log(`${p.name}: -2🍎 (관광객)`);g.gainPop(p,3,'관광객');}}},
+ maintain:{ko:'정비',tx:'2💰를 써서 +2📦 가능',f:async(g,p)=>{if(!g.afford(p,2)||!p.blds.length)return;if(await g.yn(p,'정비: 2💰를 써서 +2📦?',()=>vals(g,p).b>1.1&&p.money>=4)){await g.pay(p,2);await g.gainBoxes(p,2,'정비');}}},
+ radiation:{ko:'방사능',tx:'건물 1개를 잃을 수 있음. 안 잃으면 -3🧑',f:(g,p)=>g.loseBldOr3(p,'방사능')},
+ vending:{ko:'자판기',tx:'2🍎를 써서 +4💰 가능',f:async(g,p)=>{if(p.food<2)return;if(await g.yn(p,'자판기: 2🍎를 써서 +4💰?',()=>vals(g,p).f<1.5)){p.food-=2;g.log(`${p.name}: -2🍎 (자판기)`);g.gainMoney(p,4,'자판기');}}},
+ buggy:{ko:'월면 버기',tx:'+1🎴, -1🎴',f:async(g,p)=>{g.draw(p,1);await g.discard(p,1,'월면 버기');}},
+ budget:{ko:'예산 삭감',tx:'-2💰',f:(g,p)=>g.loseMoney(p,2,'예산 삭감')},
+ gardens:{ko:'정원',tx:'🎴 1장을 버리고 +4🍎 가능',f:async(g,p)=>{if(!p.hand.length)return;if(await g.yn(p,'정원: 🎴 1장을 버리고 +4🍎?',()=>foodNeed(g,p)>0||p.hand.length>4)){await g.discard(p,1,'정원');g.gainFood(p,4,'정원');}}},
+ repairs:{ko:'수리',tx:'-1📦',f:(g,p)=>g.loseBox(p,1,'수리')},
+ innovation:{ko:'혁신',tx:'🎴 2장을 버리고 건설 가능',f:async(g,p)=>{if(p.hand.length<2)return;const pool=p.conMat.length?p.conMat:p.hand;if(!pool.some(id=>g.afford(p,g.costFor(p,id))))return;
+   if(await g.yn(p,'혁신: 🎴 2장을 버리고 건설할까요?',()=>p.hand.length>=4&&!p.conMat.length)){await g.discard(p,2,'혁신');await g.build(p);}}},
+ trade:{ko:'교역',tx:'📦 1개를 써서 +2🎴 가능',f:async(g,p)=>{if(await g.spendBox(p,'교역: 📦를 써서 +2🎴?',()=>2*vals(g,p).c>vals(g,p).b+1))g.draw(p,2);}},
+};
+
+/* --- 이벤트 --- */
+const EVT=[
+ {ko:'굶주림',tx:'건물 1개당 1🍎 지불. 못 낸 🍎만큼 -🧑. 모두 내면 +2🧑',f:g=>g.hunger()},
+ {ko:'서류 작업',tx:'+1🎴, -2🎴',f:g=>g.each(async p=>{if(g.has(p,'hacker')){g.log(`${p.name}: 해커 은신처로 서류 작업 무시`);return;}g.draw(p,1);await g.discard(p,2,'서류 작업');})},
+ {ko:'오작동',tx:'로봇 1장 추가',f:g=>g.addRobot(null)},
+ {ko:'누출',tx:'-4🧑',f:g=>g.each(p=>g.losePop(p,4,'누출'))},
+ {ko:'감정 폭발',tx:'-2🧑',f:g=>g.each(p=>g.losePop(p,2,'감정 폭발'))},
+ {ko:'사고!',tx:'-3🧑',f:g=>g.accident()},
+ {ko:'사고!',tx:'-3🧑',f:g=>g.accident()},
+ {ko:'사고!',tx:'-3🧑',f:g=>g.accident()},
+ {ko:'누출',tx:'-4🧑',f:g=>g.each(p=>g.losePop(p,4,'누출'))},
+ {ko:'에어록 시험',tx:'-5🧑',f:g=>g.each(p=>g.losePop(p,5,'에어록 시험'))},
+ {ko:'월진',tx:'-6🧑',f:g=>g.each(p=>g.losePop(p,6,'월진'))},
+ {ko:'정전',tx:'-7🧑',f:g=>g.each(p=>g.losePop(p,7,'정전'))},
+ {ko:'사용 설명서',tx:'게임 종료! 🧑가 가장 많은 사람이 승리',f:g=>{g.log('📘 사용 설명서 도달 — 식민지 계획 성공! 게임 종료');g.over=true;}},
+];
+
+/* --- 로봇 --- */
+const ROB={
+ construction:{ko:'건설 로봇',loss:5,tx:'손의 🎴 1장을 매트에 놓음. 그 카드부터 건설해야 함',f:async(g,p)=>{if(!p.hand.length)return;
+   const s=await g.ask(p,{kind:'cards',title:'건설 로봇: 매트에 놓을 카드 (다음에 이 카드부터 건설해야 함)',cards:p.hand.map(id=>({id,ok:true})),min:1,max:1,ai:()=>[bestIdx(p.hand,id=>buildScore(g,p,id)-Math.max(0,g.costFor(p,id)-p.money-4))]});
+   const id=p.hand.splice(s[0],1)[0];p.conMat.push(id);g.log(`${p.name}: 카드 1장을 매트에 놓음`+(p.human?` (${BLD[id].ko})`:''));}},
+ kitchenR:{ko:'주방 로봇',loss:4,tx:'🍎가 8개 미만이면 -3🧑',f:async(g,p)=>{if(p.food<8)await g.losePop(p,3,'주방 로봇');}},
+ warehouseR:{ko:'창고 로봇',loss:7,tx:'📦가 없는 건물 하나에 +1📦',f:async(g,p)=>{const c=p.blds.filter(b=>!b.boxes);if(!c.length)return;
+   const uid=c.length===1?c[0].uid:await g.ask(p,{kind:'bld',title:'창고 로봇: 📦를 놓을 건물 (📦 없는 건물)',blds:c.map(b=>b.uid),optional:false,ai:()=>aiBoxPlace(g,p,c)});
+   p.blds.find(b=>b.uid===uid).boxes++;g.log(`${p.name}: +1📦 (창고 로봇)`);}},
+ repairsR:{ko:'수리 로봇',loss:4,tx:'이번 셔플의 다음 작업에서 아무도 건설 불가',after:g=>{g.pendNoBuild=true;g.log('⚠️ 다음 작업에서는 건설할 수 없습니다');}},
+ drone:{ko:'배달 드론',loss:5,tx:'손의 🎴 1장을 왼쪽 사람에게 줌(동시에)',f:async(g,p)=>{p._pass=null;if(!p.hand.length)return;
+   const s=await g.ask(p,{kind:'cards',title:'배달 드론: 왼쪽 사람에게 줄 카드',cards:p.hand.map(id=>({id,ok:true})),min:1,max:1,ai:()=>aiWorst(g,p,p.hand,1)});
+   p._pass=p.hand.splice(s[0],1)[0];},
+   after:async g=>{const ps=g.players,n=ps.length;const fr=ps[(n-1)%n];if(!ps[0].dead&&fr._pass!=null)await g.pause('📨 받은 카드 확인','확인하면 상대 손에 있던 카드를 보게 되어 그 이전으로는 무를 수 없어요.');for(const p of ps){const from=ps[(p.i-1+n)%n];if(from._pass==null||p.dead)continue;p.hand.push(from._pass);
+     if(p.human){g.reveal();g.log(`📨 ${from.name}에게서 받은 카드: ${BLD[from._pass].ko}`);}else g.log(`${p.name}: ${from.name}에게서 카드 1장 받음`);}
+     for(const p of ps)p._pass=null;}},
+ security:{ko:'보안 로봇',loss:0,tx:'건물이 가장 많은 사람의 건물 수만큼 모두 -🧑'},
+ efficiency:{ko:'효율 로봇',loss:5,tx:'📦 1개를 쓰거나, 안 쓰면 -2💰',f:async(g,p)=>{if(!await g.spendBox(p,'효율 로봇: 📦를 쓸까요? (안 쓰면 -2💰)',()=>p.money>=2&&vals(g,p).b<2))g.loseMoney(p,2,'효율 로봇');else g.log(`${p.name}: 📦 사용 (효율 로봇)`);}},
+ helpful:{ko:'친절한 로봇',loss:7,tx:'+1🎴',f:(g,p)=>g.draw(p,1)},
+ waiter:{ko:'로봇 웨이터',loss:4,tx:'-2🍎',f:(g,p)=>g.loseFood(p,2,'로봇 웨이터')},
+ miningR:{ko:'채굴 로봇',loss:6,tx:'내 채굴 건물 1개당 +1💰',f:(g,p)=>{const n=p.blds.filter(b=>BLD[b.id].t==='MINE').length;if(n)g.gainMoney(p,n,'채굴 로봇');}},
+ doctor:{ko:'로봇 의사',loss:5,tx:'📦 1개를 써서 +2🍎 가능',f:async(g,p)=>{if(await g.spendBox(p,'로봇 의사: 📦를 써서 +2🍎?',()=>foodNeed(g,p)>0))g.gainFood(p,2,'로봇 의사');}},
+ drilling:{ko:'시추 로봇',loss:5,tx:'건물 1개를 잃을 수 있음. 안 잃으면 -3🧑',f:(g,p)=>g.loseBldOr3(p,'시추 로봇')},
+ stacking:{ko:'적재 로봇',loss:6,tx:'쓰는 📦 1개당 2🧑 덜 잃음',f:async(g,p)=>{let k=0;while(k<3&&await g.spendBox(p,`적재 로봇: 📦를 써서 2🧑 덜 잃기? (현재 ${k}개 사용, -${6-2*k}🧑 예정)`,()=>true))k++;
+   if(k)g.log(`${p.name}: 📦 ${k}개 사용 (적재 로봇)`);await g.losePop(p,6-2*k,'적재 로봇');}},
+ researchR:{ko:'연구 로봇',loss:5,tx:'손에 🎴가 5장 이상이면 -1🎴',f:async(g,p)=>{if(p.hand.length>=5)await g.discard(p,1,'연구 로봇');}},
+ cleaning:{ko:'청소 로봇',loss:6,tx:'📦 1개를 📦가 더 많은 건물로 옮김(가능하면)',f:(g,p)=>g.cleanMove(p)},
+ military:{ko:'군사 로봇',loss:7,tx:'+2💰',f:(g,p)=>g.gainMoney(p,2,'군사 로봇')},
+ doors:{ko:'자동문',loss:5,tx:'이번 셔플의 다음 작업 동안 건물 능력 없음(건설 효과 포함)',after:g=>{g.pendNoAbil=true;g.log('⚠️ 다음 작업 동안 건물 능력이 꺼집니다');}},
+ sentient:{ko:'지각 있는 AI',loss:8,tx:'트위스트 1장 추가',after:g=>g.addTwist()},
+ butler:{ko:'로봇 집사',loss:4,tx:'-1📦',f:(g,p)=>g.loseBox(p,1,'로봇 집사')},
+ companion:{ko:'로봇 동반자',loss:7,tx:'📦 1개를 써서 아무 행동 1회 가능',f:async(g,p)=>{if(!await g.spendBox(p,'로봇 동반자: 📦를 써서 행동 1회?',()=>true))return;
+   const a=await g.choose(p,'로봇 동반자: 어떤 행동?',ACTS.map(a=>({l:`${ACT_KO[a]} — ${ACT_DESC[a]}`,v:a})),()=>aiWork(g,p,false,true));await g.doAction(p,a);}},
+};
+
+/* --- 트위스트 --- */
+const TW={
+ flexible:{s:1,ko:'유연한 계획',tx:'+1🎴 / +2💰 / +1📦 / +2🍎 중 하나',f:async(g,p)=>{const v=await g.choose(p,'유연한 계획: 하나 고르기',[{l:'+1🎴',v:1},{l:'+2💰',v:2},{l:'+1📦',v:3},{l:'+2🍎',v:4}],()=>foodNeed(g,p)>0?4:p.hand.length<2?1:2);
+   if(v===1)g.draw(p,1);else if(v===2)g.gainMoney(p,2,'유연한 계획');else if(v===3)await g.gainBoxes(p,1,'유연한 계획');else g.gainFood(p,2,'유연한 계획');}},
+ university:{s:1,ko:'대학',tx:'손의 🎴 3장당 +1💰',f:(g,p)=>{const n=Math.floor(p.hand.length/3);if(n)g.gainMoney(p,n,'대학');}},
+ investments:{s:1,ko:'투자',tx:'가진 💰 4개당 +1💰',f:(g,p)=>{const n=Math.floor(p.money/4);if(n)g.gainMoney(p,n,'투자');}},
+ emergency:{s:1,ko:'비상 자금',tx:'💰가 5 미만이면 +3💰',f:(g,p)=>{if(p.money<5)g.gainMoney(p,3,'비상 자금');}},
+ favored:{s:1,ko:'특혜',tx:'3💰를 내고 특전 추가 가능',f:async(g,p)=>{if(!g.afford(p,3)||!p.perks.length)return;if(await g.yn(p,'특혜: 3💰를 내고 특전 추가?',()=>p.money>=7)){await g.pay(p,3);await g.addPerk(p);}}},
+ risky:{s:1,ko:'위험한 연구',tx:'2🧑를 써서 연구 행동 가능',f:async(g,p)=>{if(await g.yn(p,'위험한 연구: 2🧑를 써서 연구 행동?',()=>p.hand.length<2&&p.pop>=4)){await g.losePop(p,2,'위험한 연구');if(!p.dead)await g.doAction(p,'RESEARCH');}}},
+ isolation:{s:1,ko:'고립',tx:'건물이 4개 이하이면 +1🎴, +2🍎',f:(g,p)=>{if(p.blds.length<=4){g.draw(p,1);g.gainFood(p,2,'고립');}}},
+ fever:{s:1,ko:'채굴 열풍',tx:'2🍎를 써서 채굴 행동 가능',f:async(g,p)=>{if(p.food<2)return;if(await g.yn(p,'채굴 열풍: 2🍎를 써서 채굴 행동?',()=>foodNeed(g,p)<=-1)){p.food-=2;g.log(`${p.name}: -2🍎 (채굴 열풍)`);await g.doAction(p,'MINE');}}},
+ intensive:{s:1,ko:'집약 농업',tx:'📦 1개를 써서 농사 행동 가능',f:async(g,p)=>{if(await g.spendBox(p,'집약 농업: 📦를 써서 농사 행동?',()=>true))await g.doAction(p,'FARM');}},
+ shipments:{s:1,ko:'정기 운송',tx:'2💰를 내고 보급 행동 가능',f:async(g,p)=>{if(!g.afford(p,2)||!p.blds.length)return;if(await g.yn(p,'정기 운송: 2💰를 내고 보급 행동?',()=>p.money>=5&&boxUse(p))){await g.pay(p,2);await g.doAction(p,'RESTOCK');}}},
+ blueprints:{s:1,ko:'설계도',tx:'5💰를 내고 +4🎴 가능',f:async(g,p)=>{if(!g.afford(p,5))return;if(await g.yn(p,'설계도: 5💰를 내고 +4🎴?',()=>p.money>=8&&p.hand.length<3)){await g.pay(p,5);g.draw(p,4);}}},
+ ancillary:{s:1,ko:'부가 상품',tx:'📦 1개를 써서 +5💰 가능',f:async(g,p)=>{if(await g.spendBox(p,'부가 상품: 📦를 써서 +5💰?',()=>true))g.gainMoney(p,5,'부가 상품');}},
+ animalres:{s:0,ko:'동물 연구',tx:'손의 🎴 1장당 -1💰, 그다음 +2🎴',f:(g,p)=>{if(p.hand.length)g.loseMoney(p,p.hand.length,'동물 연구');g.draw(p,2);}},
+ kits:{s:0,ko:'조립 키트',tx:'📦 1개를 써서 비용 4💰 이하 카드 건설 가능(비용은 냄)',f:async(g,p)=>{const pool=p.conMat.length?p.conMat:p.hand;if(!pool.some(id=>BLD[id].c<=4&&g.afford(p,g.costFor(p,id))))return;
+   if(await g.spendBox(p,'조립 키트: 📦를 써서 4💰 이하 카드를 건설?',()=>true))await g.build(p,{max:4});}},
+ recruits:{s:0,ko:'신규 모집',tx:'손의 🎴가 건물 수보다 많으면 +3🧑',f:(g,p)=>{if(p.hand.length>p.blds.length)g.gainPop(p,3,'신규 모집');}},
+ diversify:{s:0,ko:'다각화',tx:'연구 건물 있으면 +1🎴 / 보급 건물 +1📦 / 농사 건물 +2🍎 / 채굴 건물 없으면 -2💰',f:async(g,p)=>{const h=t=>p.blds.some(b=>BLD[b.id].t===t);
+   if(h('RESEARCH'))g.draw(p,1);if(h('RESTOCK'))await g.gainBoxes(p,1,'다각화');if(h('FARM'))g.gainFood(p,2,'다각화');if(!h('MINE'))g.loseMoney(p,2,'다각화');}},
+ reality:{s:0,ko:'리얼리티 쇼',tx:'📦 6개 이상 또는 손의 🎴 6장 이상 또는 건물 6개 이상이면 +3💰',f:(g,p)=>{if(g.boxes(p)>=6||p.hand.length>=6||p.blds.length>=6)g.gainMoney(p,3,'리얼리티 쇼');}},
+ defunding:{s:0,ko:'예산 회수',tx:'💰와 🍎 중 많은 쪽의 절반을 잃음(같으면 선택, 내림)',f:async(g,p)=>{let w;if(p.money>p.food)w='m';else if(p.food>p.money)w='f';else{if(!p.money)return;w=await g.choose(p,'예산 회수: 어느 쪽 절반을 잃을까요?',[{l:'💰 절반',v:'m'},{l:'🍎 절반',v:'f'}],()=>foodNeed(g,p)>0?'m':'f');}
+   if(w==='m')g.loseMoney(p,Math.floor(p.money/2),'예산 회수');else g.loseFood(p,Math.floor(p.food/2),'예산 회수');}},
+ focus:{s:0,ko:'집중',tx:'내 농사·채굴·연구·보급 건물 능력 1개를 행동한 것처럼 처리',f:async(g,p)=>{const o=[];for(const b of p.blds){const d=BLD[b.id];if(!d.on)continue;for(const a of ['FARM','MINE','RESEARCH','RESTOCK'])if(d.on[a])o.push({l:`${d.ko} (${ACT_KO[a]}): ${d.on[a][0]}`,v:o.length,b,a});}
+   if(!o.length)return;const v=await g.choose(p,'집중: 처리할 능력',o.map(x=>({l:x.l,v:x.v})),()=>bestIdx(o,x=>BLD[x.b.id].ai));const x=o[v];g.log(`${p.name}: 집중 → ${BLD[x.b.id].ko}`);await BLD[x.b.id].on[x.a][1](g,p,x.b);}},
+ overtime:{s:0,ko:'초과 근무',tx:'건물 1개당 1💰를 내고 건설 가능(건물 비용도 냄)',f:async(g,p)=>{const n=p.blds.length;const pool=p.conMat.length?p.conMat:p.hand;if(!pool.some(id=>g.afford(p,n+g.costFor(p,id))))return;
+   if(await g.yn(p,`초과 근무: ${n}💰를 내고 건설할까요?`,()=>n<=3)){await g.pay(p,n);g.log(`${p.name}: 초과 근무 ${n}💰 지불`);await g.build(p);}}},
+ grand:{s:0,ko:'원대한 계획',tx:'🎴 1장을 버리고 비용 5💰 이상 카드 건설 가능(비용은 냄)',f:async(g,p)=>{const pool=p.conMat.length?p.conMat:p.hand;const okc=pool.filter(id=>BLD[id].c>=5&&g.afford(p,g.costFor(p,id)));if(!okc.length||!p.hand.length)return;if(!p.conMat.length&&p.hand.length<2)return;
+   if(await g.yn(p,'원대한 계획: 🎴 1장을 버리고 5💰 이상 카드를 건설?',()=>true)){await g.discard(p,1,'원대한 계획');await g.build(p,{min:5});}}},
+ underground:{s:0,ko:'지하 도시',tx:'📦가 1개 이상 있는 건물 1개당 +1💰',f:(g,p)=>{const n=p.blds.filter(b=>b.boxes).length;if(n)g.gainMoney(p,n,'지하 도시');}},
+ surveying:{s:0,ko:'측량',tx:'손의 🎴 1장을 매트 아래에 넣기, 또는 그런 카드를 모두 버리고 1장당 +8💰',f:async(g,p)=>{const o=[{l:'안 함',v:0}];if(p.hand.length)o.push({l:'🎴 1장을 매트 아래에 넣기',v:1});o.push({l:`매트 아래 카드 ${p.survey.length}장 모두 버리고 +${8*p.survey.length}💰`,v:2});
+   const v=await g.choose(p,'측량',o,()=>p.survey.length>=2||(p.survey.length&&p.hand.length<2)?2:(p.hand.length>=2?1:0));
+   if(v===1){const s=await g.ask(p,{kind:'cards',title:'측량: 매트 아래에 넣을 카드',cards:p.hand.map(id=>({id,ok:true})),min:1,max:1,ai:()=>aiWorst(g,p,p.hand,1)});p.survey.push(p.hand.splice(s[0],1)[0]);g.log(`${p.name}: 카드 1장을 매트 아래에 넣음`);}
+   else if(v===2){const n=p.survey.length;g.bdisc.push(...p.survey);p.survey=[];g.gainMoney(p,8*n,'측량');const r=g.has(p,'recycle');if(r&&n)g.gainMoney(p,r*n,'재활용 센터');}}},
+ meat:{s:0,ko:'합성육',tx:'+2💰, 그다음 원하는 만큼 💰를 내고 같은 수의 🍎',f:async(g,p)=>{g.gainMoney(p,2,'합성육');if(!p.money)return;const mx=Math.min(p.money,20);
+   const v=await g.choose(p,'합성육: 💰를 🍎로 바꿀 양',Array.from({length:mx+1},(_,i)=>({l:i?`${i}💰 → ${i}🍎`:'안 바꿈',v:i})),()=>Math.max(0,Math.min(p.money,foodNeed(g,p))));
+   if(v){p.money-=v;g.log(`${p.name}: -${v}💰 (합성육)`);g.gainFood(p,v,'합성육');}}},
+ engineers:{s:0,ko:'기술자들',tx:'건물 1개를 잃되 버리지 않고 손으로 가져올 수 있음',f:async(g,p)=>{if(!p.blds.length)return;const uid=await g.ask(p,{kind:'bld',title:'기술자들: 손으로 되돌릴 건물 (선택)',blds:p.blds.map(b=>b.uid),optional:true,
+   ai:()=>{const c=p.blds.find(b=>['flag','luna','chem','kale','makeshift','crater'].includes(b.id)&&g.costFor(p,b.id)<=p.money);return c?c.uid:null;}});
+   if(uid!=null)await g.loseBuilding(p,p.blds.find(b=>b.uid===uid),true);}},
+};
+const SCI=['딥슨 박사','배너지 박사','브레인 박사','화이트 박사','가네코 박사'];
+
+/* ============================================================
+   AI 보조
+   ============================================================ */
+function hungerReq(g,p){const gh=g.has(p,'greenhouse')>0;let r=0;for(const b of p.blds){if(b.id==='flag'&&g.has(p,'flag'))continue;if(gh&&b.boxes)continue;r++;}return r;}
+function foodNeed(g,p){return hungerReq(g,p)+2-p.food;}
+function boxUse(p){return p.blds.some(b=>BOXUSER.includes(b.id));}
+function vals(g,p){return{m:1,f:foodNeed(g,p)>0?1.4:0.5,p:1.6,c:p.hand.length<3?2:1.1,b:boxUse(p)?1.3:0.5};}
+function buildScore(g,p,id){const d=BLD[id];return d.p*0.5+d.ai*1.2-g.costFor(p,id)*0.15;}
+function bestIdx(arr,f){let bi=0,bv=-1e9;arr.forEach((x,i)=>{const v=f(x,i);if(v>bv){bv=v;bi=i;}});return bi;}
+function aiWorst(g,p,hand,n){return hand.map((id,i)=>({i,v:buildScore(g,p,id)-Math.max(0,g.costFor(p,id)-p.money-6)*0.3})).sort((a,b)=>a.v-b.v).slice(0,n).map(x=>x.i);}
+function aiBuildPick(g,p,cards){let bi=-1,bv=-1e9;cards.forEach((c,i)=>{if(!c.ok)return;const v=buildScore(g,p,c.id);if(v>bv){bv=v;bi=i;}});return bi<0?[]:[bi];}
+function keepVal(g,p,b){const d=BLD[b.id];return d.ai*2+d.c*0.15+b.boxes*0.6-(d.lost?2.2:0);}
+function aiLoseBld(g,p,cands){cands=cands||p.blds;let best=cands[0];for(const b of cands)if(keepVal(g,p,b)<keepVal(g,p,best))best=b;return best.uid;}
+function aiBoxPlace(g,p,cands){cands=cands||p.blds;const us=cands.filter(b=>BOXUSER.includes(b.id)&&b.id!=='greenhouse');
+  if(g.has(p,'greenhouse')){const z=cands.filter(b=>!b.boxes);if(z.length&&!us.length)return z[0].uid;}
+  if(us.length){us.sort((a,b)=>(a.id==='solar'||a.id==='helium'?-1:0)-(b.id==='solar'||b.id==='helium'?-1:0)||a.boxes-b.boxes);return us[0].uid;}
+  const z=cands.filter(b=>!b.boxes);return (z[0]||cands[0]).uid;}
+function aiBoxTake(g,p,src){const order=src.slice().sort((a,b)=>(BOXUSER.includes(a.id)?1:0)-(BOXUSER.includes(b.id)?1:0)||b.boxes-a.boxes);return order[0].uid;}
+function aiPickAct(g,p,acts){const s=aiScores(g,p,false);let best=acts[0];for(const a of acts)if(s[a]>s[best])best=a;return best;}
+function aiScores(g,p,noBuild){const cnt=a=>g.act(p).filter(b=>BLD[b.id].on&&BLD[b.id].on[a]).length;const s={};
+  const pool=p.conMat.length?p.conMat:p.hand;let best=-1;for(const id of pool)if(g.afford(p,g.costFor(p,id)))best=Math.max(best,buildScore(g,p,id));
+  s.BUILD=(!noBuild&&best>-1)?3+best*0.7:-9;
+  const near=pool.some(id=>{const c=g.costFor(p,id);return c>p.money&&c<=p.money+4+cnt('MINE')*2;});
+  s.MINE=2+(near?3:0)+cnt('MINE')*0.8-(p.money>12?2:0);
+  s.FARM=1.5+Math.max(0,foodNeed(g,p))*0.9+cnt('FARM')*0.8;
+  s.RESEARCH=(pool.length===0?6:p.hand.length<=2?3.5:1.2)+cnt('RESEARCH')*0.8;
+  s.RESTOCK=p.blds.length?1+cnt('RESTOCK')*0.9+(boxUse(p)?1:0):-5;return s;}
+function aiWork(g,p,noBuild,noise0){const s=aiScores(g,p,noBuild);let best='MINE',bv=-1e9;for(const a of ACTS){const v=s[a]+(noise0?0:g.rng()*1.2);if(v>bv&&!(a==='BUILD'&&noBuild)){bv=v;best=a;}}return best;}
+
+/* ============================================================
+   게임 엔진
+   ============================================================ */
+const S={seed:0,cfg:null,log:[],lock:0};
+let CUR=null;
+class Game{
+ constructor(seed,cfg,ff){
+  this.rs=seed|0;this.cfg=cfg;this.pos=0;this.ff=ff!=null?ff:S.log.length>0;this.lines=[];this.uid=1;this.turn=0;this.over=false;
+  this.pendNoBuild=false;this.pendNoAbil=false;this.noAbil=false;this.shuffles=0;this.toAdd=[];this.cur=null;this.nextEvent=0;
+  const n=cfg.ai+1,sci=this.shuffle(SCI.slice());
+  this.players=[];
+  for(let i=0;i<n;i++)this.players.push({i,human:i===0,name:i===0?'나':'컴퓨터'+i,sci:sci[i],pop:30,money:4,food:4,hand:[],blds:[],perks:['m','f','b','c','p'],chits:[],conMat:[],survey:[],dead:false,_pass:null});
+  const all=[];for(const id in BLD){all.push(id,id);}
+  this.bdeck=this.shuffle(all);this.bdisc=[];
+  for(const p of this.players)for(let k=0;k<4;k++)p.hand.push(this.bdeck.pop());
+  const tids=Object.keys(TW);const pool=cfg.simple?tids.filter(t=>TW[t].s):tids;
+  const pick=this.shuffle(pool.slice()).slice(0,2);this.twists=pick.slice();
+  this.twistDeck=this.shuffle(tids.filter(t=>!pick.includes(t)));
+  const st=[];for(let k=0;k<4;k++)st.push({type:'work'});st.push({type:'trouble'},{type:'trouble'});for(const t of pick)st.push({type:'twist',id:t});
+  this.prog=this.shuffle(st);this.pdisc=[];
+  this.robots=this.shuffle(Object.keys(ROB));
+  this.devAvail={};for(const d in DEV)this.devAvail[d]=2;
+ }
+ rng(){let t=this.rs=(this.rs+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}
+ shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(this.rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+ log(s){this.lines.push(s);}
+ live(){return this===CUR;}
+ alive(){return this.players.filter(p=>!p.dead);}
+ async each(f){for(const p of this.players){if(p.dead)continue;await f(p);}}
+ tp(p){return p.pop+p.blds.reduce((a,b)=>a+BLD[b.id].p,0);}
+ act(p){return this.noAbil?[]:p.blds;}
+ has(p,id){return this.act(p).filter(b=>b.id===id).length;}
+ boxes(p){return p.blds.reduce((a,b)=>a+b.boxes,0);}
+ reveal(){if(this.pos>S.lock){S.lock=this.pos;}this.revealed=true;}
+
+ /* ---------- 결정 ---------- */
+ async ask(p,req){
+  if(!p.human)return req.ai();
+  for(;;){
+   let a;
+   if(this.pos<S.log.length){a=S.log[this.pos++];}
+   else{
+    this.ff=false;if(!this.live())return new Promise(()=>{});
+    a=await UI.prompt(this,req);
+    if(!this.live())return new Promise(()=>{});
+    S.log.push(a);this.pos++;save();
+   }
+   if(a&&typeof a==='object'&&!Array.isArray(a)&&a.rd!=null){this.useRnd(p,a.rd);continue;}
+   return a;
+  }
+ }
+ async pause(label,text){if(this.ff||this.pos<S.log.length)return;if(!this.live())return new Promise(()=>{});await UI.waitNext(this,label,text);}
+ useRnd(p,uid){const b=p.blds.find(x=>x.uid===uid);if(!b||b.id!=='rnd'||!b.boxes||this.noAbil)return;b.boxes--;this.log(`${p.name}: 연구개발 창고 📦 → +1🎴`);this.draw(p,1);}
+ async yn(p,title,ai){return !!(await this.ask(p,{kind:'opts',title,opts:[{l:'예',v:1},{l:'아니오',v:0}],ai:()=>ai()?1:0}));}
+ async choose(p,title,opts,ai){return this.ask(p,{kind:'opts',title,opts,ai});}
+
+ /* ---------- 자원 ---------- */
+ gainMoney(p,n,src){if(n<=0)return;p.money+=n;this.log(`${p.name}: +${n}💰${src?' ('+src+')':''}`);}
+ loseMoney(p,n,src){n=Math.min(n,p.money);if(n<=0)return;p.money-=n;this.log(`${p.name}: -${n}💰${src?' ('+src+')':''}`);}
+ gainFood(p,n,src){if(n<=0)return;p.food+=n;this.log(`${p.name}: +${n}🍎${src?' ('+src+')':''}`);const h=this.has(p,'hotel');if(h)this.gainPop(p,h,'달 호텔');}
+ loseFood(p,n,src){n=Math.min(n,p.food);if(n<=0)return;p.food-=n;this.log(`${p.name}: -${n}🍎${src?' ('+src+')':''}`);}
+ gainPop(p,n,src){if(n<=0||p.dead)return;p.pop+=n;this.log(`${p.name}: +${n}🧑${src?' ('+src+')':''}`);}
+ draw(p,n){let got=0;for(let k=0;k<n;k++){if(!this.bdeck.length){if(!this.bdisc.length)break;this.bdeck=this.shuffle(this.bdisc);this.bdisc=[];this.log('🔄 건물 덱을 다시 섞음');}p.hand.push(this.bdeck.pop());got++;}
+  if(got)this.log(`${p.name}: 🎴 ${got}장 뽑음`);}
+ async discard(p,n,why){n=Math.min(n,p.hand.length);if(n<=0)return;
+  const idx=await this.ask(p,{kind:'cards',title:`${why}: 버릴 카드 ${n}장 고르기`,cards:p.hand.map(id=>({id,ok:true})),min:n,max:n,ai:()=>aiWorst(this,p,p.hand,n)});
+  const ids=idx.map(i=>p.hand[i]);idx.slice().sort((a,b)=>b-a).forEach(i=>p.hand.splice(i,1));this.bdisc.push(...ids);
+  this.log(`${p.name}: 🎴 ${n}장 버림${p.human?' ('+ids.map(i=>BLD[i].ko).join(', ')+')':''}`);
+  const r=this.has(p,'recycle');if(r)this.gainMoney(p,r*n,'재활용 센터');}
+ afford(p,amt){return p.money+(this.has(p,'potato')?p.food:0)>=amt;}
+ costFor(p,id){const c=BLD[id].c;return Math.max(0,c-2*this.has(p,'luna')-this.has(p,'assembly')-(c>=6?3*this.has(p,'reactor'):0));}
+ async pay(p,amt){if(amt<=0)return;
+  if(!this.has(p,'potato')||!p.food){p.money-=amt;return;}
+  const lo=Math.max(0,amt-p.money),hi=Math.min(amt,p.food);let f=lo;
+  if(hi>lo){f=await this.choose(p,`감자 농장: ${amt}💰 중 🍎로 낼 양`,Array.from({length:hi-lo+1},(_,i)=>({l:`🍎 ${lo+i} + 💰 ${amt-lo-i}`,v:lo+i})),()=>{const fn=foodNeed(this,p);return fn>=0?lo:Math.min(hi,Math.max(lo,-fn));});}
+  p.food-=f;p.money-=amt-f;if(f)this.log(`${p.name}: 🍎 ${f}개를 💰 대신 지불`);}
+ async gainBoxes(p,n,src){for(let k=0;k<n;k++){if(!p.blds.length){this.log(`${p.name}: 건물이 없어 📦를 놓을 수 없음`);return;}
+   const uid=p.blds.length===1?p.blds[0].uid:await this.ask(p,{kind:'bld',title:`📦를 놓을 건물 (${src}) ${n>1?(k+1)+'/'+n:''}`,blds:p.blds.map(b=>b.uid),optional:false,ai:()=>aiBoxPlace(this,p)});
+   const b=p.blds.find(x=>x.uid===uid);b.boxes++;}
+  this.log(`${p.name}: +${n}📦 (${src})`);}
+ boxHere(p,b,n,src){if(!p.blds.includes(b))return;b.boxes+=n;this.log(`${p.name}: ${BLD[b.id].ko}에 +${n}📦`);}
+ async spendBox(p,title,ai,from){
+  if(from&&!p.blds.includes(from))return false;
+  const src=from?(from.boxes>0?[from]:[]):p.blds.filter(b=>b.boxes>0);if(!src.length)return false;let uid;
+  if(from){if(!await this.yn(p,title,ai))return false;uid=from.uid;}
+  else{uid=await this.ask(p,{kind:'bld',title:title+' — 📦를 꺼낼 건물을 고르세요',blds:src.map(b=>b.uid),optional:true,ai:()=>ai()?aiBoxTake(this,p,src):null});}
+  if(uid==null)return false;const b=p.blds.find(x=>x.uid===uid);if(!b||!b.boxes)return false;b.boxes--;return true;}
+ async loseBox(p,n,src){for(let k=0;k<n;k++){const s=p.blds.filter(b=>b.boxes);if(!s.length)return;
+   const uid=s.length===1?s[0].uid:await this.ask(p,{kind:'bld',title:`${src}: 📦를 잃을 건물`,blds:s.map(b=>b.uid),optional:false,ai:()=>aiBoxTake(this,p,s)});
+   p.blds.find(b=>b.uid===uid).boxes--;this.log(`${p.name}: -1📦 (${src})`);}}
+ async moveBox(p,optional){const s=p.blds.filter(b=>b.boxes);if(!s.length||p.blds.length<2)return;
+  const a=await this.ask(p,{kind:'bld',title:'창고: 📦를 옮길 건물 (꺼낼 곳)',blds:s.map(b=>b.uid),optional,ai:()=>null});if(a==null)return;
+  const c=p.blds.filter(b=>b.uid!==a);const d=await this.ask(p,{kind:'bld',title:'창고: 📦를 놓을 건물',blds:c.map(b=>b.uid),optional:false,ai:()=>aiBoxPlace(this,p,c)});
+  p.blds.find(b=>b.uid===a).boxes--;p.blds.find(b=>b.uid===d).boxes++;this.log(`${p.name}: 📦 1개 이동`);}
+ async cleanMove(p){const srcs=p.blds.filter(s=>s.boxes&&p.blds.some(d=>d!==s&&d.boxes>s.boxes));if(!srcs.length)return;
+  const a=srcs.length===1?srcs[0].uid:await this.ask(p,{kind:'bld',title:'청소 로봇: 📦를 꺼낼 건물',blds:srcs.map(b=>b.uid),optional:false,ai:()=>srcs[0].uid});
+  const s=p.blds.find(b=>b.uid===a);const ds=p.blds.filter(d=>d!==s&&d.boxes>s.boxes);
+  const d=ds.length===1?ds[0].uid:await this.ask(p,{kind:'bld',title:'청소 로봇: 📦를 놓을 건물 (📦가 더 많은 곳)',blds:ds.map(b=>b.uid),optional:false,ai:()=>ds[0].uid});
+  s.boxes--;p.blds.find(b=>b.uid===d).boxes++;this.log(`${p.name}: 📦 1개 이동 (청소 로봇)`);}
+
+ /* ---------- 주민·건물 ---------- */
+ async losePop(p,n,why){if(n<=0||p.dead)return;
+  while(p.pop<n){
+   if(!p.blds.length){this.log(`☠️ ${p.name}의 식민지가 전멸했습니다! (${why})`);p.pop=0;p.dead=true;this.over=true;return;}
+   const uid=await this.ask(p,{kind:'bld',title:`주민 부족! ${why}로 ${n}🧑를 잃어야 하는데 기지에 ${p.pop}🧑뿐입니다. 잃을 건물을 고르세요 (그 건물의 🧑가 기지로 옴)`,blds:p.blds.map(b=>b.uid),optional:false,ai:()=>aiLoseBld(this,p)});
+   await this.loseBuilding(p,p.blds.find(b=>b.uid===uid));if(p.dead)return;}
+  p.pop-=n;this.log(`${p.name}: -${n}🧑 (${why})`);
+  if(this.tp(p)<=0){this.log(`☠️ ${p.name}의 식민지에 아무도 남지 않았습니다!`);p.dead=true;this.over=true;}}
+ async loseBuilding(p,b,toHand){const i=p.blds.indexOf(b);if(i<0)return;const d=BLD[b.id],was=b.boxes,abil=!this.noAbil;
+  p.blds.splice(i,1);b.boxes=0;p.pop+=d.p;const hand=toHand||(abil&&d.lostToHand);
+  if(hand)p.hand.push(b.id);else this.bdisc.push(b.id);
+  this.log(`${p.name}: ${d.ko} 잃음 (+${d.p}🧑 기지로${hand?', 카드는 손으로':''})`);
+  if(abil&&d.lost)await d.lost[1](this,p,b,was);
+  const h=this.has(p,'hydro');if(h)this.gainMoney(p,h,'수경 재배');}
+ async loseBldOr3(p,src){if(p.blds.length){const uid=await this.ask(p,{kind:'bld',title:`${src}: 건물 1개를 잃을까요? (안 잃으면 -3🧑)`,blds:p.blds.map(b=>b.uid),optional:true,
+   ai:()=>{const u=aiLoseBld(this,p);const b=p.blds.find(x=>x.uid===u);return keepVal(this,p,b)<3.5?u:null;}});
+   if(uid!=null){await this.loseBuilding(p,p.blds.find(b=>b.uid===uid));return;}}
+  await this.losePop(p,3,src);}
+
+ /* ---------- 진행 덱 추가 ---------- */
+ addTo(card,byP){this.toAdd.push(card);if(byP){const t=this.has(byP,'trading');if(t)this.gainMoney(byP,2*t,'교역소');}}
+ async addPerk(p){if(!p.perks.length){this.log(`${p.name}: 남은 특전이 없음`);return;}
+  const k=p.perks.length===1?p.perks[0]:await this.choose(p,'진행 덱에 추가할 특전 (나에게만 적용)',p.perks.map(k=>({l:PERK[k].l,v:k})),()=>{const V=vals(this,p);const sc={p:3.2,m:2,f:2*V.f,c:V.c,b:V.b};return p.perks.slice().sort((a,b)=>sc[b]-sc[a])[0];});
+  p.perks.splice(p.perks.indexOf(k),1);this.log(`${p.name}: 특전 ${PERK[k].l} 추가`);this.addTo({type:'perk',owner:p.i,perk:k},p);}
+ addDev(p,id){if(!this.devAvail[id]){this.log(`"${DEV[id].ko}" 카드가 더 없어 추가 실패`);return;}this.devAvail[id]--;this.log(`${p?p.name+': ':''}개발 "${DEV[id].ko}" 추가`);this.addTo({type:'dev',id},p);}
+ addRobot(p){if(!this.robots.length){this.log('로봇 덱이 비었음');return;}const id=this.robots.pop();this.log(`🤖 로봇 "${ROB[id].ko}" 추가`);this.addTo({type:'robot',id},p);}
+ addEvent(p){if(this.nextEvent>=EVT.length){this.log('더 추가할 이벤트가 없음');return;}const e=this.nextEvent++;this.log(`⚡ 이벤트 ${e+1} "${EVT[e].ko}" 추가`);this.addTo({type:'event',id:e},p);}
+ addTwist(){if(!this.twistDeck.length)return;const t=this.twistDeck.pop();this.twists.push(t);this.log(`🌀 트위스트 "${TW[t].ko}" 추가`);this.addTo({type:'twist',id:t},null);}
+
+ /* ---------- 행동 ---------- */
+ async resolveSet(p,items,title){items=items.slice();
+  while(items.length){let k=0;
+   if(p.human&&items.length>1){k=await this.ask(p,{kind:'opts',title,text:'원하는 순서대로 하나씩 처리합니다.',opts:items.map((it,i)=>({l:it.l,v:i})).concat([{l:'⏩ 나머지를 위에서부터 차례로',v:-1}]),ai:()=>0});
+    if(k===-1){for(const it of items){await it.f();if(p.dead||this.over&&p.dead)return;}return;}}
+   const it=items.splice(k,1)[0];await it.f();if(p.dead)return;}}
+ async doAction(p,a){if(p.dead)return;this.log(`${p.name}: ${ACT_KO[a]} 행동`);
+  const items=[{l:`${ACT_KO[a]} 기본 효과: ${ACT_DESC[a]}`,f:()=>this.baseAction(p,a)}];
+  for(const b of this.act(p).slice()){const d=BLD[b.id];if(d.on&&d.on[a])items.push({l:`${d.ko}: ${d.on[a][0]}`,f:()=>p.blds.includes(b)?d.on[a][1](this,p,b):null});}
+  await this.resolveSet(p,items,`${ACT_KO[a]} — 처리 순서 고르기`);}
+ async baseAction(p,a){if(a==='MINE')this.gainMoney(p,4,'채굴');else if(a==='FARM')this.gainFood(p,4,'농사');else if(a==='RESEARCH')this.draw(p,2);else if(a==='RESTOCK')await this.gainBoxes(p,2,'보급');else await this.build(p);}
+ async build(p,o={}){if(p.dead)return false;const fromMat=p.conMat.length>0,pool=fromMat?p.conMat:p.hand;
+  const ok=id=>{const c=BLD[id].c;if(o.max!=null&&c>o.max)return false;if(o.min!=null&&c<o.min)return false;return this.afford(p,this.costFor(p,id));};
+  const cards=pool.map(id=>({id,ok:ok(id),cost:this.costFor(p,id)}));
+  if(!cards.some(c=>c.ok)){this.log(`${p.name}: 건설할 수 있는 카드 없음`);return false;}
+  const lim=o.max!=null?` (비용 ${o.max}💰 이하)`:o.min!=null?` (비용 ${o.min}💰 이상)`:'';
+  const sel=await this.ask(p,{kind:'cards',title:(fromMat?'[건설 로봇] 매트의 카드부터 건설해야 합니다. ':'')+'건설할 카드를 고르세요'+lim,cards,min:0,max:1,build:true,ai:()=>aiBuildPick(this,p,cards)});
+  if(!sel||!sel.length){this.log(`${p.name}: 건설하지 않음`);return false;}
+  const id=pool.splice(sel[0],1)[0],cost=this.costFor(p,id);await this.pay(p,cost);
+  const b={uid:this.uid++,id,boxes:0};p.blds.push(b);if(!p.human)this.reveal();
+  this.log(`🏗️ ${p.name}: ${BLD[id].ko} 건설 (${cost}💰)`);
+  const items=[],d=BLD[id];
+  if(!this.noAbil){if(d.play)items.push({l:`${d.ko} 건설 효과: ${d.play[0]}`,f:()=>d.play[1](this,p,b)});
+   for(const ob of p.blds){const od=BLD[ob.id];if(ob!==b&&od.other)items.push({l:`${od.ko}: ${od.other[0]}`,f:()=>p.blds.includes(ob)?od.other[1](this,p,ob):null});}}
+  await this.resolveSet(p,items,'건설 후 효과 — 처리 순서 고르기');return true;}
+
+ /* ---------- 카드 처리 ---------- */
+ async work(){const noBuild=this.pendNoBuild,noAbil=this.pendNoAbil;this.pendNoBuild=this.pendNoAbil=false;this.noAbil=noAbil;
+  if(noBuild)this.log('🔧 수리 로봇: 이번 작업은 건설 불가');if(noAbil)this.log('🚪 자동문: 이번 작업 동안 건물 능력 없음');
+  await this.each(p=>{const r=this.has(p,'radio');if(r&&!p.hand.length){this.log(`${p.name}: 전파 안테나`);this.draw(p,r);}});
+  const ch=[];
+  await this.each(async p=>{ch[p.i]=await this.ask(p,{kind:'opts',title:'🛠️ 작업! 이번에 할 행동을 고르세요',work:true,noBuild,
+    opts:ACTS.map(a=>({l:`${ACT_KO[a]} — ${ACT_DESC[a]}`,v:a,dis:a==='BUILD'&&noBuild,act:a})),ai:()=>aiWork(this,p,noBuild)});});
+  let rv=false;
+  if(!this.players[0].dead&&this.alive().length>1)await this.pause('🤖 컴퓨터의 선택 공개','내 행동 처리가 끝났습니다. 공개하면 컴퓨터의 선택을 보게 되어 그 이전으로는 무를 수 없어요.');
+  await this.each(async p=>{if(!p.human&&!rv){this.reveal();rv=true;}p.chits.push(ch[p.i]);this.log(`▶ ${p.name}의 선택: ${ACT_KO[ch[p.i]]}`);await this.doAction(p,ch[p.i]);});
+  this.noAbil=false;}
+ async hunger(){await this.each(async p=>{const req=hungerReq(this,p),paid=Math.min(req,p.food),un=req-paid;p.food-=paid;
+   this.log(`${p.name}: 굶주림 — ${req}🍎 필요, ${paid}🍎 지불`);
+   if(un>0)await this.losePop(p,un,'굶주림');else{this.gainPop(p,2,'모두 먹임');const c=this.has(p,'clone');if(c)this.gainPop(p,3*c,'클론 은행');}});}
+ async accident(){await this.each(async p=>{const o=p.blds.filter(b=>b.id==='organ'&&b.boxes);
+   if(o.length&&await this.spendBox(p,'장기 은행: 📦를 써서 사고를 무시?',()=>true,o[0])){this.log(`${p.name}: 장기 은행으로 사고 무시`);return;}
+   await this.losePop(p,3,'사고!');});}
+ async robot(id){const r=ROB[id];let loss=r.loss;if(id==='security')loss=Math.max(...this.alive().map(p=>p.blds.length));
+  if(id!=='stacking')await this.each(p=>this.losePop(p,loss,r.ko));
+  if(r.f)await this.each(p=>r.f(this,p));if(r.after)await r.after(this);}
+ async resolve(c){
+  switch(c.type){
+   case 'work':await this.work();break;
+   case 'trouble':this.addEvent(null);break;
+   case 'event':await EVT[c.id].f(this);break;
+   case 'robot':await this.robot(c.id);break;
+   case 'twist':await this.each(p=>TW[c.id].f(this,p));break;
+   case 'dev':await this.each(p=>DEV[c.id].f(this,p));break;
+   case 'perk':{const p=this.players[c.owner];if(!p.dead)await PERK[c.perk].f(this,p);break;}
+  }}
+ reshuffle(){this.prog=this.shuffle(this.pdisc);this.pdisc=[];this.shuffles++;this.pendNoBuild=this.pendNoAbil=false;for(const p of this.players)p.chits=[];this.log(`🔄 진행 덱을 섞었습니다 (${this.shuffles}회)`);}
+ async main(){
+  this.log('🚀 게임 시작! 진행 덱에서 카드를 한 장씩 공개합니다.');
+  while(!this.over){
+   await this.pause();
+   if(!this.prog.length)this.reshuffle();
+   const c=this.prog.pop();this.cur=c;this.turn++;
+   this.log(`#H ${this.turn}. ${cardName(this,c)}`);
+   await this.resolve(c);
+   this.pdisc.push(c);
+   if(this.toAdd.length){const a=this.toAdd.length>1?this.shuffle(this.toAdd):this.toAdd;this.prog.push(...a);this.toAdd=[];}
+  }
+  this.finished=true;
+  const rank=this.players.map(p=>({p,v:this.tp(p)})).sort((a,b)=>b.v-a.v);this.rank=rank;
+  this.log(`🏁 게임 종료 — 승자: ${rank.filter(r=>r.v===rank[0].v).map(r=>r.p.name).join(', ')}`);
+  if(this.live())render();
+ }
+}
+function cardName(g,c){switch(c.type){case 'work':return '작업';case 'trouble':return '문제 발생';case 'event':return `이벤트 ${c.id+1}: ${EVT[c.id].ko}`;case 'robot':return `로봇: ${ROB[c.id].ko}`;case 'twist':return `트위스트: ${TW[c.id].ko}`;case 'dev':return `개발: ${DEV[c.id].ko}`;case 'perk':return `특전: ${g.players[c.owner].name} ${PERK[c.perk].l}`;}}
+function cardInfo(g,c){switch(c.type){
+ case 'work':return{k:'시작 카드',n:'작업',t:'모두 동시에 행동 1개 선택 (건설/채굴/농사/연구/보급)',col:'#5fd38a'};
+ case 'trouble':return{k:'시작 카드',n:'문제 발생',t:'다음 이벤트를 진행 덱 맨 위에 추가 (1회)',col:'#5fd38a'};
+ case 'event':return{k:`이벤트 ${c.id+1}`,n:EVT[c.id].ko,t:EVT[c.id].tx,col:'#4a90e2'};
+ case 'robot':{const r=ROB[c.id];return{k:'로봇',n:r.ko,t:(c.id==='security'?'':`모두 -${r.loss}🧑. `)+r.tx,col:'#ff5d6c'};}
+ case 'twist':return{k:'트위스트',n:TW[c.id].ko,t:TW[c.id].tx,col:'#a98cf5'};
+ case 'dev':return{k:'개발',n:DEV[c.id].ko,t:DEV[c.id].tx,col:'#c9a36b'};
+ case 'perk':return{k:'특전',n:`${g.players[c.owner].name}의 특전`,t:`${g.players[c.owner].name}만 ${PERK[c.perk].l}`,col:'#ffcf4a'};}}
+
+/* ============================================================
+   저장·무르기
+   ============================================================ */
+const SAVE_KEY='mcb-ko-v1';
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.cfg&&Array.isArray(s.log))return s;}catch(e){}return null;}
+function restart(ff=true){UI.req=null;UI.res=null;UI.next=null;UI.err=null;UI.sel=[];const g=new Game(S.seed,S.cfg,ff);CUR=g;
+ g.main().catch(e=>{console.error(e);if(g.live()){UI.err=String(e&&e.stack||e);render();}});}
+function newGame(cfg){S.seed=(Math.random()*2147483647)|0;S.cfg=cfg;S.log=[];S.lock=0;save();UI.screen='game';restart(false);}
+function canUndo(){return CUR&&S.log.length>S.lock;}
+function undo(){if(!canUndo())return;S.log.pop();save();restart();}
+
+/* ============================================================
+   UI
+   ============================================================ */
+const UI={screen:'setup',req:null,res:null,next:null,sel:[],auto:false,modal:null,setAI:2,setSimple:true,err:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+UI.prompt=(g,req)=>new Promise(res=>{UI.req=req;UI.res=res;UI.sel=[];UI.next=null;render();});
+UI.waitNext=(g,label,text)=>new Promise(res=>{UI.next=res;UI.nextLabel=label||null;UI.nextText=text||null;UI.req=null;render();if(UI.auto)setTimeout(()=>{if(UI.next===res&&g.live()){UI.next=null;res();}},900);});
+function answer(v){const r=UI.res;if(!r)return;UI.res=null;UI.req=null;r(v);}
+function pick(i){const o=UI.req.opts[i];if(o.dis)return;answer(o.v);}
+function pickB(uid){answer(uid);}
+function togg(i){const r=UI.req;if(!r.cards[i].ok)return;const k=UI.sel.indexOf(i);if(k>=0)UI.sel.splice(k,1);else{if(r.max===1)UI.sel=[i];else if(UI.sel.length<r.max)UI.sel.push(i);}render();}
+function confirmCards(){const r=UI.req;if(UI.sel.length<r.min||UI.sel.length>r.max)return;answer(UI.sel.slice());}
+function goNext(){const r=UI.next;if(!r)return;UI.next=null;r();}
+function rnd(uid){answer({rd:uid});}
+function toggleAuto(){UI.auto=!UI.auto;render();if(UI.auto&&UI.next)setTimeout(goNext,400);}
+function showModal(m){UI.modal=m;render();}
+
+function bcard(id,o={}){const d=BLD[id];const cost=o.cost!=null&&o.cost!==d.c?`<s>${d.c}</s>${o.cost}`:d.c;
+ return `<div class="card ${o.cls||''}" style="--tc:${TYPE_COL[d.t]}" ${o.on?`onclick="${o.on}"`:''}>
+ <div class="ch"><span class="cost">${cost}💰</span><span class="pp">${d.p}🧑</span></div>
+ <div class="nm">${d.ko}</div><div class="ty">${TYPE_KO[d.t]}</div>
+ <div class="ct">${d.tx.map(t=>`<div>• ${esc(t)}</div>`).join('')}</div>${o.boxes?`<div class="bx">${'📦'.repeat(Math.min(o.boxes,12))}${o.boxes>12?'+'+(o.boxes-12):''}</div>`:''}</div>`;}
+
+function render(){
+ const app=$('#app');if(!app)return;
+ if(UI.screen==='setup'){app.innerHTML=setupHTML();return;}
+ const g=CUR;if(!g)return;
+ const me=g.players[0];
+ let h=`<div class="wrap"><header><h1>🌕 달 식민지 대참사<small>Moon Colony Bloodbath · 컴퓨터 대전 (한글판)</small></h1>
+ <div class="hbtn"><button onclick="undo()" ${canUndo()?'':'disabled'}>↩️ 무르기${canUndo()?` (${S.log.length-S.lock})`:''}</button>
+ <button onclick="toggleAuto()">${UI.auto?'⏸ 자동 진행 끄기':'⏩ 자동 진행'}</button>
+ <button onclick="showModal('rules')">📖 규칙</button><button onclick="showModal('new')">🆕 새 게임</button></div></header>`;
+ if(S.lock>0&&S.log.length<=S.lock&&S.log.length>0)h+=`<div class="lock">🔒 상대의 비공개 정보(손의 카드·작업 선택)를 본 뒤라 그 이전으로는 무를 수 없습니다.</div>`;
+ else if(S.lock>0)h+=`<div class="lock" style="color:var(--mut)">🔒 마지막으로 상대 정보를 본 시점 이전으로는 무를 수 없어요. 그 뒤의 선택 ${S.log.length-S.lock}개는 무를 수 있습니다.</div>`;
+ if(UI.err)h+=`<div class="panel" style="border-color:var(--red)">⚠️ 오류가 발생했어요. 무르기를 눌러 보세요.<pre style="white-space:pre-wrap;font-size:11px">${esc(UI.err)}</pre></div>`;
+ // 진행 상황
+ const works=g.prog.filter(c=>c.type==='work').length;
+ h+=`<div class="panel"><div class="cur">`;
+ if(g.cur){const ci=cardInfo(g,g.cur);h+=`<div class="pcard" style="--pc:${ci.col}"><div class="k">지금 공개된 카드 · ${g.turn}번째</div><div class="n">${esc(ci.n)}</div><div class="t">${esc(ci.t)}</div></div>`;}
+ h+=`<div style="flex:1;min-width:220px"><div class="row"><span class="stat">진행 덱 <b>${g.prog.length}</b>장</span><span class="stat">그중 작업 <b>${works}</b></span><span class="stat">버린 더미 <b>${g.pdisc.length}</b>장</span><span class="stat">셔플 <b>${g.shuffles}</b>회</span></div>
+ <div class="mut" style="margin-top:6px">다음 이벤트: <b style="color:var(--tx)">${g.nextEvent<EVT.length?`${g.nextEvent+1}. ${EVT[g.nextEvent].ko} — ${EVT[g.nextEvent].tx}`:'없음'}</b></div>
+ <div class="mut" style="margin-top:4px">이번 게임 트위스트: ${g.twists.map(t=>`<span class="chip" title="${esc(TW[t].tx)}">${TW[t].ko}</span>`).join('')}</div>
+ ${g.pendNoBuild?'<div class="mut" style="color:var(--red)">🔧 다음 작업은 건설 불가</div>':''}${g.pendNoAbil?'<div class="mut" style="color:var(--red)">🚪 다음 작업은 건물 능력 없음</div>':''}
+ <div style="margin-top:6px"><button onclick="showModal('disc')" style="padding:4px 10px;font-size:12px">🗂️ 진행 카드 전체 보기</button> <button onclick="showModal('twists')" style="padding:4px 10px;font-size:12px">🌀 트위스트 설명</button></div></div></div></div>`;
+ // 상대
+ h+=`<div class="opp">`;
+ for(const p of g.players.slice(1)){h+=`<div class="panel ${p.dead?'dead':''}"><div class="row" style="justify-content:space-between"><b>🤖 ${p.name} <span class="mut">${p.sci}</span></b><span class="stat">총 <b>${g.tp(p)}</b>🧑</span></div>
+  <div class="row" style="margin-top:6px;gap:6px"><span class="stat">기지 ${p.pop}🧑</span><span class="stat">${p.money}💰</span><span class="stat">${p.food}🍎</span><span class="stat">${g.boxes(p)}📦</span><span class="stat">손 ${p.hand.length}🎴</span>${p.conMat.length?`<span class="stat">매트 ${p.conMat.length}🎴</span>`:''}${p.survey.length?`<span class="stat">측량 ${p.survey.length}</span>`:''}</div>
+  <div class="mini">${p.blds.map(b=>`<span style="--tc:${TYPE_COL[BLD[b.id].t]}" title="${esc(BLD[b.id].tx.join(' / '))}">${BLD[b.id].ko} ${BLD[b.id].p}🧑${b.boxes?' '+b.boxes+'📦':''}</span>`).join('')||'<span class="mut" style="border:0">건물 없음</span>'}</div>
+  <div class="mut" style="margin-top:4px">남은 특전: ${p.perks.map(k=>PERK[k].l).join(' ')||'없음'}${p.chits.length?` · 이번 셔플 행동: ${p.chits.map(a=>ACT_KO[a]).join(', ')}`:''}</div></div>`;}
+ h+=`</div>`;
+ // 나
+ const rd=me.blds.filter(b=>b.id==='rnd'&&b.boxes);
+ h+=`<div class="panel" style="margin-top:10px;border-color:#4b5394"><div class="row" style="justify-content:space-between"><b>🧑‍🚀 나 <span class="mut">${me.sci}</span></b><span class="stat">총 <b>${g.tp(me)}</b>🧑</span></div>
+ <div class="row" style="margin-top:6px;gap:6px"><span class="stat">기지 <b>${me.pop}</b>🧑</span><span class="stat"><b>${me.money}</b>💰</span><span class="stat"><b>${me.food}</b>🍎</span><span class="stat"><b>${g.boxes(me)}</b>📦</span><span class="stat">굶주림 때 필요 <b>${hungerReq(g,me)}</b>🍎</span></div>
+ <div class="mut" style="margin-top:4px">남은 특전: ${me.perks.map(k=>`<span class="chip">${PERK[k].l}</span>`).join('')||'없음'}${me.chits.length?` · 이번 셔플 행동: ${me.chits.map(a=>ACT_KO[a]).join(', ')}`:''}</div>
+ <div class="sec">내 건물 (${me.blds.length})</div><div class="cards">${me.blds.map(b=>bcard(b.id,{boxes:b.boxes})).join('')||'<span class="mut">아직 없음</span>'}</div>
+ ${me.conMat.length?`<div class="sec">매트 위 카드 (건설 로봇 — 먼저 건설해야 함)</div><div class="cards">${me.conMat.map(id=>bcard(id,{cost:g.costFor(me,id)})).join('')}</div>`:''}
+ ${me.survey.length?`<div class="sec">매트 아래 카드 (측량)</div><div class="cards">${me.survey.map(id=>bcard(id)).join('')}</div>`:''}
+ <div class="sec">내 손 (${me.hand.length})</div><div class="cards">${me.hand.map(id=>bcard(id,{cost:g.costFor(me,id)})).join('')||'<span class="mut">비어 있음</span>'}</div></div>`;
+ // 기록
+ h+=`<div class="panel"><div class="sec" style="margin-top:0">기록</div><div class="log">${g.lines.slice(-160).reverse().map(l=>l.startsWith('#H ')?`<div class="hd">${esc(l.slice(3))}</div>`:`<div>${esc(l)}</div>`).join('')}</div></div></div>`;
+ // 하단 시트
+ h+=`<div id="sheet"><div class="in">${sheetHTML(g,me,rd)}</div></div>`;
+ if(UI.modal)h+=modalHTML(g);
+ app.innerHTML=h;
+}
+function sheetHTML(g,me,rd){
+ if(g.finished){const r=g.rank;return `<h3>🏁 게임 종료</h3><ol class="end">${r.map(x=>`<li>${x.p.name}: <b>${x.v}</b>🧑 ${x.p.dead?'(전멸)':''}</li>`).join('')}</ol>
+  <div class="mut">${r[0].p.human&&(r.length<2||r[1].v<r[0].v)?'🎉 승리했습니다!':r[0].v===g.tp(me)?'🤝 공동 1위!':'😵 다음엔 더 많은 주민을 지켜 봐요.'}</div>
+  <div class="opts h"><button class="pri" onclick="showModal('new')">새 게임</button>${canUndo()?'<button onclick="undo()">↩️ 무르기</button>':''}</div>`;}
+ if(UI.next){if(UI.nextLabel)return `<h3>${UI.nextLabel}</h3><div class="mut">${esc(UI.nextText||'')}</div><div class="opts h"><button class="pri" onclick="goNext()">▶ ${UI.nextLabel.replace(/^\S+\s/,'')}</button>${canUndo()?'<button onclick="undo()">↩️ 무르기</button>':''}</div>`;
+  return `<h3>${g.turn?'다음 카드를 공개할 차례':'준비 완료'}</h3><div class="mut">진행 덱 맨 위 카드를 공개합니다. 위의 기록에서 지난 결과를 확인하세요.</div><div class="opts h"><button class="pri" onclick="goNext()">▶ 다음 카드 공개</button>${canUndo()?'<button onclick="undo()">↩️ 무르기</button>':''}</div>`;}
+ const r=UI.req;if(!r)return `<div class="mut">처리 중…</div>`;
+ let h=`<h3>${esc(r.title)}</h3>${r.text?`<div class="mut">${esc(r.text)}</div>`:''}`;
+ if(r.kind==='opts'){
+  h+=`<div class="opts ${r.opts.length<=4&&!r.work&&r.opts.every(o=>o.l.length<14)?'h':''}">`;
+  r.opts.forEach((o,i)=>{let extra='';
+   if(r.work){const tr=g.act(me).filter(b=>BLD[b.id].on&&BLD[b.id].on[o.act]).map(b=>BLD[b.id].ko);if(tr.length)extra=`<span class="chip">+ ${tr.join(', ')}</span>`;
+    if(o.act==='BUILD'){const pool=me.conMat.length?me.conMat:me.hand;const n=pool.filter(id=>g.afford(me,g.costFor(me,id))).length;extra+=`<span class="chip">지금 건설 가능 ${n}장</span>`;}}
+   h+=`<button onclick="pick(${i})" ${o.dis?'disabled':''}>${esc(o.l)}${extra}</button>`;});
+  h+=`</div>`;}
+ else if(r.kind==='cards'){
+  h+=`<div class="cards" style="margin-top:8px">${r.cards.map((c,i)=>bcard(c.id,{cost:r.build?c.cost:undefined,cls:(c.ok?'ok':'no')+(UI.sel.includes(i)?' sel':''),on:c.ok?`togg(${i})`:''})).join('')}</div>
+  <div class="opts h"><button class="pri" onclick="confirmCards()" ${UI.sel.length>=r.min&&UI.sel.length<=r.max&&UI.sel.length>0?'':'disabled'}>확인 (${UI.sel.length}/${r.max})</button>${r.min===0?`<button onclick="answer([])">${r.build?'건설 안 함':'선택 안 함'}</button>`:''}</div>`;}
+ else if(r.kind==='bld'){
+  h+=`<div class="cards" style="margin-top:8px">${me.blds.map(b=>{const ok=r.blds.includes(b.uid);return bcard(b.id,{boxes:b.boxes,cls:ok?'ok':'no',on:ok?`pickB(${b.uid})`:''});}).join('')}</div>`;
+  if(r.optional)h+=`<div class="opts h"><button onclick="pickB(null)">안 함</button></div>`;}
+ if(rd.length&&!g.noAbil)h+=`<div class="opts h" style="margin-top:8px">${rd.map(b=>`<button onclick="rnd(${b.uid})">🗃️ 연구개발 창고: 📦 1개 → +1🎴 (남은 📦 ${b.boxes})</button>`).join('')}</div>`;
+ return h;}
+function setupHTML(){const sv=loadSave();
+ return `<div class="wrap"><div class="setup panel"><h1>🌕 달 식민지 대참사<small>Moon Colony Bloodbath · 한글판 컴퓨터 대전</small></h1>
+ <p class="mut">달에 식민지를 세우되, 사고·로봇·굶주림으로 주민이 계속 줄어듭니다. 게임이 끝날 때 주민(🧑)이 가장 많이 남은 사람이 이깁니다.</p>
+ <label>컴퓨터 상대 수</label><div class="seg">${[1,2,3,4].map(n=>`<button class="${UI.setAI===n?'on':''}" onclick="UI.setAI=${n};render()">${n}명</button>`).join('')}</div>
+ <label>처음 섞을 트위스트 2장</label><div class="seg"><button class="${UI.setSimple?'on':''}" onclick="UI.setSimple=true;render()">간단한 것만 (첫 게임 추천)</button><button class="${!UI.setSimple?'on':''}" onclick="UI.setSimple=false;render()">전체에서 무작위</button></div>
+ <div class="opts h" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="pri" onclick="newGame({ai:UI.setAI,simple:UI.setSimple})">🚀 새 게임 시작</button>${sv?`<button onclick="continueGame()">▶ 이어하기</button>`:''}<button onclick="showModal('rules')">📖 규칙</button></div>
+ <p class="mut" style="margin-top:14px">↩️ <b>무르기</b>: 내 선택을 하나씩 되돌립니다. 단, 상대의 비공개 정보(컴퓨터의 작업 선택·손에서 낸 카드·배달 드론으로 받은 카드)를 본 순간 그 이전으로는 무를 수 없게 잠깁니다.</p></div>${UI.modal?modalHTML(null):''}</div>`;}
+function continueGame(){const sv=loadSave();if(!sv)return;Object.assign(S,sv);UI.screen='game';restart();}
+function modalHTML(g){let b='';
+ if(UI.modal==='rules')b=RULES;
+ else if(UI.modal==='new')b=`<h2>새 게임</h2><p>지금 게임을 그만두고 새로 시작할까요?</p><div class="opts h" style="display:flex;gap:8px"><button class="pri" onclick="UI.modal=null;UI.screen='setup';render()">설정 화면으로</button><button onclick="UI.modal=null;render()">취소</button></div>`;
+ else if(UI.modal==='disc'&&g){const cnt=(arr)=>{const m={};for(const c of arr){const n=cardName(g,c);m[n]=(m[n]||0)+1;}return Object.entries(m).map(([k,v])=>`${esc(k)}${v>1?' ×'+v:''}`).join('<br>')||'없음';};
+  b=`<h2>진행 카드</h2><p class="mut">버린 더미는 공개 정보이고, 남은 덱의 구성도 알 수 있어요(순서는 비공개).</p><h4>버린 더미 (${g.pdisc.length})</h4><div>${cnt(g.pdisc)}</div><h4>남은 덱 구성 (${g.prog.length})</h4><div>${cnt(g.prog.slice().sort((a,b)=>cardName(g,a)<cardName(g,b)?-1:1))}</div>`;}
+ else if(UI.modal==='twists'&&g)b=`<h2>트위스트</h2>${g.twists.map(t=>`<h4>${TW[t].ko}</h4><div>${esc(TW[t].tx)}</div>`).join('')}`;
+ return `<div class="modal" onclick="if(event.target===this){UI.modal=null;render()}"><div class="box">${b}<div style="margin-top:14px;text-align:right"><button onclick="UI.modal=null;render()">닫기</button></div></div></div>`;}
+const RULES=`<h2>📖 규칙 요약</h2>
+<h4>목표</h4>게임이 끝날 때 <b>주민(🧑)</b>이 가장 많은 사람이 승리합니다. 주민 = 기지(매트)의 🧑 + 내 건물에 적힌 🧑.
+<h4>준비</h4>각자 🧑30, 💰4, 🍎4, 건물 카드 4장, 특전 5장. 진행 덱 = 작업 4 + 문제 발생 2 + 트위스트 2.
+<h4>차례</h4>진행 덱 맨 위 카드를 공개하고 모두 동시에 그 지시를 따릅니다. 덱이 비면 버린 더미를 섞어 새 덱을 만듭니다(추가된 카드는 계속 남아 다시 나옵니다).
+<h4>작업</h4>모두 행동 하나를 고릅니다: <b>건설</b>(손의 카드 1장을 비용 내고 건설·건설 효과 실행), <b>채굴</b> +4💰, <b>농사</b> +4🍎, <b>연구</b> +2🎴, <b>보급</b> +2📦(건물 위에 놓음). 같은 행동의 건물 능력도 함께 발동하며, 순서는 자유롭게 정할 수 있어요.
+<h4>문제 발생 & 이벤트</h4>문제 발생은 다음 이벤트를 덱 맨 위에 추가합니다. 이벤트 순서: 굶주림 → 서류 작업 → 오작동 → 누출 → 감정 폭발 → 사고! ×3 → 누출 → 에어록 시험 → 월진 → 정전 → <b>사용 설명서(게임 종료)</b>.
+<h4>굶주림</h4>건물 1개당 1🍎. 못 낸 만큼 🧑를 잃고, 다 내면 +2🧑.
+<h4>주민 잃기</h4>🧑는 기지에서 잃습니다. 모자라면 건물을 하나씩 잃어(그 건물의 🧑가 기지로 옴, '잃을 때' 효과 발동) 채운 뒤 잃습니다. 주민이 0이 되면 그 식민지는 전멸하고 게임이 끝납니다.
+<h4>로봇·개발·특전·트위스트</h4>건물 효과 등으로 진행 덱 맨 위에 추가됩니다. 로봇은 모두 🧑를 잃은 뒤 효과, 개발은 모두에게 적용, 특전은 주인만 받습니다. 같은 개발 카드는 2장까지만.
+<h4>📦 상자</h4>항상 건물 위에 놓이며, 건물을 잃으면 함께 사라집니다.
+<h4>무르기</h4>내 선택을 하나씩 되돌립니다. 컴퓨터의 작업 선택이나 손에서 낸 카드, 배달 드론으로 받은 카드처럼 <b>상대의 비공개 정보를 알게 된 순간</b> 그 이전으로는 무를 수 없습니다.
+<h4>참고</h4>원작 특전 카드 내용은 규칙서에 없어 +2💰 / +2🍎 / +1📦 / +1🎴 / +2🧑 다섯 장으로 구성했습니다.`;
+if(typeof window!=='undefined'&&document.getElementById('app')){render();}
+</script>
+</body>
+</html>

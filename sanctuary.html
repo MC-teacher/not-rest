@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>생츄어리 한글판 — 컴퓨터 대전</title>
+<style>
+:root{--bg:#f3f0e6;--ink:#2b2a26;--muted:#7a7465;--line:#d9d1bd;--acc:#ff7a00;--green:#2f7d32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-size:14px;padding-bottom:190px}
+header{position:sticky;top:0;z-index:20;background:#2f5d3a;color:#fff;padding:8px 10px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 6px #0003}
+header .title{font-weight:800;font-size:17px;flex:1;white-space:nowrap}
+header .title small{font-weight:500;opacity:.8;font-size:12px}
+header button{white-space:nowrap;background:#fff2;color:#fff;border:1px solid #fff5;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:700}
+header button:disabled{opacity:.45}
+#score{display:flex;gap:10px;justify-content:space-between;padding:6px 10px;background:#fff;border-bottom:1px solid var(--line);font-size:13px;position:sticky;top:44px;z-index:19}
+#score .turn{color:#c25a00;font-weight:700}#score .turn::before{content:"▶ "}
+main{max-width:900px;margin:0 auto;padding:6px 8px}
+section{background:#fffdf7;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+h3{margin:2px 0 6px;font-size:15px}h4{margin:8px 0 4px;font-size:13px;color:var(--muted)}
+#display{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pos{font-size:11px;font-weight:700;color:#fff;background:#999;border-radius:10px;padding:0 7px}.pos.inr{background:var(--green)}
+.tc{width:112px;min-height:120px;border-radius:10px;padding:5px;font-size:11px;line-height:1.25;border:2px solid transparent;flex:none;cursor:pointer;position:relative;box-shadow:0 1px 2px #0002}
+.tc.animal{background:#fff4c7;border-color:#e9c84a}.tc.building{background:#e1f0fb;border-color:#76b3e0}.tc.project{background:#efe4fa;border-color:#b08fd8}
+.tc.empty{background:#eee;color:#aaa;display:flex;align-items:center;justify-content:center;border:2px dashed #ccc;box-shadow:none}
+.tc.hl{outline:3px solid var(--acc);outline-offset:1px}.tc.dim{opacity:.4}.tc.picked{outline:3px solid #d32f2f;outline-offset:1px;transform:translateY(-3px)}
+.tc-top{display:flex;align-items:center;gap:3px;min-height:20px}
+.lv{background:#333;color:#fff;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}.lv.b{background:none;width:auto}
+.ics{display:flex;flex-wrap:wrap;gap:2px}
+.ic{font-size:11px;line-height:16px;padding:0 3px;border-radius:5px;background:#fff8;white-space:nowrap}
+.ic-africa{background:#f2b33d}.ic-asia{background:#e86a5c;color:#fff}.ic-europe{background:#5c7fe8;color:#fff}.ic-americas{background:#44b06a;color:#fff}.ic-australia{background:#e09a5c}
+.tc-name{font-weight:800;font-size:12.5px;margin:3px 0}
+.tc-name .m{color:#2a6fd6;font-style:normal}.tc-name .f{color:#d63a7a;font-style:normal}
+.tc-row{margin-top:2px}.arr{color:var(--green);font-weight:700}.cond{color:#1f5f99}.imm{background:#fff7b0;border-radius:4px;padding:0 2px}.ong{background:#d9f5d0;border-radius:4px;padding:0 2px}.sc{color:#8a5a00;font-weight:700}
+#hand{display:flex;flex-wrap:wrap;gap:6px}
+.none{color:var(--muted);font-size:13px}
+svg.zoo{width:100%;max-width:560px;display:block;margin:0 auto;user-select:none}
+svg .cell{cursor:pointer}svg .cell.hl polygon{animation:pulse 1s infinite alternate}
+@keyframes pulse{from{fill-opacity:1}to{fill-opacity:.55}}
+svg text{text-anchor:middle;font-family:inherit}
+.hnm{font-size:11px;font-weight:800;fill:#2b2a26}.hic{font-size:10px}.hlv{font-size:12px;font-weight:800;fill:#333}.hsc{font-size:10px;font-weight:800;fill:#8a5a00}
+.hbo{font-size:10px;font-weight:700;fill:#7a5c2e}.hop{font-size:15px}.ent{font-size:11px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}
+.ac{border-radius:9px;padding:5px 4px;text-align:center;border:2px solid #0001;cursor:pointer}
+.ac-project{background:#d9c4f2}.ac-rock{background:#d8cbb8}.ac-forest{background:#bfe0a8}.ac-water{background:#b5daf4}
+.ac.hl{outline:3px solid var(--acc)}
+.ac-str{font-size:20px;font-weight:900}.ac-nm{font-weight:800;font-size:12px}.ac-sub{font-size:10.5px;color:#444}
+.stat{margin-top:6px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mk{display:inline-block;border:1px solid #bbb;border-radius:6px;padding:0 4px;margin:0 1px;background:#fff;font-size:11.5px}
+.mk.used{background:#ddd;color:#888;text-decoration:line-through}.mk.ready{background:#ffe0b3;border-color:var(--acc)}
+#objs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.obj{background:#f6f2e4;border-radius:9px;padding:5px 2px;text-align:center;font-size:11px;border:2px solid transparent}
+.obj.hl{border-color:var(--acc);cursor:pointer}.obj .on{font-weight:800}.obj .oi .ic{font-size:14px}
+.om{display:block;margin-top:2px;border-radius:5px;font-weight:700}.om.p0{background:#ffe0b3}.om.p1{background:#cfe0ff}
+details summary{cursor:pointer;font-weight:800;font-size:15px}
+#log{max-height:220px;overflow:auto;font-size:12px}.lg{padding:2px 0;border-bottom:1px dotted #e3dccb}.lg.w1{color:#2a4f8a}.lg.w0{color:#7a3f00}
+#prompt{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fffef8;border-top:3px solid #2f5d3a;padding:8px 10px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 10px #0002;max-height:55vh;overflow:auto}
+#prompt .msg{font-size:14px;margin-bottom:6px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}.btns.col{flex-direction:column}
+button{font-family:inherit}
+.btns button{flex:1 1 auto;min-height:40px;border-radius:10px;border:1px solid #2f5d3a;background:#2f5d3a;color:#fff;font-size:14px;font-weight:700;padding:6px 10px}
+.btns button.sec{background:#fff;color:#2f5d3a}.btns button.end{background:#c25a00;border-color:#c25a00}
+.btns button:disabled{background:#ccc;border-color:#ccc;color:#777}
+.btns button.opt{text-align:left}
+.list{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px}
+.lock{font-size:12px;color:#8a1c1c;background:#fde8e8;border-radius:6px;padding:3px 6px;margin-bottom:5px}
+#modal{position:fixed;inset:0;background:#0007;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+#modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:14px;position:relative}
+.mbox .close{position:absolute;right:8px;top:8px;border:none;background:#eee;border-radius:50%;width:32px;height:32px;font-size:16px}
+.mbox h3 small{font-weight:400;color:var(--muted);font-size:12px}
+.big .tc{width:100%;font-size:13px;cursor:default}.big .tc-name{font-size:16px}
+.rules p,.rules li{font-size:13px;line-height:1.5}.rules .small li{font-size:12px;color:#555}
+.set{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 2px}
+.note{font-size:12px;color:var(--muted)}
+table.res{width:100%;border-collapse:collapse;margin:8px 0}table.res td,table.res th{border-bottom:1px solid #eee;padding:5px;text-align:center}table.res tr.tot{font-weight:900;font-size:16px}
+#toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:6px 14px;border-radius:20px;z-index:60;font-size:13px}
+@media(min-width:760px){.tc{width:126px}}@media(max-width:430px){header .title small{display:none}}
+</style>
+</head>
+<body>
+<header><div class="title">🦒 생츄어리 <small>한글판 · 컴퓨터 대전</small></div><button id="undoBtn">↶ 무르기</button><button id="rulesBtn">📖</button><button id="menuBtn">☰</button></header>
+<div id="score"></div>
+<main>
+<section><h3>진열대 <small class="note">초록 번호 = 지금 가져올 수 있는 범위</small></h3><div id="display"></div></section>
+<section><h3>🙋 나의 동물원</h3><div id="myZoo"></div><div class="cards" id="myCards"></div><div class="stat" id="myStatus"></div>
+<h4>손 타일 (<span id="handN">0</span>/6) — 다른 사람에게는 비공개</h4><div id="hand"></div></section>
+<section><h3>🛡️ 보전 목표</h3><div id="objs"></div></section>
+<section><details open><summary>🤖 컴퓨터의 동물원</summary><div id="aiZoo"></div><div class="cards" id="aiCards"></div><div class="stat" id="aiStatus"></div></details></section>
+<section><h3>📝 기록</h3><div id="log"></div></section>
+</main>
+<div id="prompt"></div>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+<script>
+const RAW = [{"id": 1, "type": "animal", "name": "lion", "level": 4, "habitat": "rock", "continent": "africa", "animal class": "predator", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per predator", "ko": "사자"}, {"id": 2, "type": "animal", "name": "lion", "level": 4, "habitat": "rock", "continent": "africa", "animal class": "predator", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per predator", "ko": "사자"}, {"id": 3, "type": "animal", "name": "australian dingo", "level": 2, "habitat": "rock", "continent": "australia", "animal class": "predator", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "1 per predator", "ko": "딩고"}, {"id": 4, "type": "animal", "name": "australian dingo", "level": 2, "habitat": "rock", "continent": "australia", "animal class": "predator", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "1 per predator", "ko": "딩고"}, {"id": 5, "type": "animal", "name": "eurasian otter", "level": 3, "habitat": "water", "continent": "europe", "animal class": "predator", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected water", "ko": "유라시아 수달"}, {"id": 6, "type": "animal", "name": "eurasian otter", "level": 3, "habitat": "water", "continent": "europe", "animal class": "predator", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected water", "ko": "유라시아 수달"}, {"id": 7, "type": "animal", "name": "caracal", "level": 2, "habitat": "rock", "continent": "africa", "animal class": "predator", "open areas": "SW", "gender": null, "immediate effect": "draw 3 tiles from the pile, keep 1 animal", "ongoing effect": null, "condition": null, "score": 3, "ko": "카라칼"}, {"id": 8, "type": "animal", "name": "australian sea lion", "level": 4, "habitat": "water", "continent": "australia", "animal class": "predator", "open areas": "N", "gender": null, "immediate effect": "draw 3 tiles from the pile, keep 1 animal", "ongoing effect": null, "condition": null, "score": "2 per predator", "ko": "호주 바다사자"}, {"id": 9, "type": "animal", "name": "eurasian brown bear", "level": 5, "habitat": "forest", "continent": "europe", "animal class": "predator", "open areas": "N", "gender": null, "immediate effect": "take all projects from the display", "ongoing effect": null, "condition": null, "score": 8, "ko": "불곰"}, {"id": 10, "type": "animal", "name": "sumatran tiger", "level": 5, "habitat": "water", "continent": "asia", "animal class": "predator", "open areas": "NW, NE", "gender": "female", "immediate effect": "take 1 conservation token", "ongoing effect": null, "condition": null, "score": 8, "ko": "수마트라 호랑이"}, {"id": 11, "type": "animal", "name": "sumatran tiger", "level": 5, "habitat": "water", "continent": "asia", "animal class": "predator", "open areas": "SW, SE", "gender": "male", "immediate effect": "take 1 conservation token", "ongoing effect": null, "condition": null, "score": 8, "ko": "수마트라 호랑이"}, {"id": 12, "type": "animal", "name": "jaguar", "level": 4, "habitat": "forest", "continent": "americas", "animal class": "predator", "open areas": "SW", "gender": "male", "immediate effect": "draw 3 tiles from the pile, keep 1 animal", "ongoing effect": null, "condition": null, "score": 7, "ko": "재규어"}, {"id": 13, "type": "animal", "name": "jaguar", "level": 4, "habitat": "forest", "continent": "americas", "animal class": "predator", "open areas": "NE", "gender": "female", "immediate effect": "draw 3 tiles from the pile, keep 1 animal", "ongoing effect": null, "condition": null, "score": 7, "ko": "재규어"}, {"id": 14, "type": "animal", "name": "great hornbill", "level": 3, "habitat": "forest", "continent": "asia", "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected asia", "ko": "큰코뿔새"}, {"id": 15, "type": "animal", "name": "laughing kookaburra", "level": 3, "habitat": "rock", "continent": "australia", "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected australia", "ko": "웃음물총새"}, {"id": 16, "type": "animal", "name": "toco toucan", "level": 3, "habitat": "rock", "continent": "americas", "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected americas", "ko": "토코투칸"}, {"id": 17, "type": "animal", "name": "snowy owl", "level": 3, "habitat": "rock", "continent": "europe", "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected europe", "ko": "흰올빼미"}, {"id": 18, "type": "animal", "name": "common ostrich", "level": 5, "habitat": "rock", "continent": "africa", "animal class": "bird", "open areas": null, "gender": null, "immediate effect": "place 2 open areas from the pile in your zoo", "ongoing effect": null, "condition": null, "score": 6, "ko": "타조"}, {"id": 19, "type": "animal", "name": "greater flamingo", "level": 3, "habitat": "water", "continent": "africa", "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected africa", "ko": "큰홍학"}, {"id": 20, "type": "animal", "name": "white stork", "level": 3, "habitat": "forest", "continent": "europe", "animal class": "bird", "open areas": null, "gender": "female", "immediate effect": "place 1 open area from the pile in your zoo", "ongoing effect": null, "condition": null, "score": "1 per open area", "ko": "황새"}, {"id": 21, "type": "animal", "name": "white stork", "level": 3, "habitat": "forest", "continent": "europe", "animal class": "bird", "open areas": null, "gender": "male", "immediate effect": "place 1 open area from the pile in your zoo", "ongoing effect": null, "condition": null, "score": "1 per open area", "ko": "황새"}, {"id": 22, "type": "animal", "name": "scarlet macaw", "level": 4, "habitat": "forest", "continent": "americas", "animal class": "bird", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": 4, "ko": "금강앵무"}, {"id": 23, "type": "animal", "name": "scarlet macaw", "level": 4, "habitat": "forest", "continent": "americas", "animal class": "bird", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": 4, "ko": "금강앵무"}, {"id": 24, "type": "animal", "name": "australian pelican", "level": 4, "habitat": "water", "continent": "australia", "animal class": "bird", "open areas": null, "gender": "male", "immediate effect": "place 1 open area from the pile in your zoo", "ongoing effect": null, "condition": null, "score": 6, "ko": "호주 사다새"}, {"id": 25, "type": "animal", "name": "australian pelican", "level": 4, "habitat": "water", "continent": "australia", "animal class": "bird", "open areas": null, "gender": "female", "immediate effect": "place 1 open area from the pile in your zoo", "ongoing effect": null, "condition": null, "score": 6, "ko": "호주 사다새"}, {"id": 26, "type": "animal", "name": "green peafowl", "level": 5, "habitat": "any", "continent": "asia", "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3 per project", "ko": "녹색 공작"}, {"id": 27, "type": "animal", "name": "giant panda", "level": 5, "habitat": "rock", "continent": "asia", "animal class": "herbivore", "open areas": "N, NE, SE", "gender": null, "immediate effect": "take all buildings from the display", "ongoing effect": null, "condition": null, "score": 9, "ko": "자이언트 판다"}, {"id": 28, "type": "animal", "name": "indian rhinoceros", "level": 4, "habitat": "water", "continent": "asia", "animal class": "herbivore", "open areas": "NW", "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per building", "ko": "인도 코뿔소"}, {"id": 29, "type": "animal", "name": "indian rhinoceros", "level": 4, "habitat": "water", "continent": "asia", "animal class": "herbivore", "open areas": "NE", "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per building", "ko": "인도 코뿔소"}, {"id": 30, "type": "animal", "name": "african bush elephant", "level": 5, "habitat": "any", "continent": "africa", "animal class": "herbivore", "open areas": "NW, SW, SE", "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": 10, "ko": "아프리카 코끼리"}, {"id": 31, "type": "animal", "name": "alpine ibex", "level": 3, "habitat": "rock", "continent": "europe", "animal class": "herbivore", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected rock", "ko": "알프스 아이벡스"}, {"id": 32, "type": "animal", "name": "alpine ibex", "level": 3, "habitat": "rock", "continent": "europe", "animal class": "herbivore", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected rock", "ko": "알프스 아이벡스"}, {"id": 33, "type": "animal", "name": "red-necked wallaby", "level": 2, "habitat": "water", "continent": "australia", "animal class": "herbivore", "open areas": null, "gender": null, "immediate effect": "discard up to 2 tiles, gain 1 pouch marker for each", "ongoing effect": null, "condition": null, "score": 3, "ko": "붉은목 왈라비"}, {"id": 34, "type": "animal", "name": "capybara", "level": 2, "habitat": "water", "continent": "americas", "animal class": "herbivore", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": 4, "ko": "카피바라"}, {"id": 35, "type": "animal", "name": "capybara", "level": 2, "habitat": "water", "continent": "americas", "animal class": "herbivore", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": 4, "ko": "카피바라"}, {"id": 36, "type": "animal", "name": "northern giraffe", "level": 4, "habitat": "forest", "continent": "africa", "animal class": "herbivore", "open areas": "NE", "gender": "female", "immediate effect": "take 1 building from the display", "ongoing effect": null, "condition": null, "score": 7, "ko": "기린"}, {"id": 37, "type": "animal", "name": "northern giraffe", "level": 4, "habitat": "forest", "continent": "africa", "animal class": "herbivore", "open areas": "SW", "gender": "male", "immediate effect": "take 1 building from the display", "ongoing effect": null, "condition": null, "score": 7, "ko": "기린"}, {"id": 38, "type": "animal", "name": "koala", "level": 3, "habitat": "forest", "continent": "australia", "animal class": "herbivore", "open areas": null, "gender": "male", "immediate effect": "discard up to 2 tiles, gain 1 pouch marker for each", "ongoing effect": null, "condition": null, "score": 5, "ko": "코알라"}, {"id": 39, "type": "animal", "name": "koala", "level": 3, "habitat": "forest", "continent": "australia", "animal class": "herbivore", "open areas": null, "gender": "female", "immediate effect": "discard up to 2 tiles, gain 1 pouch marker for each", "ongoing effect": null, "condition": null, "score": 5, "ko": "코알라"}, {"id": 40, "type": "animal", "name": "thorny devil", "level": 2, "habitat": "rock", "continent": "australia", "animal class": "reptile", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": 4, "ko": "가시 도마뱀"}, {"id": 41, "type": "animal", "name": "thorny devil", "level": 2, "habitat": "rock", "continent": "australia", "animal class": "reptile", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": 4, "ko": "가시 도마뱀"}, {"id": 42, "type": "animal", "name": "chinese water dragon", "level": 2, "habitat": "water", "continent": "asia", "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "1 per connected water", "ko": "중국 물도마뱀"}, {"id": 43, "type": "animal", "name": "galapagos giant tortoise", "level": 5, "habitat": "any", "continent": "americas", "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": "take 1 conservation token", "ongoing effect": null, "condition": null, "score": 7, "ko": "갈라파고스 땅거북"}, {"id": 44, "type": "animal", "name": "nile crocodile", "level": 4, "habitat": "water", "continent": "africa", "animal class": "reptile", "open areas": "NW", "gender": "female", "immediate effect": "take 1 tile from the display", "ongoing effect": null, "condition": null, "score": 6, "ko": "나일 악어"}, {"id": 45, "type": "animal", "name": "nile crocodile", "level": 4, "habitat": "water", "continent": "africa", "animal class": "reptile", "open areas": "SE", "gender": "male", "immediate effect": "take 1 tile from the display", "ongoing effect": null, "condition": null, "score": 6, "ko": "나일 악어"}, {"id": 46, "type": "animal", "name": "green iguana", "level": 3, "habitat": "forest", "continent": "americas", "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": "take 1 tile from the display", "ongoing effect": null, "condition": null, "score": 4, "ko": "초록 이구아나"}, {"id": 47, "type": "animal", "name": "american anole", "level": 2, "habitat": "forest", "continent": "americas", "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "1 per connected forest", "ko": "아놀 도마뱀"}, {"id": 48, "type": "animal", "name": "european pond turtle", "level": 3, "habitat": "water", "continent": "europe", "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": "take 1 conservation token", "ongoing effect": null, "condition": null, "score": 2, "ko": "유럽 늪거북"}, {"id": 49, "type": "animal", "name": "common wall lizard", "level": 2, "habitat": "rock", "continent": "europe", "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "1 per connected rock", "ko": "벽 도마뱀"}, {"id": 50, "type": "animal", "name": "indian python", "level": 3, "habitat": "rock", "continent": "asia", "animal class": "reptile", "open areas": null, "gender": "male", "immediate effect": "relocate 1 tile in your zoo", "ongoing effect": null, "condition": null, "score": 4, "ko": "인도 비단뱀"}, {"id": 51, "type": "animal", "name": "indian python", "level": 3, "habitat": "rock", "continent": "asia", "animal class": "reptile", "open areas": null, "gender": "female", "immediate effect": "relocate 1 tile in your zoo", "ongoing effect": null, "condition": null, "score": 4, "ko": "인도 비단뱀"}, {"id": 52, "type": "animal", "name": "inland taipan", "level": 4, "habitat": "rock", "continent": "australia", "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": "relocate 1 tile in your zoo", "ongoing effect": null, "condition": null, "score": 6, "ko": "내륙 타이판"}, {"id": 53, "type": "animal", "name": "barbary macaque", "level": 3, "habitat": "water", "continent": "europe", "animal class": "primate", "open areas": null, "gender": "female", "immediate effect": "move 1 action to position 1", "ongoing effect": null, "condition": null, "score": 5, "ko": "바바리 마카크"}, {"id": 54, "type": "animal", "name": "barbary macaque", "level": 3, "habitat": "water", "continent": "europe", "animal class": "primate", "open areas": null, "gender": "male", "immediate effect": "move 1 action to position 1", "ongoing effect": null, "condition": null, "score": 5, "ko": "바바리 마카크"}, {"id": 55, "type": "animal", "name": "guiana spider monkey", "level": 5, "habitat": "forest", "continent": "americas", "animal class": "primate", "open areas": "N, SW", "gender": "male", "immediate effect": "take 1 conservation token", "ongoing effect": null, "condition": null, "score": "2 per tile in hand", "ko": "거미 원숭이"}, {"id": 56, "type": "animal", "name": "guiana spider monkey", "level": 5, "habitat": "forest", "continent": "americas", "animal class": "primate", "open areas": "N, NE", "gender": "female", "immediate effect": "take 1 conservation token", "ongoing effect": null, "condition": null, "score": "2 per tile in hand", "ko": "거미 원숭이"}, {"id": 57, "type": "animal", "name": "hamadryas baboon", "level": 4, "habitat": "rock", "continent": "africa", "animal class": "primate", "open areas": "NE, SW", "gender": "male", "immediate effect": "draw 1 tile from the pile", "ongoing effect": null, "condition": null, "score": 8, "ko": "망토 개코원숭이"}, {"id": 58, "type": "animal", "name": "hamadryas baboon", "level": 4, "habitat": "rock", "continent": "africa", "animal class": "primate", "open areas": "NE, SW", "gender": "female", "immediate effect": "draw 1 tile from the pile", "ongoing effect": null, "condition": null, "score": 8, "ko": "망토 개코원숭이"}, {"id": 59, "type": "animal", "name": "japanese macaque", "level": 4, "habitat": "water", "continent": "asia", "animal class": "primate", "open areas": "NE", "gender": null, "immediate effect": "draw 2 tiles from the pile", "ongoing effect": null, "condition": null, "score": 6, "ko": "일본 원숭이"}, {"id": 60, "type": "animal", "name": "dusky leaf monkey", "level": 3, "habitat": "forest", "continent": "asia", "animal class": "primate", "open areas": null, "gender": "female", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected forest", "ko": "안경 잎원숭이"}, {"id": 61, "type": "animal", "name": "dusky leaf monkey", "level": 3, "habitat": "forest", "continent": "asia", "animal class": "primate", "open areas": null, "gender": "male", "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected forest", "ko": "안경 잎원숭이"}, {"id": 62, "type": "animal", "name": "mantled guereza", "level": 3, "habitat": "forest", "continent": "africa", "animal class": "primate", "open areas": "NW", "gender": null, "immediate effect": "move 1 action to position 1", "ongoing effect": null, "condition": null, "score": 6, "ko": "망토 콜로부스"}, {"id": 63, "type": "animal", "name": "squirrel monkey", "level": 2, "habitat": "forest", "continent": "americas", "animal class": "primate", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "1 per tile in hand", "ko": "다람쥐 원숭이"}, {"id": 64, "type": "animal", "name": "minipig", "level": 2, "habitat": "any", "continent": null, "animal class": "petting zoo", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3/9/18 for connected group", "ko": "미니피그"}, {"id": 65, "type": "animal", "name": "donkey", "level": 2, "habitat": "any", "continent": null, "animal class": "petting zoo", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3/9/18 for connected group", "ko": "당나귀"}, {"id": 66, "type": "animal", "name": "sheep", "level": 2, "habitat": "any", "continent": null, "animal class": "petting zoo", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3/9/18 for connected group", "ko": "양"}, {"id": 67, "type": "animal", "name": "pony", "level": 2, "habitat": "any", "continent": null, "animal class": "petting zoo", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3/9/18 for connected group", "ko": "조랑말"}, {"id": 68, "type": "animal", "name": "goat", "level": 2, "habitat": "any", "continent": null, "animal class": "petting zoo", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3/9/18 for connected group", "ko": "염소"}, {"id": 69, "type": "animal", "name": "alpaca", "level": 2, "habitat": "any", "continent": null, "animal class": "petting zoo", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3/9/18 for connected group", "ko": "알파카"}, {"id": 70, "type": "animal", "name": "domestic rabbit", "level": 2, "habitat": "any", "continent": null, "animal class": "petting zoo", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "3/9/18 for connected group", "ko": "집토끼"}, {"id": 71, "type": "project", "name": "hydrologist", "level": 4, "habitat": "water", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "play water tile with 1 less action strength", "condition": null, "score": "1 per connected water", "ko": "수문학자"}, {"id": 72, "type": "project", "name": "geologist", "level": 4, "habitat": "rock", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "play rock tile with 1 less action strength", "condition": null, "score": "1 per connected rock", "ko": "지질학자"}, {"id": 73, "type": "project", "name": "dendrologist", "level": 4, "habitat": "forest", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "play forest tile with 1 less action strength", "condition": null, "score": "1 per connected forest", "ko": "수목학자"}, {"id": 74, "type": "project", "name": "expert in predators", "level": 4, "habitat": null, "continent": null, "animal class": "predator", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play a predator, draw 3 tiles from the pile, keep 1 animal", "condition": null, "score": "1 per predator", "ko": "포식자 전문가"}, {"id": 75, "type": "project", "name": "herpetologist", "level": 4, "habitat": null, "continent": null, "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play a reptile, take 1 tile from the display", "condition": null, "score": "1 per reptile", "ko": "파충류학자"}, {"id": 76, "type": "project", "name": "primatologist", "level": 4, "habitat": null, "continent": null, "animal class": "primate", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play a primate, relocate 1 tile in your zoo", "condition": null, "score": "1 per primate", "ko": "영장류학자"}, {"id": 77, "type": "project", "name": "expert in herbivores", "level": 4, "habitat": null, "continent": null, "animal class": "herbivore", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play a herbivore, take 1 building from the display", "condition": null, "score": "1 per herbivore", "ko": "초식동물 전문가"}, {"id": 78, "type": "project", "name": "ornithologist", "level": 4, "habitat": null, "continent": null, "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play a bird, place 1 open area from the pile in your zoo", "condition": null, "score": "1 per bird", "ko": "조류학자"}, {"id": 79, "type": "project", "name": "expert in small animals", "level": 4, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 small animal from the display", "ongoing effect": "play small animal tile with 1 less action strength", "condition": null, "score": null, "ko": "소형동물 전문가"}, {"id": 80, "type": "project", "name": "expert in large animals", "level": 4, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 large animal from the display", "ongoing effect": "play large animal tile with 1 less action strength", "condition": null, "score": null, "ko": "대형동물 전문가"}, {"id": 81, "type": "project", "name": "partner zoo africa", "level": 3, "habitat": null, "continent": "africa", "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 africa tile from the display", "ongoing effect": "play africa tile with 2 less action strength", "condition": null, "score": null, "ko": "자매 동물원 아프리카"}, {"id": 82, "type": "project", "name": "partner zoo asia", "level": 3, "habitat": null, "continent": "asia", "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 asia tile from the display", "ongoing effect": "play asia tile with 2 less action strength", "condition": null, "score": null, "ko": "자매 동물원 아시아"}, {"id": 83, "type": "project", "name": "partner zoo europe", "level": 3, "habitat": null, "continent": "europe", "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 europe tile from the display", "ongoing effect": "play europe tile with 2 less action strength", "condition": null, "score": null, "ko": "자매 동물원 유럽"}, {"id": 84, "type": "project", "name": "partner zoo americas", "level": 3, "habitat": null, "continent": "americas", "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 americas tile from the display", "ongoing effect": "play americas tile with 2 less action strength", "condition": null, "score": null, "ko": "자매 동물원 아메리카"}, {"id": 85, "type": "project", "name": "partner zoo australia", "level": 3, "habitat": null, "continent": "australia", "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 australia tile from the display", "ongoing effect": "play australia tile with 2 less action strength", "condition": null, "score": null, "ko": "자매 동물원 호주"}, {"id": 86, "type": "project", "name": "amboseli national park", "level": 4, "habitat": "rock", "continent": "africa", "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 africa animal, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "암보셀리 국립공원"}, {"id": 87, "type": "project", "name": "chitwan national park", "level": 4, "habitat": "water", "continent": "asia", "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 asia animal, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "치트완 국립공원"}, {"id": 88, "type": "project", "name": "yellowstone national park", "level": 4, "habitat": "forest", "continent": "americas", "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 americas animal, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "옐로스톤 국립공원"}, {"id": 89, "type": "project", "name": "lake district national park", "level": 4, "habitat": "water", "continent": "europe", "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 europe animal, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "레이크디스트릭트 국립공원"}, {"id": 90, "type": "project", "name": "port campbell national park", "level": 4, "habitat": "rock", "continent": "australia", "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 australia animal, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "포트캠벨 국립공원"}, {"id": 91, "type": "project", "name": "canyon", "level": 4, "habitat": "water and rock", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 reptile, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "협곡"}, {"id": 92, "type": "project", "name": "savanna", "level": 4, "habitat": "forest and rock", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 predator, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "사바나"}, {"id": 93, "type": "project", "name": "low mountain range", "level": 4, "habitat": "forest and rock", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 bird, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "낮은 산맥"}, {"id": 94, "type": "project", "name": "jungle", "level": 4, "habitat": "forest and water", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 primate, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "정글"}, {"id": 95, "type": "project", "name": "bamboo forest", "level": 4, "habitat": "forest and water", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "release 1 herbivore, get 2/3 conservation tokens", "ongoing effect": null, "condition": null, "score": 4, "ko": "대나무 숲"}, {"id": 96, "type": "project", "name": "bird breeding", "level": 3, "habitat": null, "continent": null, "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected bird", "ko": "조류 번식"}, {"id": 97, "type": "project", "name": "herbivore breeding", "level": 3, "habitat": null, "continent": null, "animal class": "herbivore", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected herbivore", "ko": "초식동물 번식"}, {"id": 98, "type": "project", "name": "primate breeding", "level": 3, "habitat": null, "continent": null, "animal class": "primate", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected primate", "ko": "영장류 번식"}, {"id": 99, "type": "project", "name": "predator breeding", "level": 3, "habitat": null, "continent": null, "animal class": "predator", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected predator", "ko": "포식자 번식"}, {"id": 100, "type": "project", "name": "reptile breeding", "level": 3, "habitat": null, "continent": null, "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": null, "score": "2 per connected reptile", "ko": "파충류 번식"}, {"id": 101, "type": "building", "name": "outback area", "level": null, "habitat": null, "continent": "australia", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 australia tiles", "score": "2 per connected australia", "ko": "아웃백 구역"}, {"id": 102, "type": "building", "name": "alpine area", "level": null, "habitat": null, "continent": "europe", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 europe tiles", "score": "2 per connected europe", "ko": "알프스 구역"}, {"id": 103, "type": "building", "name": "sumatra area", "level": null, "habitat": null, "continent": "asia", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 asia tiles", "score": "2 per connected asia", "ko": "수마트라 구역"}, {"id": 104, "type": "building", "name": "okavango area", "level": null, "habitat": null, "continent": "africa", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 africa tiles", "score": "2 per connected africa", "ko": "오카방고 구역"}, {"id": 105, "type": "building", "name": "amazon area", "level": null, "habitat": null, "continent": "americas", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 americas tiles", "score": "2 per connected americas", "ko": "아마존 구역"}, {"id": 106, "type": "building", "name": "predator house", "level": null, "habitat": null, "continent": null, "animal class": "predator", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 1 predator", "score": "2 per adjacent predator", "ko": "포식자관"}, {"id": 107, "type": "building", "name": "primate house", "level": null, "habitat": null, "continent": null, "animal class": "primate", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 1 primate", "score": "2 per adjacent primate", "ko": "영장류관"}, {"id": 108, "type": "building", "name": "bird trees", "level": null, "habitat": null, "continent": null, "animal class": "bird", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 1 bird", "score": "2 per adjacent bird", "ko": "새 둥지 나무"}, {"id": 109, "type": "building", "name": "reptile house", "level": null, "habitat": null, "continent": null, "animal class": "reptile", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 1 reptile", "score": "2 per adjacent reptile", "ko": "파충류관"}, {"id": 110, "type": "building", "name": "herbivore house", "level": null, "habitat": null, "continent": null, "animal class": "herbivore", "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 1 herbivore", "score": "2 per adjacent herbivore", "ko": "초식동물관"}, {"id": 111, "type": "building", "name": "climbing forest", "level": null, "habitat": "forest", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 4 connected forest tiles", "score": 8, "ko": "숲 클라이밍"}, {"id": 112, "type": "building", "name": "aerial cableway", "level": null, "habitat": "rock", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 4 connected rock tiles", "score": 8, "ko": "케이블카"}, {"id": 113, "type": "building", "name": "aquarium", "level": null, "habitat": "water", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 4 connected water tiles", "score": 8, "ko": "수족관"}, {"id": 114, "type": "building", "name": "water playground", "level": null, "habitat": "water", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 water tiles", "score": 4, "ko": "물놀이터"}, {"id": 115, "type": "building", "name": "tree house", "level": null, "habitat": "forest", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 forest tiles", "score": 4, "ko": "트리하우스"}, {"id": 116, "type": "building", "name": "adventure playground", "level": null, "habitat": "rock", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 rock tiles", "score": 4, "ko": "모험 놀이터"}, {"id": 117, "type": "building", "name": "observation deck", "level": null, "habitat": "rock", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 4 different animal or continent icons", "score": "1 per different adjacent icon", "ko": "전망대"}, {"id": 118, "type": "building", "name": "observation deck", "level": null, "habitat": "forest", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 4 different animal or continent icons", "score": "1 per different adjacent icon", "ko": "전망대"}, {"id": 119, "type": "building", "name": "observation deck", "level": null, "habitat": "water", "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 4 different animal or continent icons", "score": "1 per different adjacent icon", "ko": "전망대"}, {"id": 120, "type": "building", "name": "administration", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 building tiles", "score": "2 per building", "ko": "관리 사무소"}, {"id": 121, "type": "building", "name": "hidden glass wall", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 large animals", "score": 6, "ko": "유리벽 관람창"}, {"id": 122, "type": "building", "name": "asia pavilion", "level": null, "habitat": null, "continent": "asia", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play a asia tile, take 1 project from the display", "condition": "by the river", "score": "1 per connected asia", "ko": "아시아 파빌리온"}, {"id": 123, "type": "building", "name": "americas pavilion", "level": null, "habitat": null, "continent": "americas", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play an americas tile, move 1 action to position 1", "condition": "by the river", "score": "1 per connected americas", "ko": "아메리카 파빌리온"}, {"id": 124, "type": "building", "name": "africa pavilion", "level": null, "habitat": null, "continent": "africa", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play an africa tile, draw 1 tile from the pile", "condition": "by the river", "score": "1 per connected africa", "ko": "아프리카 파빌리온"}, {"id": 125, "type": "building", "name": "europe pavilion", "level": null, "habitat": null, "continent": "europe", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play a europe tile, take 1 animal from the display", "condition": "by the river", "score": "1 per connected europe", "ko": "유럽 파빌리온"}, {"id": 126, "type": "building", "name": "australia pavilion", "level": null, "habitat": null, "continent": "australia", "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": "when you play an australia tile, discard 1 tile to gain 1 pouch token", "condition": "by the river", "score": "1 per connected australia", "ko": "호주 파빌리온"}, {"id": 127, "type": "building", "name": "park", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 open areas", "score": 5, "ko": "공원"}, {"id": 128, "type": "building", "name": "conference hall", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 2 conservation tokens", "ongoing effect": null, "condition": "have 5 different continent icons", "score": "1 per project", "ko": "컨퍼런스 홀"}, {"id": 129, "type": "building", "name": "zoo kitchen", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 2 conservation tokens", "ongoing effect": null, "condition": "have 5 different animal icons", "score": null, "ko": "동물원 주방"}, {"id": 130, "type": "building", "name": "exhibition hall", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "have 10 different animal and continent icons", "score": 10, "ko": "전시관"}, {"id": 131, "type": "building", "name": "library", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "next to 2 projects", "score": "2 per project", "ko": "도서관"}, {"id": 132, "type": "building", "name": "zoo school", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": "take 1 project from the display, take 1 conservation token", "ongoing effect": null, "condition": "by the river", "score": 4, "ko": "동물원 학교"}, {"id": 133, "type": "building", "name": "fountain", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "have tiles on all spaces by the river", "score": 6, "ko": "분수"}, {"id": 134, "type": "building", "name": "excavation site", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "have 7+ tiles in hand", "score": "1 per tile in hand", "ko": "발굴 현장"}, {"id": 135, "type": "building", "name": "statue", "level": null, "habitat": null, "continent": null, "animal class": null, "open areas": null, "gender": null, "immediate effect": null, "ongoing effect": null, "condition": "discard 4 tiles", "score": 8, "ko": "조각상"}];
+// ===== 생츄어리 한글판 엔진 =====
+const HAB = ['rock', 'forest', 'water'];
+const CONT = ['africa', 'asia', 'europe', 'americas', 'australia'];
+const CLS = ['predator', 'bird', 'herbivore', 'reptile', 'primate', 'petting zoo'];
+const OBJ = ['africa', 'asia', 'europe', 'americas', 'australia', 'predator', 'bird', 'herbivore', 'reptile', 'primate'];
+const KO = { rock: '바위', forest: '숲', water: '물', africa: '아프리카', asia: '아시아', europe: '유럽', americas: '아메리카', australia: '호주', predator: '포식자', bird: '조류', herbivore: '초식동물', reptile: '파충류', primate: '영장류', 'petting zoo': '어린이동물원', building: '건물', project: '프로젝트', animal: '동물', tile: '아무 타일', small: '소형 동물', large: '대형 동물' };
+const ICON = { rock: '⛰️', forest: '🌲', water: '💧', predator: '🐾', bird: '🐦', herbivore: '🌿', reptile: '🦎', primate: '🐒', 'petting zoo': '🐑', building: '🏠', project: '📜', africa: '아프', asia: '아시', europe: '유럽', americas: '미주', australia: '호주' };
+const DIRKO = { N: '북', NE: '북동', SE: '남동', S: '남', SW: '남서', NW: '북서' };
+const CARDKO = { project: '프로젝트', rock: '바위 동물', forest: '숲 동물', water: '물 동물' };
+const MK = { 2: 5, 3: 7, 4: 10, 5: 14 };
+const UPGKO = { cons: '보전 목표 1개 이상 지원', proj: '프로젝트 2장 이상', hab: '같은 서식지 타일 3장 연결', cls: '서로 다른 동물 아이콘 4종' };
+
+// ---------- 타일 파싱 ----------
+function parseOne(s) {
+  s = s.trim(); let m;
+  if (s === 'draw 3 tiles from the pile, keep 1 animal') return { k: 'draw3keep' };
+  if ((m = s.match(/^take all (projects|buildings) from the display$/))) return { k: 'takeAll', f: m[1].slice(0, -1) };
+  if ((m = s.match(/^take (\d) conservation tokens?$/))) return { k: 'cons', n: +m[1] };
+  if ((m = s.match(/^place (\d) open areas? from the pile in your zoo$/))) return { k: 'openPile', n: +m[1] };
+  if ((m = s.match(/^discard up to (\d) tiles, gain 1 pouch marker for each$/))) return { k: 'pouch', n: +m[1] };
+  if (s === 'discard 1 tile to gain 1 pouch token') return { k: 'pouch', n: 1 };
+  if ((m = s.match(/^take 1 (.+?) from the display$/))) {
+    let f = m[1].replace(/ tile$/, '');
+    f = { 'small animal': 'small', 'large animal': 'large' }[f] || f;
+    return { k: 'takeDisp', f };
+  }
+  if (s === 'relocate 1 tile in your zoo') return { k: 'relocate' };
+  if (s === 'move 1 action to position 1') return { k: 'moveAct' };
+  if ((m = s.match(/^draw (\d) tiles? from the pile$/))) return { k: 'draw', n: +m[1] };
+  if ((m = s.match(/^release 1 (\w+)( animal)?, get/))) return { k: 'release', f: m[1] };
+  throw new Error('effect? ' + s);
+}
+function parseImm(s) { return s ? s.split(/, (?=take )/).map(parseOne) : []; }
+function parseOng(s) {
+  if (!s) return null; let m;
+  if ((m = s.match(/^play (\w+) (?:animal )?tile with (\d) less action strength$/))) return { k: 'reduce', f: m[1], n: +m[2] };
+  if ((m = s.match(/^when you play an? (.+?)( tile)?, (.+)$/))) return { k: 'trigger', f: m[1], e: parseOne(m[3]) };
+  throw new Error('ongoing? ' + s);
+}
+function parseCond(s) {
+  if (!s) return null; let m;
+  if (s === 'by the river') return { k: 'river' };
+  if ((m = s.match(/^next to (\d) connected (\w+) tiles$/))) return { k: 'adjGroup', n: +m[1], f: m[2] };
+  if (s === 'next to 4 different animal or continent icons') return { k: 'adjDiff', n: 4 };
+  if (s === 'next to 2 large animals') return { k: 'adjLarge', n: 2 };
+  if (s === 'next to 2 open areas') return { k: 'adjOpen', n: 2 };
+  if (s === 'next to 2 projects') return { k: 'adjIcon', n: 2, f: 'project' };
+  if ((m = s.match(/^next to (\d) (\w+) tiles?$/))) return { k: 'adjIcon', n: +m[1], f: m[2] };
+  if ((m = s.match(/^next to (\d) (predator|primate|bird|reptile|herbivore)$/))) return { k: 'adjIcon', n: +m[1], f: m[2] };
+  if ((m = s.match(/^have (\d+) different continent icons$/))) return { k: 'diff', n: +m[1], set: 'cont' };
+  if ((m = s.match(/^have (\d+) different animal icons$/))) return { k: 'diff', n: +m[1], set: 'cls' };
+  if ((m = s.match(/^have (\d+) different animal and continent icons$/))) return { k: 'diff', n: +m[1], set: 'both' };
+  if (s === 'have tiles on all spaces by the river') return { k: 'riverFull' };
+  if (s === 'have 7+ tiles in hand') return { k: 'hand', n: 7 };
+  if (s === 'discard 4 tiles') return { k: 'discard', n: 4 };
+  throw new Error('cond? ' + s);
+}
+function parseScore(s) {
+  if (s == null) return null;
+  if (typeof s === 'number') return { k: 'fix', n: s };
+  let m;
+  if (s === '1 per open area') return { k: 'perOpen', n: 1 };
+  if (s === '3/9/18 for connected group') return { k: 'pet' };
+  if (s === '1 per different adjacent icon') return { k: 'adjDiff', n: 1 };
+  if ((m = s.match(/^(\d) per tile in hand$/))) return { k: 'hand', n: +m[1] };
+  if ((m = s.match(/^(\d) per connected (\w+)$/))) return { k: 'conn', n: +m[1], f: m[2] };
+  if ((m = s.match(/^(\d) per adjacent (\w+)$/))) return { k: 'adj', n: +m[1], f: m[2] };
+  if ((m = s.match(/^(\d) per (\w+)$/))) return { k: 'per', n: +m[1], f: m[2] };
+  throw new Error('score? ' + s);
+}
+const T = {};
+function initTiles(RAW) {
+  RAW.forEach(r => {
+    const t = { id: r.id, type: r.type, en: r.name, ko: r.ko, level: r.level, gender: r.gender };
+    t.any = r.habitat === 'any';
+    t.hab = !r.habitat || r.habitat === 'any' ? [] : r.habitat.split(' and ');
+    t.cont = r.continent || null; t.cls = r['animal class'] || null;
+    t.arrows = r['open areas'] ? r['open areas'].split(',').map(x => x.trim()) : [];
+    t.imm = parseImm(r['immediate effect']); t.ong = parseOng(r['ongoing effect']);
+    t.cond = parseCond(r.condition); t.score = parseScore(r.score);
+    t.release = t.imm.find(e => e.k === 'release') || null;
+    t.icons = [...t.hab]; if (t.cont) t.icons.push(t.cont); if (t.cls) t.icons.push(t.cls);
+    if (t.type !== 'animal') t.icons.push(t.type);
+    T[t.id] = t;
+  });
+}
+
+// ---------- 지도 ----------
+const COLS = [[1, 3, 5], [0, 2, 4, 6], [1, 3, 5], [0, 2, 4], [1, 3, 5], [0, 2, 4, 6], [1, 3, 5]];
+const CELLS = []; COLS.forEach((ys, c) => ys.forEach(y => CELLS.push(c + ',' + y)));
+const CELLSET = new Set(CELLS);
+const DIRS = { N: [0, -2], NE: [1, -1], SE: [1, 1], S: [0, 2], SW: [-1, 1], NW: [-1, -1] };
+const ENTR = '3,6';
+const PRINTED = ['1,6', '5,0'];
+const BONUS = { '0,1': 'moveAct', '6,5': 'moveAct', '6,1': 'draw', '0,5': 'draw', '3,0': 'disp' };
+const BONUSEFF = { moveAct: { k: 'moveAct' }, draw: { k: 'draw', n: 1 }, disp: { k: 'takeDisp', f: 'tile' } };
+const BONUSKO = { moveAct: '행동→1', draw: '더미+1', disp: '진열+1' };
+const isRiver = k => k[0] === '0' || k[0] === '6';
+const RIVER = CELLS.filter(isRiver);
+function step(k, d) { const [c, y] = k.split(',').map(Number); const v = DIRS[d]; return (c + v[0]) + ',' + (y + v[1]); }
+const NB = {}; CELLS.forEach(k => NB[k] = Object.keys(DIRS).map(d => step(k, d)).filter(n => CELLSET.has(n)));
+const nbrs = k => NB[k];
+const adjEntr = k => Object.keys(DIRS).some(d => step(k, d) === ENTR);
+
+// ---------- 상태 ----------
+let S = null;
+const P = i => S.players[i];
+const SETTINGS = { strict: false, delay: 650 };
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function log(msg, who) { S.log.unshift({ m: msg, w: who == null ? -1 : who, t: S.turnNo }); if (S.log.length > 120) S.log.length = 120; }
+
+function mkPlayer(name, ai, projSlot) {
+  const zoo = {}; PRINTED.forEach(k => zoo[k] = { kind: 'printed' });
+  const others = shuffle(['rock', 'forest', 'water']);
+  const cards = [];
+  for (let i = 0; i < 4; i++) cards.push(i === projSlot ? { k: 'project', up: false } : { k: others.pop(), up: false });
+  return { name, ai, zoo, hand: [], cards, cons: 0, pouch: 0, ach: { 2: null, 3: null, 4: null, 5: null }, upg: { cons: false, proj: false, hab: false, cls: false }, endMarker: 0 };
+}
+function newState(humanFirst) {
+  const start = humanFirst == null ? rnd(2) : (humanFirst ? 0 : 1);
+  const s = {
+    pile: shuffle(Object.keys(T).map(Number)), display: [], discard: [],
+    objectives: shuffle(OBJ.slice()).slice(0, 5),
+    players: [mkPlayer('나', false, start === 0 ? 0 : 1), mkPlayer('컴퓨터', true, start === 1 ? 0 : 1)],
+    cur: start, start, phase: 'take', turn: { building: false, support: false }, endTrig: null,
+    log: [], strict: SETTINGS.strict, turnNo: 1, lockMsg: null, result: null
+  };
+  for (let i = 0; i < 6; i++) s.display.push(s.pile.pop());
+  return s;
+}
+
+// ---------- 동물원 도우미 ----------
+const faceT = (p, k) => { const c = p.zoo[k]; return c && c.kind === 'tile' ? T[c.t] : null; };
+const isOpenA = (p, k) => { const c = p.zoo[k]; return !!c && (c.kind === 'open' || c.kind === 'printed'); };
+function placed(p) { const r = []; for (const k of CELLS) { const t = faceT(p, k); if (t) r.push({ k, t }); } return r; }
+const hasIcon = (p, k, ic) => { const t = faceT(p, k); return !!t && t.icons.includes(ic); };
+function iconCount(p, ic) { let n = 0; for (const k of CELLS) if (hasIcon(p, k, ic)) n++; return n; }
+function groupFrom(p, starts, ic) {
+  const seen = new Set(starts), st = [...starts];
+  while (st.length) { const k = st.pop(); for (const n of nbrs(k)) if (!seen.has(n) && hasIcon(p, n, ic)) { seen.add(n); st.push(n); } }
+  return seen;
+}
+function groupOf(p, k, ic) { return groupFrom(p, hasIcon(p, k, ic) ? [k] : nbrs(k).filter(n => hasIcon(p, n, ic)), ic); }
+const canAnchor = (p, k) => adjEntr(k) || nbrs(k).some(n => { const c = p.zoo[n]; return c && c.kind !== 'printed'; });
+function matchF(t, f) {
+  if (f === 'tile') return true;
+  if (f === 'animal' || f === 'project' || f === 'building') return t.type === f;
+  if (f === 'small') return t.type === 'animal' && !t.arrows.length;
+  if (f === 'large') return t.type === 'animal' && t.arrows.length > 0;
+  return t.icons.includes(f);
+}
+function effLevel(p, t) {
+  let L = t.level || 0;
+  for (const { t: u } of placed(p)) if (u.ong && u.ong.k === 'reduce' && matchF(t, u.ong.f)) L -= u.ong.n;
+  return Math.max(0, L);
+}
+const adjIconSet = (p, k) => { const s = new Set(); for (const n of nbrs(k)) { const t = faceT(p, n); if (t) { if (t.cont) s.add(t.cont); if (t.cls) s.add(t.cls); } } return s; };
+function condAt(p, t, k) {
+  const c = t.cond; if (!c) return true;
+  switch (c.k) {
+    case 'river': return isRiver(k);
+    case 'adjIcon': return nbrs(k).filter(n => hasIcon(p, n, c.f)).length >= c.n;
+    case 'adjGroup': return nbrs(k).some(n => hasIcon(p, n, c.f) && groupOf(p, n, c.f).size >= c.n);
+    case 'adjDiff': return adjIconSet(p, k).size >= c.n;
+    case 'adjLarge': return nbrs(k).filter(n => { const u = faceT(p, n); return u && u.type === 'animal' && u.arrows.length; }).length >= c.n;
+    case 'adjOpen': return nbrs(k).filter(n => isOpenA(p, n)).length >= c.n;
+    case 'diff': { const set = c.set === 'cont' ? CONT : c.set === 'cls' ? CLS : [...CONT, ...CLS]; return set.filter(i => iconCount(p, i) > 0).length >= c.n; }
+    case 'riverFull': return RIVER.every(r => r === k || p.zoo[r]);
+    case 'hand': case 'discard': return p.hand.length - 1 >= c.n;
+  }
+  return true;
+}
+function placeOpts(p, t, handAvail) {
+  const res = [];
+  for (const k of CELLS) {
+    if (p.zoo[k] || !canAnchor(p, k)) continue;
+    const need = []; let ok = true;
+    for (const d of t.arrows) {
+      const n = step(k, d);
+      if (!CELLSET.has(n)) { ok = false; break; }
+      const c = p.zoo[n];
+      if (!c) need.push(n); else if (c.kind === 'tile') { ok = false; break; }
+    }
+    if (!ok || need.length > handAvail) continue;
+    if (t.type === 'building' && !condAt(p, t, k)) continue;
+    res.push({ k, need });
+  }
+  return res;
+}
+function releaseOpts(p, t) {
+  const f = t.release.f; const r = [];
+  for (const k of CELLS) { const u = faceT(p, k); if (u && u.type === 'animal' && u.icons.includes(f)) r.push({ k, need: [], release: true }); }
+  return r;
+}
+function tileOpts(p, t) { return t.release ? releaseOpts(p, t) : placeOpts(p, t, p.hand.length - 1); }
+function str(p, slot) { return slot + 1 + (p.cards[slot].up ? 1 : 0); }
+const projSlot = p => p.cards.findIndex(c => c.k === 'project');
+const animalCardOK = (t, k) => t.type === 'animal' && (t.hab.length === 0 || t.hab.includes(k));
+function playableFor(p, slot, remaining) {
+  const c = p.cards[slot]; const st = remaining == null ? str(p, slot) : remaining;
+  return p.hand.filter(id => {
+    const t = T[id];
+    if (c.k === 'project') { if (t.type !== 'project') return false; }
+    else if (!animalCardOK(t, c.k)) return false;
+    return effLevel(p, t) <= st && tileOpts(p, t).length > 0;
+  });
+}
+function buildable(p) { return p.hand.filter(id => T[id].type === 'building' && placeOpts(p, T[id], 0).length > 0); }
+const supported = p => Object.values(p.ach).filter(Boolean);
+function upgMet(p, k) {
+  if (k === 'cons') return supported(p).length >= 1;
+  if (k === 'proj') return iconCount(p, 'project') >= 2;
+  if (k === 'hab') return HAB.some(h => CELLS.some(c => hasIcon(p, c, h) && groupOf(p, c, h).size >= 3));
+  if (k === 'cls') return CLS.filter(c => iconCount(p, c) > 0).length >= 4;
+}
+function upgAvail(p) { if (!p.cards.some(c => !c.up)) return []; return Object.keys(p.upg).filter(k => !p.upg[k] && upgMet(p, k)); }
+function supportOpts(p) {
+  const used = supported(p); const res = [];
+  const free = [2, 3, 4, 5].filter(m => !p.ach[m]);
+  for (const o of S.objectives) {
+    if (used.includes(o)) continue;
+    const c = iconCount(p, o); if (c < 1) continue;
+    const ms = free.filter(m => m <= c + p.cons);
+    if (ms.length) res.push({ o, c, ms });
+  }
+  return res;
+}
+
+// ---------- 점수 ----------
+function tileScore(p, k, t) {
+  const s = t.score; if (!s) return 0;
+  switch (s.k) {
+    case 'fix': return s.n;
+    case 'per': return s.n * iconCount(p, s.f);
+    case 'perOpen': return s.n * CELLS.filter(x => isOpenA(p, x)).length;
+    case 'conn': return s.n * groupOf(p, k, s.f).size;
+    case 'adj': return s.n * nbrs(k).filter(n => hasIcon(p, n, s.f)).length;
+    case 'adjDiff': return s.n * adjIconSet(p, k).size;
+    case 'hand': return s.n * p.hand.length;
+    case 'pet': { const g = [...groupOf(p, k, 'petting zoo')].sort(); if (g[0] !== k) return 0; return g.length >= 3 ? 18 : g.length === 2 ? 9 : 3; }
+  }
+  return 0;
+}
+function scoreBreakdown(p) {
+  const r = { animal: 0, building: 0, project: 0, open: 0, ach: 0, tok: 0, end: p.endMarker, total: 0 };
+  for (const { k, t } of placed(p)) r[t.type] += tileScore(p, k, t);
+  r.open = CELLS.filter(x => isOpenA(p, x)).length;
+  for (const m of [2, 3, 4, 5]) if (p.ach[m]) r.ach += MK[m];
+  r.tok = 2 * (p.cons + p.pouch);
+  r.total = r.animal + r.building + r.project + r.open + r.ach + r.tok + r.end;
+  return r;
+}
+const animalsCount = p => placed(p).filter(x => x.t.type === 'animal').length;
+
+// ---------- 질문(선택) 처리 ----------
+class Abort extends Error { }
+let HUMAN_ASK = null; // UI가 설정
+function ask(pi, req) { if (P(pi).ai) return Promise.resolve(aiAnswer(pi, req)); return HUMAN_ASK(req); }
+let LOCK_HOOK = () => { };
+function lock(msg) { S.lockMsg = msg; LOCK_HOOK(msg); }
+function pileRevealed() { if (S.strict) lock('더미에서 새 타일이 공개됐어요'); }
+function aiRevealed(pi) { if (P(pi).ai) lock('컴퓨터의 비공개 타일이 공개됐어요'); }
+
+function drawPile() {
+  if (!S.pile.length && S.endTrig !== null && S.discard.length) { S.pile = shuffle(S.discard); S.discard = []; log('버린 타일을 섞어 새 더미를 만들었어요'); }
+  return S.pile.length ? S.pile.pop() : null;
+}
+const nm = id => T[id].ko;
+function takeDisplay(pi, i) { const id = S.display[i]; S.display[i] = null; P(pi).hand.push(id); log(`진열대 ${i + 1}번 「${nm(id)}」을(를) 가져옴`, pi); return id; }
+function drawN(pi, n) {
+  let got = 0; for (let i = 0; i < n; i++) { const x = drawPile(); if (x == null) break; P(pi).hand.push(x); got++; }
+  log(`더미에서 ${got}장 뽑음`, pi);
+  if (!P(pi).ai && got) pileRevealed();
+}
+function discardFromHand(pi, ids, why) {
+  const p = P(pi); ids.forEach(id => { p.hand.splice(p.hand.indexOf(id), 1); S.discard.push(id); });
+  if (ids.length) { log(`${why || '버림'}: ${ids.map(nm).join(', ')}`, pi); aiRevealed(pi); }
+}
+function moveCardTo0(p, slot) { const c = p.cards.splice(slot, 1)[0]; p.cards.unshift(c); }
+
+async function doEffect(pi, e) {
+  const p = P(pi);
+  switch (e.k) {
+    case 'cons': p.cons += e.n; log(`보전 마커 +${e.n} (${e.src || ''})`, pi); break;
+    case 'draw': drawN(pi, e.n); break;
+    case 'draw3keep': {
+      const ts = []; for (let i = 0; i < 3; i++) { const x = drawPile(); if (x != null) ts.push(x); }
+      if (!ts.length) break;
+      pileRevealed();
+      const an = ts.filter(x => T[x].type === 'animal');
+      let keep = null;
+      if (an.length) keep = await ask(pi, { type: 'pickList', ids: ts, allowed: an, msg: `${e.src || ''}: 공개된 3장 중 동물 1장을 고르세요`, purpose: 'keep' });
+      ts.forEach(x => x === keep ? p.hand.push(x) : S.discard.push(x));
+      log(`더미 3장 공개 (${ts.map(nm).join(', ')}) → ${keep ? '「' + nm(keep) + '」 획득' : '동물 없음'}`, pi);
+      break;
+    }
+    case 'takeAll': {
+      const got = []; S.display.forEach((x, i) => { if (x != null && T[x].type === e.f) { got.push(x); S.display[i] = null; p.hand.push(x); } });
+      log(`진열대의 ${KO[e.f]} ${got.length}장 모두 가져옴${got.length ? ' (' + got.map(nm).join(', ') + ')' : ''}`, pi); break;
+    }
+    case 'takeDisp': {
+      const allowed = S.display.map((x, i) => x != null && matchF(T[x], e.f) ? i : -1).filter(i => i >= 0);
+      if (!allowed.length) { log(`진열대에 가져올 ${KO[e.f]}이(가) 없음`, pi); break; }
+      const i = await ask(pi, { type: 'pickDisplay', allowed, msg: `${e.src || ''}: 진열대에서 ${KO[e.f]} 1장을 고르세요`, optional: true });
+      if (i != null) takeDisplay(pi, i);
+      break;
+    }
+    case 'openPile': {
+      for (let n = 0; n < e.n; n++) {
+        const cells = CELLS.filter(k => !p.zoo[k] && canAnchor(p, k));
+        if (!cells.length || !S.pile.length) break;
+        const k = await ask(pi, { type: 'pickCell', keys: cells, msg: `${e.src || ''}: 더미 타일을 공터로 놓을 칸을 고르세요 (${n + 1}/${e.n})`, purpose: 'openPile' });
+        const x = drawPile(); if (x == null) break;
+        p.zoo[k] = { kind: 'open', t: x }; log('더미 타일을 공터로 놓음', pi);
+        if (BONUS[k]) await doEffect(pi, { ...BONUSEFF[BONUS[k]], src: '배치 보너스' });
+      }
+      break;
+    }
+    case 'pouch': {
+      if (!p.hand.length) break;
+      const sel = await ask(pi, { type: 'pickHand', ids: p.hand.slice(), min: 0, max: e.n, msg: `${e.src || ''}: 버릴 손 타일을 최대 ${e.n}장 고르세요 (장당 주머니 마커 1개 = 2점)`, purpose: 'pouch' });
+      if (sel.length) { discardFromHand(pi, sel, '주머니용으로 버림'); p.pouch += sel.length; }
+      break;
+    }
+    case 'relocate': {
+      const cand = CELLS.filter(k => { const t = faceT(p, k); return t && !t.arrows.length && !p.zoo[k].under; });
+      if (!cand.length) break;
+      const k = await ask(pi, { type: 'pickCell', keys: cand, msg: `${e.src || ''}: 옮길 타일을 고르세요 (공터가 필요 없는 타일)`, optional: true, purpose: 'relocateFrom' });
+      if (k == null) break;
+      const cell = p.zoo[k]; delete p.zoo[k];
+      const targets = CELLS.filter(x => x !== k && !p.zoo[x] && canAnchor(p, x));
+      if (!targets.length) { p.zoo[k] = cell; break; }
+      const k2 = await ask(pi, { type: 'pickCell', keys: targets, msg: `「${nm(cell.t)}」을(를) 옮길 빈칸을 고르세요`, purpose: 'relocateTo', from: k });
+      p.zoo[k2] = cell; log(`「${nm(cell.t)}」 옮김`, pi);
+      break;
+    }
+    case 'moveAct': {
+      const slot = await ask(pi, { type: 'pickCard', msg: `${e.src || ''}: 1번 칸으로 옮길 행동 카드를 고르세요 (왼쪽 카드들이 1칸씩 강해짐)`, optional: true });
+      if (slot != null && slot > 0) { log(`「${CARDKO[p.cards[slot].k]}」 카드를 1번 칸으로`, pi); moveCardTo0(p, slot); }
+      break;
+    }
+  }
+}
+
+async function playTile(pi, id, pl, openIds) {
+  const p = P(pi); const t = T[id];
+  p.hand.splice(p.hand.indexOf(id), 1);
+  const newKeys = [];
+  if (pl.release) {
+    const cell = p.zoo[pl.k]; const an = T[cell.t];
+    cell.under = cell.t; cell.t = id;
+    const n = t.hab.some(h => an.hab.includes(h)) ? 3 : 2;
+    p.cons += n;
+    log(`「${t.ko}」로 「${an.ko}」 야생 방사 → 보전 마커 +${n}`, pi);
+  } else {
+    p.zoo[pl.k] = { kind: 'tile', t: id }; newKeys.push(pl.k);
+    pl.need.forEach((k, i) => { const o = openIds[i]; p.hand.splice(p.hand.indexOf(o), 1); p.zoo[k] = { kind: 'open', t: o }; newKeys.push(k); });
+    log(`「${t.ko}」 배치${pl.need.length ? ` (손 타일 ${pl.need.length}장을 공터로)` : ''}`, pi);
+  }
+  aiRevealed(pi);
+  const effects = [];
+  if (t.type === 'animal' && t.gender && !pl.release && nbrs(pl.k).some(n => { const u = faceT(p, n); return u && u.en === t.en && u.gender && u.gender !== t.gender; }))
+    effects.push({ k: 'cons', n: 1, src: '암수 한 쌍' });
+  t.imm.forEach(e => { if (e.k !== 'release') effects.push({ ...e, src: t.ko }); });
+  for (const { t: u } of placed(p)) if (u.ong && u.ong.k === 'trigger' && t.icons.includes(u.ong.f)) effects.push({ ...u.ong.e, src: u.ko });
+  newKeys.forEach(k => { if (BONUS[k]) effects.push({ ...BONUSEFF[BONUS[k]], src: '배치 보너스' }); });
+  for (const e of effects) await doEffect(pi, e);
+}
+
+function finishAction(pi, slot) { moveCardTo0(P(pi), slot); }
+
+function replenish() {
+  const d = S.display.filter(x => x != null); let added = 0;
+  while (d.length < 6) { const x = drawPile(); if (x == null) break; d.push(x); added++; }
+  while (d.length < 6) d.push(null);
+  S.display = d;
+  if (added) pileRevealed();
+}
+
+async function finishTurn(pi) {
+  const p = P(pi);
+  if (p.hand.length > 6) {
+    const n = p.hand.length - 6;
+    const sel = await ask(pi, { type: 'pickHand', ids: p.hand.slice(), min: n, max: n, msg: `손 타일 제한 6장: ${n}장을 버리세요`, purpose: 'discard' });
+    discardFromHand(pi, sel, '손 제한으로 버림');
+  }
+  replenish();
+  const c1 = supported(p).length === 4, c2 = CELLS.every(k => p.zoo[k]);
+  if (S.endTrig === null) {
+    if (c1 || c2) { p.endMarker = 10; S.endTrig = pi; log(`${c1 ? '보전 성취 마커 4개 사용' : '동물원 가득 참'} → 게임 종료 발동! (+10점) 상대가 마지막 턴을 진행해요`, pi); }
+    else if (!S.pile.length) { log('더미가 다 떨어져 게임이 끝났어요'); return gameOver(); }
+  } else if ((c1 || c2) && !p.endMarker) { p.endMarker = 5; log('마지막 턴에 종료 조건 달성 (+5점)', pi); }
+  if (S.endTrig !== null && S.endTrig !== pi) return gameOver();
+  S.cur = 1 - pi; S.phase = 'take'; S.turn = { building: false, support: false }; S.turnNo++;
+}
+function gameOver() {
+  S.phase = 'over';
+  const sc = S.players.map(scoreBreakdown);
+  let w;
+  if (sc[0].total !== sc[1].total) w = sc[0].total > sc[1].total ? 0 : 1;
+  else { const a = animalsCount(P(0)), b = animalsCount(P(1)); w = a === b ? -1 : a > b ? 0 : 1; }
+  S.result = { sc, w };
+  log(`게임 종료! 나 ${sc[0].total}점 : 컴퓨터 ${sc[1].total}점 → ${w === 0 ? '승리!' : w === 1 ? '컴퓨터 승리' : '공동 승리'}`);
+}
+
+// ---------- 컴퓨터(AI) ----------
+function effBonus(e) {
+  switch (e.k) {
+    case 'cons': return 2.2 * e.n; case 'draw': return 1.4 * e.n; case 'draw3keep': return 2; case 'takeAll': return 2;
+    case 'takeDisp': return 1.5; case 'openPile': return 1.3 * e.n; case 'pouch': return 1.2 * e.n; case 'relocate': return 0.2; case 'moveAct': return 0.2;
+  }
+  return 0;
+}
+function bestPotential(p, t) {
+  if (t.type === 'project') return 4 + (p.cards[projSlot(p)].up ? 1 : 0);
+  return Math.max(...p.cards.map(c => c.k !== 'project' && animalCardOK(t, c.k) ? 4 + (c.up ? 1 : 0) : 0));
+}
+function tileValue(p, t) {
+  if (t.type === 'building') {
+    const ok = placeOpts(p, t, 0).length > 0;
+    const b = t.score ? (t.score.k === 'fix' ? t.score.n : 4) : 2;
+    return (b + t.imm.reduce((a, e) => a + effBonus(e), 0)) * (ok ? 1 : 0.45);
+  }
+  let v = t.score ? (t.score.k === 'fix' ? t.score.n : 4.5) : 2.5;
+  v += t.imm.reduce((a, e) => a + (e.k === 'release' ? 4 : effBonus(e)), 0);
+  if (t.ong) v += t.ong.k === 'reduce' ? 3 : 2.5;
+  v -= Math.max(0, effLevel(p, t) - bestPotential(p, t)) * 1.5;
+  v -= t.arrows.length * 0.4;
+  if (S.pile.length < 25) v *= 0.85;
+  return v;
+}
+function cloneP(p) { return { ...p, zoo: Object.fromEntries(Object.entries(p.zoo).map(([k, v]) => [k, { ...v }])), hand: p.hand.slice(), ach: { ...p.ach } }; }
+function cheapest(p, ids, n) { return ids.slice().sort((a, b) => tileValue(p, T[a]) - tileValue(p, T[b])).slice(0, n); }
+function evalPlace(p, t, pl) {
+  const base = scoreBreakdown(p).total;
+  const q = cloneP(p); q.hand.splice(q.hand.indexOf(t.id), 1);
+  let v = 0;
+  if (pl.release) { const c = q.zoo[pl.k]; const an = T[c.t]; c.under = c.t; c.t = t.id; v += 2 * (t.hab.some(h => an.hab.includes(h)) ? 3 : 2) + 0.8; }
+  else {
+    q.zoo[pl.k] = { kind: 'tile', t: t.id };
+    const opens = cheapest(p, p.hand.filter(x => x !== t.id), pl.need.length);
+    pl.need.forEach((k, i) => { q.hand.splice(q.hand.indexOf(opens[i]), 1); q.zoo[k] = { kind: 'open', t: opens[i] }; v -= Math.max(0.6, tileValue(p, T[opens[i]]) * 0.35); });
+    [pl.k, ...pl.need].forEach(k => { if (BONUS[k]) v += 1.2; });
+    if (t.type === 'animal' && t.gender && nbrs(pl.k).some(n => { const u = faceT(p, n); return u && u.en === t.en && u.gender !== t.gender; })) v += 2.5;
+  }
+  v += scoreBreakdown(q).total - base;
+  t.imm.forEach(e => { if (e.k !== 'release') v += effBonus(e); });
+  for (const { t: u } of placed(p)) if (u.ong && u.ong.k === 'trigger' && t.icons.includes(u.ong.f)) v += effBonus(u.ong.e);
+  if (t.ong) { v += t.ong.k === 'reduce' ? (S.pile.length > 40 ? 3 : 1) : (S.pile.length > 40 ? 2.5 : 1); if (t.ong.k === 'trigger' && t.icons.includes(t.ong.f)) v += effBonus(t.ong.e); }
+  // 보전 목표에 도움
+  t.icons.forEach(ic => { if (S.objectives.includes(ic) && !supported(p).includes(ic)) v += 0.6; });
+  if (t.cond && t.cond.k === 'discard') v -= 4 * 1.2;
+  return v;
+}
+function aiPlan(pi) {
+  const p = P(pi); const opts = [];
+  p.cards.forEach((c, slot) => {
+    const st = str(p, slot);
+    if (c.k === 'project') {
+      const vals = S.display.filter(x => x != null).map(x => tileValue(p, T[x])).sort((a, b) => b - a);
+      if (vals.length && p.hand.length < 8) opts.push({ slot, mode: 'gain', v: vals.slice(0, c.up ? 2 : 1).reduce((a, b) => a + b, 0) * 0.75 - slot * 0.35 });
+    } else if (S.pile.length && p.hand.length < 8) opts.push({ slot, mode: 'gain', v: (p.hand.length <= 2 ? 5.2 : 3.6) - slot * 0.35 - (S.pile.length < 20 ? 1.5 : 0) });
+    for (const id of playableFor(p, slot)) {
+      const t = T[id];
+      for (const pl of tileOpts(p, t)) opts.push({ slot, mode: 'play', id, pl, v: evalPlace(p, t, pl) + 0.15 * effLevel(p, t) });
+    }
+  });
+  opts.sort((a, b) => b.v - a.v);
+  return opts[0] || { slot: 0, mode: 'gain', v: 0 };
+}
+async function aiAction(pi) {
+  const p = P(pi); const plan = aiPlan(pi); const slot = plan.slot; const c = p.cards[slot]; const st = str(p, slot);
+  log(`「${CARDKO[c.k]}」 행동 (세기 ${st}) 사용`, pi);
+  if (plan.mode === 'gain') {
+    if (c.k === 'project') {
+      for (let n = 0; n < (c.up ? 2 : 1); n++) {
+        const idx = S.display.map((x, i) => x != null ? i : -1).filter(i => i >= 0);
+        if (!idx.length) break;
+        idx.sort((a, b) => tileValue(p, T[S.display[b]]) - tileValue(p, T[S.display[a]]));
+        takeDisplay(pi, idx[0]);
+      }
+    } else drawN(pi, 2);
+  } else {
+    const lv = effLevel(p, T[plan.id]);
+    await aiPlay(pi, plan.id, plan.pl);
+    if (c.k !== 'project' && c.up) {
+      const rem = st - lv; let best = null;
+      for (const id of playableFor(p, slot, rem)) for (const pl of tileOpts(p, T[id])) { const v = evalPlace(p, T[id], pl); if (!best || v > best.v) best = { id, pl, v }; }
+      if (best && best.v > 1) await aiPlay(pi, best.id, best.pl);
+    }
+  }
+  finishAction(pi, slot);
+}
+async function aiPlay(pi, id, pl) { const p = P(pi); const opens = cheapest(p, p.hand.filter(x => x !== id), pl.need.length); await playTile(pi, id, pl, opens); }
+async function aiBuilding(pi) {
+  const p = P(pi); let best = null;
+  for (const id of buildable(p)) for (const pl of placeOpts(p, T[id], 0)) { const v = evalPlace(p, T[id], pl); if (!best || v > best.v) best = { id, pl, v }; }
+  if (best && best.v > 0.8) {
+    const t = T[best.id];
+    if (t.cond && t.cond.k === 'discard') discardFromHand(pi, cheapest(p, p.hand.filter(x => x !== best.id), 4), '조각상 조건으로 버림');
+    await playTile(pi, best.id, best.pl, []);
+    S.turn.building = true;
+  }
+}
+function aiSupport(pi) {
+  const p = P(pi); const opts = supportOpts(p); if (!opts.length) return;
+  const free = [2, 3, 4, 5].filter(m => !p.ach[m]);
+  let best = null;
+  for (const o of opts) { const m = Math.max(...o.ms); const used = Math.max(0, m - o.c); const v = MK[m] - 2 * used; if (!best || v > best.v) best = { ...o, m, used, v }; }
+  const late = S.pile.length < 35;
+  let go = best.m >= 4 || (best.m === 3 && (late || best.used === 0 && S.pile.length < 60)) || (late && S.pile.length < 18);
+  if (go && free.length === 1) {
+    const me = scoreBreakdown(p).total + best.v + 10, op = scoreBreakdown(P(1 - pi)).total;
+    go = me > op + 3 || S.pile.length < 12;
+  }
+  if (!go) return;
+  p.cons -= best.used; p.ach[best.m] = best.o; S.turn.support = true;
+  log(`보전 목표 「${KO[best.o]}」 지원: ${best.m}× 마커 (${MK[best.m]}점)${best.used ? `, 보전 마커 ${best.used}개 사용` : ''}`, pi);
+}
+function aiUpgrade(pi) {
+  const p = P(pi);
+  for (const k of upgAvail(p)) {
+    const cand = p.cards.map((c, i) => i).filter(i => !p.cards[i].up); if (!cand.length) break;
+    const w = i => { const c = p.cards[i]; if (c.k === 'project') return p.hand.filter(x => T[x].type === 'project').length + 0.8; return p.hand.filter(x => animalCardOK(T[x], c.k)).length + p.hand.filter(x => T[x].type === 'animal' && T[x].level >= 5 && animalCardOK(T[x], c.k)).length; };
+    cand.sort((a, b) => w(b) - w(a));
+    doUpgrade(pi, k, cand[0]);
+  }
+}
+function doUpgrade(pi, k, slot) { const p = P(pi); p.upg[k] = true; p.cards[slot].up = true; log(`업그레이드 (${UPGKO[k]}) → 「${CARDKO[p.cards[slot].k]}」 카드 Ⅱ면`, pi); }
+function aiAnswer(pi, req) {
+  const p = P(pi);
+  switch (req.type) {
+    case 'pickList': return req.allowed.slice().sort((a, b) => tileValue(p, T[b]) - tileValue(p, T[a]))[0];
+    case 'pickDisplay': return req.allowed.slice().sort((a, b) => tileValue(p, T[S.display[b]]) - tileValue(p, T[S.display[a]]))[0];
+    case 'pickCell': {
+      if (req.purpose === 'relocateFrom') return null;
+      if (req.purpose === 'relocateTo') return req.keys[0];
+      const b = req.keys.filter(k => BONUS[k]); if (b.length) return b[0];
+      return req.keys.slice().sort((a, c) => nbrs(a).filter(n => !p.zoo[n]).length - nbrs(c).filter(n => !p.zoo[n]).length)[0];
+    }
+    case 'pickHand': {
+      if (req.purpose === 'pouch') return cheapest(p, req.ids, req.max).filter(x => tileValue(p, T[x]) < 2.4 || S.pile.length < 20);
+      return cheapest(p, req.ids, req.min);
+    }
+    case 'pickCard': return null;
+  }
+  return null;
+}
+async function aiTurn(pi, sleep) {
+  const p = P(pi); log('— 컴퓨터 차례 —', pi);
+  const R = str(p, projSlot(p));
+  const cand = []; for (let i = 0; i < Math.min(R, 6); i++) if (S.display[i] != null) cand.push(i);
+  if (cand.length) { cand.sort((a, b) => tileValue(p, T[S.display[b]]) - tileValue(p, T[S.display[a]])); takeDisplay(pi, cand[0]); }
+  await sleep();
+  await aiAction(pi); await sleep();
+  await aiBuilding(pi); aiUpgrade(pi); aiSupport(pi); aiUpgrade(pi);
+  await finishTurn(pi);
+}
+
+if (typeof module !== 'undefined') module.exports = { initTiles, T, newState, get S() { return S; }, set S(v) { S = v; }, P, aiTurn, setAsk: f => HUMAN_ASK = f, scoreBreakdown, CELLS };
+
+// ===== 화면 =====
+const $ = s => document.querySelector(s);
+let UNDO = [], pending = null, RUN = false, busy = false, GEN = 0, multi = new Set();
+const SAVEKEY = 'sanctuary-ko-v1';
+function save() { try { localStorage.setItem(SAVEKEY, JSON.stringify({ S, UNDO })); } catch (e) { } }
+function saveSettings() { try { localStorage.setItem(SAVEKEY + '-set', JSON.stringify(SETTINGS)); } catch (e) { } }
+try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem(SAVEKEY + '-set') || '{}')); } catch (e) { }
+
+HUMAN_ASK = req => new Promise((res, rej) => { multi = new Set(); pending = { req, res, rej }; render(); });
+LOCK_HOOK = () => { UNDO = []; };
+function answer(v) { if (!pending) return; const p = pending; pending = null; multi = new Set(); p.res(v); }
+const sleep = ms => new Promise(r => setTimeout(r, ms == null ? SETTINGS.delay : ms));
+
+async function act(fn) {
+  if (RUN || busy || pending || S.phase === 'over') return;
+  RUN = true; UNDO.push(JSON.stringify(S)); if (UNDO.length > 80) UNDO.shift();
+  const g = ++GEN;
+  try { await fn(); } catch (e) { if (!(e instanceof Abort)) { console.error(e); toast('오류가 났어요: ' + e.message); } }
+  finally { RUN = false; }
+  if (g !== GEN) return;
+  save(); render();
+}
+function undo() {
+  if (busy || !UNDO.length) return;
+  if (pending) { const p = pending; pending = null; p.rej(new Abort()); }
+  GEN++; RUN = false;
+  S = JSON.parse(UNDO.pop());
+  save(); render(); toast('↶ 한 단계 무름');
+}
+async function runLoop() {
+  while (S.phase !== 'over' && P(S.cur).ai) { busy = true; render(); await sleep(); await aiTurn(S.cur, async () => { render(); await sleep(); }); }
+  busy = false; save(); render();
+  if (S.phase === 'over') showResult();
+}
+
+// ---------- 사람 행동 ----------
+function humanTake(i) { act(async () => { takeDisplay(0, i); S.phase = 'action'; }); }
+function humanSkipTake() { act(async () => { log('가져올 수 있는 타일이 없어 넘어감', 0); S.phase = 'action'; }); }
+function humanAction(slot) {
+  act(async () => {
+    const p = P(0), c = p.cards[slot], st = str(p, slot);
+    const can = playableFor(p, slot);
+    const opts = c.k === 'project'
+      ? [{ v: 'gain', l: `🖼️ 진열대에서 아무 타일 ${c.up ? '최대 2' : '1'}장 가져오기`, dis: !S.display.some(x => x != null) }, { v: 'play', l: `📜 프로젝트 1장 놓기 (세기 ${st})`, dis: !can.length }]
+      : [{ v: 'gain', l: '🂠 더미에서 2장 뽑기', dis: !S.pile.length }, { v: 'play', l: `🐾 ${KO[c.k]}·무관 서식지 동물 ${c.up ? '최대 2마리(레벨 합 ≤ ' + st + ')' : '1마리'} 놓기 (세기 ${st})`, dis: !can.length }];
+    const mode = await ask(0, { type: 'choice', msg: `「${CARDKO[c.k]}」 카드 (세기 ${st}${c.up ? ', Ⅱ면' : ''}) — 무엇을 할까요?`, options: opts, cancel: true });
+    log(`「${CARDKO[c.k]}」 행동 (세기 ${st}) 사용`, 0);
+    if (mode === 'gain') {
+      if (c.k === 'project') {
+        for (let n = 0; n < (c.up ? 2 : 1); n++) {
+          const allowed = S.display.map((x, i) => x != null ? i : -1).filter(i => i >= 0);
+          if (!allowed.length) break;
+          const i = await ask(0, { type: 'pickDisplay', allowed, msg: `진열대에서 아무 타일이나 고르세요 (${n + 1}/${c.up ? 2 : 1})`, optional: n > 0, cancel: n === 0 });
+          if (i == null) break; takeDisplay(0, i);
+        }
+      } else drawN(0, 2);
+    } else {
+      let rem = st, cnt = 0;
+      while (true) {
+        const ids = playableFor(p, slot, rem);
+        if (!ids.length) break;
+        const id = (await ask(0, { type: 'pickHand', ids, min: 1, max: 1, msg: cnt ? `두 번째 동물을 놓을까요? (남은 세기 ${rem})` : `놓을 ${c.k === 'project' ? '프로젝트' : '동물'}를 손에서 고르세요 (세기 ${rem})`, optional: cnt > 0, cancel: cnt === 0, purpose: 'play' }))[0];
+        if (id == null) break;
+        await humanPlace(id);
+        rem -= effLevelBefore; cnt++;
+        if (c.k === 'project' || !c.up || cnt >= 2) break;
+      }
+    }
+    finishAction(0, slot); S.phase = 'post';
+  });
+}
+let effLevelBefore = 0;
+async function humanPlace(id) {
+  const p = P(0), t = T[id];
+  effLevelBefore = effLevel(p, t);
+  const opts = tileOpts(p, t);
+  const k = await ask(0, { type: 'pickCell', keys: opts.map(o => o.k), msg: t.release ? `「${t.ko}」: 방사할 동물(덮을 칸)을 고르세요` : `「${t.ko}」을(를) 놓을 칸을 고르세요${t.arrows.length ? ' (화살표 방향에 공터 필요)' : ''}`, cancel: true, tile: id });
+  const pl = opts.find(o => o.k === k);
+  let opens = [];
+  if (pl.need.length) opens = await ask(0, { type: 'pickHand', ids: p.hand.filter(x => x !== id), min: pl.need.length, max: pl.need.length, msg: `공터로 뒤집어 놓을 손 타일 ${pl.need.length}장을 고르세요`, cancel: true, preview: { k, need: pl.need, id } });
+  await playTile(0, id, pl, opens);
+}
+function humanBuilding() {
+  act(async () => {
+    const p = P(0);
+    const id = (await ask(0, { type: 'pickHand', ids: buildable(p), min: 1, max: 1, msg: '놓을 건물을 고르세요', cancel: true }))[0];
+    const t = T[id];
+    const opts = placeOpts(p, t, 0);
+    if (t.cond && t.cond.k === 'discard') {
+      const d = await ask(0, { type: 'pickHand', ids: p.hand.filter(x => x !== id), min: 4, max: 4, msg: '조각상: 버릴 손 타일 4장을 고르세요', cancel: true });
+      discardFromHand(0, d, '조각상 조건으로 버림');
+    }
+    const k = await ask(0, { type: 'pickCell', keys: opts.map(o => o.k), msg: `「${t.ko}」을(를) 놓을 칸을 고르세요`, cancel: true, tile: id });
+    await playTile(0, id, opts.find(o => o.k === k), []);
+    S.turn.building = true;
+  });
+}
+function humanSupport() {
+  act(async () => {
+    const p = P(0); const opts = supportOpts(p);
+    const o = await ask(0, { type: 'pickObj', allowed: opts.map(x => x.o), msg: '지원할 보전 목표를 고르세요', cancel: true });
+    const op = opts.find(x => x.o === o);
+    const m = await ask(0, { type: 'choice', msg: `「${KO[o]}」 아이콘 ${op.c}개 + 보전 마커 ${p.cons}개. 사용할 성취 마커는?`, cancel: true, options: op.ms.map(m => ({ v: m, l: `${m}× 마커 → ${MK[m]}점${m > op.c ? ` (보전 마커 ${m - op.c}개 사용)` : ''}` })) });
+    const used = Math.max(0, m - op.c);
+    p.cons -= used; p.ach[m] = o; S.turn.support = true;
+    log(`보전 목표 「${KO[o]}」 지원: ${m}× 마커 (${MK[m]}점)${used ? `, 보전 마커 ${used}개 사용` : ''}`, 0);
+  });
+}
+function humanUpgrade() {
+  act(async () => {
+    const p = P(0); const k = upgAvail(p)[0];
+    const slot = await ask(0, { type: 'pickCard', msg: `업그레이드 조건 달성: ${UPGKO[k]} — Ⅱ면으로 뒤집을 행동 카드를 고르세요`, allowed: p.cards.map((c, i) => c.up ? -1 : i).filter(i => i >= 0), cancel: true });
+    doUpgrade(0, k, slot);
+  });
+}
+function humanEnd() { act(async () => { await finishTurn(0); await runLoop(); }); }
+
+// ---------- 그리기 ----------
+function chip(ic) { return `<span class="ic ic-${ic.replace(' ', '')}" title="${KO[ic]}">${ICON[ic]}</span>`; }
+function fKo(f) { return KO[f] || f; }
+function effKo(e) {
+  switch (e.k) {
+    case 'draw3keep': return '더미 3장 공개 → 동물 1장 갖기';
+    case 'takeAll': return `진열대의 ${KO[e.f]} 전부 가져오기`;
+    case 'cons': return `보전 마커 ${e.n}개`;
+    case 'openPile': return `더미 타일 ${e.n}장을 공터로`;
+    case 'pouch': return `손 타일 최대 ${e.n}장 버림 → 장당 주머니 1개`;
+    case 'takeDisp': return `진열대에서 ${fKo(e.f)} 1장`;
+    case 'relocate': return '동물원 타일 1장 옮기기';
+    case 'moveAct': return '행동 카드 1장을 1번 칸으로';
+    case 'draw': return `더미에서 ${e.n}장 뽑기`;
+    case 'release': return `${KO[e.f]} 동물 1마리를 덮어 방사 → 보전 마커 2개 (서식지 일치 3개)`;
+    case 'reduce': return `${fKo(e.f)} 타일은 필요 세기 -${e.n}`;
+    case 'trigger': return `${KO[e.f]} 아이콘을 놓을 때마다: ${effKo(e.e)}`;
+  }
+}
+function condKo(c) {
+  switch (c.k) {
+    case 'river': return '강가 칸에만';
+    case 'adjIcon': return `${KO[c.f]} 아이콘 타일 ${c.n}장 옆`;
+    case 'adjGroup': return `연결된 ${KO[c.f]} 타일 ${c.n}장 무리 옆`;
+    case 'adjDiff': return `서로 다른 동물·대륙 아이콘 ${c.n}종 옆`;
+    case 'adjLarge': return `대형 동물 ${c.n}마리 옆`;
+    case 'adjOpen': return `공터 ${c.n}칸 옆`;
+    case 'diff': return `${c.set === 'cont' ? '대륙' : c.set === 'cls' ? '동물' : '동물+대륙'} 아이콘 ${c.n}종 보유`;
+    case 'riverFull': return '강가 6칸을 모두 채움';
+    case 'hand': return `손 타일 ${c.n}장 이상(이 타일 제외)`;
+    case 'discard': return `손 타일 ${c.n}장 버리기`;
+  }
+}
+function scoreKo(s) {
+  switch (s.k) {
+    case 'fix': return `${s.n}점`;
+    case 'per': return `${KO[s.f]} 아이콘당 ${s.n}점`;
+    case 'perOpen': return `공터당 ${s.n}점`;
+    case 'conn': return `연결된 ${KO[s.f]} 타일당 ${s.n}점`;
+    case 'adj': return `인접한 ${KO[s.f]}당 ${s.n}점`;
+    case 'adjDiff': return `인접한 서로 다른 동물·대륙 아이콘당 ${s.n}점`;
+    case 'hand': return `게임 끝 손 타일당 ${s.n}점`;
+    case 'pet': return '연결된 어린이동물원 무리 1·2·3장+ = 3·9·18점';
+  }
+}
+const TYPEKO = { animal: '동물', building: '건물', project: '프로젝트' };
+function tileCard(id, o = {}) {
+  const t = T[id];
+  return `<div class="tc ${t.type} ${o.cls || ''}" data-id="${id}" ${o.pos != null ? `data-pos="${o.pos}"` : ''}>
+  <div class="tc-top">${t.level != null ? `<b class="lv">${t.level}</b>` : '<b class="lv b">🏠</b>'}<span class="ics">${t.icons.filter(i => i !== 'building' && i !== 'project').map(chip).join('')}${t.any ? '<span class="ic">❔</span>' : ''}</span></div>
+  <div class="tc-name">${t.ko}${t.gender ? (t.gender === 'male' ? ' <i class="m">♂</i>' : ' <i class="f">♀</i>') : ''}</div>
+  ${t.arrows.length ? `<div class="tc-row arr">공터: ${t.arrows.map(d => DIRKO[d]).join('·')}</div>` : ''}
+  ${t.cond ? `<div class="tc-row cond">조건: ${condKo(t.cond)}</div>` : ''}
+  ${t.imm.map(e => `<div class="tc-row imm">⚡ ${effKo(e)}</div>`).join('')}
+  ${t.ong ? `<div class="tc-row ong">∞ ${effKo(t.ong)}</div>` : ''}
+  ${t.score ? `<div class="tc-row sc">★ ${scoreKo(t.score)}</div>` : ''}
+  </div>`;
+}
+const R = 40, HH = Math.sqrt(3) * R;
+const hexPos = k => { const [c, y] = k.split(',').map(Number); return [R + 4 + c * 1.5 * R, HH / 2 + 4 + y * HH / 2]; };
+function hexPts(x, y, r) { const a = []; for (let i = 0; i < 6; i++) { const t = Math.PI / 3 * i; a.push((x + r * Math.cos(t)).toFixed(1) + ',' + (y + r * Math.sin(t)).toFixed(1)); } return a.join(' '); }
+function wrapName(s) {
+  if (s.length <= 5) return [s];
+  const sp = s.split(' ');
+  if (sp.length > 1) { const a = sp[0], b = sp.slice(1).join(' '); if (a.length <= 6 && b.length <= 6) return [a, b]; }
+  return [s.slice(0, 5), s.slice(5, 10)];
+}
+const ARR_ANG = { N: -90, NE: -30, SE: 30, S: 90, SW: 150, NW: 210 };
+const FILL = { animal: '#f7d66b', building: '#8ec5f0', project: '#c6a6e6' };
+function zooSVG(pi, hl, opt = {}) {
+  const p = P(pi); const W = 11 * R + 8, H = 4 * HH + 24;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="zoo" data-pi="${pi}">`;
+  s += `<rect x="0" y="0" width="${W}" height="${H}" rx="12" fill="#cfe3b0"/>`;
+  s += `<path d="M2,4 Q14,${H / 3} 4,${H / 2} T 4,${H - 8}" stroke="#6bb6e6" stroke-width="7" fill="none"/><path d="M${W - 2},4 Q${W - 14},${H / 3} ${W - 4},${H / 2} T ${W - 4},${H - 8}" stroke="#6bb6e6" stroke-width="7" fill="none"/>`;
+  const [ex, ey] = hexPos(ENTR);
+  s += `<g><rect x="${ex - 26}" y="${ey - 14}" width="52" height="24" rx="6" fill="#fff" stroke="#7a6a4a"/><text x="${ex}" y="${ey + 3}" class="ent">🚪 입구</text></g>`;
+  for (const k of CELLS) {
+    const [x, y] = hexPos(k); const c = p.zoo[k];
+    const isHl = hl && hl.has(k);
+    let fill = '#ead8ae', inner = '';
+    if (c && c.kind === 'tile') {
+      const t = T[c.t]; fill = FILL[t.type];
+      const ics = t.icons.filter(i => i !== 'building' && i !== 'project').map(i => ICON[i]).join('');
+      const nmL = wrapName(t.ko);
+      inner += `<text x="${x}" y="${y - 17}" class="hic">${ics}</text>`;
+      nmL.forEach((l, i) => inner += `<text x="${x}" y="${y + 1 + i * 12 - (nmL.length - 1) * 5}" class="hnm">${l}</text>`);
+      if (t.level != null) inner += `<text x="${x - 27}" y="${y + 4}" class="hlv">${t.level}</text>`;
+      const sc = tileScore(p, k, t);
+      inner += `<text x="${x}" y="${y + 25}" class="hsc">★${sc}</text>`;
+      if (c.under) inner += `<text x="${x + 24}" y="${y + 4}" class="hlv" fill="#7a3">↓</text>`;
+      t.arrows.forEach(d => { const a = ARR_ANG[d] * Math.PI / 180; const ax = x + Math.cos(a) * (R - 7), ay = y + Math.sin(a) * (HH / 2 - 6); inner += `<circle cx="${ax}" cy="${ay}" r="4" fill="#2f7d32"/>`; });
+    } else if (c) {
+      fill = c.kind === 'printed' ? '#8cc26a' : '#9fcd7c';
+      inner += `<text x="${x}" y="${y - 2}" class="hop">🌳</text><text x="${x}" y="${y + 14}" class="hnm">공터</text>`;
+    } else {
+      if (BONUS[k]) inner += `<text x="${x}" y="${y + 4}" class="hbo">${BONUSKO[BONUS[k]]}</text>`;
+    }
+    let stroke = isRiver(k) ? '#3f93cf' : '#b39a6a', sw = isRiver(k) ? 2.5 : 1.2;
+    if (opt.preview && opt.preview.need.includes(k)) { fill = '#c8e6a8'; inner += `<text x="${x}" y="${y + 4}" class="hnm">공터 예정</text>`; }
+    if (opt.preview && opt.preview.k === k) { fill = '#fff3c4'; inner += `<text x="${x}" y="${y + 4}" class="hnm">${wrapName(T[opt.preview.id].ko)[0]}</text>`; }
+    if (isHl) { stroke = '#ff7a00'; sw = 4; }
+    s += `<g class="cell ${isHl ? 'hl' : ''}" data-k="${k}"><polygon points="${hexPts(x, y, R - 1.5)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>${inner}</g>`;
+  }
+  return s + '</svg>';
+}
+function cardsHTML(pi, hl) {
+  const p = P(pi); const ps = projSlot(p);
+  return p.cards.map((c, i) => `<div class="ac ac-${c.k} ${hl && hl.has(i) ? 'hl' : ''}" data-slot="${i}" data-pi="${pi}">
+    <div class="ac-str">${str(p, i)}</div><div class="ac-nm">${CARDKO[c.k]}${c.up ? ' Ⅱ' : ''}</div>
+    <div class="ac-sub">${c.k === 'project' ? `범위 1~${str(p, i)}` : (c.up ? '동물 2마리' : '동물 1마리')}</div></div>`).join('') + (pi === 0 ? '' : '');
+}
+function statusHTML(pi) {
+  const p = P(pi);
+  const ach = [2, 3, 4, 5].map(m => `<span class="mk ${p.ach[m] ? 'used' : ''}" title="${MK[m]}점">${m}×${p.ach[m] ? '✓' : ''}</span>`).join('');
+  const up = Object.keys(p.upg).map(k => `<span class="mk ${p.upg[k] ? 'used' : upgMet(p, k) ? 'ready' : ''}" title="${UPGKO[k]}">${{ cons: '🛡️', proj: '📜2', hab: '🌲3', cls: '🐾4' }[k]}${p.upg[k] ? '✓' : ''}</span>`).join('');
+  return `<span title="보전 마커(2점)">🛡️ ${p.cons}</span> <span title="주머니 마커(2점)">👝 ${p.pouch}</span> <span class="grp">성취 ${ach}</span> <span class="grp">업글 ${up}</span>${p.endMarker ? ` <span class="mk used">종료 +${p.endMarker}</span>` : ''}`;
+}
+function objHTML(hl) {
+  return S.objectives.map(o => {
+    const marks = [0, 1].map(pi => { const m = [2, 3, 4, 5].find(m => P(pi).ach[m] === o); return m ? `<span class="om p${pi}">${pi ? '컴' : '나'} ${m}×</span>` : ''; }).join('');
+    return `<div class="obj ${hl && hl.has(o) ? 'hl' : ''}" data-o="${o}"><div class="oi">${chip(o)}</div><div class="on">${KO[o]}</div><div class="oc">나 ${iconCount(P(0), o)} · 컴 ${iconCount(P(1), o)}</div>${marks}</div>`;
+  }).join('');
+}
+
+function render() {
+  if (!S) return;
+  const req = pending && pending.req;
+  const me = P(0), ai = P(1);
+  const sc = S.players.map(scoreBreakdown);
+  $('#score').innerHTML = `<span class="${S.cur === 0 ? 'turn' : ''}">나 <b>${sc[0].total}</b>점</span><span class="${S.cur === 1 ? 'turn' : ''}">컴퓨터 <b>${sc[1].total}</b>점</span><span>더미 ${S.pile.length} · 버림 ${S.discard.length}</span>`;
+  const ub = $('#undoBtn'); ub.disabled = busy || !UNDO.length; ub.textContent = UNDO.length ? `↶ 무르기 ${UNDO.length}` : (S.lockMsg ? '🔒 무르기' : '↶ 무르기');
+  // 진열대
+  const myTurn = S.cur === 0 && !busy && S.phase !== 'over';
+  const range = str(me, projSlot(me));
+  const dispHl = new Set();
+  if (req && req.type === 'pickDisplay') req.allowed.forEach(i => dispHl.add(i));
+  else if (!req && myTurn && S.phase === 'take') for (let i = 0; i < range; i++) if (S.display[i] != null) dispHl.add(i);
+  $('#display').innerHTML = S.display.map((x, i) => `<div class="slot"><div class="pos ${i < range ? 'inr' : ''}">${i + 1}</div>${x != null ? tileCard(x, { pos: i, cls: dispHl.has(i) ? 'hl' : (dispHl.size ? 'dim' : '') }) : '<div class="tc empty">빈칸</div>'}</div>`).join('');
+  // 내 동물원
+  const cellHl = req && req.type === 'pickCell' ? new Set(req.keys) : null;
+  $('#myZoo').innerHTML = zooSVG(0, cellHl, { preview: req && req.preview });
+  let cardHl = null;
+  if (req && req.type === 'pickCard') cardHl = new Set(req.allowed || [0, 1, 2, 3]);
+  else if (!req && myTurn && S.phase === 'action') cardHl = new Set([0, 1, 2, 3]);
+  $('#myCards').innerHTML = cardsHTML(0, cardHl);
+  $('#myStatus').innerHTML = statusHTML(0);
+  $('#handN').textContent = me.hand.length;
+  const handHl = req && req.type === 'pickHand' ? new Set(req.ids) : null;
+  $('#hand').innerHTML = me.hand.length ? me.hand.map(id => tileCard(id, { cls: handHl ? (multi.has(id) ? 'picked' : handHl.has(id) ? 'hl' : 'dim') : '' })).join('') : '<div class="none">손 타일 없음</div>';
+  $('#objs').innerHTML = objHTML(req && req.type === 'pickObj' ? new Set(req.allowed) : null);
+  $('#aiZoo').innerHTML = zooSVG(1, null);
+  $('#aiCards').innerHTML = cardsHTML(1, null);
+  $('#aiStatus').innerHTML = statusHTML(1) + ` <span>손 타일 ${'🂠'.repeat(ai.hand.length) || '0'} (${ai.hand.length})</span>`;
+  $('#log').innerHTML = S.log.slice(0, 60).map(l => `<div class="lg w${l.w}">${l.w === 0 ? '🙋 ' : l.w === 1 ? '🤖 ' : ''}${l.m}</div>`).join('');
+  renderPrompt(req, myTurn);
+}
+function renderPrompt(req, myTurn) {
+  const el = $('#prompt'); let h = '';
+  const lockLine = !UNDO.length && S.lockMsg && myTurn ? `<div class="lock">🔒 ${S.lockMsg} — 그 이전으로는 무를 수 없어요</div>` : '';
+  if (req) {
+    h += `<div class="msg">${req.msg}</div>`;
+    if (req.type === 'choice') h += `<div class="btns col">${req.options.map(o => `<button class="opt" data-v="${o.v}" ${o.dis ? 'disabled' : ''}>${o.l}</button>`).join('')}</div>`;
+    if (req.type === 'pickList') h += `<div class="list">${req.ids.map(id => tileCard(id, { cls: req.allowed.includes(id) ? 'hl' : 'dim' })).join('')}</div>`;
+    h += '<div class="btns">';
+    if (req.type === 'pickHand' && !(req.min === 1 && req.max === 1)) h += `<button id="pDone" ${multi.size >= req.min && multi.size <= req.max ? '' : 'disabled'}>완료 (${multi.size}/${req.max})</button>`;
+    if (req.optional) h += `<button id="pSkip">건너뛰기</button>`;
+    if (req.cancel) h += `<button id="pCancel" class="sec">취소</button>`;
+    h += '</div>';
+  } else if (busy) h = `<div class="msg">🤖 컴퓨터가 생각 중…</div>`;
+  else if (S.phase === 'over') h = `<div class="msg">게임 종료 — ${S.result.w === 0 ? '🎉 승리!' : S.result.w === 1 ? '컴퓨터 승리' : '공동 승리'}</div><div class="btns"><button id="pResult">결과 보기</button><button id="pNew">새 게임</button></div>`;
+  else if (S.phase === 'take') {
+    const me = P(0), r = str(me, projSlot(me)); const any = S.display.slice(0, r).some(x => x != null);
+    h = `${lockLine}<div class="msg"><b>① 필수</b> 진열대 1~${r}번에서 타일 1장을 가져오세요 (프로젝트 카드 세기 = 범위)</div>${any ? '' : '<div class="btns"><button id="pSkipTake">가져올 타일 없음 → 넘어가기</button></div>'}`;
+  } else if (S.phase === 'action') h = `${lockLine}<div class="msg"><b>② 필수</b> 행동 카드 1장을 고르세요. 오른쪽일수록 강해요.</div>`;
+  else if (S.phase === 'post') {
+    const me = P(0); const b = !S.turn.building && buildable(me).length, su = !S.turn.support && supportOpts(me).length, up = upgAvail(me).length;
+    h = `${lockLine}<div class="msg"><b>③ 선택</b> 건물 1장 · 보전 목표 1개 · 업그레이드를 할 수 있어요</div><div class="btns">
+      <button id="pBuild" ${b ? '' : 'disabled'}>🏠 건물 놓기</button><button id="pSup" ${su ? '' : 'disabled'}>🛡️ 보전 목표 지원</button><button id="pUp" ${up ? '' : 'disabled'}>⬆️ 업그레이드${up ? ' (' + up + ')' : ''}</button>
+      <button id="pEnd" class="end">턴 종료 ▶</button></div>`;
+  }
+  el.innerHTML = h;
+}
+
+// ---------- 입력 ----------
+document.addEventListener('click', e => {
+  const tgt = e.target;
+  if (tgt.closest('#modal')) { if (tgt.closest('.close') || tgt.id === 'modal') closeModal(); else if (tgt.closest('[data-act]')) modalAct(tgt.closest('[data-act]').dataset.act); return; }
+  const req = pending && pending.req;
+  const btn = tgt.closest('button');
+  if (btn) {
+    const id = btn.id;
+    if (id === 'undoBtn') return undo();
+    if (id === 'menuBtn') return showMenu();
+    if (id === 'rulesBtn') return showRules();
+    if (btn.classList.contains('opt')) { const v = btn.dataset.v; return answer(isNaN(+v) ? v : +v); }
+    if (id === 'pDone') return answer([...multi]);
+    if (id === 'pSkip') return answer(req.type === 'pickHand' ? [null] : null);
+    if (id === 'pCancel') return undo();
+    if (id === 'pSkipTake') return humanSkipTake();
+    if (id === 'pBuild') return humanBuilding();
+    if (id === 'pSup') return humanSupport();
+    if (id === 'pUp') return humanUpgrade();
+    if (id === 'pEnd') return humanEnd();
+    if (id === 'pNew') return confirmNew();
+    if (id === 'pResult') return showResult();
+    return;
+  }
+  const tc = tgt.closest('.tc[data-id]');
+  if (tc) {
+    const tid = +tc.dataset.id;
+    if (req && req.type === 'pickDisplay' && tc.dataset.pos != null && req.allowed.includes(+tc.dataset.pos)) return answer(+tc.dataset.pos);
+    if (req && req.type === 'pickList' && req.allowed.includes(tid) && tc.closest('#prompt')) return answer(tid);
+    if (req && req.type === 'pickHand' && tc.closest('#hand') && req.ids.includes(tid)) {
+      if (req.min === 1 && req.max === 1) return answer([tid]);
+      if (multi.has(tid)) multi.delete(tid); else if (multi.size < req.max) multi.add(tid);
+      return render();
+    }
+    if (!req && S.cur === 0 && !busy && S.phase === 'take' && tc.dataset.pos != null) {
+      const p = +tc.dataset.pos; if (p < str(P(0), projSlot(P(0)))) return humanTake(p);
+    }
+    return showTile(tid);
+  }
+  const cell = tgt.closest('.cell');
+  if (cell) {
+    const k = cell.dataset.k; const pi = +cell.closest('svg').dataset.pi;
+    if (req && req.type === 'pickCell' && pi === 0 && req.keys.includes(k)) return answer(k);
+    const c = P(pi).zoo[k];
+    if (c && c.kind === 'tile') return showTile(c.t, pi, k);
+    return;
+  }
+  const ac = tgt.closest('.ac');
+  if (ac && +ac.dataset.pi === 0) {
+    const slot = +ac.dataset.slot;
+    if (req && req.type === 'pickCard' && (!req.allowed || req.allowed.includes(slot))) return answer(slot);
+    if (!req && S.cur === 0 && !busy && S.phase === 'action') return humanAction(slot);
+    return;
+  }
+  const ob = tgt.closest('.obj');
+  if (ob && req && req.type === 'pickObj' && req.allowed.includes(ob.dataset.o)) return answer(ob.dataset.o);
+});
+
+// ---------- 모달 ----------
+function openModal(html) { $('#modal').innerHTML = `<div class="mbox"><button class="close">✕</button>${html}</div>`; $('#modal').hidden = false; }
+function closeModal() { $('#modal').hidden = true; }
+function showTile(id, pi, k) {
+  const t = T[id];
+  let extra = '';
+  if (pi != null && k) { extra = `<p>현재 점수: <b>${tileScore(P(pi), k, t)}점</b>${P(pi).zoo[k].under ? ` · 아래에 방사된 「${T[P(pi).zoo[k].under].ko}」` : ''}</p>`; }
+  else if (t.level != null) extra = `<p>내 동물원 기준 필요 세기: <b>${effLevel(P(0), t)}</b></p>`;
+  openModal(`<h3>${t.ko} <small>${t.en}</small></h3><div class="big">${tileCard(id)}</div><p>${TYPEKO[t.type]}${t.level != null ? ` · 레벨 ${t.level}` : ''}${t.hab.length ? ' · 서식지 ' + t.hab.map(h => KO[h]).join('+') : t.any ? ' · 서식지 무관(아무 동물 카드)' : ''}${t.cont ? ' · ' + KO[t.cont] : ''}${t.cls ? ' · ' + KO[t.cls] : ''}${t.type === 'animal' ? (t.arrows.length ? ' · 대형 동물' : ' · 소형 동물') : ''}</p>${extra}`);
+}
+function showMenu() {
+  openModal(`<h3>메뉴</h3><div class="btns col">
+    <button data-act="new">🔄 새 게임 (선 무작위)</button><button data-act="newMe">🔄 새 게임 (내가 먼저)</button><button data-act="newAi">🔄 새 게임 (컴퓨터 먼저)</button>
+    <button data-act="rules">📖 규칙 요약</button>
+    <label class="set"><input type="checkbox" id="strictChk" ${SETTINGS.strict ? 'checked' : ''}> 엄격 모드: 더미에서 새로 공개된 타일도 무르기 잠금</label>
+    <label class="set">컴퓨터 속도 <select id="spd"><option value="250">빠름</option><option value="650">보통</option><option value="1100">느림</option></select></label>
+    </div><p class="note">현재 게임의 엄격 모드: <b>${S.strict ? '켜짐' : '꺼짐'}</b> (새 게임부터 적용)</p>`);
+  $('#spd').value = String(SETTINGS.delay);
+  $('#strictChk').onchange = e => { SETTINGS.strict = e.target.checked; saveSettings(); };
+  $('#spd').onchange = e => { SETTINGS.delay = +e.target.value; saveSettings(); };
+}
+function modalAct(a) {
+  if (a === 'rules') return showRules();
+  if (a.startsWith('new')) { closeModal(); startGame(a === 'newMe' ? true : a === 'newAi' ? false : null); }
+}
+function confirmNew() { showMenu(); }
+function showResult() {
+  if (!S.result) return;
+  const rows = [['동물', 'animal'], ['건물', 'building'], ['프로젝트', 'project'], ['공터', 'open'], ['보전 성취', 'ach'], ['보전·주머니 마커', 'tok'], ['게임 종료 마커', 'end'], ['합계', 'total']];
+  openModal(`<h3>${S.result.w === 0 ? '🎉 승리했어요!' : S.result.w === 1 ? '🤖 컴퓨터 승리' : '🤝 공동 승리'}</h3>
+  <table class="res"><tr><th></th><th>나</th><th>컴퓨터</th></tr>${rows.map(([l, k]) => `<tr class="${k === 'total' ? 'tot' : ''}"><td>${l}</td><td>${S.result.sc[0][k]}</td><td>${S.result.sc[1][k]}</td></tr>`).join('')}</table>
+  <div class="btns col"><button data-act="new">🔄 새 게임</button></div>`);
+}
+function showRules() {
+  openModal(`<h3>📖 규칙 요약</h3><div class="rules">
+  <p>자기 차례마다 <b>① 진열대에서 타일 1장 가져오기 → ② 행동 카드 1장 사용 → ③ (선택) 건물·보전 목표·업그레이드 → 손 6장 정리</b> 순서로 진행해요.</p>
+  <h4>행동 카드와 세기</h4><p>행동 카드 4장은 왼쪽부터 세기 1·2·3·4 (Ⅱ면은 +1). 사용한 카드는 맨 왼쪽(세기 1)으로 가고 나머지는 오른쪽으로 밀려 강해져요. 프로젝트 카드의 세기는 ①단계에서 가져올 수 있는 진열대 범위이기도 해요.</p>
+  <ul><li><b>프로젝트</b>: 진열대 아무 타일 1장(Ⅱ면 2장) 가져오기 <i>또는</i> 레벨 ≤ 세기인 프로젝트 1장 놓기</li>
+  <li><b>바위/숲/물 동물</b>: 더미에서 2장 뽑기 <i>또는</i> 그 서식지(또는 ❔무관) 동물 1마리 놓기. Ⅱ면이면 레벨 합 ≤ 세기로 2마리까지</li></ul>
+  <h4>놓기 규칙</h4><p>빈칸이 입구나 다른 타일(인쇄 공터 제외) 옆이어야 해요. 초록 점(화살표) 방향에는 공터가 필요해서, 없으면 손 타일을 뒤집어 공터로 놓아요. 화살표가 이미 놓인 앞면 타일이나 지도 밖을 가리키면 안 돼요. 칸의 배치 보너스(행동→1, 더미+1, 진열+1)는 공터로 덮어도 받아요. 같은 이름의 ♂♀를 붙여 놓으면 보전 마커 1개!</p>
+  <p><b>건물</b>은 ③단계에 조건을 만족하는 칸에 1장 놓을 수 있어요(행동 카드 불필요). <b>방사 프로젝트</b>(국립공원·협곡 등)는 조건 아이콘이 있는 내 동물 위에 덮어 놓아요.</p>
+  <h4>보전 목표</h4><p>차례마다 1개 목표를 지원할 수 있어요. 성취 마커 2×·3×·4×·5×(5·7·10·14점)는 동물원에 그 아이콘이 그 수 이상 있어야 하고, 보전 마커로 부족분을 채울 수 있어요(아이콘 1개 이상 필수).</p>
+  <h4>업그레이드</h4><p>조건(보전 목표 1개 지원 / 프로젝트 2장 / 같은 서식지 3장 연결 / 동물 아이콘 4종)을 처음 달성할 때마다 카드 1장을 Ⅱ면으로.</p>
+  <h4>게임 끝</h4><p>성취 마커 4개를 모두 쓰거나 동물원을 가득 채우면 +10점, 상대가 1턴 더 하고 끝(그 턴에 달성하면 +5). 그 전에 더미가 떨어지면 바로 끝. 타일 점수 + 공터 1점 + 성취 마커 + 보전·주머니 마커 2점씩. 동점이면 동물 많은 쪽 승.</p>
+  <h4>↶ 무르기</h4><p>언제든 한 단계씩 되돌릴 수 있어요. 단, <b>컴퓨터의 비공개 타일(손 타일)이 공개되는 순간</b>(컴퓨터가 타일을 놓거나 버릴 때) 그 이전으로는 무를 수 없어요. 메뉴의 <b>엄격 모드</b>를 켜면 더미에서 새 타일이 보일 때도 잠겨요.</p>
+  <h4>이 사이트의 해석</h4><ul class="small">
+  <li>“연결된 ○○ 타일당”은 이 타일을 포함해 그 아이콘으로 이어진 무리의 타일 수로 계산해요.</li>
+  <li>어린이동물원 3/9/18점: 연결된 무리 1장·2장·3장 이상일 때 무리마다 한 번.</li>
+  <li>방사 보상 2/3: 프로젝트와 방사한 동물의 서식지가 같으면 3개, 아니면 2개.</li>
+  <li>소형/대형 동물: 공터가 필요 없는 동물 = 소형, 필요한 동물 = 대형.</li>
+  <li>타일 옮기기: 공터가 필요 없는 앞면 타일만, 입구나 다른 타일 옆 빈칸으로(보너스 없음).</li>
+  <li>“전망대”는 인접한 서로 다른 동물·대륙 아이콘 수로 계산해요. 세기 감소 효과는 서로 합쳐져요.</li></ul>
+  </div>`);
+}
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 1200); }
+
+function startGame(humanFirst) {
+  GEN++; if (pending) { const p = pending; pending = null; p.rej(new Abort()); }
+  S = newState(humanFirst); UNDO = []; RUN = false; busy = false;
+  log(`새 게임 시작! 보전 목표: ${S.objectives.map(o => KO[o]).join(', ')}. ${S.start === 0 ? '내가' : '컴퓨터가'} 먼저 시작해요${S.strict ? ' (엄격 모드)' : ''}`);
+  save(); render(); runLoop();
+}
+initTiles(RAW);
+(function boot() {
+  try { const d = JSON.parse(localStorage.getItem(SAVEKEY) || 'null'); if (d && d.S && d.S.players) { S = d.S; UNDO = d.UNDO || []; render(); runLoop(); return; } } catch (e) { }
+  startGame(null);
+})();
+
+</script>
+</body>
+</html>

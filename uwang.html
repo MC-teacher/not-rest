@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우왕의 유산 디지털</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 혼자 즐기는 전략 보드게임 — 차분하지만 긴장감 있는 테이블
+   IDEA: 황하를 따라 펼친 게임판 — 카드 열, 강과 운하, 정착지가 위에서 아래로
+   PICTURE: 7칸 카드 열과 황토색 강(홍수·운하·바지선)이 첫 화면을 채움
+   COLOUR and TYPE: 옥색 바탕·먹색 글씨·황토 강·주홍 야만족 / Gowun Batang + Noto Sans KR
+   LAYOUT: 상태줄 → 카드 열 → 강·운하 → 손패 → 보급소·정착지·거래 → 기록, 하단 고정 무르기 바 */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9efea,#101814);--panel:light-dark(#fff,#19231f);--ink:light-dark(#17201c,#e5ece7);
+--mute:light-dark(#5a6a62,#98a9a0);--line:light-dark(#d0dbd3,#2b3a33);--jade:light-dark(#2f6b57,#5bb08d);
+--river:light-dark(#c9962f,#a67728);--riverd:light-dark(#9a6d1b,#784f14);--seal:light-dark(#b3302a,#e0564c);--soft:light-dark(#e1eae4,#22302a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Gowun Batang",serif;line-height:1.15;margin:0}
+h1{font-size:clamp(24px,5vw,34px)}h2{font-size:19px;margin-bottom:8px}h3{font-size:15px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,12px)}
+header{padding:16px 0 8px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;justify-content:space-between}
+.sub{color:var(--mute);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pill{background:var(--soft);border-radius:999px;padding:4px 11px;font-size:13px;white-space:nowrap}
+.pill b{font-size:15px}.pill.warn{background:var(--seal);color:#fff}.pill.go{background:var(--jade);color:#fff}
+.hs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+.hs>*{scroll-snap-align:start}
+.cd{border-radius:10px;padding:8px;font-size:12px;line-height:1.35;display:flex;flex-direction:column;gap:4px;min-height:150px;position:relative}
+.cd .nm{font-weight:700;font-size:13px}
+.cd.v{background:linear-gradient(165deg,#f6eed8,#e2d2a6);color:#3f3214;box-shadow:inset 0 0 0 2px #fff7,0 2px 0 #0002}
+.cd.b{background:linear-gradient(165deg,#b9443a,#7a1f19);color:#fff;box-shadow:inset 0 0 0 2px #fff3,0 2px 0 #0003}
+.cd.c{background:linear-gradient(165deg,#d6e6dc,#a9c7b6);color:#163126;box-shadow:inset 0 0 0 2px #fff6,0 2px 0 #0002}
+.cd.e{border:1.5px dashed var(--line);color:var(--mute);display:grid;place-items:center;text-align:center}
+.cd.done{opacity:.55}
+.cd .btns{margin-top:auto}
+.lb{font-size:11px;opacity:.8}
+.slotc{font-size:11px;color:var(--mute);text-align:center;margin-top:3px}
+.tk{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;font-size:10.5px;font-weight:700;margin:1px;vertical-align:middle;border:1.5px solid #0003;color:#222;line-height:1}
+.tk.r{border-radius:5px}
+.k-white{background:#f7f4ec}.k-red{background:#c0392b;color:#fff}.k-blue{background:#2c62a8;color:#fff}.k-black{background:#222;color:#fff;border-color:#fff6}.k-yellow{background:#e8b90f}
+.k-any{background:conic-gradient(#c0392b 0 25%,#2c62a8 0 50%,#222 0 75%,#e8b90f 0);color:#fff;text-shadow:0 0 2px #000}
+.k-shell{background:#efe2c4}.k-clay{background:#b8653d;color:#fff}.k-wood{background:#7b5230;color:#fff}.k-food{background:#dba924}
+.k-destroy{background:#fff;color:#b3302a;border-color:#b3302a}.k-card{background:#e9dcb5}
+.river{position:relative;margin:10px 0 4px;height:58px;border-radius:12px;background:linear-gradient(180deg,var(--river),var(--riverd));display:grid;grid-template-columns:repeat(8,minmax(0,1fr));overflow:hidden}
+.cell{border-left:1px solid #0002;display:grid;place-items:center;font-size:11.5px;color:#fff;font-weight:700;text-align:center}
+.cell:first-child{border:0}.cell.built{background:#2f6b57cc}.cell.off{background:#0003}
+.flood{position:absolute;top:7px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#a7d8ff,#1f5f9e);box-shadow:0 0 0 3px #fff9;transition:left .4s}
+.barge{position:absolute;bottom:5px;width:34px;height:11px;border-radius:0 0 10px 10px;background:#5a3517;transition:left .4s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;align-items:start}
+.grid>.panel{margin:0}
+button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.cd button{min-height:34px;padding:4px 8px;font-size:12.5px;background:#ffffffcc;color:#222;border-color:#0002}
+button:focus-visible,input:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--jade);border-color:var(--jade);color:#fff;font-weight:700}
+button.lk::after{content:"";display:inline-block;width:9px;height:10px;margin-left:5px;vertical-align:-1px;background:currentColor;clip-path:polygon(0 45%,15% 45%,15% 25%,30% 6%,70% 6%,85% 25%,85% 45%,100% 45%,100% 100%,0 100%,0 45%,30% 45%,30% 28%,38% 18%,62% 18%,70% 28%,70% 45%,0 45%)}
+.btns{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.note{font-size:12.5px;color:var(--mute);margin:5px 0}
+.sup{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.si{background:var(--soft);border-radius:10px;padding:6px 8px;display:flex;align-items:center;gap:6px;font-size:13px}
+.si b{font-size:18px;margin-left:auto}.si small{color:var(--mute);font-size:10.5px}
+.alert{background:light-dark(#fff4dc,#33290f);border:1px solid #e0b100;border-radius:10px;padding:8px;margin:6px 0;font-size:13px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.row .t{flex:1 1 170px}.row.off .t{color:var(--mute)}
+.log{list-style:none;padding:0;margin:0;max-height:280px;overflow:auto;font-size:13px}
+.log li{padding:4px 0;border-bottom:1px solid var(--line);display:flex;gap:8px}.log li.l{color:var(--seal)}
+.log small{color:var(--mute);white-space:nowrap}
+details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.over{border:2px solid var(--seal);background:light-dark(#fff2f0,#2a1513)}.over.win{border-color:var(--jade);background:light-dark(#edf8f1,#12261d)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:8px max(3vw,12px) calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;z-index:5}
+.bar .msg{flex:1;font-size:12.5px;color:var(--mute);line-height:1.3}.bar .msg.l{color:var(--seal)}
+.modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:9;padding:16px}.modal.show{display:grid}
+.modal .box{background:var(--panel);border-radius:16px;padding:18px;max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chip{background:var(--soft);border-radius:6px;padding:2px 7px;font-size:12px}
+.phases{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto}
+.ph{flex:1 0 auto;padding:5px 8px;border-radius:8px;background:var(--soft);font-size:12.5px;color:var(--mute);text-align:center;white-space:nowrap}.ph.on{background:var(--jade);color:#fff;font-weight:700}
+label.ck{display:flex;gap:8px;align-items:center;font-size:13px;min-height:40px}
+@media (prefers-reduced-motion:reduce){.flood,.barge{transition:none}}
+.tt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 4px;border-radius:10px;background:linear-gradient(160deg,#f3cf55,#b88a12);color:#3a2a00;font-size:11px;font-weight:700;border:1px solid #7a5a00}
+.fd{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:4px;font-size:10.5px;font-weight:700;background:#fff;color:#3f3214;border:1.5px solid #8a7440;vertical-align:middle}
+.story{border:2px solid #b88a12;background:light-dark(#fff9e6,#2b2410)}
+.story h2{display:flex;gap:8px;align-items:center}
+.flag{display:inline-block;font-size:10.5px;background:#0003;border-radius:4px;padding:0 4px;margin:1px}
+.cd.v .flag{background:#0001}
+.req{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.req .rs{border:1.5px dashed var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;min-width:86px}
+.req .rs.ok{border-style:solid;border-color:var(--jade);background:var(--soft)}
+.opt{display:grid;gap:6px;margin-top:8px}
+.opt button{text-align:left}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>우왕의 유산 · 디지털</h1>
+  <div class="sub">자유 게임 · 스토리 캠페인 · 무르기 가능 · 숨겨진 카드가 공개되면 그 이전으로는 무를 수 없음</div></div>
+  <button id="newBtn">새 게임</button>
+</header>
+<div id="overBox"></div>
+<div id="storyBox"></div>
+<section class="panel" id="top"></section>
+<section class="panel" id="handP"></section>
+<section class="panel" id="rowP"></section>
+<section class="panel" id="canalP"></section>
+<div class="grid">
+  <section class="panel" id="campP"></section>
+  <section class="panel" id="supP"></section>
+  <section class="panel" id="setP"></section>
+  <section class="panel" id="tradeP"></section>
+  <section class="panel"><h2>진행 기록</h2><ul class="log" id="log"></ul></section>
+  <section class="panel" id="pileP"></section>
+  <section class="panel">
+    <h2>설정 · 규칙</h2>
+    <label class="ck"><input type="checkbox" id="cfm"> 무를 수 없는 행동 전에 확인 창 띄우기</label>
+    <label class="ck"><input type="checkbox" id="easy"> 쉬움 모드 (준비 더미 12장, 노동자·식량·패화 1개로 시작 — 다음 새 게임부터)</label>
+    <div id="rec" class="note"></div>
+    <details><summary>아이콘</summary><div class="note" style="color:var(--ink)" id="legend"></div></details>
+    <details><summary>규칙 요약</summary><div class="note" style="color:var(--ink);font-size:13px">
+      <p><b>목표</b> 운하 6구간을 모두 짓고 그 라운드 끝까지 버티면 승리. 캠페인에서는 식량 부족 같은 요구 카드도 완료해야 해요.</p>
+      <p><b>패배</b> ① 홍수가 아직 안 지은 운하 칸이나 보드 밖으로 이동 ② 보드 위 야만족 7장 ③ 파괴할 마을 주민 카드가 없음.</p>
+      <p><b>라운드</b> 수확 → 행동 → 바지선 반환(자동) → 야만족 공격 → 카드 열 새로 고침.</p>
+      <p><b>준비 더미</b>가 빈 상태에서 뽑거나 파괴하면 소진 더미를 섞어 새 준비 더미를 만들고 홍수가 1칸 전진해요.</p>
+      <p><b>손패</b>는 라운드 안에 모두 써야 해요: 소진 · 버리기 · 보드 밑 · 거래 · (캠페인) 식량 부족 카드 · 기술 카드.</p>
+      <p><b>카드 열</b> 아래 숫자는 식량 비용(고용·해산·야만족 공격). 맨 왼쪽은 무료.</p>
+      <p><b>금색 거북</b> 숫자가 있는 카드를 짓거나 물리치거나 쓰면, 화면이 알려 주는 스토리북 항목을 PDF에서 읽으세요. 효과는 게임이 자동으로 적용해요.</p>
+      <p><b>캠페인</b> 승리 7번 또는 패배 7번이면 끝. 게임이 끝나면 승리·패배 카드를 뒤집어 스토리북 항목을 읽어요.</p>
+    </div></details>
+  </section>
+</div>
+</div>
+
+<div class="bar">
+  <button id="undoBtn">↶ 무르기</button>
+  <button id="redoBtn" aria-label="다시 하기">↷</button>
+  <div class="msg" id="barMsg"></div>
+</div>
+<div class="modal" id="modal"><div class="box">
+  <h2 id="mTitle"></h2><p id="mText" style="margin:0 0 10px"></p>
+  <div class="opt" id="mOpts"></div>
+  <div class="btns" style="justify-content:flex-end" id="mBtns"><button id="mNo">취소</button><button class="pri" id="mYes">진행</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='yu-digital-kr-v2';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=str=>{const o={};(str||'').split(' ').filter(Boolean).forEach(x=>{const m=x.match(/^([a-z]+)(\d+)$/);o[m[1]]=(o[m[1]]||0)+ +m[2]});return o};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ================= 카드 데이터 ================= */
+const WK=['white','red','blue','black','yellow'],COLD=WK.slice(1);
+const NM={white:'노동자',red:'병사',blue:'창병',black:'기수',yellow:'궁수',shell:'패화',clay:'점토',wood:'나무',food:'식량',any:'유색 일꾼(선택)',card:'카드 뽑기',destroy:'마을 주민 파괴'};
+const AB={white:'노',red:'병',blue:'창',black:'기',yellow:'궁',shell:'패',clay:'점',wood:'나',food:'식',any:'★',card:'카',destroy:'✕'};
+const FOOD={meat:['고기','고'],fish:['생선','생'],wheat:['밀','밀'],milk:['우유','우'],wild:['모든 음식','★']};
+const LIM={white:10,red:6,blue:6,black:6,yellow:6,shell:12,clay:9,wood:9,food:9};
+const CARD={};
+const V=(id,n,f,b,r,t,tt)=>CARD[id]={k:'v',n,f,b:G(b),r:G(r),t:G(t),tt:tt||0};
+const BB=(id,n,w,rw,tr,o={})=>CARD[id]=Object.assign({k:'b',n,w:w.split(' '),rw:G(rw),tr:tr?G(tr):null,dmg:1,tt:0},o);
+const CC=(id,tier,w,sh,ef,tt)=>CARD[id]={k:'c',tier,w:w.split(' '),shell:sh,ef:ef.map(G),tt:tt||0};
+const HH=(id,g,tt)=>CARD[id]={k:'h',g:G(g),tt:tt||0};
+/* 기본 마을 주민 30장 */
+[['도공','milk','clay1','food1','clay1'],['도공','wheat','clay1','food1','clay1'],['나무꾼','meat','wood1','food1','wood1'],['나무꾼','milk','wood1','food1','wood1'],
+ ['어부','fish','food1','food1','food1'],['어부','fish','food1','food1','food1'],['상인','fish','shell2','shell1','shell1'],['상인','milk','shell2','shell1','shell1'],
+ ['농부','wheat','food1','white1','food1'],['농부','milk','food1','white1','food1'],['벽돌공','meat','clay1','clay1','shell1'],['벽돌공','wheat','clay1','clay1','shell1'],
+ ['목수','wheat','wood1','wood1','shell1'],['목수','meat','wood1','wood1','shell1'],['장정','meat','white1','food1','shell1'],['장정','milk','white1','food1','shell1'],
+ ['일꾼','wheat','white1','shell1','food1'],['사냥꾼','meat','food1','yellow1','food1'],['훈련병','meat','red1','food1','shell1'],['창잡이','fish','blue1','food1','shell1'],
+ ['마부','milk','black1','food1','shell1'],['활쟁이','meat','yellow1','shell1','shell1'],['원로','wheat','any1','shell1','white1'],['행상','fish','shell1 food1','shell1','food1'],
+ ['채집꾼','wheat','food1 wood1','clay1','wood1'],['장인','milk','clay1 wood1','shell1','clay1'],['뱃사공','fish','food2','shell1','food1'],['석공','milk','clay2','white1','clay1'],
+ ['벌목꾼','fish','wood2','white1','wood1'],['무사','meat','any1','shell2','shell1']].forEach((a,i)=>V('v'+i,...a));
+/* 스토리 덱 마을 주민 */
+V('s10','젊은 인재','meat','white1 shell1','any1','white1');
+V('s11','양청 장인','milk','clay2','clay1 shell1','clay1');
+V('s5','은둔자','wheat','wood1 clay1','white1','wood1');
+V('s60','사냥꾼 아버지','meat','food2','yellow1','food1');
+V('s65','작은 원숭이','wild','shell2','shell2','shell1');
+V('s66','추적자 수영','meat','yellow1','food1','shell1',43);
+[['red1','meat'],['red1','fish'],['blue1','meat'],['black1','fish']].forEach(([b,f],i)=>V('s'+(17+i),'병사 지원자',f,b,'shell1',b));
+V('s28','항복한 용병','fish','blue1','blue1','blue1');
+['white1','white1 food1','white1','clay1 wood1','white1 shell1'].forEach((b,i)=>V('s'+(29+i),'피난 노동자','wild',b,'food1','shell1'));
+/* 기본 야만족 16장 */
+[['산적','red','shell2','shell2'],['산적','yellow','shell2','food1'],['약탈자','red white','shell2 clay1','white1',7],['약탈자','blue white','shell2 wood1','white1'],
+ ['궁병대','yellow yellow','shell3','food2',25],['창병대','blue blue','shell2 food1','shell2'],['기마대','black black','shell3','food2'],['기마 약탈자','black black yellow','shell2 clay1','white1',8],
+ ['전사단','yellow red','shell3','food1'],['습격대','red black','clay1 wood1','shell2'],['습격대','blue yellow','wood2','shell2'],['투석병','yellow white','shell2 any1','white1'],
+ ['족장 호위대','red black white','shell4','food2',12],['정찰병','black','shell1 food1','shell1',27],['정찰병','blue','shell1 clay1','shell1'],['대족장','red blue black yellow','shell4 any1','']
+].forEach(([n,w,rw,tr,tt],i)=>BB('b'+i,n,w,rw,tr,{tt:tt||0}));
+/* 스토리 덱 야만족 */
+['red yellow','blue black','red blue','black yellow'].forEach((w,i)=>BB('S'+(6+i),'강의 무리',w,'shell2','',{noAtk:1,plusB:1}));
+BB('S22','복수의 형제','red red black','shell3 food1','',{plusB:1,tt:22});
+BB('S36','되살아난 형제','red red black yellow','shell3 any1','',{tt:32});
+['red','blue','black','yellow'].forEach((w,i)=>BB('S'+(41+i),'숲 정찰병',w,'shell1 food1',''));
+['red red white','blue blue white','black black white','yellow yellow white'].forEach((w,i)=>BB('S'+(23+i),'용병',w,'shell3 clay1','',{dmg:2,tt:i?0:47}));
+[['red black white','shell3 wood1','food2'],['blue yellow white','shell3 clay1','white1'],['red blue yellow','shell4','food2'],['black black red','shell4','shell3']].forEach(([w,rw,tr],i)=>BB('S'+(56+i),'산적 부족',w,rw,tr));
+BB('S46','원숭이 도적단','yellow black','food2 shell2','shell3',{tt:4});
+/* 기본 운하 10장 + 스토리 운하 */
+[[1,'white white',0,['clay1','destroy1'],3],[1,'white red',1,['wood1','destroy1']],[1,'white white',1,['clay1 wood1','destroy1']],[1,'white blue',0,['destroy1','food1'],5],
+ [2,'white white red',2,['clay1','destroy1','wood1']],[2,'white white yellow',1,['destroy1','clay2'],24],[2,'white black blue',2,['wood2','destroy1'],26],
+ [3,'white white white red',3,['destroy2','clay1 wood1']],[3,'white white black yellow',3,['destroy1','destroy1','shell2'],42],[3,'white red blue black',4,['destroy2','food2']]
+].forEach((a,i)=>CC('c'+i,...a));
+CC('C4',1,'white white',1,['clay1 food1','destroy1'],34);CC('C61',1,'white red',0,['wood1','destroy1']);
+CC('C12',2,'white white red',1,['clay1','destroy1']);CC('C13',2,'white white blue',1,['wood1','destroy1']);CC('C14',2,'white black',2,['destroy1','clay1 wood1']);CC('C15',2,'white white yellow',1,['destroy1','shell2']);
+CC('C34',2,'white white black',2,['destroy1','wood2'],36);CC('C37',3,'white white red yellow',3,['destroy1','clay2'],44);CC('C54',3,'white white white blue',2,['destroy2','shell3']);
+/* 오두막 카드 */
+[['white1 any1',1],['clay2 wood1',2],['shell3',11],['food2 shell1',31],['any2',41],['white2']].forEach(([g,tt],i)=>HH('h'+i,g,tt));
+HH('H1','white2 any1');HH('H2','clay2 wood2');HH('H3','shell4');HH('H40','wood2',21);HH('H63','any2 food1');HH('H64','white1 clay1 wood1');HH('H69','food2 shell2',51);
+const BASE={v:[...Array(30)].map((_,i)=>'v'+i),b:[...Array(16)].map((_,i)=>'b'+i),c:[...Array(10)].map((_,i)=>'c'+i),h:[...Array(6)].map((_,i)=>'h'+i)};
+const FORT={F67:{n:'야만족 요새',w:['white','white','white'],tt:45},F38:{n:'약화된 요새',w:['white','white'],tt:6}};
+const REQ={R16:{n:'식량 부족',need:['milk','fish','meat'],tt:13},R21:{n:'식량 부족 Ⅱ',need:['wheat','meat','fish'],tt:23,bonus2:'shell1'},R27:{n:'식량 부족 Ⅲ',need:['fish','wheat','milk'],tt:33},R53:{n:'보급 회복',need:['meat','milk','wheat'],tt:14}};
+const SKILL={K55:{n:'생선 기술',f:'fish',d:'생선 카드 소진 → 노동자 1 + 패화 2'},K62:{n:'밀 기술',f:'wheat',d:'밀 카드 소진 → 오두막 칸 일꾼 모두 회수'},K39:{n:'고기 기술',f:'meat',d:'고기 카드 소진 → 점토 1 + 나무 1'},K47:{n:'우유 기술',f:'milk',d:'우유 카드 소진 → 같은 색 유색 일꾼 2'}};
+const LUCK={L35:{n:'행운: 오두막',d:'오두막 칸에 일꾼을 놓을 때마다 패화 +1',s:'버리면: 가장 왼쪽 야만족을 버리고 그 자리에 마을 주민 1장'},
+ L45:{n:'행운: 방어',d:'매 라운드 야만족 공격 피해 1 무시',s:'버리면: 마을 주민 4장을 소진 더미로'},
+ L52:{n:'행운: 풍작',d:'수확할 때마다 식량 +1',s:'버리면: 모든 색 일꾼 1개씩'},
+ L68:{n:'행운: 저장',d:'보드 밑 칸 +1',s:'버리면: 다음 섞기 때 홍수가 전진하지 않음'}};
+const BEN={B48:'점토 2 + 나무 2',B49:'식량 1 + 패화 1 + 노동자 1',B50:'농장 1개를 부지 없이 영구 보유',B51:'마을 주민 2장을 준비 더미에 추가'};
+const DEFP=[[29,9],[19,18],[39,28],[48,38],[49,10],[50,20]];
+
+const HUTS=['shell1 food1','clay1','wood1','shell2','any1'].map(G);
+const SITES=['any1','clay1','wood1','shell2','food2','white1','any1'].map(G);
+const SHORE=[0,0,0,1,0,1];
+const FARMS=['food1','white1','any1'].map(G);
+const OUTG=[['white','red','blue'],['black','yellow'],['red','black'],['blue','yellow']];
+const SLOTF=[0,1,1,2,2,3,3];
+const TR=[
+ {i:0,t:'패화 3 → 점토 1',c:{shell:3},g:'clay1'},{i:0,t:'패화 3 → 나무 1',c:{shell:3},g:'wood1'},
+ {i:1,t:'패화 2 → 식량 1',c:{shell:2},g:'food1'},
+ {i:2,t:'손패 1장 소모 → 패화 2',hand:1,g:'shell2'},
+ ...COLD.map(k=>({i:3,t:'노동자 1 + 식량 1 → '+NM[k]+' 1',c:{w:['white'],food:1},g:k+'1'})),
+ {i:4,t:'패화 4 → 노동자 1',c:{shell:4},g:'white1'},
+ {i:5,t:'식량 2 + 패화 2 → 마을 주민 뽑기 더미에서 1장',c:{food:2,shell:2},g:'card1',lock:true},
+ {i:6,t:'점토 1 → 패화 1',c:{clay:1},g:'shell1'},{i:6,t:'나무 1 → 패화 1',c:{wood:1},g:'shell1'}
+];
+const PH=['수확','행동','야만족 공격'];
+
+/* ================= 상태 ================= */
+function freshK(){return {on:true,w:0,l:0,vic:shuf([15,16,17,35,37,46]).concat([52]),def:shuf(DEFP).concat(['G']),
+  hist:[],vAdd:[],bAdd:[],cAdd:[],hAdd:[],req:null,skills:[],luck:[],benefits:[],benefitGames:0,fort:null,freeFarm:false,read:[],done:null,games:[]}}
+let S=null,K=null,hist=[],redo=[],cfg={confirm:true,easy:false,w:0,l:0};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=d.S||null;K=d.K||null;hist=d.hist||[];redo=d.redo||[];if(d.cfg)cfg=Object.assign(cfg,d.cfg)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,K,hist,redo,cfg}))}catch(e){}};
+const H=id=>K&&K.hist.includes(id);
+const camp=()=>S&&S.camp&&K;
+
+function setup(isCamp){
+  const k=isCamp?K:null;
+  const pool=(base,add)=>base.filter(id=>!(k&&k.hist.includes(id))).concat(k?add.filter(id=>!k.hist.includes(id)):[]);
+  const vs=shuf(pool(BASE.v,k?k.vAdd:[])),bs=shuf(pool(BASE.b,k?k.bAdd:[]));
+  const cpool=pool(BASE.c,k?k.cAdd:[]),hpool=pool(BASE.h,k?k.hAdd:[]);
+  const row=Array(7).fill(null);for(let i=0;i<6;i++)row[i]={t:'v',id:vs.pop()};row[6]={t:'b',id:bs.pop()};
+  const canals=[1,2,3].flatMap(t=>shuf(cpool.filter(id=>CARD[id].tier===t)).slice(0,2));
+  const easy=cfg.easy;
+  const s={camp:!!isCamp,round:1,phase:0,w:{white:0,red:0,blue:0,black:0,yellow:0},r:{shell:0,clay:0,wood:0,food:0},any:0,anyPair:0,
+    ready:vs.splice(0,easy?12:10),draw:vs,hand:[],exh:[],disc:[],tuck:[],row,bDraw:bs,bDisc:[],
+    canalCards:canals,canals:0,barge:true,flood:0,sites:Array(7).fill(null),farms:0,outposts:0,freeB:[],
+    hutCards:shuf(hpool).slice(0,4),huts:0,hutW:[],attacked:[],over:null,log:[],queue:[],peek:null,peekSel:[],
+    req:null,fort:null,l45:false,shield:false,flipped:false,easy,benefit:null};
+  if(easy){s.w.white=1;s.r.food=1;s.r.shell=1}
+  if(k){
+    if(k.req)s.req={id:k.req,placed:[]};
+    if(k.fort)s.fort=k.fort;
+    if(k.freeFarm){s.farms=1;s.freeB.push('farm')}
+    if(k.benefitGames>0&&k.benefits.length){
+      const b=shuf(k.benefits)[0];k.benefits=k.benefits.filter(x=>x!==b);k.benefitGames--;s.benefit=b;
+      if(b==='B48'){s.r.clay+=2;s.r.wood+=2}
+      if(b==='B49'){s.r.food++;s.r.shell++;s.w.white++}
+      if(b==='B50'){k.freeFarm=true;if(!s.freeB.includes('farm')){s.farms=Math.max(s.farms,1);s.freeB.push('farm')}}
+      if(b==='B51'){for(let i=0;i<2&&s.draw.length;i++)s.ready.unshift(s.draw.pop())}
+    }
+  }
+  return s;
+}
+
+class Stop extends Error{}
+const no=m=>{throw new Stop(m)};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3000)}
+let mCb=null;
+function closeM(){$('modal').classList.remove('show');mCb=null}
+function ask(t,x,cb){$('mTitle').textContent=t;$('mText').textContent=x;$('mOpts').innerHTML='';$('mBtns').style.display='';mCb=cb;$('modal').classList.add('show')}
+function choose(t,x,opts){$('mTitle').textContent=t;$('mText').textContent=x;$('mBtns').style.display='none';
+  $('mOpts').innerHTML=opts.map((o,i)=>'<button data-o="'+i+'"'+(o.dis?' disabled':'')+'>'+o.l+'</button>').join('')+'<button data-o="x">취소</button>';
+  $('mOpts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;closeM();$('mBtns').style.display='';if(b.dataset.o!=='x')opts[+b.dataset.o].fn()};
+  $('modal').classList.add('show')}
+$('mNo').onclick=closeM;
+$('mYes').onclick=()=>{const c=mCb;closeM();c&&c()};
+
+/* ================= 실행 · 무르기 ================= */
+let notes=[];
+const snap=()=>JSON.stringify({S,K});
+function run(label,fn,lock,o={}){
+  if(!S)return;
+  if(S.over&&!o.over){toast('게임이 끝났어요');return}
+  if(S.queue.length&&!o.story){toast('먼저 스토리 항목을 처리하세요');return}
+  if(S.peek&&!o.peek){toast('먼저 야만족 카드 순서를 정하세요');return}
+  const before=snap(),q0=S.queue.length;notes=[];let extra;
+  try{extra=fn(S)}catch(e){const b=JSON.parse(before);S=b.S;K=b.K;if(e instanceof Stop){toast(e.message);return}throw e}
+  if(S.queue.length>q0)lock=true; /* 스토리 항목이 열리면 무를 수 없음 */
+  hist.push({s:before,label,lock:!!lock});if(hist.length>300)hist.shift();
+  redo=[];
+  S.log.unshift({t:label+(extra?' — '+extra:''),l:!!lock,r:S.round});if(S.log.length>300)S.log.pop();
+  if(S.over&&!S.counted&&!S.camp){S.counted=true;if(S.over==='win')cfg.w++;else cfg.l++}
+  save();render();
+  if(notes.length)toast(notes.join(' · '));
+}
+function act(label,fn,lock,o){
+  if(lock&&cfg.confirm)ask('무를 수 없는 행동','"'+label+'" — 숨겨진 카드가 공개되는 행동이에요. 진행하면 이 시점 이전으로는 무를 수 없어요.',()=>run(label,fn,true,o));
+  else run(label,fn,lock,o);
+}
+function undo(){const top=hist[hist.length-1];if(!top)return;
+  if(top.lock){toast('숨겨진 카드가 공개된 뒤라 무를 수 없어요');return}
+  hist.pop();redo.push({s:snap(),label:top.label});const b=JSON.parse(top.s);S=b.S;K=b.K;save();render();toast('무름: '+top.label)}
+function redoF(){const r=redo.pop();if(!r)return;hist.push({s:snap(),label:r.label,lock:false});const b=JSON.parse(r.s);S=b.S;K=b.K;save();render();toast('다시: '+r.label)}
+
+/* ================= 규칙 엔진 ================= */
+const wTot=(s,k)=>s.w[k]+s.hutW.filter(x=>x===k).length;
+const luck=id=>camp()&&K.luck.includes(id);
+function gain(s,g){
+  for(const k in g){const n=g[k];
+    if(k==='any'){s.any+=n;continue}
+    if(k==='card'){for(let i=0;i<n;i++){const id=drawV(s);if(id==null){notes.push('뽑을 카드가 없어요');break}s.hand.push(id)}continue}
+    if(k==='destroy'){destroy(s,n);continue}
+    const cur=WK.includes(k)?wTot(s,k):s.r[k],room=LIM[k]-cur,got=Math.max(0,Math.min(n,room));
+    if(got<n)notes.push(NM[k]+' '+(n-got)+'개는 남은 부품이 없어 못 받았어요');
+    if(WK.includes(k))s.w[k]+=got;else s.r[k]+=got;
+  }
+}
+function eqv(s,c){const set=new Set([c]);OUTG.slice(0,s.outposts).forEach(g=>{if(g.includes(c))g.forEach(x=>set.add(x))});return [...set].sort((a,b)=>(a===c?-1:b===c?1:0))}
+function solve(s,req){const have={...s.w},res=[];
+  const bt=i=>{if(i===req.length)return true;for(const x of eqv(s,req[i]))if(have[x]>0){have[x]--;res.push(x);if(bt(i+1))return true;res.pop();have[x]++}return false};
+  return bt(0)?res:null}
+function canPay(s,c){for(const k of ['shell','clay','wood','food'])if((c[k]||0)>s.r[k])return false;return !c.w||!!solve(s,c.w)}
+function pay(s,c){
+  for(const k of ['shell','clay','wood','food'])if((c[k]||0)>s.r[k])no(NM[k]+'이(가) '+(c[k]-s.r[k])+'개 부족해요');
+  if(c.w&&c.w.length){const sol=solve(s,c.w);if(!sol)no('필요한 일꾼('+c.w.map(k=>NM[k]).join(', ')+')이 부족해요');sol.forEach(k=>s.w[k]--)}
+  for(const k of ['shell','clay','wood','food'])s.r[k]-=(c[k]||0);
+}
+const wcost=g=>({shell:g.shell,food:g.food,clay:g.clay,wood:g.wood,w:WK.flatMap(k=>Array(g[k]||0).fill(k))});
+function floodAdv(s){
+  if(s.shield){s.shield=false;notes.push('행운 카드로 홍수 전진을 막았어요');return}
+  s.flood++;notes.push('소진 더미를 섞고 홍수가 전진했어요');if(s.flood>6||s.flood>s.canals)s.over='flood'}
+function needReady(s){if(s.ready.length)return true;if(!s.exh.length){s.over='dmg';return false}
+  s.ready=shuf(s.exh);s.exh=[];floodAdv(s);return !s.over}
+function drawReady(s,n){const got=[];for(let i=0;i<n;i++){if(!needReady(s))break;const id=s.ready.pop();s.hand.push(id);got.push(CARD[id].n)}return got}
+function destroy(s,n){const got=[];for(let i=0;i<n;i++){if(!needReady(s))break;const id=s.ready.pop();s.disc.push(id);got.push(CARD[id].n)}if(got.length)notes.push('파괴: '+got.join(', '));return got}
+function drawV(s){if(!s.draw.length){if(!s.disc.length)return null;s.draw=shuf(s.disc);s.disc=[]}return s.draw.pop()}
+function drawB(s){if(!s.bDraw.length){if(!s.bDisc.length)return null;s.bDraw=shuf(s.bDisc);s.bDisc=[]}return s.bDraw.pop()}
+const bSlots=s=>s.row.map((c,i)=>c&&c.t==='b'?i:-1).filter(i=>i>=0);
+const addB=s=>1+SHORE.reduce((a,v,i)=>a+(i<s.canals?v:0),0)+bSlots(s).reduce((a,i)=>a+(CARD[s.row[i].id].plusB||0),0);
+const sum=(...gs)=>{const o={};gs.forEach(g=>{for(const k in g)o[k]=(o[k]||0)+g[k]});return o};
+const hasDestroy=c=>c.ef.some(e=>e.destroy);
+const tuckMax=s=>1+s.huts+(luck('L68')?1:0);
+const trig=(s,id,extra)=>{const c=CARD[id];if(s.camp&&c&&c.tt&&!K.hist.includes(id)){s.queue.push(Object.assign({n:c.tt,src:id},extra||{}));if(!['v'].includes(c.k)||id==='s66')K.hist.includes(id)||K.hist.push(id)}};
+function revealBarbRight(s){
+  const id=drawB(s);if(id==null)return '야만족 카드 없음';
+  const vs=s.row.filter(c=>c&&c.t==='v').map(c=>c.id),bs=s.row.filter(c=>c&&c.t==='b').map(c=>c.id);bs.push(id);
+  while(vs.length+bs.length>7&&vs.length)s.disc.push(vs.shift());
+  const all=bs.slice(-7);if(bs.length>=7)s.over='barb';
+  const row=Array(7).fill(null);vs.forEach((v,i)=>row[i]={t:'v',id:v});all.forEach((b,i)=>row[7-all.length+i]={t:'b',id:b});s.row=row;
+  return CARD[id].n;
+}
+function discardLeftBarb(s,replace){const i=bSlots(s)[0];if(i==null)return '버릴 야만족 없음';const id=s.row[i].id;s.bDisc.push(id);
+  s.row[i]=null;if(replace){const v=drawV(s);if(v!=null)s.row[i]={t:'v',id:v}}return CARD[id].n+' 버림'}
+function freeBuild(s,kind){
+  if(kind==='farm'){if(s.farms>=3)no('농장을 모두 지었어요');s.farms++;s.freeB.push('farm')}
+  else if(kind==='out'){if(s.outposts>=4)no('전초기지를 모두 지었어요');s.outposts++;s.freeB.push('out')}
+}
+
+/* ================= 스토리 항목 효과 =================
+   각 항목: d = 화면에 보여 줄 효과 요약, f = 적용, opts = 선택지 */
+const vAdd=id=>{K.vAdd.includes(id)||K.vAdd.push(id)},bAdd=id=>{K.bAdd.includes(id)||K.bAdd.push(id)},cAdd=id=>{K.cAdd.includes(id)||K.cAdd.push(id)},hAdd=id=>{K.hAdd.includes(id)||K.hAdd.push(id)};
+const hist_=(...ids)=>ids.forEach(id=>{K.hist.includes(id)||K.hist.push(id)});
+const nextReq=(s,id)=>{if(s.req){s.disc.push(...s.req.placed);s.req=null}K.req=id};
+const E={
+ 1:{d:'젊은 인재(스토리 10번 카드)를 손으로 가져와요.',f:s=>{vAdd('s10');s.hand.push('s10')}},
+ 2:{d:'양청 장인(11번 카드)을 준비 더미 맨 위에 놓아요.',f:s=>{vAdd('s11');s.ready.push('s11')}},
+ 3:{d:'식량 부족 카드(16번)가 놓여요. 손패에서 우유 → 생선 → 고기 카드를 차례로 놓아야 승리할 수 있어요. 완료할 때까지 매 게임 유지돼요.',f:s=>{K.req='R16';s.req={id:'R16',placed:[]}}},
+ 4:{d:'다음 게임부터 보급 회복 카드(53번)가 요구 카드로 추가돼요.',f:s=>{K.req='R53'}},
+ 5:{d:'다음 게임부터 운하 카드(4번)가 추가되고, 은둔자(5번 카드)를 지금 소진 더미에 놓아요.',f:s=>{cAdd('C4');vAdd('s5');s.exh.push('s5')}},
+ 6:{d:'요새가 무너졌어요. 보상 하나를 고르세요.',opts:[
+   {l:'건물 1개 무료 건설 (농장)',f:s=>freeBuild(s,'farm')},{l:'건물 1개 무료 건설 (전초기지)',f:s=>freeBuild(s,'out')},
+   {l:'보드의 야만족 1장을 보상 없이 버리기',f:s=>discardLeftBarb(s)},{l:'마을 주민 3장 뽑아 손으로',f:s=>gain(s,{card:3})}],pre:s=>{hist_('F38');K.fort=null}},
+ 7:{d:'보상 하나를 고르세요.',opts:[{l:'마을 주민 1장 뽑아 손으로',f:s=>gain(s,{card:1})},{l:'유색 일꾼 2개 (색 선택)',f:s=>{s.any+=2}}]},
+ 8:{d:'복수의 형제(22번 카드)를 야만족 뽑기 더미 맨 위에 놓아요. 공물을 받지 않고, 보드에 있는 동안 매 라운드 오는 야만족이 1장 늘어요.',f:s=>{bAdd('S22');s.bDraw.push('S22')}},
+ 9:{d:'혜택 카드 4장(48~51번)을 얻어요. 다음 4게임 동안 매 게임 1장씩 무작위로 공개돼 시작 보상을 줘요.',f:s=>{K.benefits=['B48','B49','B50','B51'];K.benefitGames=4}},
+ 10:{d:'생선 기술 카드(55번): 앞으로 생선 카드를 소진하면 노동자 1 + 패화 2.',f:s=>{K.skills.includes('K55')||K.skills.push('K55')}},
+ 11:{d:'다음 게임부터 오두막 카드(40번)가 추가돼요.',f:s=>hAdd('H40')},
+ 12:{d:'피해 2를 받고 패화 3개를 얻어요.',f:s=>{destroy(s,2);gain(s,{shell:3})}},
+ 13:{d:'식량 부족 완료! 놓았던 카드는 버림 더미로. 다음 게임부터 식량 부족 Ⅱ(21번: 밀 → 고기 → 생선, 두 번째에 패화 1)가 요구 카드가 돼요.',f:s=>nextReq(s,'R21')},
+ 14:{d:'요구 카드 완료! 놓았던 카드는 버림 더미로. 마을 주민 2장을 뽑아 손으로 가져와요.',f:s=>{nextReq(s,null);gain(s,{card:2})}},
+ 15:{d:'다음 게임부터 강의 무리(6~9번)가 야만족 덱에 섞여요. 피해·공물이 없지만 보드에 있으면 매 라운드 야만족이 1장 더 와요.',f:s=>['S6','S7','S8','S9'].forEach(bAdd)},
+ 16:{d:'기본 "3-4 옥" 운하 카드가 빠지고, 다음 게임부터 새 운하 카드(12~15번)가 들어가요.',f:s=>{hist_('c4','c5','c6');['C12','C13','C14','C15'].forEach(cAdd)}},
+ 17:{d:'다음 게임부터 숲 정찰병(41~44번)이 야만족 덱에 섞여요. 약하지만 공물을 받지 않아요.',f:s=>['S41','S42','S43','S44'].forEach(bAdd)},
+ 18:{d:'행운 카드(35번): 오두막 칸에 일꾼을 놓을 때마다 패화 +1. 언제든 버리고 가장 왼쪽 야만족을 마을 주민으로 바꿀 수 있어요.',f:s=>{K.luck.push('L35')}},
+ 19:{d:'다음 게임부터 오두막 카드(63~64번)가 추가돼요.',f:s=>{hAdd('H63');hAdd('H64')}},
+ 20:{d:'밀 기술 카드(62번): 앞으로 밀 카드를 소진하면 오두막 칸의 일꾼을 모두 돌려받아요.',f:s=>{K.skills.includes('K62')||K.skills.push('K62')}},
+ 21:{d:'건물 1개를 무료로 지어 보드 옆에 놓아요(부지 사용 안 함).',opts:[{l:'농장',f:s=>freeBuild(s,'farm')},{l:'전초기지',f:s=>freeBuild(s,'out')}]},
+ 22:{d:'쓰러졌던 형제가 다시 일어나요! 되살아난 형제(36번)가 그 자리에 놓여요.',f:(s,q)=>{bAdd('S36');const i=q.slot!=null&&!s.row[q.slot]?q.slot:6;if(s.row[i]&&s.row[i].t==='v')s.disc.push(s.row[i].id);if(s.row[i]&&s.row[i].t==='b')s.bDisc.push(s.row[i].id);s.row[i]={t:'b',id:'S36'}}},
+ 23:{d:'식량 부족 Ⅱ 완료! 다음 게임부터 식량 부족 Ⅲ(27번: 생선 → 밀 → 우유)이 요구 카드가 돼요.',f:s=>nextReq(s,'R27')},
+ 24:{d:'다음 게임부터 운하 카드(34번)가 추가되고, 피해 1을 받아요.',f:s=>{cAdd('C34');destroy(s,1)}},
+ 25:{d:'식량 2, 나무 3, 점토 3을 얻어요.',f:s=>gain(s,G('food2 wood3 clay3'))},
+ 26:{d:'다음 게임부터 운하 카드(61번)가 추가되고, 야만족 1장이 보드 맨 오른쪽으로 들어와요.',f:s=>{cAdd('C61');return revealBarbRight(s)}},
+ 27:{d:'야만족 뽑기 더미 위 6장을 보고, 맨 위에 둘 3장을 순서대로 고르세요.',f:s=>{const t=[];for(let i=0;i<6;i++){const id=drawB(s);if(id==null)break;t.push(id)}if(t.length)s.peek=t;s.peekSel=[]}},
+ 28:{d:'행운 카드(45번): 매 라운드 야만족 공격 피해 1 무시. 언제든 버리고 마을 주민 4장을 소진 더미에 놓을 수 있어요.',f:s=>{K.luck.push('L45')}},
+ 29:{d:'다음 게임부터 병사 지원자(17~20번)가 마을 주민 덱에 섞여요.',f:s=>['s17','s18','s19','s20'].forEach(vAdd)},
+ 30:{d:'아직 보지 않은 패배 카드 수를 셉니다.',f:s=>{const n=K.def.length;if(n>=6){s.queue.push({n:40});return '남은 패배 카드 '+n+'장 → 40번'}K.done='win';return '남은 패배 카드 '+n+'장 — 캠페인 완료!'}},
+ 31:{d:'다음 게임부터 오두막 카드(1~3번)가 추가돼요.',f:s=>['H1','H2','H3'].forEach(hAdd)},
+ 32:{d:'나무 1, 점토 1, 패화 2를 얻어요.',f:s=>gain(s,G('wood1 clay1 shell2'))},
+ 33:{d:'식량 부족 Ⅲ 완료! 추적자 수영(66번)을 준비 더미 맨 아래에 놓아요(이미 추가했다면 나무 2).',f:s=>{nextReq(s,null);if(K.vAdd.includes('s66')||K.hist.includes('s66'))gain(s,{wood:2});else{vAdd('s66');s.ready.unshift('s66')}}},
+ 34:{d:'다음 게임부터 운하 카드(37번)가 추가되고, 식량 2를 얻어요.',f:s=>{cAdd('C37');gain(s,{food:2})}},
+ 35:{d:'다음 게임부터 요새 카드(67번)가 보드 맨 오른쪽 칸에 고정돼요. 그 칸의 야만족을 공격하려면 요새 일꾼(노동자 3)도 함께 내야 해요.',f:s=>{K.fort='F67'}},
+ 36:{d:'다음 게임부터 오두막 카드(69번)가 추가되고, 마을 주민 2장을 뽑아 소진 더미에 놓아요.',f:s=>{hAdd('H69');for(let i=0;i<2;i++){const v=drawV(s);if(v!=null)s.exh.push(v)}}},
+ 37:{d:'다음 게임부터 산적 부족(56~59번)이 야만족 덱에 섞여요.',f:s=>['S56','S57','S58','S59'].forEach(bAdd)},
+ 38:{d:'행운 카드(52번): 수확할 때마다 식량 +1. 언제든 버리고 모든 색 일꾼을 1개씩 받을 수 있어요.',f:s=>{K.luck.push('L52')}},
+ 39:{d:'고기 기술 카드(39번): 앞으로 고기 카드를 소진하면 점토 1 + 나무 1.',f:s=>{K.skills.includes('K39')||K.skills.push('K39')}},
+ 40:{d:'최고의 결말 — 캠페인 완료!',f:s=>{K.done='best'}},
+ 41:{d:'사냥꾼 아버지(60번 카드)를 소진 더미에 놓아요.',f:s=>{vAdd('s60');s.exh.push('s60')}},
+ 42:{d:'원숭이 도적단(46번)을 야만족 뽑기 더미 맨 위에 놓아요.',f:s=>{bAdd('S46');s.bDraw.push('S46')}},
+ 43:{d:'야만족 2장을 뽑아 보상을 받고 버려요(거북 카드는 다시 뽑기). 그리고 피해 1.',f:s=>{const got=[];let guard=0;while(got.length<2&&guard++<20){const id=drawB(s);if(id==null)break;if(CARD[id].tt){s.bDisc.push(id);continue}gain(s,CARD[id].rw);s.bDisc.push(id);got.push(CARD[id].n)}destroy(s,1);return got.join(', ')}},
+ 44:{d:'다음 게임부터 운하 카드(54번)가 추가되고, 보드의 가장 왼쪽 야만족을 보상 없이 버려요.',f:s=>{cAdd('C54');return discardLeftBarb(s)}},
+ 45:{d:'요새를 몰아냈어요. 다음 게임부터 약화된 요새(38번, 노동자 2)로 바뀌어요.',f:s=>{hist_('F67');K.fort='F38'}},
+ 46:{d:'다음 게임부터 용병(23~26번)이 야만족 덱에 섞여요. 피해 2를 주고 공물을 받지 않아요.',f:s=>['S23','S24','S25','S26'].forEach(bAdd)},
+ 47:{d:'항복한 용병(28번)을 마을 주민 뽑기 더미에 섞어요.',f:s=>{vAdd('s28');s.draw.push('s28');s.draw=shuf(s.draw)}},
+ 48:{d:'행운 카드(68번): 보드 밑 칸 +1. 언제든 버리면 다음 섞기 때 홍수가 전진하지 않아요.',f:s=>{K.luck.push('L68')}},
+ 49:{d:'우유 기술 카드(47번): 앞으로 우유 카드를 소진하면 같은 색 유색 일꾼 2개.',f:s=>{K.skills.includes('K47')||K.skills.push('K47')}},
+ 50:{d:'다음 게임부터 피난 노동자(29~33번, 모든 음식 아이콘)가 마을 주민 덱에 섞여요.',f:s=>['s29','s30','s31','s32','s33'].forEach(vAdd)},
+ 51:{d:'작은 원숭이(65번)를 손으로 가져와요(이미 추가했다면 식량 1).',f:s=>{if(K.vAdd.includes('s65'))gain(s,{food:1});else{vAdd('s65');s.hand.push('s65')}}},
+ 52:{d:'마지막 승리 카드! 이어서 30번 항목으로 넘어가요.',f:s=>{s.queue.push({n:30})}},
+ 53:{d:'마지막 패배 카드 — 캠페인이 끝났어요.',f:s=>{K.done='lose'}}
+};
+function applyStory(oi){
+  const q=S.queue[0],e=E[q.n];
+  const o=oi!=null?e.opts[oi]:null;
+  run('스토리북 '+q.n+'번'+(o?': '+o.l:''),s=>{
+    s.queue.shift();K.read.push(q.n);
+    if(e.pre)e.pre(s,q);
+    const r=o?o.f(s,q):e.f(s,q);
+    return typeof r==='string'?r:'';
+  },true,{story:true,over:true});
+}
+
+/* ================= 행동 ================= */
+const A={
+  harvest:()=>act('수확',s=>{
+    s.hutW.forEach(k=>s.w[k]++);s.hutW=[];
+    const got=drawReady(s,4);if(s.over)return got.join(', ');
+    let g=G('white1 shell1 food1');g.shell+=s.outposts;if(luck('L52'))g.food++;
+    FARMS.slice(0,s.farms).forEach(f=>g=sum(g,f));
+    s.tuck.forEach(id=>g=sum(g,CARD[id].t));
+    gain(s,g);s.phase=1;s.attacked=[];s.l45=false;
+    return '손패: '+got.join(', ');
+  },true),
+  use:(a)=>{const [m,i]=a.split(':');const id=S.hand[+i],v=CARD[id];
+    const L={exh:'소진',disc:'버리기',tuck:'보드 밑',trade:'거래(패화 2)',req:'요구 카드에 놓기',skill:'기술 사용'}[m];
+    if(m==='skill'){const sk=K.skills.find(k=>SKILL[k].f===v.f||v.f==='wild');
+      const opts=K.skills.filter(k=>SKILL[k].f===v.f||v.f==='wild');
+      const doSkill=(k,col)=>act(v.n+' → '+SKILL[k].n,s=>{s.hand.splice(+i,1);s.exh.push(id);trig(s,id);
+        if(k==='K55')gain(s,G('white1 shell2'));if(k==='K39')gain(s,G('clay1 wood1'));
+        if(k==='K62'){s.hutW.forEach(x=>s.w[x]++);s.hutW=[]}
+        if(k==='K47')gain(s,{[col]:2})});
+      const pickCol=k=>k==='K47'?choose('우유 기술','받을 색을 고르세요',COLD.map(c=>({l:NM[c]+' 2개',fn:()=>doSkill(k,c)}))):doSkill(k);
+      if(opts.length>1)choose('기술 선택',v.n+' 카드로 쓸 기술',opts.map(k=>({l:SKILL[k].n+' — '+SKILL[k].d,fn:()=>pickCol(k)})));else pickCol(sk);
+      return}
+    act(v.n+' → '+L,s=>{
+      if(s.phase!==1)no('행동 단계에서만 쓸 수 있어요');
+      s.hand.splice(+i,1);
+      if(m==='exh'){s.exh.push(id);gain(s,v.b)}
+      else if(m==='disc'){s.disc.push(id);gain(s,sum(v.b,v.r))}
+      else if(m==='tuck'){if(s.tuck.length>=tuckMax(s))no('보드 밑 빈 칸이 없어요');s.tuck.push(id)}
+      else if(m==='req'){const R=REQ[s.req.id],need=R.need[s.req.placed.length];
+        if(v.f!==need&&v.f!=='wild')no(FOOD[need][0]+' 카드가 필요해요');
+        s.req.placed.push(id);if(s.req.placed.length===2&&R.bonus2)gain(s,G(R.bonus2));
+        if(s.req.placed.length===3){s.queue.push({n:R.tt});return '요구 카드 완료'}}
+      else{if(s.canals<2)no('운하 2구간 후 열리는 거래예요');s.exh.push(id);gain(s,{shell:2})}
+      if(m!=='tuck'&&m!=='req')trig(s,id);
+    })},
+  hire:(i)=>{i=+i;const c=S.row[i];act(CARD[c.id].n+' 고용',s=>{if(s.phase!==1)no('행동 단계에서만 할 수 있어요');pay(s,{food:SLOTF[i]});s.exh.push(c.id);s.row[i]=null})},
+  fire:(i)=>{i=+i;const c=S.row[i];act(CARD[c.id].n+' 해산',s=>{if(s.phase!==1)no('행동 단계에서만 할 수 있어요');pay(s,{food:SLOTF[i]});s.disc.push(c.id);s.row[i]=null;gain(s,CARD[c.id].b)})},
+  fight:(i)=>{i=+i;const c=S.row[i],b=CARD[c.id];const f=i===6&&S.fort?FORT[S.fort]:null;
+    act(b.n+(f?' + '+f.n:'')+' 공격',s=>{if(s.phase!==1)no('행동 단계에서만 공격할 수 있어요');
+      pay(s,{food:SLOTF[i],w:b.w.concat(f?f.w:[])});s.bDisc.push(c.id);s.row[i]=null;gain(s,b.rw);
+      if(b.tt&&s.camp){s.bDisc.pop();trig(s,c.id,{slot:i})}
+      if(f){s.queue.push({n:f.tt});s.fort=null}})},
+  dmg:(i)=>{i=+i;const b=CARD[S.row[i].id];act(b.n+' 공격: 피해 받음',s=>{s.attacked.push(i);let n=b.dmg;
+    if(luck('L45')&&!s.l45&&n>0){n--;s.l45=true;notes.push('행운 카드로 피해 1 무시')}return destroy(s,n).join(', ')},true)},
+  tribute:(i)=>{i=+i;const b=CARD[S.row[i].id];act(b.n+' 공격: 공물 바침',s=>{pay(s,wcost(b.tr));s.attacked.push(i)})},
+  canal:()=>{const cc=CARD[S.canalCards[S.canals]],cid=S.canalCards[S.canals];act('운하 '+(S.canals+1)+'구간 건설',s=>{
+    if(s.phase!==1)no('행동 단계에서만 지을 수 있어요');if(!s.barge)no('이번 라운드에는 이미 운하를 지었어요');
+    pay(s,{w:cc.w,shell:cc.shell});s.barge=false;s.canals++;
+    const out=[];cc.ef.forEach(e=>{if(e.destroy)out.push('파괴 '+destroy(s,e.destroy).join(', '));else gain(s,e)});
+    trig(s,cid);return out.join(' / ');
+  },hasDestroy(cc)||!!(S.camp&&cc.tt))},
+  build:(a)=>{const [kind,i]=a.split(':');const L=kind==='farm'?'농장':'전초기지';
+    act(L+' 건설 (부지 '+(+i+1)+')',s=>{if(s.phase!==1)no('행동 단계에서만 지을 수 있어요');
+      if(+i>s.canals||s.sites[+i])no('쓸 수 없는 부지예요');
+      if(kind==='farm'&&s.farms>=3)no('농장을 모두 지었어요');if(kind==='out'&&s.outposts>=4)no('전초기지를 모두 지었어요');
+      pay(s,kind==='farm'?{w:['white'],clay:1,wood:1}:{w:['white'],clay:1,wood:3});
+      s.sites[+i]=kind;if(kind==='farm')s.farms++;else s.outposts++;gain(s,SITES[+i])})},
+  hut:()=>act('오두막 '+(S.huts+1)+' 건설',s=>{if(s.phase!==1)no('행동 단계에서만 지을 수 있어요');if(s.huts>=4)no('오두막을 모두 지었어요');
+    pay(s,{w:['white'],clay:3,wood:1});const id=s.hutCards[s.huts],g=CARD[id].g;s.huts++;gain(s,g);trig(s,id);
+    return '오두막 카드: '+Object.entries(g).map(([k,n])=>NM[k]+' '+n).join(', ')},true),
+  place:(k)=>act(NM[k]+' → 오두막 칸 '+(S.hutW.length+1),s=>{if(s.phase!==1)no('행동 단계에서만 놓을 수 있어요');
+    if(s.hutW.length>=1+s.huts)no('빈 오두막 칸이 없어요');if(s.w[k]<1)no(NM[k]+'이(가) 없어요');
+    s.w[k]--;s.hutW.push(k);gain(s,HUTS[s.hutW.length-1]);if(luck('L35'))gain(s,{shell:1})}),
+  pick:(k)=>act(NM[k]+' 선택해서 받기',s=>{if(s.any<1)no('받을 유색 일꾼이 없어요');if(wTot(s,k)>=LIM[k])no(NM[k]+' 부품이 남아 있지 않아요');s.any--;s.w[k]++},false,{story:false}),
+  forfeit:()=>act('유색 일꾼 받기 포기',s=>{s.any=0}),
+  trade:(i)=>{const t=TR[+i];act('거래: '+t.t,s=>{
+    if(t.i>s.canals)no('운하 '+t.i+'구간 후 열려요');
+    if(t.hand){if(s.phase!==1)no('행동 단계에서 손패를 쓸 수 있어요');if(!s.hand.length)no('손패가 없어요');s.exh.push(s.hand.pop())}
+    if(t.c)pay(s,t.c);gain(s,G(t.g));
+    if(t.lock)return '뽑음: '+CARD[s.hand[s.hand.length-1]].n;
+  },t.lock)},
+  endAct:()=>{
+    if(S.hand.length){toast('손패가 '+S.hand.length+'장 남았어요. 모두 사용해야 해요');return}
+    if(S.any){toast('유색 일꾼 '+S.any+'개를 먼저 고르세요');return}
+    act('행동 마침 · 바지선 반환',s=>{if(!s.barge&&s.canals<6)s.barge=true;s.phase=2;
+      s.attacked=bSlots(s).filter(i=>CARD[s.row[i].id].noAtk)})},
+  refresh:()=>{
+    const left=bSlots(S).filter(i=>!S.attacked.includes(i));
+    if(left.length){toast('공격을 처리하지 않은 야만족이 '+left.length+'장 있어요');return}
+    act('카드 열 새로 고침 (야만족 '+addB(S)+'장 추가)',s=>{
+      const vs=s.row.filter(c=>c&&c.t==='v').map(c=>c.id),bs=s.row.filter(c=>c&&c.t==='b').map(c=>c.id);
+      const k=addB(s),newB=[];
+      for(let i=0;i<k;i++){const id=drawB(s);if(id==null)break;newB.push(id)}
+      let all=bs.concat(newB);if(all.length>=7){all=all.slice(0,7);s.over='barb'}
+      while(vs.length+all.length>7){s.disc.push(vs.shift())}
+      while(vs.length+all.length<7){const id=drawV(s);if(id==null)break;vs.push(id)}
+      const row=Array(7).fill(null);vs.forEach((id,i)=>row[i]={t:'v',id});all.forEach((id,i)=>row[7-all.length+i]={t:'b',id});
+      s.row=row;
+      const names='새 야만족: '+(newB.map(id=>CARD[id].n).join(', ')||'없음');
+      if(s.over)return names;
+      if(s.canals>=6&&!s.req){s.over='win';return names}
+      if(s.canals>=6)notes.push('운하는 완성했지만 요구 카드를 완료해야 승리해요');
+      s.round++;s.phase=0;s.attacked=[];return names;
+    },true)},
+  peek:(i)=>{i=+i;if(S.peekSel.includes(i))return;
+    const sel=S.peekSel.concat([i]);
+    if(sel.length<Math.min(3,S.peek.length)){S.peekSel=sel;save();render();return}
+    run('야만족 덱 순서 정함',s=>{const top=sel.map(j=>s.peek[j]),rest=s.peek.filter((_,j)=>!sel.includes(j));
+      /* 맨 위가 배열 끝 */
+      s.bDraw.push(...rest.reverse(),...top.reverse());s.peek=null;s.peekSel=[]},false,{peek:true});
+  },
+  story:(o)=>applyStory(o===''||o==null?null:+o),
+  luck:(id)=>{const L=LUCK[id];ask(L.n+' 버리기',L.s+' — 이 카드는 캠페인에서 영구히 사라져요.',()=>run(L.n+' 버림',s=>{
+    K.luck=K.luck.filter(x=>x!==id);hist_(id);
+    if(id==='L35')return discardLeftBarb(s,true);
+    if(id==='L45'){for(let i=0;i<4;i++){const v=drawV(s);if(v!=null)s.exh.push(v)}}
+    if(id==='L52')gain(s,G('white1 red1 blue1 black1 yellow1'));
+    if(id==='L68')s.shield=true;
+  },id!=='L52'))},
+  flip:()=>{const win=S.over==='win';act((win?'승리':'패배')+' 카드 공개',s=>{
+    s.flipped=true;let n;
+    if(win){K.w++;const c=K.vic.shift();n=c}
+    else{K.l++;const c=K.def.shift();n=c==='G'?53:(s.over==='flood'?c[0]:c[1])}
+    K.games.push({n:K.games.length+1,res:s.over,round:s.round});
+    s.queue.push({n});return '스토리북 '+n+'번';
+  },true,{over:true})},
+  newg:()=>newGame()
+};
+
+/* ================= 화면 ================= */
+const tk=(k,n=1)=>Array(n).fill('<span class="tk '+(['shell','clay','wood','food','card'].includes(k)?'r ':'')+'k-'+k+'" title="'+NM[k]+'">'+AB[k]+'</span>').join('');
+const tks=g=>Object.entries(g||{}).map(([k,n])=>n>4?tk(k)+'×'+n:tk(k,n)).join('')||'<span class="lb">없음</span>';
+const costT=c=>(c.w||[]).map(k=>tk(k)).join('')+['shell','clay','wood','food'].map(k=>c[k]?tk(k,c[k]):'').join('');
+const fd=f=>'<span class="fd" title="'+FOOD[f][0]+'">'+FOOD[f][1]+'</span>';
+const ttB=(c,s)=>s&&s.camp&&c.tt?'<span class="tt" title="스토리북 항목">'+c.tt+'</span>':'';
+function vCard(id,btns,s){const v=CARD[id];return '<div class="cd v"><div class="nm">'+(s&&s.camp?fd(v.f)+' ':'')+esc(v.n)+' '+ttB(v,s)+'</div><div><span class="lb">소진</span> '+tks(v.b)+'</div><div><span class="lb">버리기 +</span> '+tks(v.r)+'</div><div><span class="lb">보드 밑</span> '+tks(v.t)+'</div>'+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>'}
+function bCard(id,slot,btns,done,s){const b=CARD[id];const f=slot===6&&s.fort?FORT[s.fort]:null;
+  const flags=[b.noAtk?'공격 없음':'',b.dmg>1?'피해 '+b.dmg:'',(!b.tr&&!b.noAtk)?'공물 불가':'',b.plusB?'야만족 +'+b.plusB+'/라운드':''].filter(Boolean).map(x=>'<span class="flag">'+x+'</span>').join('');
+  return '<div class="cd b'+(done?' done':'')+'"><div class="nm">'+esc(b.n)+' '+ttB(b,s)+'</div>'+(f?'<div class="flag">'+f.n+' 안: 일꾼 '+f.w.map(k=>tk(k)).join('')+' 추가 '+(s.camp?'<span class="tt">'+f.tt+'</span>':'')+'</div>':'')+
+  '<div><span class="lb">필요</span> '+tk('food',SLOTF[slot])+b.w.map(k=>tk(k)).join('')+'</div><div><span class="lb">보상</span> '+tks(b.rw)+'</div>'+
+  (b.noAtk?'':'<div><span class="lb">공격</span> '+tk('destroy',b.dmg)+(b.tr?' 또는 '+tks(b.tr):'')+'</div>')+(flags?'<div>'+flags+'</div>':'')+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>'}
+const lockIc='<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="8" height="6" rx="1" fill="currentColor"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>';
+
+function render(){
+  const s=S;
+  if(!s){$('top').innerHTML='<h2>게임을 시작하세요</h2><p class="note">자유 게임은 한 판씩, 캠페인은 스토리북 PDF를 옆에 두고 7승 또는 7패까지 이어서 해요.</p><div class="btns"><button class="pri" data-a="newg">게임 시작</button></div>';
+    ['rowP','canalP','handP','supP','setP','tradeP','pileP','overBox','storyBox'].forEach(id=>$(id).innerHTML='');$('log').innerHTML='';renderCamp();renderBar();renderCfg();return}
+  const ph=s.phase,busy=s.queue.length||s.peek,act1=ph===1&&!s.over&&!busy;
+  /* 스토리 */
+  let sb='';
+  if(s.queue.length){const q=s.queue[0],e=E[q.n];
+    sb='<section class="panel story"><h2><span class="tt" style="font-size:15px;height:28px;min-width:34px">'+q.n+'</span> 스토리북 '+q.n+'번 항목을 읽으세요</h2>'+
+      '<p class="note" style="color:var(--ink)">PDF에서 '+q.n+'번 항목을 읽은 뒤 적용하세요. 게임이 처리할 내용: '+esc(e.d)+'</p>'+
+      (e.opts?'<div class="opt">'+e.opts.map((o,i)=>'<button class="lk" data-a="story" data-v="'+i+'">'+esc(o.l)+'</button>').join('')+'</div>':'<div class="btns"><button class="pri lk" data-a="story" data-v="">읽었어요 · 적용</button></div>')+
+      (s.queue.length>1?'<p class="note">이어서 처리할 항목: '+s.queue.slice(1).map(x=>x.n+'번').join(', ')+'</p>':'')+'</section>';}
+  else if(s.peek){sb='<section class="panel story"><h2>야만족 덱 순서 정하기</h2><p class="note" style="color:var(--ink)">맨 위에 둘 카드를 순서대로 '+Math.min(3,s.peek.length)+'장 고르세요. 나머지는 그 아래에 놓여요.</p><div class="hs">'+
+    s.peek.map((id,i)=>'<div>'+bCard(id,6,s.peekSel.includes(i)?'<span class="lb">'+(s.peekSel.indexOf(i)+1)+'번째</span>':'<button data-a="peek" data-v="'+i+'">선택</button>',false,{...s,fort:null})+'</div>').join('')+'</div></section>'}
+  $('storyBox').innerHTML=sb;
+  /* 종료 */
+  const OV={win:['승리!','운하를 완성하고 라운드를 버텨 냈어요.'],flood:['홍수로 패배','홍수가 아직 짓지 못한 운하에 닿았어요.'],barb:['야만족으로 패배','보드 위에 야만족이 7장 모였어요.'],dmg:['피해로 패배','파괴할 마을 주민 카드가 남아 있지 않아요.']};
+  let ob='';
+  if(s.over){ob='<section class="panel over'+(s.over==='win'?' win':'')+'"><h2>'+OV[s.over][0]+'</h2><p class="note" style="color:var(--ink)">'+OV[s.over][1]+' ('+s.round+'라운드)</p>';
+    if(s.camp&&!s.flipped)ob+='<p class="note">'+(s.over==='win'?'승리':'패배')+' 카드 맨 위를 뒤집어 스토리를 진행해요.'+(s.over==='win'?'':s.over==='flood'?' (홍수 패배 → 위쪽 항목)':' (야만족·피해 패배 → 아래쪽 항목)')+'</p><button class="pri lk" data-a="flip">'+(s.over==='win'?'승리':'패배')+' 카드 뒤집기</button>';
+    else if(s.camp&&K.done)ob+='<p class="note" style="color:var(--ink)"><b>캠페인이 끝났어요'+(K.done==='best'?' — 최고의 결말!':K.done==='win'?' — 완료!':'.')+'</b> '+K.w+'승 '+K.l+'패</p><button class="pri" data-a="newg">새 게임</button>';
+    else if(!s.queue.length)ob+='<button class="pri" data-a="newg">'+(s.camp?'다음 캠페인 게임':'새 게임')+'</button>';
+    ob+='</section>'}
+  $('overBox').innerHTML=ob;
+  /* 상단 */
+  const bc=bSlots(s).length;
+  let cells='<div class="cell">시작</div>';for(let i=1;i<=6;i++)cells+='<div class="cell'+(i<=s.canals?' built':'')+'">'+(i<=s.canals?'완성':'운하 '+i)+'</div>';cells+='<div class="cell off">밖</div>';
+  const pos=x=>'calc('+(x*12.5)+'% + 6.25% - 15px)';
+  let phBtn='';
+  if(!s.over&&!busy){
+    if(ph===0)phBtn='<button class="pri lk" data-a="harvest">수확하기</button>';
+    else if(ph===1)phBtn='<button class="pri" data-a="endAct">행동 마침</button>';
+    else if(ph===2)phBtn='<button class="pri lk" data-a="refresh">카드 열 새로 고침 · 라운드 종료</button>';
+  }
+  const guide=['카드 4장을 뽑고 일꾼·자원을 받아요.','손패를 모두 쓰고, 자원으로 운하·건물·야만족 공격·고용을 하세요.','카드 열의 야만족마다 피해(카드 파괴) 또는 공물을 고르세요.'][ph];
+  $('top').innerHTML='<div class="phases">'+PH.map((p,i)=>'<div class="ph'+(i===ph?' on':'')+'">'+(i+1)+'. '+p+'</div>').join('')+'</div>'+
+    '<div class="stat">'+(s.camp?'<span class="pill go">캠페인 '+(K.games.length+(s.flipped?0:1))+'번째 게임</span>':'<span class="pill">자유 게임</span>')+'<span class="pill">라운드 <b>'+s.round+'</b></span>'+
+    '<span class="pill'+(s.ready.length<4?' warn':'')+'">준비 더미 <b>'+s.ready.length+'</b>장</span>'+
+    '<span class="pill'+(bc>=5?' warn':'')+'">야만족 <b>'+bc+'</b>/7</span>'+
+    '<span class="pill">운하 <b>'+s.canals+'</b>/6</span><span class="pill">매 라운드 야만족 +'+addB(s)+'</span>'+
+    '<span class="pill'+(s.barge&&s.canals<6?' go':'')+'">바지선 '+(s.barge?'있음':'사용함')+'</span>'+(s.shield?'<span class="pill go">홍수 1회 막기</span>':'')+'</div>'+
+    '<div class="river">'+cells+'<div class="flood" style="left:'+pos(Math.min(s.flood,7))+'"></div>'+(s.barge&&s.canals<6?'<div class="barge" style="left:'+pos(s.canals+1)+'"></div>':'')+'</div>'+
+    (s.req?reqHtml(s,act1):'')+
+    '<p class="note">'+guide+(ph===0&&s.ready.length<4?' 준비 더미가 부족해서 이번 수확에 홍수가 전진해요!':'')+'</p><div class="btns">'+phBtn+'</div>';
+  /* 손패 */
+  const tuckFree=s.tuck.length<tuckMax(s);
+  const nextNeed=s.req?REQ[s.req.id].need[s.req.placed.length]:null;
+  $('handP').innerHTML='<h2>손패 '+s.hand.length+'장</h2>'+(s.hand.length?'<div class="hs">'+s.hand.map((id,i)=>{const v=CARD[id];let b='';
+    if(act1){b='<button data-a="use" data-v="exh:'+i+'">소진</button><button data-a="use" data-v="disc:'+i+'">버리기</button>'+(tuckFree?'<button data-a="use" data-v="tuck:'+i+'">보드 밑</button>':'')+(s.canals>=2?'<button data-a="use" data-v="trade:'+i+'">패화2</button>':'');
+      if(nextNeed&&(v.f===nextNeed||v.f==='wild'))b+='<button data-a="use" data-v="req:'+i+'">요구 카드</button>';
+      if(camp()&&K.skills.some(k=>SKILL[k].f===v.f||v.f==='wild'))b+='<button data-a="use" data-v="skill:'+i+'">기술</button>';}
+    return vCard(id,b,s)}).join('')+'</div>':'<p class="note">'+(ph===0?'수확하면 카드를 뽑아요.':'손패를 모두 사용했어요.')+'</p>');
+  /* 카드 열 */
+  $('rowP').innerHTML='<h2>카드 열</h2><div class="hs">'+s.row.map((c,i)=>{
+    let h;
+    if(!c)h='<div class="cd e">빈 칸'+(i===6&&s.fort?'<br>'+FORT[s.fort].n:'')+'</div>';
+    else if(c.t==='v')h=vCard(c.id,act1?'<button data-a="hire" data-v="'+i+'">고용</button><button data-a="fire" data-v="'+i+'">해산</button>':'',s);
+    else{const b=CARD[c.id],done=s.attacked.includes(i);let bt='';const fw=i===6&&s.fort?FORT[s.fort].w:[];
+      if(act1)bt='<button data-a="fight" data-v="'+i+'"'+(canPay(s,{food:SLOTF[i],w:b.w.concat(fw)})?'':' disabled')+'>공격</button>';
+      else if(ph===2&&!done&&!s.over&&!busy)bt=(b.dmg?'<button class="lk" data-a="dmg" data-v="'+i+'">피해 '+b.dmg+'</button>':'')+(b.tr?'<button data-a="tribute" data-v="'+i+'">공물</button>':'');
+      h=bCard(c.id,i,bt||(done&&ph===2?'<span class="lb">'+(b.noAtk?'공격 없음':'처리함')+'</span>':''),done&&ph===2,s)}
+    return '<div>'+h+'<div class="slotc">'+(SLOTF[i]?tk('food',SLOTF[i]):'무료')+'</div></div>'}).join('')+'</div>';
+  /* 운하 */
+  $('canalP').innerHTML='<h2>운하</h2><div class="hs">'+s.canalCards.map((id,i)=>{const c=CARD[id];
+    if(i<s.canals)return '<div class="cd e">운하 '+(i+1)+'<br>완성</div>';
+    const cur=i===s.canals;
+    return '<div class="cd c"><div class="nm">운하 '+(i+1)+' · '+'옥'.repeat(c.tier)+'</div><div><span class="lb">비용</span> '+costT({w:c.w,shell:c.shell})+'</div><div><span class="lb">효과 →</span> '+c.ef.map(e=>tks(e)).join(' → ')+(s.camp&&c.tt?' → '+ttB(c,s):'')+'</div>'+
+      (cur&&act1?'<div class="btns"><button class="'+(hasDestroy(c)||(s.camp&&c.tt)?'lk':'')+'" data-a="canal"'+(s.barge&&canPay(s,{w:c.w,shell:c.shell})?'':' disabled')+'>'+(s.barge?'건설':'다음 라운드')+'</button></div>':'')+
+      '<div class="lb">'+(SHORE[i]?'완성 시 야만족 +1/라운드':'')+'</div></div>'}).join('')+'</div>';
+  /* 보급소 */
+  $('supP').innerHTML='<h2>보급소</h2><div class="sup">'+WK.map(k=>'<div class="si">'+tk(k)+'<span>'+NM[k]+'<br><small>'+wTot(s,k)+'/'+LIM[k]+'</small></span><b>'+s.w[k]+'</b></div>').join('')+
+    ['shell','clay','wood','food'].map(k=>'<div class="si">'+tk(k)+'<span>'+NM[k]+'<br><small>최대 '+LIM[k]+'</small></span><b>'+s.r[k]+'</b></div>').join('')+'</div>'+
+    (s.any?'<div class="alert">유색 일꾼 '+s.any+'개를 골라 받으세요<div class="btns">'+COLD.map(k=>'<button data-a="pick" data-v="'+k+'"'+(wTot(s,k)<LIM[k]?'':' disabled')+'>'+tk(k)+' '+NM[k]+'</button>').join('')+'<button data-a="forfeit">포기</button></div></div>':'')+
+    (s.outposts?'<p class="note">전초기지 대체: '+OUTG.slice(0,s.outposts).map(g=>g.map(k=>NM[k]).join('='))+' (지불 시 자동)</p>':'');
+  /* 정착지 */
+  $('setP').innerHTML='<h2>정착지</h2><h3>건설 부지 <span class="lb">(농장 '+tk('white')+tk('clay')+tk('wood')+' · 전초기지 '+tk('white')+tk('clay')+tk('wood',3)+')</span></h3>'+
+    SITES.map((g,i)=>{const b=s.sites[i];let t,bt='';
+      if(b)t=(b==='farm'?'농장':'전초기지')+' 완성';else if(i>s.canals)t='운하 '+i+'구간 후 열림';
+      else{t='보너스 '+tks(g);if(act1)bt='<button data-a="build" data-v="farm:'+i+'"'+(s.farms<3?'':' disabled')+'>농장</button><button data-a="build" data-v="out:'+i+'"'+(s.outposts<4?'':' disabled')+'>전초기지</button>'}
+      return '<div class="row'+(i>s.canals&&!b?' off':'')+'"><span class="t">부지 '+(i+1)+' · '+t+'</span>'+bt+'</div>'}).join('')+
+    (s.freeB.length?'<p class="note">보드 옆 건물: '+s.freeB.map(x=>x==='farm'?'농장':'전초기지').join(', ')+'</p>':'')+
+    '<p class="note">농장 수확: '+FARMS.map((f,i)=>(i<s.farms?'':'(')+tks(f)+(i<s.farms?'':')')).join(' ')+' · 전초기지마다 '+tk('shell')+'</p>'+
+    '<h3 style="margin-top:10px">오두막 '+s.huts+'/4 <span class="lb">('+tk('white')+tk('clay',3)+tk('wood')+', 카드를 뒤집어 효과)</span></h3>'+
+    (act1&&s.huts<4?'<div class="btns"><button class="lk" data-a="hut"'+(canPay(s,{w:['white'],clay:3,wood:1})?'':' disabled')+'>오두막 '+(s.huts+1)+' 건설</button></div>':'')+
+    '<h3 style="margin-top:6px">오두막 칸 <span class="lb">(일꾼을 놓으면 즉시 보상, 다음 수확에 돌아옴)</span></h3>'+
+    HUTS.map((g,i)=>{const open=i<1+s.huts,w=s.hutW[i];let bt='';
+      if(open&&!w&&i===s.hutW.length&&act1)bt=WK.filter(k=>s.w[k]>0).map(k=>'<button data-a="place" data-v="'+k+'">'+tk(k)+'</button>').join('');
+      return '<div class="row'+(open?'':' off')+'"><span class="t">칸 '+(i+1)+' · '+tks(g)+(w?' · '+NM[w]+' 있음':open?'':' · 오두막 '+i+' 필요')+'</span>'+bt+'</div>'}).join('')+
+    '<p class="note">보드 밑 카드 '+s.tuck.length+'/'+tuckMax(s)+(s.tuck.length?': '+s.tuck.map(id=>esc(CARD[id].n)+' '+tks(CARD[id].t)).join(', '):'')+'</p>';
+  /* 거래 */
+  $('tradeP').innerHTML='<h2>강의 거래 <span class="lb">언제든 사용</span></h2>'+TR.map((t,i)=>{const on=t.i<=s.canals;
+    return '<div class="row'+(on?'':' off')+'"><span class="t">'+(t.i+1)+'. '+t.t+(on?'':' · 운하 '+t.i+'구간 후')+'</span><button class="'+(t.lock?'lk':'')+'" data-a="trade" data-v="'+i+'"'+(on&&!s.over&&!busy?'':' disabled')+'>거래</button></div>'}).join('');
+  /* 더미 */
+  const cnt=a=>{const o={};a.forEach(id=>o[CARD[id].n]=(o[CARD[id].n]||0)+1);return Object.entries(o).map(([n,c])=>'<span class="chip">'+esc(n)+(c>1?' ×'+c:'')+'</span>').join('')||'<span class="note">없음</span>'};
+  $('pileP').innerHTML='<h2>카드 더미</h2><div class="stat"><span class="pill">준비 '+s.ready.length+' (비공개)</span><span class="pill">주민 뽑기 '+s.draw.length+' (비공개)</span><span class="pill">야만족 뽑기 '+s.bDraw.length+'</span></div>'+
+    '<p class="note">내 덱(준비+소진+손) 구성 — 순서는 비공개</p><div class="chips">'+cnt(s.ready.concat(s.exh,s.hand))+'</div>'+
+    '<p class="note">소진 더미 '+s.exh.length+'장</p><div class="chips">'+cnt(s.exh)+'</div>'+
+    '<p class="note">마을 주민 버림 '+s.disc.length+'장</p><div class="chips">'+cnt(s.disc)+'</div>';
+  $('log').innerHTML=s.log.map(l=>'<li class="'+(l.l?'l':'')+'"><small>R'+l.r+'</small><span>'+(l.l?lockIc+' ':'')+esc(l.t)+'</span></li>').join('');
+  renderCamp();renderBar();renderCfg();
+}
+function reqHtml(s,act1){const R=REQ[s.req.id];return '<div class="alert"><b>'+R.n+'</b> — 손패에서 순서대로 놓아야 승리할 수 있어요 <span class="tt">'+R.tt+'</span>'+(R.bonus2?' (두 번째: '+tks(G(R.bonus2))+')':'')+
+  '<div class="req">'+R.need.map((f,i)=>{const id=s.req.placed[i];return '<div class="rs'+(id?' ok':'')+'">'+fd(f)+' '+FOOD[f][0]+(id?'<br>'+esc(CARD[id].n):'')+'</div>'}).join('')+'</div></div>'}
+function renderCamp(){
+  const P=$('campP');
+  if(!K){P.innerHTML='<h2>캠페인</h2><p class="note">아직 시작한 캠페인이 없어요. 새 게임에서 "새 캠페인"을 고르세요. 스토리북 PDF를 옆에 열어 두고, 화면이 알려 주는 번호만 읽으면 돼요.</p>';return}
+  const R={win:'승리',flood:'홍수 패배',barb:'야만족 패배',dmg:'피해 패배'};
+  const lucks=K.luck.map(id=>'<div class="row"><span class="t"><b>'+LUCK[id].n+'</b> · '+LUCK[id].d+'<br><span class="lb">'+LUCK[id].s+'</span></span>'+(camp()&&!S.over&&!S.queue.length?'<button data-a="luck" data-v="'+id+'">버리기</button>':'')+'</div>').join('');
+  P.innerHTML='<h2>캠페인</h2><div class="stat"><span class="pill">승리 <b>'+K.w+'</b>/7</span><span class="pill">패배 <b>'+K.l+'</b>/7</span><span class="pill">남은 승리 카드 '+K.vic.length+'</span><span class="pill">남은 패배 카드 '+K.def.length+'</span></div>'+
+    (K.done?'<p class="note" style="color:var(--seal)"><b>캠페인 종료</b></p>':'')+
+    (K.req?'<p class="note">요구 카드: <b>'+REQ[K.req].n+'</b> ('+REQ[K.req].need.map(f=>FOOD[f][0]).join(' → ')+')</p>':'')+
+    (K.fort?'<p class="note">요새: <b>'+FORT[K.fort].n+'</b> (맨 오른쪽 칸 야만족 공격 시 '+FORT[K.fort].w.map(k=>NM[k]).join('·')+' 추가)</p>':'')+
+    (K.skills.length?'<p class="note">기술 카드: '+K.skills.map(k=>'<b>'+SKILL[k].n+'</b> '+SKILL[k].d).join(' / ')+'</p>':'')+
+    lucks+
+    (K.benefitGames?'<p class="note">혜택 카드: 앞으로 '+K.benefitGames+'게임 (남은 카드 '+K.benefits.map(b=>BEN[b]).join(', ')+')</p>':'')+
+    (S&&S.camp&&S.benefit?'<p class="note">이번 게임 혜택: '+BEN[S.benefit]+'</p>':'')+
+    (K.freeFarm?'<p class="note">보드 옆 농장 1개를 영구 보유</p>':'')+
+    '<p class="note">게임 기록: '+(K.games.map(g=>g.n+'. '+R[g.res]+' (R'+g.round+')').join(' · ')||'없음')+'</p>'+
+    '<p class="note">읽은 항목</p><div class="chips">'+(K.read.map(n=>'<span class="chip">'+n+'</span>').join('')||'<span class="note">없음</span>')+'</div>'+
+    '<details style="margin-top:6px"><summary>캠페인 초기화</summary><button id="campReset">캠페인 기록 모두 지우기</button></details>';
+  const cr=$('campReset');if(cr)cr.onclick=()=>ask('캠페인 초기화','캠페인 진행 상황을 모두 지워요. 되돌릴 수 없어요.',()=>{K=null;if(S&&S.camp){S=null;hist=[];redo=[]}save();render()});
+}
+function renderCfg(){$('cfm').checked=cfg.confirm;$('easy').checked=cfg.easy;$('rec').textContent='자유 게임 전적: '+cfg.w+'승 '+cfg.l+'패'+(S&&S.easy?' · 지금 게임: 쉬움':'');
+  $('legend').innerHTML=Object.keys(AB).map(k=>tk(k)+' '+NM[k]).join(' &nbsp; ')+'<br>'+Object.keys(FOOD).map(f=>fd(f)+' '+FOOD[f][0]).join(' &nbsp; ')+' &nbsp; <span class="tt">7</span> 스토리북 항목'}
+function renderBar(){const top=hist[hist.length-1];
+  $('undoBtn').disabled=!top||top.lock;$('redoBtn').disabled=!redo.length;
+  const m=$('barMsg');m.className='msg';
+  if(!top)m.textContent='무를 행동이 없어요';
+  else if(top.lock){m.className='msg l';m.innerHTML=lockIc+' "'+esc(top.label)+'"로 카드가 공개되어 더 무를 수 없어요'}
+  else{let n=0;for(let i=hist.length-1;i>=0&&!hist[i].lock;i--)n++;m.textContent='무르기: "'+top.label+'" · '+n+'번까지 가능'}}
+function start(mode){
+  if(mode==='newc')K=freshK();
+  if(mode==='free'&&cfg.easy)cfg.w=cfg.w;
+  S=setup(mode!=='free');hist=[];redo=[];
+  S.log.unshift({t:(mode==='free'?'자유 게임':'캠페인 '+(K.games.length+1)+'번째 게임')+(S.easy?' (쉬움)':'')+' — 카드를 섞었어요'+(S.benefit?' · 혜택: '+BEN[S.benefit]:''),l:true,r:1});
+  hist.push({s:JSON.stringify({S:null,K}),label:'새 게임',lock:true});save();render();window.scrollTo({top:0});
+}
+function newGame(){
+  const inProg=S&&!S.over&&S.log.length>1;
+  const canCont=K&&!K.done;
+  const opts=[{l:'자유 게임 (한 판)',fn:()=>start('free')}];
+  if(canCont)opts.push({l:'캠페인 이어하기 — '+(K.games.length+1)+'번째 게임 ('+K.w+'승 '+K.l+'패)',fn:()=>start('cont')});
+  opts.push({l:K?'새 캠페인 시작 (지금 캠페인 기록 삭제)':'새 캠페인 시작',fn:()=>K&&!K.done?ask('새 캠페인','지금 캠페인 기록이 지워져요.',()=>start('newc')):start('newc')});
+  const go=()=>choose('새 게임','어떤 게임을 할까요?'+(inProg?' (진행 중인 게임은 버려져요)':''),opts);
+  if(S&&S.camp&&S.over&&!S.flipped){toast('먼저 승리/패배 카드를 뒤집으세요');return}
+  if(S&&S.queue&&S.queue.length){toast('먼저 스토리 항목을 처리하세요');return}
+  go();
+}
+$('cfm').onchange=e=>{cfg.confirm=e.target.checked;save()};
+$('easy').onchange=e=>{cfg.easy=e.target.checked;save()};
+document.addEventListener('click',e=>{if(e.target.closest('#modal'))return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v)});
+$('undoBtn').onclick=undo;$('redoBtn').onclick=redoF;$('newBtn').onclick=newGame;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoF():undo()}});
+render();
+}
+</script>
+</body>
+</html>
