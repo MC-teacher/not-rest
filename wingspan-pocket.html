@@ -86,7 +86,7 @@ dialog input[type=checkbox]{width:20px;height:20px}
 <body>
 <div class="wrap">
 <header>
-  <div><h1>윙스팬 포켓</h1><p>새와 먹이 양면 카드로 보금자리를 채우는 한글판 · 컴퓨터와 1대1</p></div>
+  <div><h1>윙스팬 포켓</h1><p>새와 먹이 양면 카드로 보금자리를 채우는 한글판 · 컴퓨터 1~4명과 대전</p></div>
   <div class="tb"><button class="btn" id="undoBtn">↶ 무르기</button><button class="btn" id="rulesBtn">규칙</button><button class="btn main" id="newBtn">새 게임</button></div>
 </header>
 <div class="status" id="status"></div>
@@ -103,7 +103,8 @@ dialog input[type=checkbox]{width:20px;height:20px}
   <h2>새 게임</h2>
   <label><input type="checkbox" id="optGoals" checked> 목표 카드 2장 사용 (익숙한 분용 추가 규칙)</label>
   <label><input type="checkbox" id="optAdv"> 고급 준비: 처음 받은 6장의 앞뒤를 보고 새 2장 고르기</label>
-  <label>시작 플레이어 <select id="optFirst"><option value="r">무작위</option><option value="0">나</option><option value="1">컴퓨터</option></select></label>
+  <label>컴퓨터 수 <select id="optN"><option value="1">1명 (2인 게임)</option><option value="2">2명 (3인)</option><option value="3">3명 (4인)</option><option value="4">4명 (5인)</option></select></label>
+  <label>시작 플레이어 <select id="optFirst"><option value="r">무작위</option><option value="0">나</option><option value="1">컴퓨터 (1번)</option></select></label>
   <label>컴퓨터 속도 <select id="optSpeed"><option value="1100">천천히</option><option value="700" selected>보통</option><option value="250">빠르게</option></select></label>
   <p style="font-size:13px;color:var(--mute)">무르기: 내 차례 안에서 되돌릴 수 있어요. 먹이 더미의 다음 카드, 사냥한 카드의 새 면처럼 숨은 카드가 드러나면 그 이전으로는 무를 수 없어요.</p>
   <div class="btns"><button class="btn main" id="startBtn">시작하기</button></div>
@@ -119,7 +120,7 @@ dialog input[type=checkbox]{width:20px;height:20px}
     <li><b>카드 2장 가져오기</b>: 먹이 더미 맨 위 또는 그 아래 새 카드를 2번 가져옵니다. 먹이를 가져오면 다음 카드가 드러나고, 새의 빈자리는 차례 끝에 채웁니다. 같은 먹이가 3장 이상 맨 위에 보이면 모두 버릴 수 있어요.</li>
     <li><b>알 낳기</b>: 둥지와 새 중 알 제한이 남은 카드 최대 3장에 1개씩 놓습니다.</li>
     <li><b>능력</b>: 🟤 갈색은 매 차례 행동 뒤 발동(원하지 않으면 생략 가능), 🟢 녹색은 항상 적용됩니다.</li>
-    <li><b>끝</b>: 누군가 보금자리에 새 6마리를 놓으면(또는 먹이 더미를 채울 수 없으면) 그 바퀴의 마지막 플레이어 차례까지 하고 끝납니다.</li>
+    <li><b>끝</b>: 누군가 보금자리에 새 6마리를 놓으면(또는 먹이 더미를 채울 수 없으면) 시작 플레이어 오른쪽의 마지막 플레이어 차례까지 하고 끝납니다. 차례는 왼쪽(다음 컴퓨터)으로 넘어가고, "왼쪽 플레이어"는 내 다음 차례, "오른쪽 플레이어"는 내 앞 차례 사람입니다.</li>
     <li><b>점수</b>: 새 점수 + 알 1개당 1점 + 끼운 카드 1장당 1점 + 목표에 맞는 새 위의 알 1개당 1점. 동점이면 대기소 카드가 많은 쪽 승리.</li>
   </ol>
   <p style="font-size:13px;color:var(--mute)">규칙은 코리아보드게임즈 공식 규칙 영상을 따랐습니다. 영상에 없는 부분은 이렇게 정했어요: 둥지 알 제한 3개 · 사냥은 고른 먹이 더미 맨 위 카드의 새 면 날개 길이로 판정 · "얻기"는 버린 카드 더미에서 · 금조는 놓을 때 고른 녹색 능력 1개를 따라 함. 새 이름은 표준 한글 조류명 기준으로 옮겼습니다. 개인 플레이용 비공식 구현입니다.</p>
@@ -142,7 +143,10 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const C=CARDS;
 let S=null,UNDO=[],PEND=null,SPEED=700,RUNID=0;
-const nm=p=>p===0?"나":"컴퓨터";
+const NP=()=>S.P.length;
+const nm=p=>p===0?"나":(S&&S.P.length>2?`컴퓨터 ${p}`:"컴퓨터");
+const others=p=>{const o=[];for(let k=1;k<NP();k++)o.push((p+k)%NP());return o};
+const order=p=>[p,...others(p)];
 const foodTxt=id=>C[id].food.map(f=>FI[f]+FK[f]).join(" / ");
 const costTxt=c=>{const k=c.cost,a=[];if(k.egg)a.push("🥚".repeat(k.egg));FT.forEach(f=>{for(let i=0;i<k[f];i++)a.push(FI[f])});for(let i=0;i<k.any;i++)a.push(FI.any);return a.join("")||"무료"};
 function log(t){S.log.unshift(t);if(S.log.length>300)S.log.pop()}
@@ -164,7 +168,7 @@ function discardSame(){const a=sameTops();if(!a)return;a.forEach(i=>{S.discard.p
 
 /* ---------- 녹색 능력 ---------- */
 function greens(p){const out=[];for(const b of S.P[p].row){const pw=C[b.id].pw;if(pw.type!=="green")continue;
-  if(pw.g==="lyre"){let g=b.copyG;if(!g){for(const q of [1-p,p])for(const x of S.P[q].row){const y=C[x.id].pw;if(y.type==="green"&&y.g!=="lyre"&&!g)g=y}}if(g)out.push(g)}else out.push(pw)}return out}
+  if(pw.g==="lyre"){let g=b.copyG;if(!g){for(const q of [...others(p),p])for(const x of S.P[q].row){const y=C[x.id].pw;if(y.type==="green"&&y.g!=="lyre"&&!g)g=y}}if(g)out.push(g)}else out.push(pw)}return out}
 const conv=(p,f)=>f==="any"||greens(p).some(g=>g.g==="powAny"&&g.f===f);
 const matchF=(id,f)=>f==="any"||C[id].food.includes(f);
 
@@ -233,7 +237,7 @@ async function actPlay(p){
   const paid=removeWait(p,[...pay.cards,pick]);
   paid.forEach(x=>{if(x.id!==id)S.discard.push(x.id)});
   const b={id,eggs:0,tucked:[]};S.P[p].row.push(b);
-  if(C[id].pw.type==="green"&&C[id].pw.g==="lyre"){const opts=[];for(const q of [0,1])S.P[q].row.forEach(x=>{const y=C[x.id].pw;if(y.type==="green"&&y.g!=="lyre")opts.push({label:`${C[x.id].kr}: ${C[x.id].pkr}`,val:y})});
+  if(C[id].pw.type==="green"&&C[id].pw.g==="lyre"){const opts=[];for(const q of order(p))S.P[q].row.forEach(x=>{const y=C[x.id].pw;if(y.type==="green"&&y.g!=="lyre")opts.push({label:`${C[x.id].kr}: ${C[x.id].pkr}`,val:y})});
     if(opts.length)b.copyG=await decide(p,"금조가 따라 할 녹색 능력을 고르세요",opts,ch=>ch[0].val)}
   log(`${nm(p)}: ${C[id].kr}을(를) 보금자리에 놓았습니다 (비용 ${costTxt(C[id])}).`);
   return true;
@@ -271,7 +275,7 @@ async function actDraw(p){
 function brownSpec(id){return C[id].pw}
 function copyTargets(p,bi,k){const out=[];
   if(k==="own")S.P[p].row.forEach((b,i)=>{const pw=C[b.id].pw;if(i!==bi&&pw.type==="brown")out.push({i,p,id:b.id})});
-  else{const q=1-p,row=S.P[q].row;const br=row.map((b,i)=>({b,i})).filter(x=>C[x.b.id].pw.type==="brown");
+  else{const q=k==="oppRight"?(p+1)%NP():(p-1+NP())%NP(),row=S.P[q].row;const br=row.map((b,i)=>({b,i})).filter(x=>C[x.b.id].pw.type==="brown");
     if(k==="oppRight"){if(br.length){const x=br[br.length-1];out.push({i:x.i,p:q,id:x.b.id})}}else br.forEach(x=>out.push({i:x.i,p:q,id:x.b.id}))}
   return out}
 async function activate(p,bi){
@@ -352,11 +356,11 @@ async function doAtom(p,bi,a){
     refillPile(i);break}
   case"allFood":case"allBlind":{const ps=S.piles.map((_,i)=>i).filter(i=>S.piles[i].length);
     const i=await decide(p,a.a==="allFood"?"모두가 먹이를 가져갈 더미를 고르세요":"모두가 새를 가져갈 더미를 고르세요",ps.map(i=>({label:`더미 ${i+1}: ${foodTxt(top(i))} (${S.piles[i].length}장)`,val:i})),ch=>bestBy(ch,c=>a.a==="allFood"?foodVal(p,top(c.val)):S.piles[c.val].length).val);
-    for(const q of [p,1-p]){if(!S.piles[i].length)refillPile(i);if(!S.piles[i].length)break;const id=S.piles[i].pop();
+    for(const q of order(p)){if(!S.piles[i].length)refillPile(i);if(!S.piles[i].length)break;const id=S.piles[i].pop();
       S.P[q].wait.push({id,side:a.a==="allFood"?"food":"bird"});log(`${nm(q)}: 더미 ${i+1}에서 ${a.a==="allFood"?foodTxt(id):"새 "+C[id].kr} 가져감.`)}
     refillPile(i);lock();break}
-  case"allLay":{const q=1-p;const ts=layTargets(q);if(!ts.length)break;
-    const t=await decide(q,"모든 플레이어 알 낳기: 알을 놓을 카드를 고르세요",ts.map(x=>({label:layLabel(q,x.k),val:x.k})),ch=>bestBy(ch,c=>aiLayScore(q,c.val)).val);layOn(q,t);log(`${nm(q)}: 알 1개를 낳음.`);break}
+  case"allLay":{for(const q of others(p)){const ts=layTargets(q);if(!ts.length)continue;
+    const t=await decide(q,"모든 플레이어 알 낳기: 알을 놓을 카드를 고르세요",ts.map(x=>({label:layLabel(q,x.k),val:x.k})),ch=>bestBy(ch,c=>aiLayScore(q,c.val)).val);layOn(q,t);log(`${nm(q)}: 알 1개를 낳음.`)}break}
   }
 }
 
@@ -389,17 +393,18 @@ async function turn(p){
 function endTurn(p){
   S.supply.forEach((id,i)=>{if(id==null){if(!S.piles[i].length)refillPile(i);if(S.piles[i].length){S.supply[i]=S.piles[i].pop();refillPile(i);lock()}}});
   if(!S.endRound&&(S.P.some(P=>P.row.length>=6)||S.deckEnd)){S.endRound=true;log("━━ 보금자리에 새 6마리 (또는 먹이 더미 소진) — 이번 바퀴가 마지막입니다! ━━")}
-  if(S.endRound&&p!==S.first){S.over=true;finish();return}
-  S.cur=1-p;S.stage={k:"main"};S.turnNo++;UNDO=[];S.locked=false;
+  if(S.endRound&&(p+1)%NP()===S.first){S.over=true;finish();return}
+  S.cur=(p+1)%NP();S.stage={k:"main"};S.turnNo++;UNDO=[];S.locked=false;
 }
-function finish(){const a=scoreOf(0),b=scoreOf(1);let w;if(a.total!==b.total)w=a.total>b.total?0:1;else{const ca=S.P[0].wait.length,cb=S.P[1].wait.length;w=ca===cb?-1:ca>cb?0:1}
-  S.winner=w;log(`게임 종료! 나 ${a.total}점 : 컴퓨터 ${b.total}점`);UNDO=[];}
+function finish(){const sc=S.P.map((_,p)=>scoreOf(p).total);const best=Math.max(...sc);let tied=S.P.map((_,p)=>p).filter(p=>sc[p]===best);
+  if(tied.length>1){const mw=Math.max(...tied.map(p=>S.P[p].wait.length));tied=tied.filter(p=>S.P[p].wait.length===mw)}
+  S.winner=tied.length===1?tied[0]:-1;S.tied=tied;log(`게임 종료! ${S.P.map((_,p)=>`${nm(p)} ${sc[p]}점`).join(" · ")}`);UNDO=[];}
 async function loop(myRun){
   while(!S.over&&myRun===RUNID){
     const p=S.cur;
     try{if(p===0){UNDO=[];checkpoint()}await turn(p)}
     catch(e){if(e===ABORT)return;console.error(e);log("오류: "+e.message);render();return}
-    render();if(!S.over&&S.cur===1)await sleep(SPEED);
+    render();if(!S.over&&S.cur!==0)await sleep(SPEED);
   }
   render();
 }
@@ -413,26 +418,26 @@ function undo(){
 async function resume(id){
   // 되돌린 지점(차례 시작 또는 능력 직전)부터 다시 진행
   try{await turn(0)}catch(e){if(e===ABORT)return;console.error(e);return}
-  render();if(!S.over&&S.cur===1)await sleep(SPEED);loop(id);
+  render();if(!S.over&&S.cur!==0)await sleep(SPEED);loop(id);
 }
 
 /* ---------- 새 게임 ---------- */
 function deal(opt){
   const deck=shuffle(C.map(c=>c.id));
-  S={P:[0,1].map(()=>({row:[],nest:1,wait:[]})),piles:[[],[],[],[]],supply:[null,null,null,null],discard:[],goals:[],cur:0,first:0,stage:{k:"main"},log:[],turnNo:1,over:false,endRound:false,deckEnd:false,locked:false,adv:opt.adv};
-  const hands=[deck.splice(0,6),deck.splice(0,6)];
+  S={P:[...Array(opt.n+1)].map(()=>({row:[],nest:1,wait:[]})),piles:[[],[],[],[]],supply:[null,null,null,null],discard:[],goals:[],cur:0,first:0,stage:{k:"main"},log:[],turnNo:1,over:false,endRound:false,deckEnd:false,locked:false,adv:opt.adv};
+  const hands=S.P.map(()=>deck.splice(0,6));
   hands.forEach((h,p)=>{h.forEach((id,i)=>S.P[p].wait.push({id,side:i<2?"bird":"food"}))});
   const q=Math.ceil(deck.length/4);for(let i=0;i<4;i++)S.piles[i]=deck.splice(0,q);
   for(let i=0;i<4;i++)S.supply[i]=S.piles[i].pop();
   if(opt.goals)S.goals=shuffle(GOALS.map(g=>g.k)).slice(0,2);
-  S.first=opt.first==="r"?rnd(2):+opt.first;S.cur=S.first;
+  S.first=opt.first==="r"?rnd(S.P.length):+opt.first;S.cur=S.first;
   if(opt.adv){// 컴퓨터: 비용 대비 점수가 좋은 새 2장
-    const h=S.P[1].wait;const sc=h.map((w,i)=>({i,v:C[w.id].vp-(Object.values(C[w.id].cost).reduce((a,b)=>a+b,0))*0.5}));sc.sort((a,b)=>b.v-a.v);h.forEach((w,i)=>w.side=sc.slice(0,2).some(x=>x.i===i)?"bird":"food");
+    for(let q=1;q<S.P.length;q++){const h=S.P[q].wait;const sc=h.map((w,i)=>({i,v:C[w.id].vp-(Object.values(C[w.id].cost).reduce((a,b)=>a+b,0))*0.5}));sc.sort((a,b)=>b.v-a.v);h.forEach((w,i)=>w.side=sc.slice(0,2).some(x=>x.i===i)?"bird":"food")}
     S.setupPick=[]}
   log(`새 게임 시작 — ${nm(S.first)} 먼저 시작합니다.${S.goals.length?" 목표: "+S.goals.map(k=>GOALS.find(g=>g.k===k).kr).join(", "):""}`);
 }
 function startGame(){
-  const opt={goals:$("optGoals").checked,adv:$("optAdv").checked,first:$("optFirst").value};SPEED=+$("optSpeed").value;
+  const opt={goals:$("optGoals").checked,adv:$("optAdv").checked,first:$("optFirst").value,n:+$("optN").value};SPEED=+$("optSpeed").value;
   $("setup").close();RUNID++;PEND=null;UNDO=[];deal(opt);
   if(opt.adv){render();return}
   const id=RUNID;loop(id);render();
@@ -450,22 +455,22 @@ function board(p){const P=S.P[p],sc=scoreOf(p);
   const nest=`<div class="nest"><b>둥지</b><span class="eggs">${"🥚".repeat(P.nest)}<i>${"○".repeat(NEST_CAP-P.nest)}</i></span></div>`;
   const row=P.row.map((b,i)=>birdCard(b.id,{eggs:b.eggs,tuck:b.tucked.length,cls:S.stage.k==="powers"&&S.cur===p&&S.stage.idx===i?" act":"",extra:S.goals.some(g=>goalOk(g,p,i))?`<div class="gl">목표 ${S.goals.filter(g=>goalOk(g,p,i)).length}개 해당</div>`:""})).join("");
   const birds=P.wait.filter(w=>w.side==="bird"),foods=P.wait.filter(w=>w.side==="food");
-  return `<div class="pb ${p===0?"me":"cpu"}${S.cur===p&&!S.over?" turn":""}"><div class="ph"><h2>${p===0?"나":"컴퓨터"}${S.first===p?" <small>(시작 플레이어)</small>":""}</h2><span class="sc">${sc.total}점 <small>새 ${sc.vp} · 알 ${sc.eggs} · 끼움 ${sc.tuck}${S.goals.length?" · 목표 "+sc.goal:""}</small></span></div>
+  return `<div class="pb ${p===0?"me":"cpu"}${S.cur===p&&!S.over?" turn":""}"><div class="ph"><h2>${nm(p)}${S.first===p?" <small>(시작 플레이어)</small>":""}</h2><span class="sc">${sc.total}점 <small>새 ${sc.vp} · 알 ${sc.eggs} · 끼움 ${sc.tuck}${S.goals.length?" · 목표 "+sc.goal:""}</small></span></div>
   <div class="lbl">보금자리 (${P.row.length}/6)</div><div class="row">${nest}${row||'<div class="empty">아직 새가 없어요</div>'}</div>
   <div class="lbl">대기소 — 새 ${birds.length} · 먹이 ${foods.length}</div><div class="wait"><div class="wb">${birds.map(w=>birdCard(w.id,{cls:" small"})).join("")||'<div class="empty">새 없음</div>'}</div><div class="wf">${foods.map(w=>foodCard(w.id)).join("")||'<div class="empty">먹이 없음</div>'}</div></div></div>`}
 function render(){
   if(!S){return}
-  const a=scoreOf(0),b=scoreOf(1);
-  $("status").innerHTML=`<span>${S.over?"게임 종료":`${S.turnNo}번째 차례 · ${nm(S.cur)}의 차례`}</span>${S.endRound&&!S.over?'<span class="warn">마지막 바퀴!</span>':""}<span class="score">나 <b>${a.total}</b> : <b>${b.total}</b> 컴퓨터</span>`;
+  const a=scoreOf(0),allSc=S.P.map((_,p)=>scoreOf(p));
+  $("status").innerHTML=`<span>${S.over?"게임 종료":`${S.turnNo}번째 차례 · ${nm(S.cur)}의 차례`}</span>${S.endRound&&!S.over?'<span class="warn">마지막 바퀴!</span>':""}<span class="score">${allSc.map((x,p)=>`${nm(p)} <b>${x.total}</b>`).join(" · ")}</span>`;
   $("goals").innerHTML=S.goals.length?S.goals.map(k=>`<span class="goal">🎯 ${GOALS.find(g=>g.k===k).kr} <small>(이 새 위의 알 1개당 +1)</small></span>`).join(""):`<span class="goal dim">목표 카드 없이 진행</span>`;
   $("supply").innerHTML=S.piles.map((pl,i)=>`<div class="col"><div class="pile">${top(i)!=null?foodCard(top(i)):'<div class="fc empty">비었음</div>'}<small>더미 ${i+1} · ${pl.length}장</small></div>${S.supply[i]!=null?birdCard(S.supply[i],{cls:" small"}):'<div class="bc empty">빈자리<br><small>차례 끝에 채움</small></div>'}</div>`).join("")+`<div class="disc">버린 카드 ${S.discard.length}장</div>`;
-  $("cpu").innerHTML=board(1);$("me").innerHTML=board(0);
+  $("cpu").innerHTML=S.P.map((_,p)=>p).filter(p=>p).map(board).join("");$("me").innerHTML=board(0);
   // 프롬프트
   let ph="";
   if(S.setupPick){ph=`<h3>고급 준비: 처음 받은 6장 중 새로 쓸 2장을 고르세요 (나머지 4장은 먹이)</h3><div class="adv">${S.P[0].wait.map((w,i)=>`<button class="advc${S.setupPick.includes(i)?" on":""}" data-adv="${i}">${birdCard(w.id,{cls:" small"})}<div class="back">뒷면 ${foodCard(w.id)}</div></button>`).join("")}</div><div class="btns"><button class="btn main" id="advOk" ${S.setupPick.length===2?"":"disabled"}>이대로 시작</button></div>`}
-  else if(S.over){const w=S.winner;ph=`<h3>${w===0?"🎉 승리!":w===1?"패배":"무승부"} — 나 ${a.total}점 : 컴퓨터 ${b.total}점</h3><p class="note">새 점수 ${a.vp}:${b.vp} · 알 ${a.eggs}:${b.eggs} · 끼운 카드 ${a.tuck}:${b.tuck}${S.goals.length?` · 목표 ${a.goal}:${b.goal}`:""}${a.total===b.total?" · 동점이면 대기소 카드가 많은 쪽 승리":""}</p><div class="btns"><button class="btn main" id="again">새 게임</button></div>`}
+  else if(S.over){const w=S.winner;const rank=S.P.map((_,p)=>p).sort((x,y)=>allSc[y].total-allSc[x].total);ph=`<h3>${w===0?"🎉 승리!":w>0?`${nm(w)} 승리`:"공동 1위"} — ${rank.map(p=>`${nm(p)} ${allSc[p].total}점`).join(" · ")}</h3><p class="note">${rank.map(p=>`${nm(p)}: 새 ${allSc[p].vp} · 알 ${allSc[p].eggs} · 끼움 ${allSc[p].tuck}${S.goals.length?` · 목표 ${allSc[p].goal}`:""}`).join(" / ")} · 동점이면 대기소 카드가 많은 쪽 승리</p><div class="btns"><button class="btn main" id="again">새 게임</button></div>`}
   else if(PEND){ph=`<h3>${esc(PEND.title)}</h3>${PEND.note?`<p class="note">${esc(PEND.note)}</p>`:""}<div class="btns">${PEND.choices.map((c,i)=>`<button class="btn ${c.ghost?"ghost":"opt"}" data-ch="${i}"><b>${esc(c.label)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:""}</button>`).join("")}</div>`}
-  else ph=`<h3>${S.cur===1?"컴퓨터가 생각 중…":"…"}</h3>`;
+  else ph=`<h3>${S.cur!==0?`${nm(S.cur)} 차례 — 생각 중…`:"…"}</h3>`;
   $("prompt").innerHTML=ph;
   const ub=$("undoBtn");ub.disabled=!(PEND&&S.cur===0&&UNDO.length&&(UNDO.length>1||UNDO[0]!==JSON.stringify(S)));
   ub.title=S.locked?"비공개 정보가 공개되어 그 이전으로는 무를 수 없어요":"주사위 없이, 비공개 카드가 드러나기 전까지 되돌립니다";

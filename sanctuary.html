@@ -80,14 +80,14 @@ table.res{width:100%;border-collapse:collapse;margin:8px 0}table.res td,table.re
 </style>
 </head>
 <body>
-<header><div class="title">🦒 생츄어리 <small>한글판 · 컴퓨터 대전</small></div><button id="undoBtn">↶ 무르기</button><button id="rulesBtn">📖</button><button id="menuBtn">☰</button></header>
+<header><div class="title">🦒 생츄어리 <small>한글판 · 컴퓨터 1~3명과 대전</small></div><button id="undoBtn">↶ 무르기</button><button id="rulesBtn">📖</button><button id="menuBtn">☰</button></header>
 <div id="score"></div>
 <main>
 <section><h3>진열대 <small class="note">초록 번호 = 지금 가져올 수 있는 범위</small></h3><div id="display"></div></section>
 <section><h3>🙋 나의 동물원</h3><div id="myZoo"></div><div class="cards" id="myCards"></div><div class="stat" id="myStatus"></div>
 <h4>손 타일 (<span id="handN">0</span>/6) — 다른 사람에게는 비공개</h4><div id="hand"></div></section>
 <section><h3>🛡️ 보전 목표</h3><div id="objs"></div></section>
-<section><details open><summary>🤖 컴퓨터의 동물원</summary><div id="aiZoo"></div><div class="cards" id="aiCards"></div><div class="stat" id="aiStatus"></div></details></section>
+<section id="aiAll"></section>
 <section><h3>📝 기록</h3><div id="log"></div></section>
 </main>
 <div id="prompt"></div>
@@ -202,7 +202,8 @@ const adjEntr = k => Object.keys(DIRS).some(d => step(k, d) === ENTR);
 // ---------- 상태 ----------
 let S = null;
 const P = i => S.players[i];
-const SETTINGS = { strict: false, delay: 650 };
+const SETTINGS = { strict: false, delay: 650, nAI: 1 };
+const NP = () => S.players.length;
 const rnd = n => Math.floor(Math.random() * n);
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function log(msg, who) { S.log.unshift({ m: msg, w: who == null ? -1 : who, t: S.turnNo }); if (S.log.length > 120) S.log.length = 120; }
@@ -214,12 +215,13 @@ function mkPlayer(name, ai, projSlot) {
   for (let i = 0; i < 4; i++) cards.push(i === projSlot ? { k: 'project', up: false } : { k: others.pop(), up: false });
   return { name, ai, zoo, hand: [], cards, cons: 0, pouch: 0, ach: { 2: null, 3: null, 4: null, 5: null }, upg: { cons: false, proj: false, hab: false, cls: false }, endMarker: 0 };
 }
-function newState(humanFirst) {
-  const start = humanFirst == null ? rnd(2) : (humanFirst ? 0 : 1);
+function newState(humanFirst, nAI) {
+  const N = (nAI || 1) + 1;
+  const start = humanFirst == null ? rnd(N) : (humanFirst ? 0 : 1);
   const s = {
     pile: shuffle(Object.keys(T).map(Number)), display: [], discard: [],
     objectives: shuffle(OBJ.slice()).slice(0, 5),
-    players: [mkPlayer('나', false, start === 0 ? 0 : 1), mkPlayer('컴퓨터', true, start === 1 ? 0 : 1)],
+    players: [...Array(N)].map((_, i) => mkPlayer(i === 0 ? '나' : N > 2 ? `컴퓨터 ${i}` : '컴퓨터', i > 0, (i - start + N) % N)),
     cur: start, start, phase: 'take', turn: { building: false, support: false }, endTrig: null,
     log: [], strict: SETTINGS.strict, turnNo: 1, lockMsg: null, result: null
   };
@@ -485,20 +487,23 @@ async function finishTurn(pi) {
   replenish();
   const c1 = supported(p).length === 4, c2 = CELLS.every(k => p.zoo[k]);
   if (S.endTrig === null) {
-    if (c1 || c2) { p.endMarker = 10; S.endTrig = pi; log(`${c1 ? '보전 성취 마커 4개 사용' : '동물원 가득 참'} → 게임 종료 발동! (+10점) 상대가 마지막 턴을 진행해요`, pi); }
+    if (c1 || c2) { p.endMarker = 10; S.endTrig = pi; log(`${c1 ? '보전 성취 마커 4개 사용' : '동물원 가득 참'} → 게임 종료 발동! (+10점) 다른 플레이어가 한 번씩 마지막 턴을 진행해요`, pi); }
     else if (!S.pile.length) { log('더미가 다 떨어져 게임이 끝났어요'); return gameOver(); }
   } else if ((c1 || c2) && !p.endMarker) { p.endMarker = 5; log('마지막 턴에 종료 조건 달성 (+5점)', pi); }
-  if (S.endTrig !== null && S.endTrig !== pi) return gameOver();
-  S.cur = 1 - pi; S.phase = 'take'; S.turn = { building: false, support: false }; S.turnNo++;
+  const nx = (pi + 1) % NP();
+  if (S.endTrig !== null && nx === S.endTrig) return gameOver();
+  S.cur = nx; S.phase = 'take'; S.turn = { building: false, support: false }; S.turnNo++;
 }
+function resultTitle(w) { return w === 0 ? '🎉 승리!' : w > 0 ? `🤖 ${P(w).name} 승리` : (S.result && S.result.tied && S.result.tied.includes(0) ? '🤝 공동 승리' : '공동 1위 (컴퓨터)'); }
 function gameOver() {
   S.phase = 'over';
   const sc = S.players.map(scoreBreakdown);
-  let w;
-  if (sc[0].total !== sc[1].total) w = sc[0].total > sc[1].total ? 0 : 1;
-  else { const a = animalsCount(P(0)), b = animalsCount(P(1)); w = a === b ? -1 : a > b ? 0 : 1; }
-  S.result = { sc, w };
-  log(`게임 종료! 나 ${sc[0].total}점 : 컴퓨터 ${sc[1].total}점 → ${w === 0 ? '승리!' : w === 1 ? '컴퓨터 승리' : '공동 승리'}`);
+  const best = Math.max(...sc.map(x => x.total));
+  let tied = S.players.map((_, i) => i).filter(i => sc[i].total === best);
+  if (tied.length > 1) { const ma = Math.max(...tied.map(i => animalsCount(P(i)))); tied = tied.filter(i => animalsCount(P(i)) === ma); }
+  const w = tied.length === 1 ? tied[0] : -1;
+  S.result = { sc, w, tied };
+  log(`게임 종료! ${S.players.map((p, i) => `${p.name} ${sc[i].total}점`).join(' · ')} → ${resultTitle(w)}`);
 }
 
 // ---------- 컴퓨터(AI) ----------
@@ -608,7 +613,7 @@ function aiSupport(pi) {
   const late = S.pile.length < 35;
   let go = best.m >= 4 || (best.m === 3 && (late || best.used === 0 && S.pile.length < 60)) || (late && S.pile.length < 18);
   if (go && free.length === 1) {
-    const me = scoreBreakdown(p).total + best.v + 10, op = scoreBreakdown(P(1 - pi)).total;
+    const me = scoreBreakdown(p).total + best.v + 10, op = Math.max(...S.players.map((q, i) => i === pi ? -1 : scoreBreakdown(q).total));
     go = me > op + 3 || S.pile.length < 12;
   }
   if (!go) return;
@@ -645,7 +650,7 @@ function aiAnswer(pi, req) {
   return null;
 }
 async function aiTurn(pi, sleep) {
-  const p = P(pi); log('— 컴퓨터 차례 —', pi);
+  const p = P(pi); log(`— ${p.name} 차례 —`, pi);
   const R = str(p, projSlot(p));
   const cand = []; for (let i = 0; i < Math.min(R, 6); i++) if (S.display[i] != null) cand.push(i);
   if (cand.length) { cand.sort((a, b) => tileValue(p, T[S.display[b]]) - tileValue(p, T[S.display[a]])); takeDisplay(pi, cand[0]); }
@@ -893,17 +898,18 @@ function statusHTML(pi) {
 }
 function objHTML(hl) {
   return S.objectives.map(o => {
-    const marks = [0, 1].map(pi => { const m = [2, 3, 4, 5].find(m => P(pi).ach[m] === o); return m ? `<span class="om p${pi}">${pi ? '컴' : '나'} ${m}×</span>` : ''; }).join('');
-    return `<div class="obj ${hl && hl.has(o) ? 'hl' : ''}" data-o="${o}"><div class="oi">${chip(o)}</div><div class="on">${KO[o]}</div><div class="oc">나 ${iconCount(P(0), o)} · 컴 ${iconCount(P(1), o)}</div>${marks}</div>`;
+    const short = pi => pi === 0 ? '나' : NP() > 2 ? '컴' + pi : '컴';
+    const marks = S.players.map((_, pi) => { const m = [2, 3, 4, 5].find(m => P(pi).ach[m] === o); return m ? `<span class="om p${Math.min(pi, 1)}">${short(pi)} ${m}×</span>` : ''; }).join('');
+    return `<div class="obj ${hl && hl.has(o) ? 'hl' : ''}" data-o="${o}"><div class="oi">${chip(o)}</div><div class="on">${KO[o]}</div><div class="oc">${S.players.map((p, pi) => `${short(pi)} ${iconCount(p, o)}`).join(' · ')}</div>${marks}</div>`;
   }).join('');
 }
 
 function render() {
   if (!S) return;
   const req = pending && pending.req;
-  const me = P(0), ai = P(1);
+  const me = P(0);
   const sc = S.players.map(scoreBreakdown);
-  $('#score').innerHTML = `<span class="${S.cur === 0 ? 'turn' : ''}">나 <b>${sc[0].total}</b>점</span><span class="${S.cur === 1 ? 'turn' : ''}">컴퓨터 <b>${sc[1].total}</b>점</span><span>더미 ${S.pile.length} · 버림 ${S.discard.length}</span>`;
+  $('#score').innerHTML = `${S.players.map((p, i) => `<span class="${S.cur === i ? 'turn' : ''}">${p.name} <b>${sc[i].total}</b>점</span>`).join('')}<span>더미 ${S.pile.length} · 버림 ${S.discard.length}</span>`;
   const ub = $('#undoBtn'); ub.disabled = busy || !UNDO.length; ub.textContent = UNDO.length ? `↶ 무르기 ${UNDO.length}` : (S.lockMsg ? '🔒 무르기' : '↶ 무르기');
   // 진열대
   const myTurn = S.cur === 0 && !busy && S.phase !== 'over';
@@ -924,10 +930,8 @@ function render() {
   const handHl = req && req.type === 'pickHand' ? new Set(req.ids) : null;
   $('#hand').innerHTML = me.hand.length ? me.hand.map(id => tileCard(id, { cls: handHl ? (multi.has(id) ? 'picked' : handHl.has(id) ? 'hl' : 'dim') : '' })).join('') : '<div class="none">손 타일 없음</div>';
   $('#objs').innerHTML = objHTML(req && req.type === 'pickObj' ? new Set(req.allowed) : null);
-  $('#aiZoo').innerHTML = zooSVG(1, null);
-  $('#aiCards').innerHTML = cardsHTML(1, null);
-  $('#aiStatus').innerHTML = statusHTML(1) + ` <span>손 타일 ${'🂠'.repeat(ai.hand.length) || '0'} (${ai.hand.length})</span>`;
-  $('#log').innerHTML = S.log.slice(0, 60).map(l => `<div class="lg w${l.w}">${l.w === 0 ? '🙋 ' : l.w === 1 ? '🤖 ' : ''}${l.m}</div>`).join('');
+  $('#aiAll').innerHTML = S.players.map((ai, i) => i === 0 ? '' : `<details open><summary>🤖 ${ai.name}의 동물원${S.cur === i ? ' — 차례' : ''}</summary><div>${zooSVG(i, null)}</div><div class="cards">${cardsHTML(i, null)}</div><div class="stat">${statusHTML(i)} <span>손 타일 ${'🂠'.repeat(ai.hand.length) || '0'} (${ai.hand.length})</span></div></details>`).join('');
+  $('#log').innerHTML = S.log.slice(0, 60).map(l => `<div class="lg w${l.w}">${l.w === 0 ? '🙋 ' : l.w >= 1 ? '🤖 ' : ''}${l.m}</div>`).join('');
   renderPrompt(req, myTurn);
 }
 function renderPrompt(req, myTurn) {
@@ -942,8 +946,8 @@ function renderPrompt(req, myTurn) {
     if (req.optional) h += `<button id="pSkip">건너뛰기</button>`;
     if (req.cancel) h += `<button id="pCancel" class="sec">취소</button>`;
     h += '</div>';
-  } else if (busy) h = `<div class="msg">🤖 컴퓨터가 생각 중…</div>`;
-  else if (S.phase === 'over') h = `<div class="msg">게임 종료 — ${S.result.w === 0 ? '🎉 승리!' : S.result.w === 1 ? '컴퓨터 승리' : '공동 승리'}</div><div class="btns"><button id="pResult">결과 보기</button><button id="pNew">새 게임</button></div>`;
+  } else if (busy) h = `<div class="msg">🤖 ${P(S.cur).name} 차례 — 생각 중…</div>`;
+  else if (S.phase === 'over') h = `<div class="msg">게임 종료 — ${resultTitle(S.result.w)}</div><div class="btns"><button id="pResult">결과 보기</button><button id="pNew">새 게임</button></div>`;
   else if (S.phase === 'take') {
     const me = P(0), r = str(me, projSlot(me)); const any = S.display.slice(0, r).some(x => x != null);
     h = `${lockLine}<div class="msg"><b>① 필수</b> 진열대 1~${r}번에서 타일 1장을 가져오세요 (프로젝트 카드 세기 = 범위)</div>${any ? '' : '<div class="btns"><button id="pSkipTake">가져올 타일 없음 → 넘어가기</button></div>'}`;
@@ -1027,12 +1031,15 @@ function showTile(id, pi, k) {
 }
 function showMenu() {
   openModal(`<h3>메뉴</h3><div class="btns col">
+    <label class="set">컴퓨터 수 <select id="nAI"><option value="1">1명 (2인)</option><option value="2">2명 (3인)</option><option value="3">3명 (4인)</option></select></label>
     <button data-act="new">🔄 새 게임 (선 무작위)</button><button data-act="newMe">🔄 새 게임 (내가 먼저)</button><button data-act="newAi">🔄 새 게임 (컴퓨터 먼저)</button>
     <button data-act="rules">📖 규칙 요약</button>
     <label class="set"><input type="checkbox" id="strictChk" ${SETTINGS.strict ? 'checked' : ''}> 엄격 모드: 더미에서 새로 공개된 타일도 무르기 잠금</label>
     <label class="set">컴퓨터 속도 <select id="spd"><option value="250">빠름</option><option value="650">보통</option><option value="1100">느림</option></select></label>
     </div><p class="note">현재 게임의 엄격 모드: <b>${S.strict ? '켜짐' : '꺼짐'}</b> (새 게임부터 적용)</p>`);
   $('#spd').value = String(SETTINGS.delay);
+  $('#nAI').value = String(SETTINGS.nAI || 1);
+  $('#nAI').onchange = e => { SETTINGS.nAI = +e.target.value; saveSettings(); };
   $('#strictChk').onchange = e => { SETTINGS.strict = e.target.checked; saveSettings(); };
   $('#spd').onchange = e => { SETTINGS.delay = +e.target.value; saveSettings(); };
 }
@@ -1044,8 +1051,8 @@ function confirmNew() { showMenu(); }
 function showResult() {
   if (!S.result) return;
   const rows = [['동물', 'animal'], ['건물', 'building'], ['프로젝트', 'project'], ['공터', 'open'], ['보전 성취', 'ach'], ['보전·주머니 마커', 'tok'], ['게임 종료 마커', 'end'], ['합계', 'total']];
-  openModal(`<h3>${S.result.w === 0 ? '🎉 승리했어요!' : S.result.w === 1 ? '🤖 컴퓨터 승리' : '🤝 공동 승리'}</h3>
-  <table class="res"><tr><th></th><th>나</th><th>컴퓨터</th></tr>${rows.map(([l, k]) => `<tr class="${k === 'total' ? 'tot' : ''}"><td>${l}</td><td>${S.result.sc[0][k]}</td><td>${S.result.sc[1][k]}</td></tr>`).join('')}</table>
+  openModal(`<h3>${resultTitle(S.result.w)}</h3>
+  <table class="res"><tr><th></th>${S.players.map(p => `<th>${p.name}</th>`).join('')}</tr>${rows.map(([l, k]) => `<tr class="${k === 'total' ? 'tot' : ''}"><td>${l}</td>${S.result.sc.map(x => `<td>${x[k]}</td>`).join('')}</tr>`).join('')}</table>
   <div class="btns col"><button data-act="new">🔄 새 게임</button></div>`);
 }
 function showRules() {
@@ -1058,7 +1065,7 @@ function showRules() {
   <p><b>건물</b>은 ③단계에 조건을 만족하는 칸에 1장 놓을 수 있어요(행동 카드 불필요). <b>방사 프로젝트</b>(국립공원·협곡 등)는 조건 아이콘이 있는 내 동물 위에 덮어 놓아요.</p>
   <h4>보전 목표</h4><p>차례마다 1개 목표를 지원할 수 있어요. 성취 마커 2×·3×·4×·5×(5·7·10·14점)는 동물원에 그 아이콘이 그 수 이상 있어야 하고, 보전 마커로 부족분을 채울 수 있어요(아이콘 1개 이상 필수).</p>
   <h4>업그레이드</h4><p>조건(보전 목표 1개 지원 / 프로젝트 2장 / 같은 서식지 3장 연결 / 동물 아이콘 4종)을 처음 달성할 때마다 카드 1장을 Ⅱ면으로.</p>
-  <h4>게임 끝</h4><p>성취 마커 4개를 모두 쓰거나 동물원을 가득 채우면 +10점, 상대가 1턴 더 하고 끝(그 턴에 달성하면 +5). 그 전에 더미가 떨어지면 바로 끝. 타일 점수 + 공터 1점 + 성취 마커 + 보전·주머니 마커 2점씩. 동점이면 동물 많은 쪽 승.</p>
+  <h4>게임 끝</h4><p>성취 마커 4개를 모두 쓰거나 동물원을 가득 채우면 +10점, 다른 플레이어가 한 번씩 더 하고 끝(그 턴에 달성하면 +5). 그 전에 더미가 떨어지면 바로 끝. 타일 점수 + 공터 1점 + 성취 마커 + 보전·주머니 마커 2점씩. 동점이면 동물 많은 쪽 승.</p>
   <h4>↶ 무르기</h4><p>언제든 한 단계씩 되돌릴 수 있어요. 단, <b>컴퓨터의 비공개 타일(손 타일)이 공개되는 순간</b>(컴퓨터가 타일을 놓거나 버릴 때) 그 이전으로는 무를 수 없어요. 메뉴의 <b>엄격 모드</b>를 켜면 더미에서 새 타일이 보일 때도 잠겨요.</p>
   <h4>이 사이트의 해석</h4><ul class="small">
   <li>“연결된 ○○ 타일당”은 이 타일을 포함해 그 아이콘으로 이어진 무리의 타일 수로 계산해요.</li>
@@ -1074,8 +1081,8 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; 
 
 function startGame(humanFirst) {
   GEN++; if (pending) { const p = pending; pending = null; p.rej(new Abort()); }
-  S = newState(humanFirst); UNDO = []; RUN = false; busy = false;
-  log(`새 게임 시작! 보전 목표: ${S.objectives.map(o => KO[o]).join(', ')}. ${S.start === 0 ? '내가' : '컴퓨터가'} 먼저 시작해요${S.strict ? ' (엄격 모드)' : ''}`);
+  S = newState(humanFirst, SETTINGS.nAI || 1); UNDO = []; RUN = false; busy = false;
+  log(`새 게임 시작! 보전 목표: ${S.objectives.map(o => KO[o]).join(', ')}. ${S.start === 0 ? '내가' : P(S.start).name + '가'} 먼저 시작해요 (${NP()}인 게임)${S.strict ? ' (엄격 모드)' : ''}`);
   save(); render(); runLoop();
 }
 initTiles(RAW);
