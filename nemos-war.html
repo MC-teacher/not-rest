@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>네모 선장의 전쟁 — 1인용 해저 모험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 1870년 노틸러스호 항해일지 — 놋쇠 계기판과 해도
+   IDEA: 바다 밑에서 세계 제국과 숨바꼭질하는 한 척의 잠수함
+   PICTURE: 해도 위 대양 칸들(숨은 배·원석·반란 육지)과 놋쇠 계기판(자원·악명)
+   COLOUR and TYPE: 심해 남색 · 양피지 · 놋쇠 / Nanum Myeongjo + Noto Sans KR
+   LAYOUT: 계기판 → 해도+선택 패널 → 테이블(카드·보물·업그레이드·매장 트랙) → 항해일지 */
+:root{color-scheme:light dark;--bg:light-dark(#ece4d2,#0b1420);--ink:light-dark(#1d1a14,#e9e2d2);--paper:light-dark(#fbf6ea,#142032);--line:light-dark(#cdbd98,#2a3a52);--mute:light-dark(#6b604b,#9fb0c6);
+--sea:light-dark(#2f5d7c,#16324a);--sea2:light-dark(#3f7393,#1f4664);--brass:#c08a2c;--red:#b3342b;--acc:#e2a227}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1{font:800 clamp(25px,5vw,40px)/1.05 "Nanum Myeongjo",serif;margin:0;letter-spacing:-.5px}
+h2{font:800 17px "Nanum Myeongjo",serif;margin:0 0 6px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(3vw,10px) 40px}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;justify-content:space-between}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.tb{display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 14px "Noto Sans KR";cursor:pointer;text-align:left}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dash{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stat{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;align-items:center}
+.pill{border:1px solid var(--line);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.pill.hot{background:var(--red);color:#fff;border-color:var(--red)}
+.aps{display:inline-flex;gap:3px;vertical-align:middle}.aps i{width:14px;height:14px;border-radius:50%;border:2px solid var(--brass);display:inline-block}.aps i.on{background:var(--brass)}
+.rt{display:grid;grid-template-columns:52px repeat(9,minmax(0,1fr));gap:3px;align-items:center;margin:3px 0;font-size:12px}
+.rt b{font-size:13px}.rc{border-radius:6px;border:1px solid var(--line);text-align:center;padding:2px 0;line-height:1.15;position:relative}
+.rc small{display:block;color:var(--mute);font-size:10px}
+.rc.on{outline:3px solid var(--acc);font-weight:900}.rc.dead{background:light-dark(#2a1d1d,#000);color:#fff}
+.noto{position:relative;height:34px;margin:6px 4px 16px;border-radius:8px;background:linear-gradient(90deg,#3a7d5a,#d8a81f 55%,#b3342b)}
+.noto .mk{position:absolute;top:-5px;width:4px;height:44px;background:var(--ink);border-radius:2px}
+.noto .tick{position:absolute;top:36px;font-size:10px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.noto .tk{position:absolute;top:0;height:34px;border-left:2px dashed rgba(255,255,255,.8)}
+.noto .val{position:absolute;top:6px;transform:translateX(-50%);background:var(--ink);color:var(--paper);font-weight:900;border-radius:6px;padding:0 6px;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
+.mapwrap{background:var(--sea);border-radius:16px;padding:6px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.mapwrap svg{width:100%;height:auto;display:block}
+.oc.pick{cursor:pointer}.oc.pick rect.box{stroke:var(--acc);stroke-width:5}
+.prompt{position:sticky;top:8px;background:var(--paper);border:2px solid var(--acc);border-radius:14px;padding:10px 12px;max-height:80vh;overflow:auto}
+.prompt h3{margin:0 0 6px;font-size:16px}.note{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.btns{display:grid;gap:6px}
+.btn.opt{display:grid;gap:1px;background:var(--paper);border-width:1px;border-color:var(--line);width:100%}
+.btn.opt small{font-weight:400;font-size:12px;color:var(--mute)}
+.btn.opt:hover{border-color:var(--acc)}
+.lock{font-size:12.5px;color:var(--mute);margin-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:12.5px;line-height:1.4;margin-top:6px}
+.card b{font-size:13.5px}.card .k{font-size:11px;color:var(--mute)}
+.card.keep{border-left:5px solid #8e5aa8}.card.test{border-left:5px solid #d39b1f}.card.play{border-left:5px solid #5f8f3a}.card.up{border-left:5px solid #c25a1f}
+.tok{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:2px;font-size:12px}
+.chars{display:flex;flex-wrap:wrap;gap:4px}.chars .tok.gone{text-decoration:line-through;opacity:.5}
+.ton{display:grid;grid-template-columns:62px repeat(6,minmax(0,1fr));gap:3px;font-size:11px;align-items:center}
+.ton .sq{border:1px dashed var(--line);border-radius:5px;min-height:22px;text-align:center;line-height:1.1;padding:1px}
+.ton .sq.f{border-style:solid;background:light-dark(#e6dcc4,#22324a)}
+.score td{padding:1px 6px}.score td:last-child{text-align:right;font-weight:700}
+.logbox{margin-top:12px}.log{max-height:300px;overflow:auto;font-size:13px;padding-left:18px;margin:6px 0 0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:30px}
+dialog{border:0;border-radius:16px;padding:18px;max-width:min(720px,94vw);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog label{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:15px;flex-wrap:wrap}
+dialog select{font:inherit;padding:6px;border-radius:8px}
+.rules{font-size:14px}.rules li{margin-bottom:5px}
+.over{background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:700}
+.over.win{background:#2f6d4a}
+@media(max-width:900px){.layout,.dash{grid-template-columns:1fr}.prompt{position:static;max-height:none}}
+@media(max-width:780px){.mapwrap{overflow-x:auto}.mapwrap svg{width:760px;max-width:none}}
+@media(max-width:520px){.rt{grid-template-columns:40px repeat(9,minmax(0,1fr));font-size:10px}.rc small{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>네모 선장의 전쟁</h1><p>1870년, 노틸러스호를 이끌고 세계의 바다를 누비는 1인용 게임 · 컴퓨터가 제국 해군과 바다를 움직여요</p></div>
+  <div class="tb">
+    <button class="btn main" id="newBtn">새 항해</button>
+    <button class="btn" id="undoBtn">↶ 무르기</button>
+    <button class="btn" id="autoBtn">▶ 자동 진행</button>
+    <button class="btn" id="rulesBtn">규칙</button>
+  </div>
+</header>
+<div id="overBox"></div>
+<div class="dash">
+  <div class="panel">
+    <div class="stat" id="stat"></div>
+    <div class="noto" id="noto"></div>
+  </div>
+  <div class="panel" id="resBox"></div>
+</div>
+<div class="layout">
+  <div>
+    <div class="mapwrap"><svg id="map" viewBox="0 0 1100 640" role="img" aria-label="해도"></svg></div>
+    <p class="note" style="margin-top:6px">(좁은 화면에서는 해도를 옆으로 밀어 보세요) 칸 안 ? = 숨은 배 · ⚔공격력/🛡방어력 · 💠 보물 원석 · 아래 동그라미 = 반란 육지 · 실선은 이동, 점선은 배치 전용</p>
+  </div>
+  <div class="prompt" id="prompt"></div>
+</div>
+<div class="grid2">
+  <div class="panel"><h2>갖고 있는 카드</h2><div id="tabBox"></div></div>
+  <div class="panel"><h2>노틸러스 업그레이드</h2><div id="upBox"></div></div>
+  <div class="panel"><h2>보물 · 캐릭터</h2><div id="treBox"></div></div>
+  <div class="panel"><h2>점수 미리보기</h2><div id="scoreBox"></div></div>
+</div>
+<div class="panel" style="margin-top:12px"><h2>매장 트랙 (침몰시킨 배) · 인양 칸</h2><div id="tonBox"></div></div>
+<div class="panel logbox"><h2>항해일지</h2>
+  <details><summary>통과·실패 더미 보기</summary><div id="pileBox"></div></details>
+  <ol class="log" id="log" reversed></ol></div>
+</div>
+
+<dialog id="setup">
+  <h2>새 항해</h2>
+  <label>네모의 모티브 <select id="optMot"><option value="EXP">탐사 (처음이라면 추천)</option><option value="SCI">과학</option><option value="ANT">반제국주의</option><option value="WAR">전쟁!</option></select></label>
+  <label>난이도 <select id="optDiff"><option value="crew">선원 (쉬움)</option><option value="nav" selected>항해사 (보통)</option><option value="cap">선장 (어려움)</option></select></label>
+  <label>자동 진행 속도 <select id="optSpeed"><option value="900">느리게</option><option value="400" selected>보통</option><option value="80">빠르게</option></select></label>
+  <p class="note">모티브마다 점수 배수와 악명 한계가 달라요. 탐사는 원더(경이로운 광경)×7, 과학은 과학×6, 반제국주의는 해방×6, 전쟁!은 침몰시킨 군함마다 +2점이에요.</p>
+  <div class="tb"><button class="btn main" id="startBtn">출항</button><button class="btn" id="cancelSetup">닫기</button></div>
+</dialog>
+<dialog id="rules"><div class="rules">
+  <h2>간단 규칙</h2>
+  <ol>
+    <li><b>턴 순서</b>: ① 이벤트 — 뽑는 더미 맨 위 카드를 공개해 처리 ② 배치 — 액트 주사위를 굴려 숫자에 맞는 주요 대양(1 서태평양 ~ 6 인도양)에 숨은 배를 놓고, 흰 주사위 2개의 <b>차이</b>만큼 액션 포인트를 받음 ③ 액션 — 액션 포인트로 행동.</li>
+    <li><b>소강 상태</b>: 흰 주사위가 더블이면 액션 0. 대신 보물 원석이 생기고, 모험·휴식·수리·재장비가 1액션이 되며, 반란 진압 판정을 해요. 액션은 턴마다 2개까지 저장(최대 5).</li>
+    <li><b>액션</b>: 이동 1 · 공격 1 · 선동 1 · 수색 1 · 모험 2 · 휴식/수리/재장비 2.</li>
+    <li><b>테스트</b>: 2d6 + DRM ≥ 목표면 통과. 1+1은 항상 실패. 굴리기 전 네모·선원·선체를 <b>행사</b>해 DRM을 더할 수 있지만, 실패하면 행사한 자원마다 1칸(낮은 주사위가 1) 또는 2칸을 잃어요. 같은 대양에 공개된 군함이 있으면 -1.</li>
+    <li><b>전투</b>: 군함은 먼저 노틸러스를 포격(2d6 ≥ 공격력이면 막음, 못 막으면 낮은 주사위만큼 피해). 그다음 노틸러스가 공격(2d6 ≥ 방어력이면 침몰). 대담한 공격은 성공하면 같은 대양에서 공짜로 계속(+1 악명), 신중한 공격은 +1 DRM.</li>
+    <li><b>침몰한 배</b>: 매장하면 승점, 인양하면 업그레이드 재료(최대 4척).</li>
+    <li><b>긴급 도움</b>: 주사위를 본 뒤 캐릭터를 희생(네드 +1, 아로낙스 +2, 콩세유 재굴림…)하거나, 업그레이드를 버려 자원 손실 1을 막아요.</li>
+    <li><b>악명</b>: 일정 수치마다 파랑·녹색 군함 합류, 36에 모든 군함 강화, 44에 검은 주사위 추가. 모티브의 한계에 닿으면 패배.</li>
+    <li><b>패배</b>: 자원 하나가 바닥나거나, 악명 한계, 또는 바다가 배로 가득 차 사냥선을 놓을 곳이 없을 때. <b>피날레</b> 카드가 나오면 항해가 끝나고 점수를 셉니다.</li>
+    <li><b>무르기</b>: 액션 단계에서 주사위·카드·숨은 배처럼 무작위로 드러나는 정보가 나오기 전까지는 액션을 되돌릴 수 있어요. 무작위 정보가 공개되면 그 앞으로는 무를 수 없어요.</li>
+  </ol>
+  <p class="note">원작: Nemo's War 2판 (Chris Taylor, Victory Point Games). 카드 문구는 한글판 카드를 옮겼고, 선박·보물·보드 수치는 규칙서를 바탕으로 이 웹판에 맞게 재구성했어요. 그래서 승리 레벨 점수도 이 판의 점수 규모에 맞춰 90 실패 · 115 역부족 · 140 성공 · 170 대성공으로 조정했어요(원판 185/220/250/275).</p>
+  <button class="btn" id="closeRules">닫기</button></div></dialog>
+<script>
+// 네모 선장의 전쟁 (2판) — 데이터
+// 카드 문구는 한글판 카드 이미지를 옮겨 적었고, 선박·보물·보드 수치는 규칙서 설명을 바탕으로 재구성했다.
+const OCEANS={
+  WP:{n:"서태평양",d:1,maj:1,cap:6,land:2},
+  EP:{n:"동태평양",d:2,maj:1,cap:6,land:2},
+  NA:{n:"북대서양",d:3,maj:1,cap:6,land:2},
+  SA:{n:"남대서양",d:4,maj:1,cap:6,land:2},
+  ES:{n:"유럽해",d:5,maj:1,cap:6,land:2},
+  IO:{n:"인도양",d:6,maj:1,cap:6,land:2},
+  PC:{n:"태평양연안",cap:3},
+  CP:{n:"중앙태평양",cap:3},
+  SP:{n:"남태평양",cap:3},
+  CH:{n:"케이프혼",cap:3},
+  GH:{n:"희망봉",cap:3},
+  AR:{n:"북극해",cap:3}
+};
+const DIE2O=[null,"WP","EP","NA","SA","ES","IO"];
+const PACIFIC=["WP","EP","PC","CP","SP"];
+// 이동 가능한 연결(실선)
+const EDGES=[["IO","WP"],["WP","CP"],["CP","EP"],["WP","SP"],["SP","EP"],["WP","PC"],["PC","EP"],["EP","CH"],["CH","SA"],["SA","NA"],["NA","ES"],["NA","AR"],["AR","ES"],["SA","GH"],["GH","IO"]];
+// 배치에만 쓰는 연결(점선)
+const DOTTED=[["PC","NA"],["AR","PC"]];
+// 매장 트랙: 구간대양에서 침몰하면 이 주요대양 중 하나에 놓는다
+const TRANS_MAJ={PC:["WP","NA"],CP:["WP","EP"],SP:["WP","EP"],CH:["EP","SA"],GH:["SA","IO"],AR:["NA","ES"]};
+
+// 선박 자원 트랙: 0칸이 최상, 마지막 칸에 닿으면 패배
+const RES={
+  N:{n:"네모",col:"#7a3b8f",drm:[3,3,2,2,2,1,1,1,0],pen:[0,0,-1,-2,-4,-6,-8,-10,0]},
+  C:{n:"선원",col:"#b23b2b",drm:[2,2,2,2,1,1,1,0,0],pen:[0,0,0,-2,-3,-5,-7,-10,0]},
+  H:{n:"선체",col:"#2b6f9a",drm:[2,2,1,1,1,1,0,0,0],pen:[0,0,0,-2,-3,-5,-7,-10,0]}
+};
+const RES_LOSE=8;
+
+// 모티브 표: 군함·일반선·어드벤처·보물은 토큰/카드 1개당 가감, 해방·과학·원더는 배수
+const MOTIVES={
+  SCI:{n:"과학",up:"MD",war:-1,non:0,adv:1,tre:0,lib:2,sci:7,won:4,lim:48,a2:10,a3:6},
+  EXP:{n:"탐사",up:"HD",war:0,non:-1,adv:0,tre:1,lib:2,sci:4,won:7,lim:52,a2:8,a3:8},
+  ANT:{n:"반제국주의",up:"DH",war:1,non:-1,adv:1,tre:0,lib:7,sci:2,won:2,lim:56,a2:5,a3:11},
+  WAR:{n:"전쟁!",up:"PS",war:3,non:2,adv:-1,tre:-1,lib:2,sci:2,won:2,lim:60,a2:3,a3:13}
+};
+const SEA_BONUS=[3,5,7,8,10,12];
+const LEVELS=[[170,"대성공"],[140,"성공"],[115,"역부족"],[90,"실패"],[-999,"패배"]];
+
+// 캐릭터 자원 (희생 = 긴급 도움)
+const CHARS={
+  M1:{n:"1등 항해사",t:"액션 단계에 +2 액션 포인트"},
+  ENG:{n:"기관장",t:"액션 단계에 +1 액션 포인트"},
+  M2:{n:"2등 항해사",t:"+1 액션 포인트 또는 주사위 굴림 후 +1 DRM · 네모 1 잃음"},
+  CON:{n:"콩세유",t:"주사위 굴림 후 두 주사위 재굴림"},
+  NED:{n:"네드 랜드",t:"주사위 굴림 후 +1 DRM · 악명 +1"},
+  ARO:{n:"아로낙스 교수",t:"주사위 굴림 후 +2 DRM · 악명 +1 · 게임 종료 시 과학 2점 잃음"}
+};
+
+// 노틸러스 업그레이드 (비용 = 인양 선박 수). vp: a=어드벤처 s=과학 w=원더
+const UPG={
+  SP:{n:"강화된 뱃머리",e:"Strengthened Prow",c:4,vp:{a:2},t:"노틸러스가 하는 어뢰 공격을 제외한 모든 공격에 +1 DRM."},
+  HD:{n:"하이드로 엔진",e:"Hydro Drive",c:3,vp:{s:1},tag:"탐사",t:"이동 액션마다 노틸러스호를 최대 2개의 연속된 대양까지 움직일 수 있다."},
+  ST:{n:"증기 어뢰",e:"Steam Torpedoes",c:4,vp:{s:1},t:"액션 단계마다 1번, 노틸러스 위치에 공짜 어뢰 공격. 2d6을 굴려 5+면 비무장선, 6+면 전함을 가라앉힌다. 첫 빗나감 뒤로는 1d6만 굴린다."},
+  PS:{n:"잠망경",e:"Periscope Device",c:3,vp:{a:1},tag:"전쟁!",t:"연속된 대담한(노출) 공격 사이에 +1 악명을 받지 않는다. 은폐 공격도 연속으로 할 수 있지만, 그 사이마다 +1 악명."},
+  MD:{n:"괴물 디자인",e:"Monstrous Design",c:3,vp:{a:1},tag:"과학",t:"은폐(신중한) 공격으로 배를 가라앉힐 때마다 악명을 1 적게 얻는다(0 밑으로는 내려가지 않음)."},
+  FM:{n:"안개 장치",e:"Fog Machine",c:2,vp:{},t:"액션 단계에 1액션을 써서 이 카드를 제거하고 악명을 2d6만큼 낮춘다."},
+  AL:{n:"신비의 도서관",e:"Arcane Library",c:2,vp:{w:1},t:"수색 또는 선동 액션을 할 때 +1 DRM."},
+  RA:{n:"강화 장갑",e:"Reinforced Armor",c:4,vp:{a:2},t:"노틸러스를 공격하는 군함의 모든 공격 주사위 굴림에 노틸러스 쪽 +1 DRM."},
+  DH:{n:"2중 선체",e:"Double Hull",c:3,vp:{a:1},tag:"반제국주의",t:"선체 자원을 행사할 때 +1 DRM을 더 얻는다. 노틸러스 피해를 정하는 주사위에서 6은 무시한다."},
+  EA:{n:"전동 승무원 아머",e:"Electro-Powered Crew Armor",c:3,vp:{s:1},t:"노출(대담한) 공격마다 1회, 주사위를 굴린 다음 +1 DRM. 또는 이 카드를 제거하고 굴린 다음 +2 DRM."},
+  MM:{n:"자기 기뢰",e:"Magnetic Mines",c:2,vp:{s:1},t:"금속 선체 전함(철갑·포탑·포대·주력함)과 싸울 때 노틸러스가 먼저 공격한다. 그 전함이 살아남았을 때만 노틸러스를 공격한다."}
+};
+
+// 어드벤처 카드. k: play/keep/test, v: 테스트 값, r: 행사할 수 있는 자원, vp: a 어드벤처 s 과학 w 원더 c 캐릭터, end: 끝까지 안 쓰면 P/F
+const CARDS=[
+ {id:"E1",n:"도망가는 산호초",k:"test",v:7,r:"N",vp:{a:0},t:"통과: Ⓟ 그리고 악명 -2. 실패: Ⓕ 그리고 악명 +4.",f:"1866년, 바다 괴물이 배를 공격한다는 소문이 신문을 뒤덮었다."},
+ {id:"E2",n:"여론",k:"play",vp:{},t:"Ⓕ 그리고 주요 대양마다 배 토큰을 하나씩 보통 배치 절차대로 놓는다. 이렇게 공개된 배 토큰마다 악명 +1.",f:"선주·해군·보험사가 모두 괴물을 극도로 경계하기 시작했다."},
+ {id:"E3",n:"주인님이 원하신다면",k:"keep",vp:{a:0},end:"P",t:"콩세유가 남아 있으면, 앞으로의 액션 단계마다 최대 3액션을 써서 액션당 보물 1개를 얻는다. 콩세유가 떠나면 Ⓕ. 끝까지 안 쓰면 Ⓟ.",f:"분류학에 열정을 바친 콩세유의 수집."},
+ {id:"E4",n:"구축함 소멸",k:"play",vp:{},t:"(검은 뒷면의) 구축함을 노틸러스가 있는 대양에 추가하고 즉시 싸운다(반드시 하는 공짜 은폐 공격). Ⓕ.",f:"거대한 물줄기가 구축함의 갑판을 강타한다."},
+ {id:"E5",n:"전속력으로",k:"keep",vp:{a:2},end:"F",t:"북대서양이나 남대서양에서 전함을 가라앉힌 뒤 Ⓟ. 끝까지 안 쓰면 Ⓕ.",f:"에이브러햄 링컨 호의 추격."},
+ {id:"E6",n:"해를 끼칠 수 없게",k:"test",v:10,r:"N",vp:{a:0},end:"F",t:"통과: 이 카드를 갖고 있는다. 대포알 마커 3개를 올려두고, 공격할 때 굴리기 전에 1개를 버려 +2 DRM과 악명 +1. 3번 쓰면 Ⓕ. 실패: Ⓕ. 끝까지 안 쓰면 Ⓕ.",f:"구축함이 우리에게 피해를 입힐 수 없는 곳으로 밀어냈다."},
+ {id:"E7",n:"네드 랜드의 성질머리",k:"test",v:10,r:"NC",vp:{a:0},end:"P",t:"통과: 이 카드를 갖고 있는다. 이후 테스트 전에 Ⓟ해서 +3 DRM. 실패: Ⓕ 그리고 네모 1을 잃거나 선원 2를 잃거나 네드 랜드를 희생한다. 끝까지 안 쓰면 Ⓟ.",f:"캐나다인 작살잡이가 참지 못하고 달려들었다."},
+ {id:"E8",n:"모든 걸 전기로",k:"keep",vp:{s:1},end:"P",t:"액션 단계 중 아무 때나 Ⓟ해서 즉시 이번 턴에 1d3 액션을 받는다. 끝까지 안 쓰면 Ⓟ.",f:"바다는 전기를 만들고, 전기는 노틸러스에 삶을 준다."},
+ {id:"E9",n:"심해의 숲",k:"test",v:9,r:"NC",vp:{a:0},t:"통과: Ⓟ 그리고 보물 +2. 실패: Ⓕ.",f:"크레스포 섬의 해저 숲 사냥."},
+ {id:"E10",n:"해변에서 어느 날",k:"keep",vp:{a:3},end:"P",t:"노틸러스가 아무 태평양에 있을 때 Ⓕ해서 선원 2를 얻고 악명 +2. 또는 Ⓕ해서 그 대양에 보물 원석을 놓는다. 끝까지 안 쓰면 Ⓟ.",f:"네드 랜드는 자기 땅이라 주장하는 섬의 흙을 밟았다."},
+ {id:"E11",n:"병자의 환상",k:"play",vp:{a:2,s:1},t:"네모 1 또는 캐릭터 1을 잃고 Ⓟ. 그러지 못하면 즉시 1액션을 잃고 Ⓕ.",f:"무수한 발광 미생물이 바다를 밝힌다."},
+ {id:"E12",n:"네모 선장의 번개",k:"test",v:8,r:"NH",vp:{a:0},t:"통과: Ⓟ, 악명 +1, 보물 +1. 실패: Ⓕ, 악명 +2, 선체 1 잃음.",f:"첫 섬사람이 승강구에 손을 대자 내팽개쳐졌다."},
+ {id:"E13",n:"시간을 허비하다",k:"play",vp:{},t:"구입할 수 있는 노틸러스 업그레이드 1장을 골라 게임에서 제외한다. Ⓕ.",f:"산호초에 걸려 항해가 끝날 뻔했다."},
+ {id:"E14",n:"뒤숭숭한 꿈",k:"test",v:8,r:"N",vp:{a:0},end:"P",t:"통과: 이 카드를 갖고 있는다. Ⓟ해서 테스트 굴림 주사위 하나의 눈을 원하는 눈으로 바꾼다. 실패: Ⓕ. 끝까지 안 쓰면 Ⓟ.",f:"의지와 상관없이 감긴 눈 사이로 환각이 스며든다."},
+ {id:"E15",n:"산호초 왕국",k:"test",v:10,r:"C",vp:{a:0},t:"통과: Ⓟ 그리고 선원 2를 얻는다. 실패: Ⓕ 그리고 선원 1을 잃는다.",f:"해저 공동묘지에 동료를 묻었다."},
+ {id:"E16",n:"인도양",k:"keep",vp:{a:0},end:"F",t:"노틸러스가 인도양에 있을 때 Ⓟ해서 네모 1을 얻고 악명 +1. 끝까지 안 쓰면 Ⓕ.",f:"해저 항해의 두 번째 부분이 시작되었다."},
+ {id:"E17",n:"새로운 제안",k:"test",v:9,r:"H",vp:{a:0},t:"통과: Ⓟ 그리고 남은 노틸러스 업그레이드 카드 1장을 공개해 구입할 수 있는 곳에 둔다. 실패: Ⓕ.",f:"실론 섬 근처, 2천 피트의 산."},
+ {id:"E18",n:"홍해",k:"play",vp:{w:1},t:"Ⓟ하거나, 버려진 배 토큰을 2개까지 가져와 비어 있는 인양 칸에 놓고 Ⓕ.",f:"그리스·로마의 역사도 홍해를 좋게 쓰지 않았다."},
+ {id:"E19",n:"천만 달러 진주",k:"keep",vp:{a:1,s:1},end:"P",t:"인도양에 있을 때 1액션을 써서 테스트 10(선원): 통과 Ⓕ 그리고 보물 +3. 실패 Ⓕ 그리고 악명 +1. 끝까지 안 쓰면 Ⓟ.",f:"코코넛만 한 진주를 보았다."},
+ {id:"E20",n:"대양의 부",k:"play",vp:{a:0},t:"Ⓟ 그리고 악명 +1. 그다음 6개의 주요 대양에 보물 원석을 하나씩 놓는다.",f:"유럽의 어떤 박물관도 이 대양의 전시물을 다 가져다 놓을 수 없다."},
+ {id:"E21",n:"상어가 입을 떡!",k:"test",v:8,r:"N",vp:{a:2},t:"통과: Ⓟ, 또는 Ⓕ 그리고 네모 1을 얻는다. 실패: Ⓕ 그리고 네모 1을 잃는다.",f:"선장이 단검을 쥐고 괴물과 싸웠다."},
+ {id:"E22",n:"아라비아 터널",k:"keep",vp:{a:1,s:1},end:"F",t:"노틸러스를 인도양에서 유럽해로(또는 반대로) 곧장 옮기고 Ⓟ. 이후 게임에서 이 길이 열린다. 끝까지 안 쓰면 Ⓕ.",f:"수에즈 아래에서 펠루지움까지 이어지는 지하 통로."},
+ {id:"E23",n:"자본주의의 위협",k:"play",vp:{a:2},t:"모티브가 전쟁!/반제국주의면 4번 고르고 Ⓟ. 탐사/과학이면 2번 고르고 Ⓕ. A) 악명 +1, B) 아무 비무장선 토큰을 전함 면으로 뒤집기.",f:"보험사가 보험료를 올리겠다고 위협했다."},
+ {id:"E24",n:"섭씨 42°",k:"test",v:10,r:"NH",vp:{a:0,s:1},t:"통과: Ⓟ 그리고 선체 1을 얻는다. 실패: Ⓕ 그리고 네모 1 또는 선체 1을 잃는다.",f:"끓는 유황 증기가 노틸러스를 감쌌다."},
+ {id:"E25",n:"잃어버린 대륙",k:"test",v:11,r:"NC",vp:{a:1,w:1},t:"통과: Ⓟ 그리고 보물 +2 또는 네모 1. 실패: Ⓕ 그리고 네모 1을 잃는다.",f:"현무암에 새긴 한 단어: 아틀란티스."},
+ {id:"E26",n:"보물 선단",k:"play",vp:{},t:"Ⓕ. 가라앉은 보물 선단 토큰과 보물 원석을 무작위 주요 대양(1d6)에 놓는다. 그곳을 수색하면 보물에 더해 은빛 반란 큐브 2개와 이후 선동 액션 +2 DRM을 얻는다.",f:"금괴를 싣고 비고 만에 가라앉은 갈레온."},
+ {id:"E27",n:"지구는 새 대륙을 원하지 않지만 새로운 사람은 원한다",k:"test",v:9,r:"N",vp:{w:1},t:"통과: Ⓟ 그리고 네모 자원을 결연한(맨 왼쪽) 위치로 옮긴다. 실패: Ⓕ, 네모 1 잃음, 악명 +2.",f:"심판관이 사라지고 철학자가 남을 수 있을까!"},
+ {id:"E28",n:"해저 탄전",k:"keep",vp:{a:2,s:1},end:"P",t:"노틸러스가 북대서양이나 남대서양에 있을 때 Ⓕ해서 선체 2를 얻는다. 끝까지 안 쓰면 Ⓟ.",f:"물속에 가라앉은 숲이 석탄 광산이 되었다."},
+ {id:"E29",n:"고래들",k:"test",v:9,r:"CH",vp:{a:0},t:"통과: Ⓟ 그리고 보물 +2 또는 선원 1. 실패: Ⓕ 그리고 선체 2를 잃는다.",f:"향유고래 떼가 노틸러스를 짓누르려 한다."},
+ {id:"E30",n:"빙산",k:"test",v:9,r:"NH",vp:{s:1},t:"통과: Ⓟ 그리고 이번 턴에 쓸 수 있는 +2 액션 포인트(최대 5를 넘어도 됨). 실패: Ⓕ 그리고 네모 1 또는 선체 2를 잃는다.",f:"얼음 들판 한가운데 멈춰 선 노틸러스."},
+ {id:"E31",n:"남극",k:"keep",vp:{a:4,s:1},end:"F",t:"노틸러스가 남대서양에 있을 때 2액션(소강상태면 1액션)을 써서 악명 +1 하고 Ⓟ. 끝까지 안 쓰면 Ⓕ.",f:"아무리 대담한 탐사가도 가보지 못한 곳."},
+ {id:"E32",n:"사고일까? 고의일까?",k:"test",v:9,r:"H",vp:{a:3},end:"P",t:"통과: 이 카드를 갖고 있는다. 이후 테스트 굴림에서 Ⓕ해서 +2 DRM. 실패: Ⓕ, 선체 1 잃음, 갖고 있는 카드가 있다면 1장을 Ⓕ. 끝까지 안 쓰면 Ⓟ.",f:"새벽 3시, 격렬한 충돌."},
+ {id:"E33",n:"공기 부족",k:"test",v:10,r:"C",vp:{a:2,s:1},t:"통과: Ⓟ. 실패: Ⓕ 그리고 선원 1을 잃거나 이번 턴 액션 단계를 건너뛴다.",f:"공기 탱크의 산소가 바닥나고 있다."},
+ {id:"E34",n:"대왕오징어의 공격",k:"test",v:10,r:"CH",vp:{w:1},t:"통과: Ⓟ 그리고 보물 +2. 실패: Ⓕ 그리고 선원 2 또는 선체 2 또는 각각 1을 잃는다.",f:"거대한 팔이 승무원 하나를 휘감았다."},
+ {id:"E35",n:"멕시코 만류",k:"keep",vp:{s:1},end:"F",t:"노틸러스가 남대서양에 있을 때 Ⓟ하고 공짜 액션으로 노틸러스를 다른 대양으로 옮긴다(유럽해와 북극해 제외). 끝까지 안 쓰면 Ⓕ.",f:"바다의 가장 거대한 강."},
+ {id:"E36",n:"대서양 케이블",k:"keep",vp:{a:2},end:"P",t:"노틸러스가 북대서양에 있을 때 Ⓕ하고 즉시 공짜 선동·수색 액션을 합쳐 3번까지 한다. 그렇게 한 액션마다 악명 +1. 끝까지 안 쓰면 Ⓟ.",f:"해저를 가로지르는 전선."},
+ {id:"E37",n:"애로낙스의 확인",k:"test",v:11,r:"NC",vp:{a:1},t:"통과: Ⓟ 그리고 희생된 캐릭터가 있다면 하나를 되살린다(이미 받은 벌칙은 회복하지 않음). 실패: Ⓕ 그리고 아로낙스 교수를 희생한다. 그러지 못하면 악명 +1d3.",f:"노틸러스에 한번 탄 사람은 결코 떠나지 못한다."},
+ {id:"E38",n:"주력함 조우",k:"play",vp:{},t:"Ⓕ, 악명 +2, 그리고 (검은 뒷면의) 주력함을 노틸러스의 현재 대양에 더한 다음 즉시 싸운다(반드시 하는 공짜 은폐 공격).",f:"이중 갑판의 철갑함이 연기를 내뿜었다."},
+ {id:"E39",n:"집단 처형",k:"play",vp:{},t:"Ⓕ 그리고 악명 +1d3.",f:"불쌍한 배는 더 빠르게 가라앉았다."},
+ {id:"E40",n:"신에게의 제물",k:"play",vp:{},t:"Ⓕ 그리고 최소 1개(최대 3개)의 네모가 아닌 자원 또는 캐릭터를 잃는다. 잃거나 희생한 수만큼 네모를 얻고 악명 +1씩.",f:"억압자가 저기 있네! 이제 그만 두자고!"},
+ {id:"E41",n:"네모 선장의 일지",k:"keep",vp:{w:1},end:"F",t:"피날레 카드를 통과 또는 실패 더미에 놓은 다음 테스트(네모·선원·선체): 피날레 통과면 8, 실패면 10. 통과: Ⓟ 그리고 네모 1. 실패: Ⓕ 그리고 네모 1 잃음. 피날레에 닿지 못하고 패배하면 Ⓕ.",f:"바다에 대한 진실의 서를 기록할 힘이 있다."},
+ {id:"E42",n:"배니코로 섬",k:"keep",vp:{a:4},end:"F",t:"노틸러스가 태평양에 있을 때 1액션을 써서 Ⓟ 그리고 보물 +2. 또는 Ⓕ 그리고 자원 2개까지 얻는다. 끝까지 안 쓰면 Ⓕ.",f:"라페루즈 탐험대가 사라진 섬."},
+ {id:"E43",n:"토레스 해협",k:"keep",vp:{a:0,s:1},end:"F",t:"인도양과 서태평양 사이를 이동할 때 이 테스트를 해서 악명 +1을 받고: 테스트 7(선체). 통과 Ⓟ 그리고 이번 턴에 +2 액션. 실패 Ⓕ 그리고 이번 턴에 액션 1개를 저장할 수 없다. 끝까지 안 쓰면 Ⓕ.",f:"섬과 파도와 암초로 가득한 34리그."},
+ {id:"E44",n:"그리스 군도",k:"play",vp:{c:4},t:"악명 +1. 즉시 보정되지 않은 공격력 8의 전함 공격을 노틸러스에 하고 피해를 받는다. 피해가 0~1이면 Ⓟ. 2 이상이면 Ⓕ, 다만 이번 턴의 휴식·수리·재장비는 1액션만 든다.",f:"노틸러스를 떠날 첫 기회."},
+ {id:"E45",n:"비고 만",k:"keep",vp:{a:6},end:"P",t:"북대서양이나 유럽해에 있을 때 Ⓕ하고, 원더나 보유 토큰을 뽑을 때까지 보물을 하나씩 계속 뽑는다(그 토큰까지 가진다). 끝까지 안 쓰면 Ⓟ.",f:"1702년 비고 만 해전의 갈레온."},
+ {id:"E46",n:"수리 요망",k:"keep",vp:{},end:"P",pen:-8,t:"게임 끝에 Ⓟ 그리고 제거되지 않았다면 -8점. 제거하려면(Ⓕ) 성공한 수리 액션에서 얻을 선체 1을 포기한다.",f:"노틸러스가 파도 바로 밑에서 숨죽이고 있다."},
+ {id:"E47",n:"시운전 기동",k:"test",v:10,r:"CH",vp:{a:0,s:1},t:"통과: Ⓟ 그리고 자원 2개까지 얻거나, 이번 턴 +2 액션, 또는 각각 1씩(턴 제한을 넘어도 됨). 실패: Ⓕ 그리고 네모 1을 잃거나 1액션을 잃거나 악명 +2.",f:"파도가 안 좋아! 네드 랜드가 말했다."},
+ {id:"E48",n:"프러시아가 전쟁을 선포하다",k:"play",vp:{},t:"프러시아 전함이 있는 모든 대양에서 즉시 숨겨진 배 토큰 1개 또는 공개된 배 토큰 1개를 버린다. 그다음 Ⓟ해서 군함 2점·일반선 2점을 얻거나, Ⓕ해서 악명 -2.",f:"비스마르크는 끝없는 전쟁을 생각할 거야."},
+ {id:"E49",n:"한국 사건",k:"keep",vp:{a:0},end:"F",t:"노틸러스가 서태평양에 있을 때 한국을 대신해 끼어든다: 테스트 11(네모·선원). 통과 Ⓟ 그리고 1d3개의 반란 큐브를 아무 태평양 육지에 놓는다. 실패 Ⓕ 그리고 선체 2를 잃거나 악명 +4. 끝까지 안 쓰면 Ⓕ.",f:"1871년 신미양요 직전, 미국 함대가 강화도로 향했다."},
+ {id:"E50",n:"자기 기뢰",k:"test",v:10,r:"NH",vp:{s:1},t:"통과: 이 카드를 노틸러스 업그레이드처럼 구매 가능한 곳에 둔다(비용 2). 실패: Ⓕ 그리고 보물 1개를 골라 버린다.",f:"점점 증가하는 장갑 전투선에 맞서."},
+ {id:"E51",n:"중국의 보물 선단",k:"play",vp:{a:1,s:1},t:"보물 원석을 서태평양과 인도양에 각각 놓는다. 노틸러스가 거기 있거나 이동 한 번으로 닿으면 Ⓟ 그리고 보물 +1. 아니면 Ⓕ 그리고 네모 1·선원 1을 얻는다.",f:"명나라 정화의 보물 선단."}
+];
+const SPECIAL=[
+ {id:"PRO",n:"액트 1 — 프롤로그",k:"act",t:"주사위를 굴려 노틸러스를 해당 주요 대양에 놓는다. 흰 주사위 2개로 배치 단계를 한다.",dice:[2,0]},
+ {id:"INT1",n:"액트 2 — 첫 번째 막간",k:"act",t:"어두운 노란색 증원선 그룹을 배 뽑기 풀에 넣는다. 흰 주사위 2개와 검은 주사위 1개로 배치한다.",dice:[2,1]},
+ {id:"INT2",n:"액트 3 — 두 번째 막간",k:"act",t:"네모의 모티브를 바꾸거나 노틸러스 업그레이드 1장을 구매 풀에 더한다. 주황색 증원선 그룹을 풀에 넣는다. 흰 주사위 3개(2개를 골라 액션)와 검은 주사위 1개.",dice:[3,1]},
+ {id:"HOL",n:"위기 — 먼 폭발음",k:"crisis",t:"Ⓕ. A) 악명 26·36·44 중 아직 닿지 않은 칸마다 빨간 배를 무작위로 1척씩 버린다. B) 남은 빨간 배 1척을 노틸러스 대양에 놓고 즉시 싸운다(공짜 은폐 공격). 남은 빨간 그룹은 배 뽑기 풀에 넣는다."}
+];
+const FINALES=[
+ {id:"FA",n:"거대 소용돌이!",k:"test",v:12,r:"NCH",vp:{a:5},t:"통과: Ⓟ 그리고 게임 끝. 실패: Ⓕ, 선원 1d3과 선체 1d6을 잃고 게임 끝."},
+ {id:"FB",n:"신비의 섬으로 돌아가리",k:"play",vp:{a:5},t:"이제 이동 액션을 할 수 없다. 매 턴 이벤트 단계를 건너뛴다. 매 턴 끝에 노틸러스를 서태평양 쪽으로 두 대양만큼 자동으로 옮긴다. 서태평양에 닿으면 Ⓟ 그리고 게임 끝."},
+ {id:"FC",n:"또 다른 1000 리그",k:"play",vp:{a:8},t:"뽑는 더미가 비었다면 Ⓟ 그리고 게임 끝. 아니면 이 카드를 뽑는 더미 밑에 놓고 계속한다."},
+ {id:"FD",n:"해저 밑바닥",k:"play",vp:{a:15},t:"테스트 7, 8, 9를 차례로 한다. 각 테스트마다 배 자원 1개를 반드시 행사하며, 자원 종류별로 한 번씩만 쓸 수 있다. 모두 통과하면 Ⓟ(+15) 그리고 게임 끝. 하나라도 실패하면 즉시 Ⓕ, 8점을 잃고 게임 끝."},
+ {id:"FE",n:"선상 반란",k:"test",v:12,r:"NH",vp:{a:10},t:"통과: Ⓟ 그리고 원하는 조합으로 자원 1d3을 얻고 게임 끝. 실패: Ⓕ 그리고 원하는 조합으로 자원 1d6을 잃고 게임 끝."},
+ {id:"FF",n:"협정",k:"test",v:11,r:"CH",vp:{a:12},t:"통과: 전쟁 중단을 협상해 냈다. Ⓟ 그리고 게임 끝. 실패: 네모 1을 잃거나 악명 +1d3, 그리고 다시 테스트한다. 통과하지 못하고 게임 종료 조건에 닿으면 Ⓕ."},
+ {id:"FG",n:"해저 2만 리",k:"play",vp:{},t:"게임 끝! 먼저 테이블의 모든 어드벤처 카드를 처리해 통과/실패 더미에 놓는다. 통과 더미 수에서 실패 더미 수를 뺀 만큼 캐릭터 점수에 더한다."}
+];
+
+// 선박: g 그룹(A 흰, B 연노랑, D 진노랑, E 주황, F 빨강, BL 파랑, GR 녹색, H 검정)
+// f/b 앞면·뒷면: a 공격력(있으면 군함) d 방어력 no 침몰 악명 vp 승점 x 특수
+const SHIPS=[];
+(function(){
+ let i=0;const add=(g,nat,ty,n,f,b,x)=>SHIPS.push({id:"S"+(++i),g,nat,ty,n,f,b,x});
+ // 흰색 일반 선박 (뒷면 회색 무장선)
+ const W=[["오스트리아","여객선","도나우",8,0,1],["영국","여객선","그레이트 이스턴",9,1,3,"w1"],["영국","클리퍼","커티 사크",6,0,1],["영국","클리퍼","서모필리",6,0,1],
+  ["미국","클리퍼","플라잉 클라우드",6,0,1],["미국","포경선","에식스",5,0,1],["미국","포경선","찰스 W. 모건",5,0,1],["미국","포경선","애크너넷",5,0,1],
+  ["영국","상선","모나크",6,0,1],["영국","우편선","스코샤",7,0,1],["영국","상선","시티 오브 글래스고",6,0,1],["미국","상선","오거스타",6,1,1],
+  ["미국","화물선","메리 셀레스트",5,0,1,"w1"],["미국","노예선","클로틸다",6,0,1,"lib"],["미국","화물선","와일드 웨이브",5,0,1],["프랑스","우편선","노르망디",7,0,1],
+  ["프랑스","상선","라 플라타",6,0,1],["프러시아","상선","한자",6,0,1],["프러시아","우편선","엘베",7,0,1],["스페인","보물선","산타 마리아",5,0,2,"t1"],
+  ["스페인","상선","코바동가",6,0,1],["러시아","상선","오데사",6,0,1],["일본","증기선","간린마루",7,0,1],["해적","해적선","검은 깃발",6,0,2,"t1"],
+  ["미지","바다 괴물","바다뱀",9,0,2,"w2"],["프랑스","비행선","르 제앙",7,1,2,"s1"],["영국","조사선","챌린저",7,1,1,"s1"],["유령","유령선","플라잉 더치맨",8,0,2,"w1"],
+  ["미국","요트","아메리카",5,0,1],["영국","상선","리버풀",6,0,1]];
+ for(const w of W){const t=w[1];const nw=(t==="바다 괴물"||t==="비행선"||t==="유령선");
+  add("A",w[0],t,w[2],{d:w[3],no:w[4],vp:w[5]+1},nw?null:{a:t==="해적선"?7:5+(w[3]>=7?1:0),d:w[3]+1,no:1,vp:w[5]+2},w[6]||"");}
+ const war=(g,list,up)=>{for(const s of list)add(g,s[0],s[1],s[2],{a:s[3],d:s[4],no:s[5],vp:s[6]+2},{a:s[3]+up,d:s[4],no:s[5]+1,vp:s[6]+3},s[7]||"")};
+ war("B",[["영국","철갑함","워리어",6,10,1,3],["영국","철갑함","블랙 프린스",6,10,1,3],["미국","슬루프","커세어지",5,8,1,2],["미국","모니터함","모니터",6,9,1,2],
+  ["프랑스","철갑함","글루아르",6,10,1,3],["일본","철갑함","고테쓰",7,10,1,2],["남부연합","침략선","앨라배마",5,8,2,2],["남부연합","침략선","셰넌도어",5,8,2,2],
+  ["프러시아","철갑함","프로이센",6,9,1,2],["프러시아","포탑함","아르미니우스",6,9,1,2],["러시아","철갑함","페트로파블롭스크",6,9,1,2],["스페인","철갑함","누만시아",6,10,1,3],
+  ["영국","프리깃","나르시서스",5,8,1,2],["영국","철갑함","로열 오크",6,9,1,2]],2);
+ war("D",[["영국","주력함","빅토리아",8,11,1,4],["영국","포대함","벨레로폰",7,10,1,3],["프랑스","철갑함","마젠타",7,10,1,3],["프러시아","철갑함","쾨니히 빌헬름",7,11,1,3]],2);
+ war("E",[["영국","포대함","헤르쿨레스",8,11,1,4],["이탈리아","포탑함","두일리오",8,11,2,4],["프랑스","철갑함","르두타블",8,11,1,4],["프러시아","포대함","도이칠란트",8,11,1,4]],2);
+ war("F",[["영국","포탑함","인플렉시블",9,12,2,5],["영국","포탑함","데버스테이션",9,12,2,5],["영국","포탑함","선더러",8,12,2,5],["프랑스","철갑함","뒤페레",9,11,2,5],
+  ["프러시아","철갑함","작센",8,12,2,5],["러시아","철갑함","표트르 벨리키",9,12,2,5],["이탈리아","철갑함","레판토",8,12,2,5]],2);
+ war("BL",[["미국","프리깃","에이브러햄 링컨",7,10,2,3],["미국","프리깃","와바시",7,10,1,3],["미국","순양함","밴더빌트",7,10,1,3],["프랑스","순양함","데스트레",7,10,1,3]],2);
+ war("GR",[["영국","철갑함","미노타우르",8,11,1,4],["영국","철갑함","아쟁쿠르",8,11,1,4],["영국","포탑함","캡틴",8,11,1,4],["미국","프리깃","콜로라도",8,11,1,4]],2);
+ war("H",[["영국","주력함","드레드노트",9,12,2,6,"cap"],["영국","구축함","라이트닝",8,9,1,3,"des"]],2);
+})();
+const ARMORED=["철갑함","포탑함","포대함","주력함","모니터함"];
+const GROUP_COL={A:"#f4f1e8",B:"#f3e6a1",D:"#d8a81f",E:"#e07b2a",F:"#c3352b",BL:"#3f7cc4",GR:"#4f9a4a",H:"#222",grey:"#8a8a8a",pur:"#7c4bb0"};
+const GROUP_N={A:"흰색",B:"연노랑",D:"진노랑",E:"주황",F:"빨강",BL:"파랑",GR:"녹색",H:"검정"};
+
+// 보물 토큰: k t=보물점수 r=보유(1액션 또는 2점) w=원더 s=과학 e=즉시효과
+const TREASURES=[];
+(function(){let i=0;const add=(k,v,n,x)=>TREASURES.push({id:"T"+(++i),k,v,n,x:x||""});
+ for(let j=0;j<6;j++)add("t",2,"은화 상자");for(let j=0;j<6;j++)add("t",3,"금괴");for(let j=0;j<4;j++)add("t",4,"보석함");for(let j=0;j<2;j++)add("t",6,"왕관");
+ for(let j=0;j<5;j++)add("r",3,"보유: 1액션 또는 3점");
+ for(let j=0;j<6;j++)add("w",1,"경이로운 광경");for(let j=0;j<3;j++)add("w",2,"대자연의 경이");
+ add("s",1,"고대 해도");add("s",1,"미지의 생물 표본");add("s",2,"해저 화산 관측 기록");
+ add("e",0,"구조된 선원: 선원 +1","C");add("e",0,"구조된 선원: 선원 +1","C");add("e",0,"인양 자재: 선체 +1","H");add("e",0,"인양 자재: 선체 +1","H");add("e",0,"결의: 네모 +1","N");
+})();
+
+"use strict";
+const $=id=>document.getElementById(id);
+const ABORT={abort:1};
+class End{constructor(kind,why){this.kind=kind;this.why=why}}
+let S=null,UNDO=[],PEND=null,RUN=0,SPEED=500;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=n=>Math.floor(Math.random()*n);
+const d6=()=>1+rnd(6);
+const d3=()=>Math.ceil(d6()/2);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const CARD={};for(const c of [...CARDS,...SPECIAL,...FINALES])CARD[c.id]=c;
+const SHIP={};for(const s of SHIPS)SHIP[s.id]=s;
+const TRE={};for(const t of TREASURES)TRE[t.id]=t;
+const ON=o=>OCEANS[o].n;
+function log(m){S.log.unshift(m);if(S.log.length>400)S.log.length=400}
+function lock(){UNDO=[];S.locked=true}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------- 결정 ---------- */
+function ask(title,choices,note){
+  choices=choices.filter(Boolean);
+  if(S.auto&&choices.length){
+    let best=choices[0],bs=-1e9;for(const c of choices){const s=(c.ai||0)+Math.random()*.01;if(s>bs){bs=s;best=c}}
+    return (SPEED?sleep(Math.min(SPEED,250)):Promise.resolve()).then(()=>best.val);
+  }
+  return new Promise((res,rej)=>{PEND={title,choices,note,res,rej};render()});
+}
+async function yesno(title,note,aiYes){return await ask(title,[{label:"예",val:true,ai:aiYes?1:0},{label:"아니요",val:false,ai:aiYes?0:1}],note)}
+function choose(v){if(!PEND)return;const p=PEND;PEND=null;p.res(v);render()}
+
+/* ---------- 새 게임 ---------- */
+function newGame(o){
+  const diff=o.diff||"nav",mot=o.motive||"EXP";
+  const M=MOTIVES[mot];
+  S={diff,motive:mot,mot0:mot,motiveChanged:false,act:1,dice:[2,0],turn:0,phase:"event",ap:diff==="crew"?2:diff==="cap"?0:1,
+    res:{N:0,C:0,H:0},noto:0,naut:null,map:{},land:{},gems:{},gemSupply:12,advGems:diff==="crew"?2:diff==="cap"?0:1,
+    pool:[],shipDisc:[],reserve:{},tonnage:{},salvage:[],trePool:[],treCol:[],treRet:[],
+    draw:[],adv:[],pass:[],fail:[],tab:[],actPile:[],upAvail:[],upAside:[],ups:[],
+    chars:{},cubes:10,silver:0,fl:{},vpx:{war:0,non:0,won:0,sci:0},buriedSides:{},
+    log:[],over:null,auto:!!o.auto,locked:false,blueAt:12+(diff==="crew"?3:diff==="cap"?-3:0),greenAt:22+(diff==="crew"?3:diff==="cap"?-3:0),
+    cannon:0,torpWeak:false,tunnel:false,fleetOcean:null,inciteBonus:0,score:null};
+  for(const k in OCEANS){S.map[k]=[];if(OCEANS[k].maj){S.land[k]=Array(OCEANS[k].land).fill(0);S.gems[k]=0;S.tonnage[k]=[]}}
+  for(const k in CHARS)S.chars[k]=1;
+  // 배
+  const byG={};for(const s of SHIPS)(byG[s.g]=byG[s.g]||[]).push(s.id);
+  S.pool=shuffle([...byG.A,...byG.B]);
+  for(const g of ["D","E","F","H","BL","GR"])S.reserve[g]=shuffle([...byG[g]]);
+  // 숨은 배
+  const start={ES:3,NA:2,WP:2,EP:2,SA:1,IO:2};
+  if(diff==="crew"){start.WP--;start.NA--;start.ES--}
+  if(diff==="cap"){start.EP++;start.SA++;start.IO++}
+  for(const k in start)for(let i=0;i<start[k];i++)S.map[k].push({h:1});
+  for(const k of DIE2O.slice(1)){S.gems[k]=1;S.gemSupply--}
+  S.gemSupply-=S.advGems;
+  S.trePool=shuffle(TREASURES.map(t=>t.id));
+  // 덱
+  const ev=shuffle(CARDS.map(c=>c.id));
+  const fin=FINALES[rnd(FINALES.length)].id;
+  const take=n=>ev.splice(0,n);
+  const finPile=shuffle([fin,...take(4)]);
+  const a3=shuffle(["HOL",...take(M.a3)]);
+  const a2=take(M.a2);const a1=take(6);
+  S.draw=["PRO",...a1,"INT1",...a2,"INT2",...a3,...finPile];
+  S.adv=ev; // 남은 이벤트 = 어드벤처 덱
+  S.finale=fin;
+  // 업그레이드
+  const ups=Object.keys(UPG).filter(u=>u!=="MM");
+  const mu=M.up;S.upAside=shuffle(ups.filter(u=>u!==mu));
+  S.startUp=mu;
+  S.upAvail=[];
+  log(`⚓ 새 항해 — 모티브: ${M.n}, 난이도: ${{crew:"선원(쉬움)",nav:"항해사(보통)",cap:"선장(어려움)"}[diff]}`);
+}
+async function setupUpgrade(){
+  const mu=S.startUp,u=UPG[mu];
+  let buy=false;
+  if(S.diff==="crew"){buy=true;log(`🔧 시작 업그레이드 「${u.n}」를 무료로 장착했어요.`)}
+  else if(S.diff==="nav"){
+    buy=await ask(`시작 업그레이드: ${u.n}`,[{label:`자원 3개로 지금 장착`,sub:u.t,val:true,ai:1},{label:"장착하지 않고 구매 칸에 둔다",val:false}],"장착하면 네모·선원·선체 중에서 모두 3칸을 깎습니다.");
+    if(buy){for(let i=0;i<3;i++){const r=await ask(`비용 ${i+1}/3: 어떤 자원에서 낼까요?`,["N","C","H"].map(k=>({label:`${RES[k].n} (지금 ${S.res[k]}칸)`,val:k,ai:k==="C"?2:k==="H"?1:0})));S.res[r]++}
+      log(`🔧 「${u.n}」 장착 (자원 3 소모)`)}
+  }
+  if(buy)S.ups.push(mu);else S.upAvail.push(mu);
+  while(S.upAvail.length<4&&S.upAside.length)S.upAvail.push(S.upAside.shift());
+}
+
+/* ---------- 자원·악명 ---------- */
+async function lose(r,n,why){
+  for(let i=0;i<n;i++){
+    if(S.res[r]+1>=RES_LOSE&&S.ups.length){
+      const u=await ask(`${RES[r].n} 자원이 바닥나요!`,[...S.ups.map(k=>({label:`「${UPG[k].n}」 업그레이드를 대신 버리기`,val:k,ai:1})),{label:"그대로 잃기(패배)",val:null}],"긴급 도움: 업그레이드 카드 1장을 버려 자원 1 손실을 막을 수 있어요.");
+      if(u){S.ups=S.ups.filter(x=>x!==u);S.fail.push("U:"+u);log(`🛠 「${UPG[u].n}」를 버려 ${RES[r].n} 손실을 막았어요.`);continue}
+    }
+    S.res[r]++;
+    if(S.res[r]>=RES_LOSE){S.res[r]=RES_LOSE;log(`💀 ${RES[r].n} 자원이 바닥났어요.`);throw new End("lose",{N:"네모 선장이 쇠약해져 항해를 멈췄습니다.",C:"선원들이 모두 쓰러졌습니다.",H:"노틸러스호의 선체가 산산조각 났습니다."}[r])}
+  }
+  if(n>0)log(`  ${RES[r].n} -${n}${why?" ("+why+")":""}`);
+}
+function gain(r,n){const b=S.res[r];S.res[r]=Math.max(0,S.res[r]-n);if(b!==S.res[r])log(`  ${RES[r].n} +${b-S.res[r]}`)}
+function addNoto(n,why){
+  if(!n)return;const b=S.noto;S.noto=Math.max(0,Math.min(70,S.noto+n));
+  log(`  악명 ${n>0?"+":""}${n} → ${S.noto}${why?" ("+why+")":""}`);
+  if(n>0){
+    if(b<S.blueAt&&S.noto>=S.blueAt&&S.reserve.BL.length){S.pool.push(...S.reserve.BL);S.reserve.BL=[];shuffle(S.pool);log("🔵 악명이 올라 파란 군함들이 배 뽑기 풀에 들어왔어요.")}
+    if(b<S.greenAt&&S.noto>=S.greenAt&&S.reserve.GR.length){S.pool.push(...S.reserve.GR);S.reserve.GR=[];shuffle(S.pool);log("🟢 악명이 올라 녹색 군함들이 배 뽑기 풀에 들어왔어요.")}
+    if(b<36&&S.noto>=36){for(const o in S.map)for(const t of S.map[o])if(!t.h&&SHIP[t.s].g!=="A"&&t.side==="f")t.side="b";log("🟣 악명 36! 연합 해군 업그레이드 — 모든 군함이 강화된 보라색 면으로 바뀌었어요.")}
+    if(b<44&&S.noto>=44)log("⚫ 악명 44! 이제 배치 단계마다 검은 주사위를 1개 더 굴려요.");
+    if(S.noto>=MOTIVES[S.motive].lim)throw new End("lose",`악명이 ${MOTIVES[S.motive].lim}에 닿았습니다. 세계가 노틸러스호를 배척합니다.`);
+  }
+}
+function addAP(n){if(S.phase==="action")S.ap+=n;else S.fl.bonusAP=(S.fl.bonusAP||0)+n;log(`  액션 +${n}`)}
+function loseAP(n){if(S.phase==="action")S.ap=Math.max(0,S.ap-n);else S.fl.apLoss=(S.fl.apLoss||0)+n;log(`  액션 -${n}`)}
+const resDRM=r=>RES[r].drm[Math.min(S.res[r],8)]+(r==="H"&&S.ups.includes("DH")?1:0);
+
+/* ---------- 배 ---------- */
+const st=t=>t.h?null:SHIP[t.s][t.side];
+const isWar=t=>!t.h&&!!st(t).a;
+const revealed=o=>S.map[o].filter(t=>!t.h);
+const otherWar=(o,t)=>S.map[o].some(x=>x!==t&&isWar(x));
+function freeIn(o){return S.map[o].length<OCEANS[o].cap}
+function adjOf(o,withDotted){const r=[];for(const[a,b]of EDGES){if(a===o)r.push(b);if(b===o)r.push(a)}
+  if(S.tunnel){if(o==="IO")r.push("ES");if(o==="ES")r.push("IO")}
+  if(withDotted)for(const[a,b]of DOTTED){if(a===o)r.push(b);if(b===o)r.push(a)}return [...new Set(r)]}
+function sideFor(id){return SHIP[id].g==="A"?"f":(S.noto>=36?"b":"f")}
+function drawShip(){
+  if(!S.pool.length){
+    if(S.shipDisc.length){S.pool=shuffle(S.shipDisc);S.shipDisc=[];log("♻ 버린 배를 섞어 배 뽑기 풀을 다시 채웠어요.")}
+    else{for(const g of ["GR","BL","D","E"]){S.pool.push(...S.reserve[g]);S.reserve[g]=[]}shuffle(S.pool);log("♻ 남은 증원 군함을 모두 풀에 넣었어요.")}
+  }
+  return S.pool.pop()||null;
+}
+function shipName(t){if(t.h)return"숨은 배";const s=SHIP[t.s],x=st(t);return `${s.n}(${s.nat} ${s.ty}${x.a?` 공${x.a}`:""}·방${x.d})`}
+async function placeShip(o){
+  if(freeIn(o)){S.map[o].push({h:1});return}
+  const near=[o,...adjOf(o,true)];
+  const A=near.slice(1).filter(freeIn);
+  if(A.length){const t=A.length===1?A[0]:await ask(`${ON(o)}가 가득 찼어요. 숨은 배를 어느 인접 대양에 놓을까요?`,A.map(x=>({label:ON(x),val:x,oc:x,ai:x===S.naut?-1:1})));S.map[t].push({h:1});log(`  ${ON(o)} 만석 → ${ON(t)}에 숨은 배`);return}
+  const B=[];for(const x of near)S.map[x].forEach((t,i)=>{if(t.h)B.push([x,i])});
+  if(B.length){const id=drawShip();if(id){const side=sideFor(id);
+      const pick=B.length===1?B[0]:await ask(`공개: ${SHIP[id].n} — 어느 숨은 배를 이 배로 바꿀까요?`,B.map(([x,i])=>({label:`${ON(x)}의 숨은 배`,val:[x,i],oc:x,ai:x===S.naut?-1:1})));
+      S.map[pick[0]][pick[1]]={s:id,side};log(`  ${ON(o)} 만석 → ${ON(pick[0])}의 숨은 배가 ${shipName(S.map[pick[0]][pick[1]])}로 공개`);return}}
+  const C=[];for(const x of near)S.map[x].forEach((t,i)=>{if(!t.h&&SHIP[t.s].g==="A"&&t.side==="f"&&SHIP[t.s].b)C.push([x,i])});
+  if(C.length){const pick=C.length===1?C[0]:await ask(`${ON(o)} 주변이 가득 찼어요. 어느 일반 선박을 무장선으로 뒤집을까요?`,C.map(([x,i])=>({label:`${ON(x)}: ${SHIP[S.map[x][i].s].n}`,val:[x,i],oc:x,ai:x===S.naut?-1:1})));
+    S.map[pick[0]][pick[1]].side="b";log(`  ⚠ ${SHIP[S.map[pick[0]][pick[1]].s].n}가 회색 무장선으로 바뀌었어요.`);return}
+  // 사냥
+  const id=drawShip();if(!id)return;const s=SHIP[id];let side=s.g==="A"?(s.b?"b":"f"):sideFor(id);
+  const empty=Object.keys(OCEANS).filter(freeIn);
+  if(!empty.length)throw new End("lose","전 세계 바다가 배로 가득 찼습니다. 제국주의 해군의 노틸러스 사냥이 성공했습니다.");
+  const t=await ask(`노틸러스 사냥! ${s.n}을 어디에 놓을까요?`,empty.map(x=>({label:ON(x),val:x,oc:x,ai:x===S.naut?-5:1})),"주변이 모두 가득 차 군함이 사냥에 나섰어요. 빈 바다 어디든 놓을 수 있어요.");
+  const tok={s:id,side};S.map[t].push(tok);log(`  🎯 사냥선 ${shipName(tok)} → ${ON(t)}`);
+  if(t===S.naut)await attack("stalk",{forced:tok});
+}
+
+/* ---------- 테스트 ---------- */
+const TREVP=id=>{const t=TRE[id];return (t.k==="t"||t.k==="r")?t.v:0};
+async function doTest(o){
+  // o: {title,v,allow:"NCH",single,drm,notes,spend,kind,ignoreWar,noExert}
+  let drm=o.drm||0;const notes=[...(o.notes||[])];
+  if(!o.ignoreWar&&S.naut&&S.map[S.naut].some(isWar)){drm-=1;notes.push("공개된 군함 -1")}
+  const ex=new Set();let spend=null,used7=false,used32=false,cannon=false;
+  const allow=o.noExert?"":(o.allow||"");
+  while(true){
+    let tot=drm+[...ex].reduce((s,r)=>s+resDRM(r),0)+(spend?TREVP(spend):0)+(used7?3:0)+(used32?2:0)+(cannon?2:0);
+    const need=o.v-7-tot;
+    const ch=[{label:`🎲 굴리기 (목표 ${o.v}, DRM ${tot>=0?"+":""}${tot})`,val:"roll",ai:need<=0||ex.size>=(o.single?1:3)?5:0}];
+    for(const r of allow){if(ex.has(r))ch.push({label:`✓ ${RES[r].n} 행사 취소`,val:"x"+r,ai:-1});
+      else if(!(o.single&&ex.size))ch.push({label:`${RES[r].n} 행사 +${resDRM(r)}`,sub:`실패하면 ${RES[r].n} 1~2칸 잃음 (지금 ${S.res[r]}칸)`,val:"e"+r,ai:need>0&&S.res[r]<=4&&resDRM(r)>0?3-S.res[r]*.3:-1})}
+    if(o.spend&&!spend){const ts=[...S.treCol,...S.treRet].filter(id=>TREVP(id)>0);for(const id of ts)ch.push({label:`보물 소모 +${TREVP(id)} (${TRE[id].n})`,val:"t"+id,ai:need>1?1:-1})}
+    if(spend)ch.push({label:`✓ 보물 소모 취소`,val:"tx"});
+    if(S.tab.includes("E7")&&!used7)ch.push({label:"「네드 랜드의 성질머리」 써서 +3 (Ⓟ)",val:"c7",ai:need>2?2:-1});
+    if(used7)ch.push({label:"✓ 네드 랜드 카드 취소",val:"c7x"});
+    if(S.tab.includes("E32")&&!used32)ch.push({label:"「사고일까? 고의일까?」 써서 +2 (Ⓕ)",val:"c32",ai:need>2?1.5:-1});
+    if(used32)ch.push({label:"✓ 사고일까 카드 취소",val:"c32x"});
+    if(o.kind==="atk"&&S.cannon>0&&!cannon)ch.push({label:`대포알 1개 버려 +2 (악명 +1, 남은 ${S.cannon})`,val:"cb",ai:need>0?1.2:-1});
+    if(cannon)ch.push({label:"✓ 대포알 취소",val:"cbx"});
+    const v=await ask(o.title,ch,[`목표 ${o.v} 이상`,...notes].join(" · ")+(o.note?` — ${o.note}`:""));
+    if(v==="roll")break;
+    if(v[0]==="e")ex.add(v[1]);else if(v[0]==="x")ex.delete(v[1]);
+    else if(v==="tx")spend=null;else if(v[0]==="t")spend=v.slice(1);
+    else if(v==="c7")used7=true;else if(v==="c7x")used7=false;else if(v==="c32")used32=true;else if(v==="c32x")used32=false;
+    else if(v==="cb")cannon=true;else if(v==="cbx")cannon=false;
+  }
+  // 굴리기 전 효과 확정
+  lock();
+  if(spend){S.treCol=S.treCol.filter(x=>x!==spend);S.treRet=S.treRet.filter(x=>x!==spend);log(`  보물 「${TRE[spend].n}」 소모 +${TREVP(spend)}`)}
+  if(used7)moveCard("E7","P");if(used32)moveCard("E32","F");
+  if(cannon){S.cannon--;addNoto(1,"대포알");if(S.cannon<=0&&S.tab.includes("E6"))moveCard("E6","F")}
+  let tot=drm+[...ex].reduce((s,r)=>s+resDRM(r),0)+(spend?TREVP(spend):0)+(used7?3:0)+(used32?2:0)+(cannon?2:0);
+  let d=[d6(),d6()],post=0;
+  log(`🎲 ${o.title}: ${d[0]}+${d[1]} ${tot>=0?"+":""}${tot} = ${d[0]+d[1]+tot} (목표 ${o.v})`);
+  // 긴급 도움
+  let eaUsed=false;
+  while(true){
+    const sum=d[0]+d[1]+tot+post,snake=d[0]===1&&d[1]===1,ok=!snake&&sum>=o.v;
+    if(ok)break;
+    const ch=[{label:`결과 받아들이기 (${sum}${snake?" · 1+1 대실패":""})`,val:"ok",ai:0}];
+    const gap=o.v-sum;
+    if(!snake){
+      if(S.chars.NED)ch.push({label:"네드 랜드 희생: +1 (악명 +1)",val:"NED",ai:gap<=1?4:-1});
+      if(S.chars.ARO)ch.push({label:"아로낙스 교수 희생: +2 (악명 +1, 과학 -2)",val:"ARO",ai:gap<=2&&(o.big||gap<=1&&!S.chars.NED)?3:-1});
+      if(S.chars.M2)ch.push({label:"2등 항해사 희생: +1 (네모 1 잃음)",val:"M2",ai:gap<=1&&S.res.N<4?2:-1});
+      if(o.kind==="bold"&&S.ups.includes("EA")&&!eaUsed)ch.push({label:"전동 승무원 아머: +1",val:"EA1",ai:gap<=1?5:-1},{label:"전동 승무원 아머 제거: +2",val:"EA2",ai:gap===2?2:-1});
+    }
+    if(S.chars.CON)ch.push({label:"콩세유 희생: 두 주사위 다시 굴리기",val:"CON",ai:(o.big&&gap>=3)?2:-1});
+    if(S.tab.includes("E14"))ch.push({label:"「뒤숭숭한 꿈」: 주사위 하나를 원하는 눈으로 (Ⓟ)",val:"E14",ai:o.big&&gap<=5?3:-1});
+    if(ch.length===1)break;
+    const v=await ask(`실패 위기 — ${o.title}`,ch,`지금 ${sum}, 목표 ${o.v}. 주사위가 나온 뒤 쓰는 긴급 도움이에요.`);
+    if(v==="ok")break;
+    if(v==="NED"){await sacrifice("NED");post+=1}
+    else if(v==="ARO"){await sacrifice("ARO");post+=2}
+    else if(v==="M2"){await sacrifice("M2");post+=1}
+    else if(v==="EA1"){eaUsed=true;post+=1;log("  전동 승무원 아머 +1")}
+    else if(v==="EA2"){eaUsed=true;post+=2;S.ups=S.ups.filter(x=>x!=="EA");S.fail.push("U:EA");log("  전동 승무원 아머 제거 +2")}
+    else if(v==="CON"){await sacrifice("CON");d=[d6(),d6()];log(`  재굴림: ${d[0]}+${d[1]}`)}
+    else if(v==="E14"){const i=d[0]<=d[1]?0:1;d[i]=6;moveCard("E14","P");log(`  뒤숭숭한 꿈: 주사위를 6으로 바꿈`)}
+  }
+  const sum=d[0]+d[1]+tot+post,snake=d[0]===1&&d[1]===1;
+  return {sum,d,snake,pass:!snake&&sum>=o.v,ex:[...ex],low:Math.min(d[0],d[1])};
+}
+async function settleExert(R,failed,disaster){
+  if(!R.ex.length)return;
+  if(!failed){log(`  행사한 자원 무사 복귀`);return}
+  const n=disaster?2:(R.low===1?1:2);
+  for(const r of R.ex)await lose(r,n,"행사 실패");
+}
+async function sacrifice(k){
+  S.chars[k]=0;log(`🕯 ${CHARS[k].n} 희생`);
+  if(k==="NED"||k==="ARO")addNoto(1,CHARS[k].n);
+  if(k==="ARO")S.vpx.sci-=2;
+  if(k==="M2")await lose("N",1,"2등 항해사");
+  if(k==="CON"&&S.tab.includes("E3"))moveCard("E3","F");
+}
+function moveCard(id,pf){S.tab=S.tab.filter(x=>x!==id);(pf==="P"?S.pass:S.fail).push(id);log(`  「${CARD[id].n}」 → ${pf==="P"?"통과":"실패"} 더미`)}
+
+/* ---------- 보물 ---------- */
+function drawTreasure(quiet){
+  const id=S.trePool.pop();if(!id){log("  보물 풀이 비었어요.");return null}
+  const t=TRE[id];
+  if(t.k==="e"){gain(t.x,1);log(`💎 보물: ${t.n}`);return id}
+  if(t.k==="r")S.treRet.push(id);else S.treCol.push(id);
+  if(!quiet)log(`💎 보물: ${t.n}${t.k==="t"?` (${t.v}점)`:t.k==="w"?` (원더 ${t.v})`:t.k==="s"?" (과학 1)":""}`);
+  return id;
+}
+async function discardTreasure(why){
+  const all=[...S.treCol,...S.treRet];if(!all.length)return;
+  const id=await ask(`${why}: 버릴 보물을 고르세요`,all.map(x=>({label:TRE[x].n+(TRE[x].k==="t"?` ${TRE[x].v}점`:""),val:x,ai:-TREVP(x)-(TRE[x].k==="w"?3:0)})));
+  S.treCol=S.treCol.filter(x=>x!==id);S.treRet=S.treRet.filter(x=>x!==id);log(`  보물 「${TRE[id].n}」 버림`);
+}
+function placeGem(o){
+  if(S.gemSupply<=0)return false;
+  if(!S.gems[o]){S.gems[o]=1;S.gemSupply--;log(`  💠 ${ON(o)}에 보물 원석`);return true}
+  for(const a of adjOf(o))if(OCEANS[a].maj&&!S.gems[a]){S.gems[a]=1;S.gemSupply--;log(`  💠 ${ON(a)}에 보물 원석(인접)`);return true}
+  return false;
+}
+
+/* ---------- 전투 ---------- */
+async function damage(n,why){
+  log(`💥 노틸러스 피해 ${n}${why?" ("+why+")":""}`);
+  for(let i=0;i<n;i++){
+    const r=d6();if(r===6&&S.ups.includes("DH")){log("  피해 주사위 6 — 2중 선체가 막음");continue}
+    const k=r===1?"N":r<=3?"C":"H";
+    if(S.ups.length&&S.res[k]>=3){
+      const u=await ask(`피해 ${i+1}/${n}: ${RES[k].n} 1 손실 (주사위 ${r})`,[{label:`${RES[k].n} 1 잃기`,val:null,ai:S.res[k]<5?1:0},...S.ups.map(x=>({label:`「${UPG[x].n}」을 버려 막기`,val:x,ai:S.res[k]>=5?2:-1}))]);
+      if(u){S.ups=S.ups.filter(x=>x!==u);S.fail.push("U:"+u);log(`  「${UPG[u].n}」를 버려 피해를 막음`);continue}
+    }
+    await lose(k,1,`피해 주사위 ${r}`);
+  }
+}
+async function enemyFire(t,o,unmod){
+  const x=st(t);let drm=0;const notes=[];
+  if(!unmod){if(S.ups.includes("RA")){drm+=1;notes.push("강화 장갑 +1")}if(otherWar(o,t)){drm-=1;notes.push("다른 군함 -1")}}
+  const R=await doTest({title:`${SHIP[t.s].n}의 포격을 견디기`,v:x.a,drm,notes,ignoreWar:true,noExert:true,big:true});
+  if(R.snake){const n=d6();await damage(n,"1+1 대참사")}
+  else if(!R.pass)await damage(R.low,"방어 실패");
+  else log("  🛡 포격을 견뎌냈어요.");
+}
+async function attack(mode,opt){
+  opt=opt||{};const o=S.naut;let t=opt.forced;
+  if(!t){
+    const tg=S.map[o].map((x,i)=>({x,i})).filter(({x})=>!(mode==="torp"&&!x.h&&["바다 괴물","비행선"].includes(SHIP[x.s].ty)));
+    if(!tg.length){log("공격할 배가 없어요.");return false}
+    const i=await ask(`${{bold:"대담한(노출) 공격",stalk:"신중한(은폐) 공격",torp:"어뢰 공격"}[mode]}: 목표를 고르세요`,tg.map(({x,i})=>({label:shipName(x),sub:x.h?"공격하면 배 뽑기 풀에서 정체가 드러나요":isWar(x)?"군함 — 먼저 포격해 와요":"일반 선박",val:i,ai:x.h?2:(isWar(x)?(S.res.H<4?1:-1):3)})));
+    t=S.map[o][i];
+  }
+  if(t.h){lock();const id=drawShip();if(!id){log("뽑을 배가 없어요.");return false}t.s=id;t.side=sideFor(id);delete t.h;log(`👁 숨은 배의 정체: ${shipName(t)}`);
+    if(mode==="torp"&&["바다 괴물","비행선"].includes(SHIP[id].ty)){log("  어뢰로는 공격할 수 없는 상대예요. 어뢰 기회가 사라졌어요.");return false}
+    if(mode==="stalk"&&!opt.forced){if(!(await yesno(`${SHIP[id].n}와 싸울까요?`,"신중한 공격은 정체를 본 뒤 물러설 수 있어요(액션은 이미 썼어요).",isWar(t)?S.res.H<4:true))){log("  물러섰어요.");return false}}
+  }
+  const s=SHIP[t.s];let first=isWar(t);
+  const mm=first&&S.ups.includes("MM")&&ARMORED.includes(s.ty);
+  if(first&&!mm){await enemyFire(t,o,opt.unmod);}
+  // 노틸러스 공격
+  let R,sunk=false,disaster=false;
+  if(mode==="torp"){
+    lock();const need=isWar(t)?6:5;let v;
+    if(S.torpWeak){v=d6();log(`🚀 어뢰(1d6): ${v} (목표 ${need})`)}else{const a=d6(),b=d6();v=a+b;log(`🚀 어뢰(2d6): ${a}+${b}=${v} (목표 ${need})`)}
+    sunk=v>=need;if(!sunk&&!S.torpWeak){S.torpWeak=true;log("  어뢰가 빗나갔어요. 이제부터 어뢰는 1d6만 굴려요.")}
+  }else{
+    let drm=0;const notes=[];
+    if(mode==="stalk"){drm+=1;notes.push("은폐 +1")}
+    if(S.ups.includes("SP")){drm+=1;notes.push("강화된 뱃머리 +1")}
+    if(otherWar(o,t)){drm-=1;notes.push("다른 군함 -1")}
+    R=await doTest({title:`${s.n} 공격 (방어력 ${st(t).d})`,v:st(t).d,allow:"NCH",single:true,drm,notes,ignoreWar:true,kind:mode==="bold"?"bold":"atk",big:true});
+    sunk=R.pass;disaster=R.snake;
+    if(disaster){log("  💥 1+1 대참사! 공격이 통하지 않았어요.");addNoto(2,"대참사");await settleExert(R,true,true)}
+    else if(!sunk){addNoto(1,"공격 실패, 생존자 발생");await settleExert(R,true)}
+    else await settleExert(R,false);
+  }
+  if(mm&&!sunk&&isWar(t))await enemyFire(t,o,opt.unmod);
+  if(!sunk){log(`  ${s.n}는 살아남았어요.`);return false}
+  return await sinkShip(t,o,mode);
+}
+async function sinkShip(t,o,mode){
+  const s=SHIP[t.s],x=st(t),war=!!x.a;
+  S.map[o]=S.map[o].filter(z=>z!==t);
+  log(`🌊 ${s.n} 침몰!`);
+  let no=x.no;if(mode==="stalk"&&S.ups.includes("MD"))no=Math.max(0,no-1);
+  addNoto(no,"침몰");
+  if(s.x==="w1"||s.x==="w2"){S.vpx.won+=s.x==="w1"?1:2;log(`  원더 +${s.x==="w1"?1:2}`)}
+  if(s.x==="s1"){S.vpx.sci+=1;log("  과학 +1")}
+  if(s.x==="t1")drawTreasure();
+  if(s.x==="lib")await placeCube(o,true);
+  if(war&&(o==="NA"||o==="SA")&&S.tab.includes("E5"))moveCard("E5","P");
+  let salv=false;
+  if(S.salvage.length<4){salv=await ask(`${s.n}을 어떻게 할까요?`,[{label:`매장 — 승점 ${x.vp}점 (${war?"군함":"일반선"})`,val:false,ai:1},{label:`인양 — 업그레이드 재료 (${S.salvage.length}/4)`,sub:"승점을 포기하고, 연속 대담한 공격도 끝나요",val:true,ai:S.salvage.length<2&&S.upAvail.length?1.5:0}])}
+  if(salv){S.salvage.push(t.s);log(`  ⚙ 인양 (${S.salvage.length}/4)`);return "salv"}
+  let row=o;if(!OCEANS[o].maj){const opts=TRANS_MAJ[o];row=await ask("매장 트랙의 어느 줄에 놓을까요?",opts.map(m=>({label:ON(m)+` (${S.tonnage[m].length}/6)`,val:m,ai:-S.tonnage[m].length})))}
+  S.tonnage[row].push(t.s);S.buriedSides[t.s]=t.side;log(`  ⚓ ${ON(row)} 줄에 매장`);
+  return true;
+}
+async function placeCube(o,free){
+  if(!OCEANS[o].maj)return false;
+  const i=S.land[o].indexOf(0);if(i<0)return false;
+  if(S.cubes>0)S.cubes--;else if(S.silver>0)S.silver--;else return false;
+  S.land[o][i]=1;log(`  ✊ ${ON(o)} 육지에 반란 큐브${free?"(무료)":""}`);return true;
+}
+
+/* ---------- 카드 처리 ---------- */
+const ACTDICE={PRO:[2,0],INT1:[2,1],INT2:[3,1]};
+async function resolveCard(id,fromAdv){
+  const c=CARD[id];
+  if(c.k==="act"){
+    S.actPile.push(id);S.dice=ACTDICE[id];
+    if(id==="PRO"){S.act=1;const r=d6();S.naut=DIE2O[r];log(`📜 ${c.n} — 주사위 ${r}: 노틸러스호가 ${ON(S.naut)}에 나타났어요.`);await setupUpgrade()}
+    if(id==="INT1"){S.act=2;S.pool.push(...S.reserve.D);S.reserve.D=[];shuffle(S.pool);log(`📜 ${c.n} — 진노랑 증원 함대가 풀에 들어왔어요.`)}
+    if(id==="INT2"){S.act=3;log(`📜 ${c.n}`);await intermission2();S.pool.push(...S.reserve.E);S.reserve.E=[];shuffle(S.pool);log("  주황 증원 함대가 풀에 들어왔어요.")}
+    return "again";
+  }
+  if(id==="HOL"){await hollow();S.fail.push(id);return}
+  if(c.id[0]==="F"&&c.id.length===2)return await finale(id);
+  log(`🃏 ${fromAdv?"어드벤처":"이벤트"} — 「${c.n}」`);
+  if(c.k==="keep"){S.tab.push(id);log("  갖고 있기: 테이블에 놓았어요.");return}
+  if(c.k==="test"){
+    const R=await doTest({title:`「${c.n}」 테스트`,v:c.v,allow:c.r,big:false});
+    await settleExert(R,!R.pass);
+    if(R.pass){log("  ✅ 통과");await TP[id]()}else{log("  ❌ 실패");await TF[id]()}
+    return;
+  }
+  await PLAY[id]();
+}
+async function chooseLoss(opts,title){ // opts: [[label,fn,ai]]
+  const v=await ask(title,opts.map((x,i)=>({label:x[0],val:i,ai:x[2]||0})));await opts[v][1]();
+}
+const best=r=>8-S.res[r];
+const TP={ // 테스트 통과
+  E1:async()=>{S.pass.push("E1");addNoto(-2)},
+  E6:async()=>{S.tab.push("E6");S.cannon=3;log("  대포알 3개 준비")},
+  E7:async()=>{S.tab.push("E7")},
+  E9:async()=>{S.pass.push("E9");drawTreasure();drawTreasure()},
+  E12:async()=>{S.pass.push("E12");addNoto(1);drawTreasure()},
+  E14:async()=>{S.tab.push("E14")},
+  E15:async()=>{S.pass.push("E15");gain("C",2)},
+  E17:async()=>{S.pass.push("E17");if(S.upAside.length){S.upAvail.push(S.upAside.shift());log(`  업그레이드 「${UPG[S.upAvail.at(-1)].n}」 공개`)}},
+  E21:async()=>{await chooseLoss([["Ⓟ (어드벤처 2점)",async()=>S.pass.push("E21"),1],["Ⓕ 그리고 네모 1 얻기",async()=>{S.fail.push("E21");gain("N",1)},S.res.N>=3?2:0]],"상어가 입을 떡! 보상")},
+  E24:async()=>{S.pass.push("E24");gain("H",1)},
+  E25:async()=>{S.pass.push("E25");await chooseLoss([["보물 +2",async()=>{drawTreasure();drawTreasure()},1],["네모 1 얻기",async()=>gain("N",1),S.res.N>=3?2:0]],"잃어버린 대륙 보상")},
+  E27:async()=>{S.pass.push("E27");S.res.N=0;log("  네모가 결연한 상태로 돌아왔어요.")},
+  E29:async()=>{S.pass.push("E29");await chooseLoss([["보물 +2",async()=>{drawTreasure();drawTreasure()},1],["선원 1 얻기",async()=>gain("C",1),S.res.C>=3?2:0]],"고래들 보상")},
+  E30:async()=>{S.pass.push("E30");addAP(2)},
+  E32:async()=>{S.tab.push("E32")},
+  E33:async()=>{S.pass.push("E33")},
+  E34:async()=>{S.pass.push("E34");drawTreasure();drawTreasure()},
+  E37:async()=>{S.pass.push("E37");const dead=Object.keys(CHARS).filter(k=>!S.chars[k]);if(dead.length){const k=await ask("되살릴 캐릭터",dead.map(k=>({label:CHARS[k].n,val:k})));S.chars[k]=1;log(`  ${CHARS[k].n}가 돌아왔어요.`)}},
+  E47:async()=>{S.pass.push("E47");await chooseLoss([["자원 2개 얻기",async()=>{for(let i=0;i<2;i++){const r=await ask(`얻을 자원 ${i+1}/2`,["N","C","H"].map(k=>({label:RES[k].n,val:k,ai:S.res[k]})));gain(r,1)}},S.res.C+S.res.H>3?2:0],["이번 턴 액션 +2",async()=>addAP(2),1],["자원 1 + 액션 1",async()=>{const r=await ask("얻을 자원",["N","C","H"].map(k=>({label:RES[k].n,val:k,ai:S.res[k]})));gain(r,1);addAP(1)},.5]],"시운전 기동 보상")},
+  E50:async()=>{S.upAvail.push("MM");log("  「자기 기뢰」를 구매 가능한 업그레이드에 놓았어요.")}
+};
+const TF={ // 테스트 실패
+  E1:async()=>{S.fail.push("E1");addNoto(4)},
+  E6:async()=>{S.fail.push("E6")},
+  E7:async()=>{S.fail.push("E7");const o=[["네모 1 잃기",()=>lose("N",1),S.res.N<4?1:-1],["선원 2 잃기",()=>lose("C",2),S.res.C<4?1.2:-1]];if(S.chars.NED)o.push(["네드 랜드 희생",()=>sacrifice("NED"),.8]);await chooseLoss(o,"네드 랜드의 성질머리 실패")},
+  E9:async()=>{S.fail.push("E9")},
+  E12:async()=>{S.fail.push("E12");addNoto(2);await lose("H",1)},
+  E14:async()=>{S.fail.push("E14")},
+  E15:async()=>{S.fail.push("E15");await lose("C",1)},
+  E17:async()=>{S.fail.push("E17")},
+  E21:async()=>{S.fail.push("E21");await lose("N",1)},
+  E24:async()=>{S.fail.push("E24");await chooseLoss([["네모 1 잃기",()=>lose("N",1),best("N")],["선체 1 잃기",()=>lose("H",1),best("H")]],"섭씨 42° 실패")},
+  E25:async()=>{S.fail.push("E25");await lose("N",1)},
+  E27:async()=>{S.fail.push("E27");await lose("N",1);addNoto(2)},
+  E29:async()=>{S.fail.push("E29");await lose("H",2)},
+  E30:async()=>{S.fail.push("E30");await chooseLoss([["네모 1 잃기",()=>lose("N",1),best("N")],["선체 2 잃기",()=>lose("H",2),best("H")-2]],"빙산 실패")},
+  E32:async()=>{S.fail.push("E32");await lose("H",1);const k=S.tab.filter(x=>CARD[x]);if(k.length){const x=await ask("「사고일까?」 실패: 갖고 있는 카드 1장을 실패 더미로",k.map(id=>({label:CARD[id].n,val:id,ai:-(CARD[id].vp.a||0)})));moveCard(x,"F")}},
+  E33:async()=>{S.fail.push("E33");await chooseLoss([["선원 1 잃기",()=>lose("C",1),best("C")-3],["이번 턴 액션 단계 건너뛰기",async()=>{S.fl.skipAction=true},1]],"공기 부족 실패")},
+  E34:async()=>{S.fail.push("E34");await chooseLoss([["선원 2",()=>lose("C",2),best("C")],["선체 2",()=>lose("H",2),best("H")],["선원 1·선체 1",async()=>{await lose("C",1);await lose("H",1)},Math.min(best("C"),best("H"))+1]],"대왕오징어 실패")},
+  E37:async()=>{S.fail.push("E37");if(S.chars.ARO)await sacrifice("ARO");else addNoto(d3(),"애로낙스의 확인")},
+  E47:async()=>{S.fail.push("E47");await chooseLoss([["네모 1 잃기",()=>lose("N",1),best("N")-4],["액션 1 잃기",async()=>loseAP(1),2],["악명 +2",async()=>addNoto(2),.5]],"시운전 기동 실패")},
+  E50:async()=>{S.fail.push("E50");await discardTreasure("자기 기뢰 실패")}
+};
+async function forcedShip(id,why){
+  const t={s:id,side:sideFor(id)};S.map[S.naut].push(t);log(`  ⚔ ${shipName(t)}가 ${ON(S.naut)}에 나타났어요. (${why})`);
+  await attack("stalk",{forced:t});
+}
+const PLAY={
+  E2:async()=>{S.fail.push("E2");for(const o of DIE2O.slice(1)){const before=JSON.stringify(S.map);const rev=Object.values(S.map).flat().filter(t=>!t.h).length;await placeShip(o);const rev2=Object.values(S.map).flat().filter(t=>!t.h).length;if(rev2>rev)addNoto(rev2-rev,"여론")}},
+  E4:async()=>{S.fail.push("E4");const id=S.reserve.H.find(x=>SHIP[x].x==="des");if(id){S.reserve.H=S.reserve.H.filter(x=>x!==id);await forcedShip(id,"구축함 소멸")}},
+  E11:async()=>{const o=[];if(S.res.N<7)o.push(["네모 1 잃고 Ⓟ",async()=>{await lose("N",1);S.pass.push("E11")},S.res.N<4?2:0]);
+    for(const k in CHARS)if(S.chars[k])o.push([`${CHARS[k].n} 희생하고 Ⓟ`,async()=>{await sacrifice(k);S.pass.push("E11")},k==="ENG"?1.5:k==="M1"?1:.2]);
+    o.push(["거부: 1액션 잃고 Ⓕ",async()=>{loseAP(1);S.fail.push("E11")},.5]);await chooseLoss(o,"병자의 환상")},
+  E13:async()=>{S.fail.push("E13");if(S.upAvail.length){const u=await ask("시간을 허비하다: 게임에서 제외할 업그레이드",S.upAvail.map(k=>({label:UPG[k].n,val:k,ai:-UPG[k].c})));S.upAvail=S.upAvail.filter(x=>x!==u);log(`  「${UPG[u].n}」 제외`)}},
+  E18:async()=>{const can=S.shipDisc.length&&S.salvage.length<4;
+    const v=can?await ask("홍해",[{label:"Ⓟ (원더 1)",val:"P",ai:1},{label:`버린 배를 인양 칸으로(최대 2) 그리고 Ⓕ`,val:"F",ai:S.salvage.length<2?1.5:0}]):"P";
+    if(v==="P")S.pass.push("E18");else{for(let i=0;i<2&&S.shipDisc.length&&S.salvage.length<4;i++)S.salvage.push(S.shipDisc.pop());log(`  인양 칸 ${S.salvage.length}/4`);S.fail.push("E18")}},
+  E20:async()=>{S.pass.push("E20");addNoto(1);for(const o of DIE2O.slice(1))if(!S.gems[o]&&S.gemSupply>0){S.gems[o]=1;S.gemSupply--}log("  💠 주요 대양마다 보물 원석")},
+  E23:async()=>{const hard=S.motive==="WAR"||S.motive==="ANT";const n=hard?4:2;
+    for(let i=0;i<n;i++){const ws=[];for(const o in S.map)S.map[o].forEach(t=>{if(!t.h&&SHIP[t.s].g==="A"&&t.side==="f"&&SHIP[t.s].b)ws.push([o,t])});
+      const v=await ask(`자본주의의 위협 ${i+1}/${n}`,[{label:"악명 +1",val:"A",ai:1},ws.length&&{label:"비무장선 1척을 전함 면으로",val:"B",ai:S.noto>S.blueAt-3?2:0}]);
+      if(v==="A")addNoto(1);else{const p=await ask("뒤집을 배",ws.map(([o,t],i)=>({label:`${ON(o)}: ${SHIP[t.s].n}`,val:i,oc:o,ai:o===S.naut?-1:1})));ws[p][1].side="b";log(`  ${SHIP[ws[p][1].s].n} → 무장선`)}}
+    (hard?S.pass:S.fail).push("E23")},
+  E26:async()=>{S.fail.push("E26");const o=DIE2O[d6()];S.fleetOcean=o;if(!S.gems[o]&&S.gemSupply>0){S.gems[o]=1;S.gemSupply--}log(`  ⛵ 가라앉은 보물 선단: ${ON(o)}`)},
+  E38:async()=>{S.fail.push("E38");addNoto(2);const id=S.reserve.H.find(x=>SHIP[x].x==="cap");if(id){S.reserve.H=S.reserve.H.filter(x=>x!==id);await forcedShip(id,"주력함 조우")}},
+  E39:async()=>{S.fail.push("E39");addNoto(d3(),"집단 처형")},
+  E40:async()=>{S.fail.push("E40");let n=0;
+    for(let i=0;i<3;i++){const o=[];if(i>0)o.push({label:`그만 (${n}개 잃음)`,val:"stop",ai:1});
+      for(const r of ["C","H"])if(S.res[r]<RES_LOSE-1)o.push({label:`${RES[r].n} 1 잃기`,val:r,ai:i===0?(r==="C"?best("C"):best("H")):-1});
+      for(const k in CHARS)if(S.chars[k])o.push({label:`${CHARS[k].n} 희생`,val:"c"+k,ai:i===0&&k==="ENG"?9:-2});
+      const v=await ask(`신에게의 제물 (${i+1}번째, 최소 1개)`,o);if(v==="stop")break;
+      if(v[0]==="c")await sacrifice(v.slice(1));else await lose(v,1);n++}
+    gain("N",n);addNoto(n,"제물")},
+  E44:async()=>{addNoto(1);const R=await doTest({title:"그리스 군도: 공격력 8 포격 견디기",v:8,ignoreWar:true,noExert:true});let dmg=0;
+    if(R.snake)dmg=d6();else if(!R.pass)dmg=R.low;if(dmg)await damage(dmg,"그리스 군도");
+    if(dmg<=1)S.pass.push("E44");else{S.fail.push("E44");S.fl.cheapRest=true;log("  이번 턴 휴식·수리·재장비는 1액션")}},
+  E48:async()=>{for(const o in S.map){if(!S.map[o].some(t=>!t.h&&SHIP[t.s].nat==="프러시아"&&isWar(t)))continue;
+      const i=S.map[o].findIndex(t=>t.h)>=0?S.map[o].findIndex(t=>t.h):S.map[o].findIndex(t=>!(SHIP[t.s].nat==="프러시아"&&isWar(t)));
+      if(i>=0){const t=S.map[o].splice(i,1)[0];if(!t.h)S.shipDisc.push(t.s);log(`  ${ON(o)}에서 배 1척이 프러시아 함대를 피해 떠났어요.`)}}
+    const v=await ask("프러시아가 전쟁을 선포하다",[{label:"Ⓟ — 군함 2점·일반선 2점",val:"P",ai:1},{label:"Ⓕ — 악명 -2",val:"F",ai:S.noto>MOTIVES[S.motive].lim-10?2:0}]);
+    if(v==="P"){S.pass.push("E48");S.vpx.war+=2;S.vpx.non+=2}else{S.fail.push("E48");addNoto(-2)}},
+  E51:async()=>{placeGem("WP");placeGem("IO");const near=["WP","IO"].some(x=>x===S.naut||adjOf(S.naut).includes(x));
+    if(near){S.pass.push("E51");drawTreasure()}else{S.fail.push("E51");gain("N",1);gain("C",1)}}
+};
+
+/* ---------- 특수 카드 ---------- */
+async function intermission2(){
+  const M=MOTIVES;
+  const v=await ask("액트 3: 네모의 모티브를 바꿀 수 있는 단 한 번의 기회",[{label:`${M[S.motive].n} 유지 + 업그레이드 1장 추가`,sub:"따로 빼둔 업그레이드 중 1장을 구매 칸에 더합니다",val:"keep",ai:1},...Object.keys(M).filter(k=>k!==S.motive).map(k=>({label:`모티브를 「${M[k].n}」로 바꾸기`,sub:`과학×${M[k].sci} 원더×${M[k].won} 해방×${M[k].lib} · 악명 한계 ${M[k].lim}`,val:k,ai:S.noto>=M[S.motive].lim-8&&M[k].lim>M[S.motive].lim?2:0}))]);
+  S.motiveChanged=true;
+  if(v==="keep"){if(S.upAside.length){const u=await ask("구매 칸에 더할 업그레이드",S.upAside.map(k=>({label:`${UPG[k].n} (비용 ${UPG[k].c})`,sub:UPG[k].t,val:k,ai:-UPG[k].c})));S.upAside=S.upAside.filter(x=>x!==u);S.upAvail.push(u);log(`  업그레이드 「${UPG[u].n}」 추가`)}}
+  else{log(`  모티브 변경: ${M[S.motive].n} → ${M[v].n}`);S.motive=v;if(S.noto>=M[v].lim)throw new End("lose","새 모티브의 악명 한계를 이미 넘었습니다.")}
+}
+async function hollow(){
+  log("💥 위기 — 「먼 폭발음」");
+  for(const lv of [26,36,44])if(S.noto<lv&&S.reserve.F.length){const i=rnd(S.reserve.F.length);const id=S.reserve.F.splice(i,1)[0];log(`  악명 ${lv} 미만 — 빨간 군함 ${SHIP[id].n} 제외`)}
+  if(S.reserve.F.length){const i=rnd(S.reserve.F.length);const id=S.reserve.F.splice(i,1)[0];await forcedShip(id,"먼 폭발음")}
+  S.pool.push(...S.reserve.F);S.reserve.F=[];shuffle(S.pool);log("  남은 빨간 함대가 풀에 들어왔어요.");
+}
+async function finale(id){
+  const c=CARD[id];log(`🏁 피날레 — 「${c.n}」`);S.finaleSeen=id;
+  if(id==="FC"){if(!S.draw.length){S.pass.push(id);throw new End("fin","또 다른 1000 리그 — 항해를 마쳤습니다.")}S.draw.push(id);log("  뽑는 더미 밑으로 들어갔어요. 항해를 계속합니다.");return}
+  if(id==="FB"){S.returnHome=true;S.tab.push(id);log("  이제 이동 액션을 할 수 없고, 매 턴 끝에 서태평양으로 두 대양씩 돌아갑니다.");if(S.naut==="WP"){S.tab=S.tab.filter(x=>x!==id);S.pass.push(id);throw new End("fin","신비의 섬으로 돌아왔습니다.")}return}
+  if(id==="FG"){S.pass.push(id);S.fl.fg=1;throw new End("fin","해저 2만 리 — 항해가 끝났습니다.")}
+  if(id==="FA"){const R=await doTest({title:"거대 소용돌이!",v:12,allow:"NCH",big:true});await settleExert(R,!R.pass);if(R.pass){S.pass.push(id);throw new End("fin","소용돌이를 빠져나왔습니다!")}S.fail.push(id);await lose("C",d3());await lose("H",d6());throw new End("fin","소용돌이에 휩쓸렸지만 살아남았습니다.")}
+  if(id==="FE"){const R=await doTest({title:"선상 반란",v:12,allow:"NH",big:true});await settleExert(R,!R.pass);
+    if(R.pass){S.pass.push(id);const n=d3();for(let i=0;i<n;i++){const r=await ask(`얻을 자원 ${i+1}/${n}`,["N","C","H"].map(k=>({label:RES[k].n,val:k,ai:S.res[k]})));gain(r,1)}throw new End("fin","반란을 잠재웠습니다.")}
+    S.fail.push(id);const n=d6();for(let i=0;i<n;i++){const r=await ask(`잃을 자원 ${i+1}/${n}`,["N","C","H"].map(k=>({label:`${RES[k].n} (${S.res[k]}칸)`,val:k,ai:-S.res[k]})));await lose(r,1)}throw new End("fin","반란 끝에 항해가 멈췄습니다.")}
+  if(id==="FF"){while(true){const R=await doTest({title:"협정",v:11,allow:"CH",big:true});await settleExert(R,!R.pass);if(R.pass){S.pass.push(id);throw new End("fin","전쟁 중단 협상에 성공했습니다.")}
+      S.fl.ffFail=true;await chooseLoss([["네모 1 잃기",()=>lose("N",1),best("N")],["악명 +1d3",async()=>addNoto(d3(),"협정 실패"),(MOTIVES[S.motive].lim-S.noto)/3]],"협상 실패 — 대가를 치르고 다시 시도")}}
+  if(id==="FD"){const used=new Set();let ok=true;
+    for(const v of [7,8,9]){const av=["N","C","H"].filter(r=>!used.has(r));const r=await ask(`해저 밑바닥 테스트 ${v}: 행사할 자원(필수)`,av.map(k=>({label:`${RES[k].n} +${resDRM(k)}`,val:k,ai:resDRM(k)})));used.add(r);
+      const R=await doTest({title:`해저 밑바닥 테스트 ${v} (${RES[r].n} 행사)`,v,drm:resDRM(r),notes:[`${RES[r].n} +${resDRM(r)}`],big:true});
+      if(!R.pass){await lose(r,R.low===1?1:2,"행사 실패");ok=false;break}}
+    if(ok){S.pass.push(id);throw new End("fin","해저 밑바닥에서 살아 돌아왔습니다!")}S.fail.push(id);throw new End("fin","해저 밑바닥에서 노틸러스호가 침묵했습니다.")}
+}
+
+/* ---------- 갖고있기 카드 사용 ---------- */
+const KU={
+  E31:{can:()=>S.naut==="SA",cost:()=>S.fl.lull?1:2,run:async()=>{addNoto(1);moveCard("E31","P")}},
+  E28:{can:()=>S.naut==="NA"||S.naut==="SA",cost:()=>0,run:async()=>{moveCard("E28","F");gain("H",2)}},
+  E19:{can:()=>S.naut==="IO",cost:()=>1,run:async()=>{const R=await doTest({title:"천만 달러 진주",v:10,allow:"C"});await settleExert(R,!R.pass);moveCard("E19","F");if(R.pass){for(let i=0;i<3;i++)drawTreasure()}else addNoto(1)}},
+  E22:{can:()=>S.naut==="IO"||S.naut==="ES",cost:()=>0,run:async()=>{const to=S.naut==="IO"?"ES":"IO";S.naut=to;S.tunnel=true;moveCard("E22","P");log(`  🚇 아라비아 터널로 ${ON(to)} 도착. 이제 이 길이 열렸어요.`)}},
+  E8:{can:()=>true,cost:()=>0,run:async()=>{lock();const n=d3();S.ap+=n;moveCard("E8","P");log(`  ⚡ 액션 +${n}`)}},
+  E10:{can:()=>PACIFIC.includes(S.naut),cost:()=>0,run:async()=>{const v=await ask("해변에서 어느 날",[{label:"선원 2 얻고 악명 +2",val:"C",ai:S.res.C>=3?2:0},OCEANS[S.naut].maj&&!S.gems[S.naut]&&S.gemSupply>0&&{label:"이 대양에 보물 원석 놓기",val:"G",ai:1},{label:"취소",val:"X",ai:-5}]);if(v==="X")return;moveCard("E10","F");if(v==="C"){gain("C",2);addNoto(2)}else{S.gems[S.naut]=1;S.gemSupply--}}},
+  E16:{can:()=>S.naut==="IO",cost:()=>0,run:async()=>{moveCard("E16","P");gain("N",1);addNoto(1)}},
+  E3:{can:()=>S.chars.CON&&(S.fl.e3||0)<3,cost:()=>1,run:async()=>{lock();drawTreasure();S.fl.e3=(S.fl.e3||0)+1}},
+  E45:{can:()=>S.naut==="NA"||S.naut==="ES",cost:()=>0,run:async()=>{lock();moveCard("E45","F");for(let i=0;i<12;i++){const id=drawTreasure();if(!id||["w","r"].includes(TRE[id].k))break}}},
+  E42:{can:()=>PACIFIC.includes(S.naut),cost:()=>1,run:async()=>{const v=await ask("배니코로 섬",[{label:"Ⓟ 그리고 보물 +2",val:"P",ai:1},{label:"Ⓕ 그리고 자원 2개까지 얻기",val:"F",ai:S.res.C+S.res.H+S.res.N>6?2:0}]);
+    if(v==="P"){moveCard("E42","P");lock();drawTreasure();drawTreasure()}else{moveCard("E42","F");for(let i=0;i<2;i++){const r=await ask(`얻을 자원 ${i+1}/2`,["N","C","H"].map(k=>({label:RES[k].n,val:k,ai:S.res[k]})));gain(r,1)}}}},
+  E49:{can:()=>S.naut==="WP",cost:()=>0,run:async()=>{const R=await doTest({title:"한국 사건",v:11,allow:"NC"});await settleExert(R,!R.pass);
+    if(R.pass){moveCard("E49","P");const n=d3();for(let i=0;i<n;i++){const os=PACIFIC.filter(o=>OCEANS[o].maj&&S.land[o].includes(0));if(!os.length)break;const o=os.length===1?os[0]:await ask("반란 큐브를 놓을 태평양",os.map(x=>({label:ON(x),val:x,oc:x})));await placeCube(o,true)}}
+    else{moveCard("E49","F");await chooseLoss([["선체 2 잃기",()=>lose("H",2),best("H")-2],["악명 +4",async()=>addNoto(4),(MOTIVES[S.motive].lim-S.noto)/6]],"한국 사건 실패")}}},
+  E35:{can:()=>S.naut==="SA",cost:()=>0,run:async()=>{const to=await ask("멕시코 만류: 어느 대양으로?",Object.keys(OCEANS).filter(o=>o!=="ES"&&o!=="AR"&&o!=="SA").map(o=>({label:ON(o),val:o,oc:o,ai:S.gems[o]?2:0})));S.naut=to;moveCard("E35","P");log(`  🌊 멕시코 만류를 타고 ${ON(to)}로`)}},
+  E36:{can:()=>S.naut==="NA",cost:()=>0,run:async()=>{moveCard("E36","F");for(let i=0;i<3;i++){const c=[{label:"그만",val:"X",ai:0}];if(canIncite())c.push({label:"공짜 선동 (악명 +1)",val:"I",ai:2});if(S.gems.NA)c.push({label:"공짜 수색 (악명 +1)",val:"S",ai:3});if(c.length===1)break;const v=await ask(`대서양 케이블 ${i+1}/3`,c);if(v==="X")break;addNoto(1);if(v==="I")await incite();else await search()}}}
+};
+
+/* ---------- 액션 ---------- */
+const TABLE={
+  search:[[2,"red","선체 1 잃음"],[6,"fail","아무것도 못 찾음"],[8,"ok","보물 1"],[11,"ok","보물 2개 중 1개 선택"],[99,"ok","보물 2"]],
+  rest:[[2,"red","선원 1 잃음"],[5,"fail","휴식 실패"],[7,"exp","선원 +1 (고비용)"],[11,"ok","선원 +1"],[99,"ok","선원 +2"]],
+  repair:[[2,"red","선체 1 잃음"],[5,"fail","수리 실패"],[7,"exp","선체 +1 (고비용)"],[11,"ok","선체 +1"],[99,"ok","선체 +2"]],
+  refit:[[2,"red","선체 1 잃음"],[6,"fail","재장비 실패"],[8,"exp","구입 (고비용)"],[99,"ok","구입"]],
+  incite:[[2,"red","악명 +2"],[6,"fail","선동 실패"],[8,"ok","큐브 + 악명 -1"],[11,"ok","큐브 + 악명 -2"],[99,"ok","큐브 + 악명 -3"]]
+};
+const band=(k,v)=>TABLE[k].find(b=>v<=b[0]);
+const minPass={search:7,rest:6,repair:6,refit:7,incite:7};
+async function tableTest(k,title,drm,notes,spend,ignoreWar){
+  const R=await doTest({title,v:minPass[k],allow:"NCH",single:true,drm,notes,spend,ignoreWar,note:TABLE[k].map(b=>`≤${b[0]===99?"∞":b[0]}:${b[2]}`).join(" / ")});
+  const b=R.snake?TABLE[k][0]:band(k,R.sum);
+  log(`  결과: ${b[2]}`);
+  await settleExert(R,b[1]==="red"||b[1]==="fail");
+  if(b[1]==="exp")await discardTreasure("고비용 결과");
+  return {b,R};
+}
+function canIncite(){return OCEANS[S.naut].maj&&S.land[S.naut].includes(0)&&(S.cubes+S.silver)>0}
+async function search(){
+  const o=S.naut;const rv=revealed(o).length;let drm=-rv;const notes=[];if(rv)notes.push(`공개된 배 -${rv}`);
+  if(S.ups.includes("AL")){drm+=1;notes.push("신비의 도서관 +1")}
+  const {b,R}=await tableTest("search",`수색 — ${ON(o)}`,drm,notes,false,true);
+  if(b[1]==="red")await lose("H",1,"수색 사고");
+  if(b[1]!=="ok")return;
+  S.gems[o]=0;S.gemSupply++;
+  const v=R.snake?0:R.sum;
+  if(v>=12){drawTreasure();drawTreasure()}
+  else if(v>=9){const a=S.trePool.pop(),c=S.trePool.pop();const opts=[a,c].filter(Boolean);if(opts.length){const k=await ask("수색 성공: 보물 하나를 고르세요",opts.map(id=>({label:TRE[id].n+(TRE[id].v?` (${TRE[id].v})`:""),val:id,ai:TRE[id].k==="w"?TRE[id].v*MOTIVES[S.motive].won:TRE[id].v})));for(const id of opts)if(id!==k)S.trePool.unshift(id);S.trePool.push(k);drawTreasure()}}
+  else drawTreasure();
+  if(S.fleetOcean===o){S.fleetOcean=null;S.silver+=2;S.inciteBonus+=2;drawTreasure();log("  ⛵ 가라앉은 보물 선단 발견! 은빛 반란 큐브 2개, 이후 선동 +2 DRM")}
+}
+async function incite(){
+  const o=S.naut;const rv=revealed(o).length,cu=S.land[o].filter(x=>x).length;let drm=-rv-cu+S.inciteBonus;const notes=[];
+  if(rv)notes.push(`공개된 배 -${rv}`);if(cu)notes.push(`기존 큐브 -${cu}`);if(S.inciteBonus)notes.push(`보물 선단 +${S.inciteBonus}`);
+  if(S.ups.includes("AL")){drm+=1;notes.push("신비의 도서관 +1")}
+  const {b,R}=await tableTest("incite",`선동 — ${ON(o)}`,drm,notes,true,true);
+  if(b[1]==="red"){addNoto(2,"선동 발각");return}
+  if(b[1]!=="ok")return;
+  await placeCube(o);const v=R.sum;addNoto(v>=12?-3:v>=9?-2:-1,"해방");
+}
+async function restRepair(k){
+  const r=k==="rest"?"C":"H";
+  const {b,R}=await tableTest(k,k==="rest"?"휴식":"수리",0,[],true);
+  if(b[1]==="red"){await lose(r,1);return}
+  if(b[1]==="fail")return;
+  let n=R.sum>=12?2:1;
+  if(k==="repair"&&S.tab.includes("E46")){if(await yesno("「수리 요망」을 치울까요?","얻을 선체 1을 포기하면 이 카드가 실패 더미로 가고 -8점을 피해요.",true)){moveCard("E46","F");n--}}
+  gain(r,n);
+}
+async function refit(){
+  const {b}=await tableTest("refit","재장비",0,[],true);
+  if(b[1]==="red"){await lose("H",1);return}
+  if(b[1]==="fail")return;
+  const can=S.upAvail.filter(u=>UPG[u].c<=S.salvage.length);
+  if(!can.length){log("  인양한 배가 부족해 살 수 있는 업그레이드가 없어요.");return}
+  const u=await ask("구입할 업그레이드",[...can.map(k=>({label:`${UPG[k].n} (인양 ${UPG[k].c})`,sub:UPG[k].t,val:k,ai:{SP:3,RA:3,DH:2.5,ST:2,HD:1,PS:1.5,MD:1.5,AL:1,FM:1,EA:2,MM:1.5}[k]||1})),{label:"사지 않기",val:null}]);
+  if(!u)return;
+  for(let i=0;i<UPG[u].c;i++)S.shipDisc.push(S.salvage.pop());
+  S.upAvail=S.upAvail.filter(x=>x!==u);S.ups.push(u);log(`🔧 「${UPG[u].n}」 장착!`);
+}
+async function adventure(){
+  if(!S.adv.length)return;lock();
+  const id=S.adv.shift();const c=CARD[id];
+  const accept=S.adv.length?await ask(`어드벤처 카드: 「${c.n}」`,[{label:"받아들인다",sub:(c.k==="test"?`테스트 ${c.v} · `:"")+c.t+(S.advGems?` · 원석 ${S.advGems}개 → 보물`:""),val:true,ai:c.k==="keep"?2:c.k==="test"?(c.v<=9?1.5:.5):(["E20","E51","E18","E48"].includes(id)?1:-.5)},{label:"거부하고 덱 밑으로",val:false,ai:.6}]):true;
+  if(!accept){S.adv.push(id);log(`📖 어드벤처 「${c.n}」 거부 — 덱 밑으로`);return}
+  log(`📖 어드벤처 「${c.n}」 수락`);
+  await resolveCard(id,true);
+  if(S.advGems){const n=S.advGems;S.advGems=0;S.gemSupply+=n;for(let i=0;i<n;i++)drawTreasure();}
+}
+function pathToWP(){const prev={},q=[S.naut];prev[S.naut]=null;while(q.length){const x=q.shift();if(x==="WP")break;for(const y of adjOf(x))if(!(y in prev)){prev[y]=x;q.push(y)}}
+  const p=[];let x="WP";while(x&&x!==S.naut){p.unshift(x);x=prev[x]}return p}
+async function moveNaut(to){
+  const from=S.naut;S.naut=to;log(`⛴ ${ON(from)} → ${ON(to)}`);
+  if(S.tab.includes("E43")&&((from==="IO"&&to==="WP")||(from==="WP"&&to==="IO"))){
+    if(await yesno("「토레스 해협」 테스트를 할까요?","통과하면 이번 턴 +2 액션, 실패하면 이번 턴 액션 1개를 저장할 수 없어요. 악명 +1.",true)){addNoto(1);const R=await doTest({title:"토레스 해협",v:7,allow:"H"});await settleExert(R,!R.pass);if(R.pass){moveCard("E43","P");addAP(2)}else{moveCard("E43","F");S.fl.noSave=1}}}
+}
+function aiActionScore(){return null}
+async function actionPhase(){
+  if(S.fl.skipAction){log("⏭ 이번 턴 액션 단계를 건너뜁니다.");S.ap=Math.min(S.ap,2);return}
+  while(true){
+    if(S.ap<0)S.ap=0;
+    // 무르기 기점
+    S.atMenu=true;const snap=JSON.stringify(S);if(!UNDO.length||UNDO[UNDO.length-1]!==snap)UNDO.push(snap);
+    const lull=S.fl.lull,o=S.naut,ap=S.ap;
+    const c2=S.fl.cheapRest||lull?1:2;
+    const ships=S.map[o].length,hid=S.map[o].filter(t=>t.h).length,warN=S.map[o].filter(isWar).length;
+    const low=Math.max(S.res.C,S.res.H);
+    const ch=[];
+    const A=(ok,cost,label,sub,val,ai)=>{if(ok&&ap>=cost)ch.push({label:`${label} ${cost?`· ${cost}AP`:"· 공짜"}`,sub,val,ai})};
+    A(S.gems[o],1,"🔎 수색",`${ON(o)}의 보물 원석`,"search",3.6-revealed(o).length*.5);
+    A(ships,1,"⚔ 대담한 공격","성공하면 같은 대양에서 공짜로 계속 공격(+1 악명)","bold",(S.res.H<=4&&S.res.C<=4&&S.res.N<=5?3.2:-1)+(warN?-.6:0)+(hid?.4:0)+(S.motive==="WAR"?1:0)+(S.noto>MOTIVES[S.motive].lim-8?-4:0));
+    A(ships,1,"🗡 신중한 공격","+1 DRM, 숨은 배를 보고 물러설 수 있음","stalk",(S.res.H<=5&&S.res.C<=5?2.8:-1)+(warN?.3:0)+(S.motive==="WAR"?1:0)+(S.noto>MOTIVES[S.motive].lim-8?-4:0));
+    if(S.ups.includes("ST")&&!S.fl.torpUsed&&ships)ch.push({label:"🚀 어뢰 공격 · 공짜(턴당 1번)",val:"torp",ai:2});
+    A(canIncite(),1,"✊ 선동","반란 큐브를 놓고 악명을 낮춤","incite",1.5+(S.motive==="ANT"?1.5:0)+(S.noto>20?1:0)-revealed(o).length);
+    A(S.adv.length,lull?1:2,"📖 모험",`어드벤처 카드 1장 (남은 ${S.adv.length}장, 원석 ${S.advGems})`,"adv",2+S.advGems*.6);
+    A(true,c2,"🛌 휴식","선원 회복 테스트","rest",S.res.C>=4?2.4+S.res.C*.3:-1);
+    A(true,c2,"🔧 수리","선체 회복 테스트","repair",S.res.H>=4?2.4+S.res.H*.3:-1);
+    A(S.upAvail.some(u=>UPG[u].c<=S.salvage.length),c2,"⚙ 재장비","업그레이드 구입","refit",3);
+    if(!S.returnHome)for(const a of adjOf(o))A(true,1,`⛴ 이동 → ${ON(a)}`,null,"m:"+a,moveAI(a));
+    if(!S.returnHome&&S.ups.includes("HD")&&ap>=1){const two=new Set();for(const a of adjOf(o))for(const b of adjOf(a))if(b!==o&&!adjOf(o).includes(b))two.add(b);for(const b of two)ch.push({label:`⛴⛴ 하이드로 이동 → ${ON(b)} · 1AP`,val:"m2:"+b,oc:b,ai:moveAI(b)-.2})}
+    if(S.ups.includes("FM"))A(true,1,"🌫 안개 장치","카드 제거, 악명 -2d6","fog",S.noto>MOTIVES[S.motive].lim-15?4:-1);
+    for(const id of S.tab)if(KU[id]&&KU[id].can()&&ap>=KU[id].cost())ch.push({label:`🃏 「${CARD[id].n}」 사용 ${KU[id].cost()?`· ${KU[id].cost()}AP`:""}`,sub:CARD[id].t,val:"k:"+id,ai:keepAI(id)});
+    for(const id of S.treRet)ch.push({label:`💎 보유 보물 쓰기 (+1 AP)`,sub:"2점을 포기하고 액션 1",val:"r:"+id,ai:-1});
+    if(S.chars.M1)ch.push({label:"🕯 1등 항해사 희생 (+2 AP)",val:"c:M1",ai:-1});
+    if(S.chars.ENG)ch.push({label:"🕯 기관장 희생 (+1 AP)",val:"c:ENG",ai:-1});
+    if(S.chars.M2)ch.push({label:"🕯 2등 항해사 희생 (+1 AP, 네모 -1)",val:"c:M2",ai:-1});
+    ch.push({label:`⏹ 턴 마치기 (액션 ${Math.min(ap,S.fl.noSave?1:2)}개 저장)`,val:"end",ai:0.1});
+    for(const c of ch)if(c.val&&c.val.startsWith&&c.val.startsWith("m:"))c.oc=c.val.slice(2);
+    const v=await ask(`액션 단계 — 남은 액션 ${ap}${lull?" (소강 상태)":""}`,ch,`노틸러스: ${ON(o)} · 배 ${ships}척(숨은 ${hid})`);
+    S.atMenu=false;
+    if(v==="end")break;
+    const [k,arg]=String(v).split(":");
+    if(k==="search"){S.ap-=1;await search()}
+    else if(k==="bold"){S.ap-=1;let r=await attack("bold");
+      while(r===true&&S.map[o].length&&S.naut===o){const go=await yesno("연속 대담한 공격?",S.ups.includes("PS")?"잠망경 덕분에 악명 없이 공짜로 계속":"공짜로 계속하지만 악명 +1",S.res.H<4&&S.res.C<5&&S.noto<MOTIVES[S.motive].lim-10);if(!go)break;if(!S.ups.includes("PS"))addNoto(1,"연속 공격");r=await attack("bold")}}
+    else if(k==="stalk"){S.ap-=1;let r=await attack("stalk");
+      while(S.ups.includes("PS")&&r===true&&S.map[o].length){if(!(await yesno("잠망경: 연속 은폐 공격?","공짜로 계속하지만 악명 +1",S.res.H<4)))break;addNoto(1,"연속 은폐");r=await attack("stalk")}}
+    else if(k==="torp"){S.fl.torpUsed=true;await attack("torp")}
+    else if(k==="incite"){S.ap-=1;await incite()}
+    else if(k==="adv"){S.ap-=(lull?1:2);await adventure()}
+    else if(k==="rest"||k==="repair"){S.ap-=c2;await restRepair(k)}
+    else if(k==="refit"){S.ap-=c2;await refit()}
+    else if(k==="m"){S.ap-=1;await moveNaut(arg)}
+    else if(k==="m2"){S.ap-=1;const mid=adjOf(o).find(a=>adjOf(a).includes(arg));await moveNaut(mid);if(S.naut===mid)await moveNaut(arg)}
+    else if(k==="fog"){S.ap-=1;lock();const n=d6()+d6();S.ups=S.ups.filter(x=>x!=="FM");S.pass.push("U:FM");addNoto(-n,"안개 장치")}
+    else if(k==="k"){S.ap-=KU[arg].cost();await KU[arg].run()}
+    else if(k==="r"){S.treRet=S.treRet.filter(x=>x!==arg);S.ap+=1;log("💎 보유 보물을 써서 액션 +1")}
+    else if(k==="c"){await sacrifice(arg);S.ap+=arg==="M1"?2:1}
+    if(S.over)return;
+  }
+  const keep=Math.min(S.ap,S.fl.noSave?1:2);S.ap=keep;
+}
+function moveAI(a){
+  let s=0;if(S.gems[a])s+=2.2;if(OCEANS[a].maj&&S.land[a].includes(0)&&S.motive==="ANT")s+=.8;
+  const war=S.map[a].filter(isWar).length;s-=war*.5;s+=Math.min(3,S.map[a].filter(t=>t.h).length)*(S.res.H<=4?.6:.1);
+  for(const id of S.tab){const k=KU[id];if(!k)continue;const old=S.naut;S.naut=a;try{if(k.can())s+=1.2}finally{S.naut=old}}
+  if(S.returnHome)s-=9;return s-.5;
+}
+function keepAI(id){if(["E31","E28","E22","E16","E35","E45","E42","E19"].includes(id))return 2.5;if(id==="E8")return S.ap<=1?1:-1;if(id==="E3")return S.ap>=2?1:-1;if(id==="E10")return S.res.C>=3?2:-1;if(id==="E49")return S.res.N<3?2:-1;if(id==="E36")return 2;return 0}
+
+/* ---------- 배치 단계 ---------- */
+async function placementPhase(){
+  const [w,b]=S.dice;const black=b+(S.noto>=44?1:0);
+  lock();
+  const W=Array.from({length:w},d6),B=Array.from({length:black},d6);
+  log(`🎲 배치 주사위 — 흰 ${W.join(",")}${B.length?` / 검정 ${B.join(",")}`:""}`);
+  let pair=[W[0],W[1]];
+  if(w===3){const opts=[[0,1],[0,2],[1,2]].map(([i,j])=>[W[i],W[j]]);
+    const k=await ask("흰 주사위 2개를 골라 액션을 정하세요",opts.map((p,i)=>({label:`${p[0]}·${p[1]} → ${p[0]===p[1]?"소강 상태 (0액션)":`액션 ${Math.abs(p[0]-p[1])}`}`,val:i,ai:p[0]===p[1]?(S.ap>=2?2.5:-1):Math.abs(p[0]-p[1])})));pair=opts[k]}
+  const lull=pair[0]===pair[1];S.fl.lull=lull;
+  const dice=lull?[...W]:[...W,...B];
+  if(lull)log(`🌙 소강 상태! (${pair[0]} 더블) — 검은 주사위는 무시해요.`);
+  dice.sort((a,b)=>a-b);
+  for(const d of dice)await placeShip(DIE2O[d]);
+  if(lull){
+    const o=DIE2O[pair[0]];placeGem(o);
+    if(S.gemSupply>0){S.gemSupply--;S.advGems++;log(`  💠 어드벤처 덱 위에 원석 (${S.advGems}개)`)}
+    for(const k of DIE2O.slice(1)){const cu=S.land[k].filter(x=>x).length;if(!cu)continue;
+      const n=cu+revealed(k).length,r=d6();
+      if(r>=n){log(`  ✊ ${ON(k)} 반란 진압 실패 (주사위 ${r} ≥ ${n})`);continue}
+      const v=await ask(`${ON(k)}의 반란이 진압당하고 있어요 (주사위 ${r} < ${n})`,[{label:"원조를 멈추고 큐브 1개 제거",val:"rm",ai:S.noto+r>=MOTIVES[S.motive].lim-4?3:1},{label:`계속 원조 — 악명 +${r}`,val:"keep",ai:S.motive==="ANT"&&S.noto+r<MOTIVES[S.motive].lim-8?2:0}]);
+      if(v==="rm"){const i=S.land[k].lastIndexOf(1);S.land[k][i]=0;S.cubes++;log(`  ${ON(k)} 반란 큐브 1개 제거`)}else addNoto(r,"반란 원조")}
+  }
+  let ap=lull?0:Math.abs(pair[0]-pair[1]);
+  S.ap=Math.min(5,S.ap+ap)+(S.fl.bonusAP||0);S.fl.bonusAP=0;if(S.fl.apLoss){S.ap=Math.max(0,S.ap-S.fl.apLoss);S.fl.apLoss=0}
+  log(`⚙ 액션 포인트 +${ap} → ${S.ap}`);
+}
+
+/* ---------- 턴 진행 ---------- */
+async function turn(){
+  if(S.phase==="event"){
+    S.turn++;S.fl={apLoss:S.fl.apLoss||0};log(`──── ${S.turn}턴 (액트 ${S.act}) ────`);
+    if(S.returnHome){log("⏭ 신비의 섬으로: 이벤트 단계를 건너뜁니다.")}
+    else{
+      while(true){lock();if(!S.draw.length){S.phase="place";break}
+        const id=S.draw.shift();const r=await resolveCard(id,false);if(r!=="again")break}
+    }
+    S.phase="place";
+  }
+  if(S.phase==="place"){await placementPhase();S.phase="action"}
+  if(S.phase==="action"){await actionPhase();
+    if(S.returnHome){const p=pathToWP();for(let i=0;i<2&&p.length;i++){const to=p.shift();S.naut=to;log(`⛴ 자동 귀환: ${ON(to)}`);if(to==="WP"){S.tab=S.tab.filter(x=>x!=="FB");S.pass.push("FB");throw new End("fin","신비의 섬으로 돌아왔습니다.")}}}
+    S.phase="event";UNDO=[];
+  }
+}
+async function loop(id){
+  try{
+    while(id===RUN&&!S.over){await turn();render();if(SPEED&&S.auto)await sleep(SPEED)}
+  }catch(e){
+    if(e===ABORT)return;
+    if(e instanceof End){await finishGame(e);render();return}
+    console.error(e);log("오류: "+e.message);render();
+  }
+}
+async function finishGame(e){
+  UNDO=[];PEND=null;
+  if(e.kind==="lose"){if(S.tab.includes("E41"))moveCard("E41","F");S.over={win:false,why:e.why,level:"패배"};log(`☠ 패배 — ${e.why}`);return}
+  // 피날레 종료: 일지(E41) 처리 후 점수
+  try{
+    if(S.tab.includes("E41")){const fp=S.pass.includes(S.finaleSeen);const R=await doTest({title:`네모 선장의 일지 (피날레 ${fp?"통과":"실패"})`,v:fp?8:10,allow:"NCH"});await settleExert(R,!R.pass);if(R.pass){moveCard("E41","P");gain("N",1)}else{moveCard("E41","F");S.res.N=Math.min(RES_LOSE-1,S.res.N+1)}}
+  }catch(x){if(x instanceof End){for(const k in S.res)if(S.res[k]>=RES_LOSE)S.res[k]=RES_LOSE-1}else if(x===ABORT)return;else throw x}
+  for(const id of [...S.tab]){const c=CARD[id];if(!c)continue;moveCard(id,c.end||"P")}
+  for(const u of S.ups)S.pass.push("U:"+u);
+  S.score=score();const L=LEVELS.find(l=>S.score.total>=l[0])[1];
+  S.over={win:true,why:e.why,level:L,pts:S.score.total};log(`🏁 ${e.why} — 최종 ${S.score.total}점 · ${L}`);
+}
+function vpOf(id){if(id.startsWith("U:"))return UPG[id.slice(2)].vp;return CARD[id].vp||{}}
+function score(){
+  const M=MOTIVES[S.motive],sc={};
+  let war=0,wn=0,non=0,nn=0;
+  for(const o in S.tonnage)for(const id of S.tonnage[o]){const x=SHIP[id][S.buriedSides[id]||"f"];if(x.a){war+=x.vp;wn++}else{non+=x.vp;nn++}}
+  sc.war=Math.max(0,war+wn*M.war)+S.vpx.war;sc.non=Math.max(0,non+nn*M.non)+S.vpx.non;
+  let adv=0,an=0,sci=0,won=0,chr=0;
+  for(const id of S.pass){const v=vpOf(id);if(v.a){adv+=v.a;an++}sci+=v.s||0;won+=v.w||0;chr+=v.c||0}
+  sc.adv=Math.max(0,adv+an*M.adv);
+  let tr=0,tn=0;for(const id of [...S.treCol,...S.treRet]){const t=TRE[id];if(t.k==="t"||t.k==="r"){tr+=t.v;tn++}if(t.k==="w")won+=t.v;if(t.k==="s")sci+=t.v}
+  sc.tre=Math.max(0,tr+tn*M.tre);
+  const cubes=Object.values(S.land).flat().filter(x=>x).length;sc.lib=cubes*M.lib;
+  sci+=S.vpx.sci+(S.chars.ARO?2:0)+(S.res.H<=1?2:S.res.H<=3?1:0);
+  won+=S.vpx.won+(S.res.N<=1?2:S.res.N<=3?1:0);
+  sc.sci=Math.max(0,sci)*M.sci;sc.won=Math.max(0,won)*M.won;
+  const alive=Object.values(S.chars).filter(x=>x).length;chr+=alive*3;
+  if(S.fl.fg)chr+=S.pass.length-S.fail.length;
+  sc.chr=chr;
+  let sea=0;for(let c=0;c<6;c++){if(DIE2O.slice(1).every(o=>S.tonnage[o].length>c))sea+=SEA_BONUS[c];else break}
+  sc.sea=sea;
+  sc.pen=RES.N.pen[S.res.N]+RES.C.pen[S.res.C]+RES.H.pen[S.res.H]+(S.pass.includes("E46")?-8:0)+(S.fail.includes("FD")?-8:0);
+  sc.raw={war,wn,non,nn,adv,an,tr,tn,cubes,sci,won,alive};
+  sc.total=sc.war+sc.non+sc.adv+sc.tre+sc.lib+sc.sci+sc.won+sc.chr+sc.sea+sc.pen;
+  return sc;
+}
+
+/* ---------- 무르기 ---------- */
+function canUndo(){if(!PEND||S.over||S.auto)return false;const cur=JSON.stringify(S);if(!UNDO.length)return false;return UNDO.length>=2||UNDO[UNDO.length-1]!==cur||!S.atMenu}
+function undo(){
+  if(!canUndo())return;const cur=JSON.stringify(S);
+  if(S.atMenu&&UNDO[UNDO.length-1]===cur)UNDO.pop();
+  const snap=UNDO.pop();if(!snap)return;
+  const rej=PEND.rej;PEND=null;RUN++;S=JSON.parse(snap);S.log.unshift("↶ 무르기");rej(ABORT);const id=RUN;setTimeout(()=>loop(id),0);
+}
+
+/* ---------- 화면 ---------- */
+const BOX={IO:[12,240,155,236],WP:[190,150,160,236],PC:[330,14,150,128],CP:[380,170,140,128],SP:[380,330,140,128],EP:[545,150,160,236],CH:[575,482,160,128],NA:[760,140,165,226],SA:[760,384,165,226],ES:[945,150,145,226],AR:[805,8,200,126],GH:[945,410,145,128]};
+const DIEF=["","⚀","⚁","⚂","⚃","⚄","⚅"];
+function cen(o){const b=BOX[o];return[b[0]+b[2]/2,b[1]+b[3]/2]}
+function tokSVG(t,x,y,w,h,o,i){
+  if(!t)return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 3"/>`;
+  if(t.h)return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#0d1726" stroke="#9fb0c6"/><text x="${x+w/2}" y="${y+h/2+7}" text-anchor="middle" fill="#cfd9e6" font-size="20" font-weight="900">?</text><title>숨은 배 — 공격하거나 배치가 넘치면 정체가 드러나요</title></g>`;
+  const s=SHIP[t.s],x2=st(t);const col=t.side==="b"?(s.g==="A"?GROUP_COL.grey:GROUP_COL.pur):GROUP_COL[s.g];
+  const dark=["H","F","BL","GR","E"].includes(s.g)||t.side==="b";const fg=dark?"#fff":"#1d1a14";
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${col}" stroke="${x2.a?"#b3342b":"#333"}" stroke-width="${x2.a?3:1}"/>
+  <text x="${x+w/2}" y="${y+16}" text-anchor="middle" fill="${fg}" font-size="12" font-weight="700">${esc(s.n.length>6?s.n.slice(0,6)+"…":s.n)}</text>
+  <text x="${x+w/2}" y="${y+h-6}" text-anchor="middle" fill="${fg}" font-size="12.5" font-weight="900">${x2.a?`⚔${x2.a} `:""}🛡${x2.d}</text>
+  <title>${esc(shipName(t))} · 침몰 악명 ${x2.no} · 승점 ${x2.vp}${s.x?" · 특수 "+({w1:"원더1",w2:"원더2",s1:"과학1",t1:"보물1",lib:"반란 큐브 1",cap:"",des:""}[s.x]||""):""}</title></g>`;
+}
+function drawMap(){
+  const picks=new Set((PEND?PEND.choices:[]).filter(c=>c.oc).map(c=>c.oc));
+  let h=`<defs><pattern id="wv" width="40" height="14" patternUnits="userSpaceOnUse"><path d="M0 7 Q10 0 20 7 T40 7" fill="none" stroke="rgba(255,255,255,.07)"/></pattern></defs><rect width="1100" height="640" fill="url(#wv)"/>`;
+  // 대륙 실루엣(단순)
+  h+=`<g style="fill:light-dark(#c9b98f,#2c3a2a)" opacity=".55"><path d="M712 60 Q760 40 760 140 L745 330 Q730 470 760 600 L715 610 Q700 470 720 330 Q705 200 712 60Z"/></g>`;
+  const line=(a,b,dash,col)=>{const[x1,y1]=cen(a),[x2,y2]=cen(b);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col||"#e9dcb8"}" stroke-width="4" ${dash?'stroke-dasharray="8 7"':""} opacity=".8"/>`};
+  for(const[a,b]of EDGES){if((a==="GH"&&b==="IO")){const[x1,y1]=cen("GH"),[x2,y2]=cen("IO");h+=`<path d="M${x1} ${y1} L${x1} 628 L${x2} 628 L${x2} ${y2}" fill="none" stroke="#e9dcb8" stroke-width="4" opacity=".8"/>`;continue}h+=line(a,b)}
+  for(const[a,b]of DOTTED)h+=line(a,b,1);
+  if(S.tunnel){const[x1,y1]=cen("IO"),[x2,y2]=cen("ES");h+=`<path d="M${x1} ${y1} L${x1} 8 L${x2} 8 L${x2} ${y2}" fill="none" stroke="#e2a227" stroke-width="4" stroke-dasharray="3 6"/><text x="560" y="22" fill="#e2a227" font-size="13" text-anchor="middle">아라비아 터널</text>`}
+  for(const o in BOX){
+    const[x,y,w,hh]=BOX[o],O=OCEANS[o],maj=!!O.maj;
+    h+=`<g class="oc ${picks.has(o)?"pick":""}" data-oc="${o}"><rect class="box" x="${x}" y="${y}" width="${w}" height="${hh}" rx="12" fill="${maj?"rgba(8,24,40,.55)":"rgba(8,24,40,.3)"}" stroke="${maj?"#e9dcb8":"rgba(233,220,184,.6)"}" stroke-width="${maj?3:1.5}"/>`;
+    h+=`<text x="${x+8}" y="${y+20}" fill="#f4ead2" font-size="15" font-weight="900">${maj?DIEF[O.d]+" ":""}${O.n}</text>`;
+    if(maj&&S.gems[o])h+=`<text x="${x+w-10}" y="${y+21}" text-anchor="end" font-size="17">💠</text>`;
+    if(S.fleetOcean===o)h+=`<text x="${x+w-30}" y="${y+21}" text-anchor="end" font-size="16">⛵</text>`;
+    const cap=O.cap,arr=S.map[o],n=Math.max(cap,arr.length);
+    const cols=2,tw=(w-24)/cols,th=42;
+    for(let i=0;i<n;i++){const cx=x+8+(i%cols)*(tw+8),cy=y+28+Math.floor(i/cols)*(th+4);h+=tokSVG(arr[i],cx,cy,tw,th,o,i)}
+    if(S.naut===o){const nx=x+w-48,ny=y+hh-18;h+=`<g><ellipse cx="${nx}" cy="${ny}" rx="40" ry="12" fill="#c08a2c" stroke="#3b2a10" stroke-width="2"/><rect x="${nx-8}" y="${ny-20}" width="16" height="10" rx="3" fill="#c08a2c" stroke="#3b2a10"/><circle cx="${nx-18}" cy="${ny}" r="3" fill="#fff6c8"/><circle cx="${nx}" cy="${ny}" r="3" fill="#fff6c8"/><circle cx="${nx+18}" cy="${ny}" r="3" fill="#fff6c8"/><title>노틸러스호</title></g>`}
+    if(maj){S.land[o].forEach((v,i)=>{const lx=x+18+i*28,ly=y+hh-16;h+=`<circle cx="${lx}" cy="${ly}" r="11" style="fill:light-dark(#e6d6ae,#3b3020)" stroke="#7a5a2a" stroke-width="2"/>${v?`<rect x="${lx-6}" y="${ly-6}" width="12" height="12" fill="#8a5a2a" stroke="#fff"/>`:""}`});}
+    h+=`</g>`;
+  }
+  $("map").innerHTML=h;
+  $("map").querySelectorAll(".oc.pick").forEach(g=>g.onclick=()=>{const o=g.dataset.oc;const c=PEND&&PEND.choices.find(c=>c.oc===o);if(c)choose(c.val)});
+}
+function cardHTML(id,cls){if(id.startsWith("U:"))return upHTML(id.slice(2));const c=CARD[id];const vp=c.vp||{};
+  const ic=[vp.a?`🧳${vp.a}`:"",vp.s?`⚡${vp.s}`:"",vp.w?`👁${vp.w}`:"",vp.c?`👤${vp.c}`:""].filter(Boolean).join(" ");
+  return `<div class="card ${c.k}"><b>${esc(c.n)}</b> <span class="k">${{keep:"갖고있기",test:`테스트 ${c.v} ${(c.r||"").split("").map(r=>RES[r].n).join("·")}`,play:"플레이"}[c.k]||""} ${ic}${c.end?` · 안 쓰면 ${c.end==="P"?"Ⓟ":"Ⓕ"}`:""}</span><div>${esc(c.t)}</div></div>`}
+function upHTML(k){const u=UPG[k];const vp=u.vp;const ic=[vp.a?`🧳${vp.a}`:"",vp.s?`⚡${vp.s}`:"",vp.w?`👁${vp.w}`:""].filter(Boolean).join(" ");return `<div class="card up"><b>${esc(u.n)}</b> <span class="k">비용 ${u.c} ${ic}</span><div>${esc(u.t)}</div></div>`}
+function render(){
+  if(!S)return;
+  const M=MOTIVES[S.motive];
+  $("stat").innerHTML=`<span class="pill">액트 ${S.act}</span><span class="pill">${S.turn}턴</span><span>액션 <span class="aps">${[0,1,2,3,4].map(i=>`<i class="${i<S.ap?"on":""}"></i>`).join("")}</span> <b>${S.ap}</b></span><span class="pill">모티브: ${M.n}</span><span class="pill">뽑는 더미 ${S.draw.length}</span><span class="pill">어드벤처 덱 ${S.adv.length}${S.advGems?` · 💠${S.advGems}`:""}</span><span class="pill">배 풀 ${S.pool.length}</span><span class="pill">반란 큐브 ${S.cubes}${S.silver?`+은${S.silver}`:""}</span>${S.fl&&S.fl.lull?'<span class="pill hot">소강 상태</span>':""}`;
+  const L=M.lim,pct=v=>Math.min(100,v/L*100);
+  $("noto").innerHTML=[[S.blueAt,"파랑"],[S.greenAt,"녹색"],[26,"26"],[36,"36 강화"],[44,"44 ⚫"]].filter(x=>x[0]<L).map(([v,l])=>`<div class="tk" style="left:${pct(v)}%"></div><div class="tick" style="left:${pct(v)}%">${l}</div>`).join("")+`<div class="tick" style="left:99%">한계 ${L}</div><div class="val" style="left:${Math.max(3,pct(S.noto))}%">악명 ${S.noto}</div>`;
+  $("resBox").innerHTML="<h2 style='margin:0'>선박 자원</h2>"+["N","C","H"].map(r=>`<div class="rt"><b style="color:${RES[r].col}">${RES[r].n}</b>${RES[r].drm.map((d,i)=>`<div class="rc ${S.res[r]===i?"on":""} ${i===8?"dead":""}">${i===8?"☠":`+${d+(r==="H"&&S.ups.includes("DH")?1:0)}`}<small>${i===8?"패배":RES[r].pen[i]||"·"}</small></div>`).join("")}</div>`).join("")+`<p class="note" style="margin:4px 0 0">칸 위 숫자 = 행사할 때 DRM · 아래 = 게임 끝 벌점</p>`;
+  drawMap();
+  // 프롬프트
+  const P=$("prompt");
+  if(S.over){P.innerHTML=`<h3>항해 종료</h3><p>${esc(S.over.why)}</p><button class="btn main" onclick="openSetup()">새 항해</button>`}
+  else if(PEND){P.innerHTML=`<h3>${esc(PEND.title)}</h3>${PEND.note?`<p class="note">${esc(PEND.note)}</p>`:""}<div class="btns">${PEND.choices.map((c,i)=>`<button class="btn opt" data-i="${i}">${esc(c.label)}${c.sub?`<small>${esc(c.sub)}</small>`:""}</button>`).join("")}</div><p class="lock">${S.auto?"자동 진행 중":canUndo()?"↶ 무르기를 쓸 수 있어요.":"주사위·카드 같은 무작위 정보가 드러나 지금은 무를 수 없어요."}</p>`;
+    P.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>choose(PEND.choices[+b.dataset.i].val))}
+  else P.innerHTML=`<h3>${S.auto?"자동 진행 중…":"…"}</h3>`;
+  $("undoBtn").disabled=!canUndo();
+  $("autoBtn").textContent=S.auto?"⏸ 직접 하기":"▶ 자동 진행";
+  $("tabBox").innerHTML=S.tab.length?S.tab.map(id=>cardHTML(id)).join("")+(S.cannon?`<p class="note">대포알 ${S.cannon}개</p>`:""):`<p class="note">없음</p>`;
+  $("upBox").innerHTML=`<div class="k">장착</div>${S.ups.length?S.ups.map(upHTML).join(""):`<p class="note">없음</p>`}<details><summary>구매 가능 ${S.upAvail.length}장 · 인양 ${S.salvage.length}/4</summary>${S.upAvail.map(upHTML).join("")}</details>`;
+  const tr=[...S.treCol,...S.treRet].map(id=>{const t=TRE[id];return `<span class="tok">${t.k==="w"?"👁":t.k==="s"?"⚡":t.k==="r"?"🔁":"💰"} ${esc(t.n)}${t.k==="t"?` ${t.v}`:t.k==="w"?` ${t.v}`:""}</span>`}).join("");
+  $("treBox").innerHTML=`<div>${tr||`<span class="note">보물 없음</span>`}</div><div class="chars" style="margin-top:6px">${Object.keys(CHARS).map(k=>`<span class="tok ${S.chars[k]?"":"gone"}" title="${esc(CHARS[k].t)}">${esc(CHARS[k].n)}</span>`).join("")}</div><p class="note">캐릭터에 마우스를 올리면 희생 효과가 보여요.</p>`;
+  const sc=S.score||score();
+  const rows=[["침몰 군함",sc.war],["침몰 일반선",sc.non],["어드벤처",sc.adv],["보물",sc.tre],[`해방 ×${M.lib}`,sc.lib],[`과학 ×${M.sci}`,sc.sci],[`원더 ×${M.won}`,sc.won],["캐릭터",sc.chr],["바다 보너스",sc.sea],["자원 벌점 등",sc.pen]];
+  $("scoreBox").innerHTML=`<table class="score">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}<tr><td><b>합계</b></td><td>${sc.total}</td></tr></table><p class="note">${S.score?"최종 점수":"지금 끝난다면 (갖고 있는 카드 제외)"} · 90 실패 · 115 역부족 · 140 성공 · 170 대성공</p>`;
+  $("tonBox").innerHTML=`<div class="ton"><div></div>${SEA_BONUS.map(b=>`<div style="text-align:center">+${b}</div>`).join("")}${DIE2O.slice(1).map(o=>`<div>${OCEANS[o].n}</div>${[0,1,2,3,4,5].map(i=>{const id=S.tonnage[o][i];const extra=i===5&&S.tonnage[o].length>6?` +${S.tonnage[o].length-6}`:"";return `<div class="sq ${id?"f":""}">${id?esc(SHIP[id].n.slice(0,5))+extra:""}</div>`}).join("")}`).join("")}</div><p class="note">열 전체(6개 대양)를 왼쪽부터 채우면 바다 보너스. 인양 칸: ${S.salvage.map(id=>esc(SHIP[id].n)).join(", ")||"비어 있음"}</p>`;
+  $("pileBox").innerHTML=`<p><b>통과 ${S.pass.length}</b></p>${S.pass.map(id=>cardHTML(id)).join("")}<p><b>실패 ${S.fail.length}</b></p>${S.fail.map(id=>cardHTML(id)).join("")}`;
+  $("log").innerHTML=S.log.slice(0,250).map(l=>`<li>${esc(l)}</li>`).join("");
+  $("overBox").innerHTML=S.over?`<div class="over ${S.over.win?"win":""}">${S.over.win?`🏁 ${esc(S.over.why)} — 최종 ${S.over.pts}점 · 승리 레벨: ${S.over.level}`:`☠ 패배 — ${esc(S.over.why)}`}</div>`:"";
+}
+function openSetup(){$("setup").showModal()}
+function start(opt){if(PEND){const r=PEND.rej;PEND=null;r(ABORT)}RUN++;UNDO=[];newGame(opt);render();const id=RUN;loop(id)}
+$("newBtn").onclick=openSetup;$("cancelSetup").onclick=()=>$("setup").close();
+$("startBtn").onclick=()=>{SPEED=+$("optSpeed").value;$("setup").close();start({motive:$("optMot").value,diff:$("optDiff").value})};
+$("undoBtn").onclick=undo;
+$("autoBtn").onclick=()=>{if(!S||S.over)return;S.auto=!S.auto;UNDO=[];if(S.auto&&PEND){const p=PEND;PEND=null;
+  const c=p.choices;let b=c[0],bs=-1e9;for(const x of c){const s=(x.ai||0);if(s>bs){bs=s;b=x}}p.res(b.val)}render()};
+$("rulesBtn").onclick=()=>$("rules").showModal();$("closeRules").onclick=()=>$("rules").close();
+window.__nw={get S(){return S},get PEND(){return PEND},get UNDO(){return UNDO},start(o,sp){SPEED=sp||0;start(o)},choose,undo,canUndo,score};
+SPEED=400;start({motive:"EXP",diff:"nav"});
+</script>
+</body>
+</html>

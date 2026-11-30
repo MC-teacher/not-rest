@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>워터게이트 — 컴퓨터 대전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&family=Noto+Sans+KR:wght@400;700;900&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 1972년 신문사 편집국 — 코르크 게시판과 타자기
+   IDEA: 붉은 실로 이은 증거판 위의 추적극
+   PICTURE: 증거판(코르크 위 사진·증거 칸)과 그 위 수사 트랙
+   COLOUR and TYPE: 코르크 갈색 · 신문지 · 붉은 실 / Nanum Myeongjo + Noto Sans KR
+   LAYOUT: 상태줄·여론 카드 → 수사 트랙 → 증거판+결정 패널 → 손패 → 기록 */
+:root{color-scheme:light dark;--bg:light-dark(#efe7d6,#16120d);--ink:light-dark(#241c12,#efe6d6);--paper:light-dark(#fbf6ea,#221b13);--line:light-dark(#d6c7a6,#3a2f22);--mute:light-dark(#6d604c,#b3a58e);
+--cork:light-dark(#c99b62,#5a4026);--red:#b3342b;--acc:#e2a227;--nix:#2c3e66;--ed:#6b3420}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1{font:800 clamp(26px,5vw,40px)/1.05 "Nanum Myeongjo",serif;margin:0;letter-spacing:-.5px}
+h2{font:800 18px "Nanum Myeongjo",serif;margin:0 0 6px}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(3vw,10px) 40px}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;justify-content:space-between}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.tb{display:flex;gap:6px;flex-wrap:wrap}
+.btn{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 14px "Noto Sans KR";cursor:pointer;text-align:left}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0 6px;font-size:14px}
+.warn{background:var(--red);color:#fff;border-radius:6px;padding:1px 8px;font-weight:700}
+.opcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opcard{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px}
+.opcard b{margin-right:4px}.opcard.n{border-left:6px solid var(--nix)}.opcard.e{border-left:6px solid var(--ed)}
+.sl{border:1px solid var(--line);border-radius:99px;padding:1px 8px;white-space:nowrap}.sl.on{background:var(--red);color:#fff;border-color:var(--red)}
+.tlab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:10px}
+.track{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:5px}
+.tc{border-radius:7px;min-height:84px;padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tc.e{background:light-dark(#f1ddd3,#3a2219)}.tc.n{background:light-dark(#dde3f1,#1d2438)}.tc.z{background:light-dark(#eee6d2,#2c251b)}
+.tn{font:700 12px "Special Elite",monospace;color:var(--mute)}
+.ti{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;border:2px solid #222}
+.mk.init{background:#fff;color:#222}.mk.op{background:var(--red);color:#fff}
+svg.ev{width:24px;height:24px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
+.brdwrap{background:var(--cork);border-radius:16px;padding:8px;box-shadow:inset 0 0 30px rgba(0,0,0,.25)}
+.brdwrap svg{width:100%;height:auto;display:block}
+.brdwrap g[data-sp].hl{cursor:pointer}
+.conn{font-size:13px;color:var(--mute);margin:6px 2px 0}
+.side{display:grid;gap:10px;align-content:start}
+.prompt{position:sticky;top:8px;background:var(--paper);border:2px solid var(--acc);border-radius:14px;padding:10px 12px;max-height:72vh;overflow:auto}
+.prompt h3{margin:0 0 6px;font-size:16px}.note{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn.opt{display:grid;gap:1px;background:var(--paper);border-width:1px;border-color:var(--line);max-width:100%}
+.btn.opt small{font-weight:400;font-size:12px;color:var(--mute)}
+.btn.ghost{border-style:dashed;border-width:1px}
+.lock{font-size:13px;color:var(--mute)}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:7px 8px;text-align:left;font:inherit;color:var(--ink);display:grid;gap:3px;width:100%}
+.card.N{border-top:5px solid var(--nix)}.card.E{border-top:5px solid var(--ed)}
+button.card{cursor:pointer;min-height:44px}button.card:hover{box-shadow:0 0 0 2px var(--acc)}
+.ch{display:flex;gap:6px;align-items:center}.ch b{font-size:14px;line-height:1.25}
+.cv{min-width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:900;text-shadow:0 1px 2px #000;flex:none}
+.ct{font-size:11.5px;color:var(--mute)}.tx{font-size:12.5px;line-height:1.4}
+.hs{font-size:12px;line-height:1.45;color:var(--mute);border-top:1px dashed var(--line);padding-top:4px;margin-top:2px}
+.people{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px}.people p{margin:4px 0}
+.prompt .btns .card{width:calc(50% - 3px)}
+.info{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}.info p{margin:2px 0}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700;min-height:30px}
+.logbox{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.log{max-height:260px;overflow:auto;font-size:13px;padding-left:18px;margin:6px 0 0}
+dialog{border:0;border-radius:16px;padding:18px;max-width:min(680px,94vw);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog label{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+dialog select{font:inherit;padding:6px;border-radius:8px}
+.rules{font-size:14px}.rules li{margin-bottom:5px}
+#myHand{margin-top:12px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.prompt{position:static}.opcs{grid-template-columns:1fr}.prompt .btns .card{width:100%}}
+@media(max-width:520px){.tc{min-height:70px}.mk,svg.ev{width:19px;height:19px;font-size:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>워터게이트</h1><p>닉슨 행정부 vs 워싱턴 포스트 편집장 · 한글판 · 컴퓨터와 1대1</p></div>
+  <div class="tb"><button class="btn" id="undoBtn">↶ 무르기</button><button class="btn" id="rulesBtn">규칙</button><button class="btn main" id="newBtn">새 게임</button></div>
+</header>
+<div class="status" id="status"></div>
+<div class="opcs" id="opc"></div>
+<section id="trk"></section>
+<div class="layout">
+  <section><div class="brdwrap" id="brd"></div><p class="conn" id="conn"></p><details class="people" id="people"></details></section>
+  <div class="side"><section class="prompt" id="prompt" aria-live="polite"></section><span class="lock" id="lockMsg"></span><div class="info" id="info"></div></div>
+</div>
+<section id="myHand"></section>
+<div class="logbox"><details open><summary>게임 기록</summary><ol class="log" id="log"></ol></details></div>
+</div>
+<dialog id="setup">
+  <h2>새 게임</h2>
+  <label>내 진영 <select id="optSide"><option value="E">편집장 (언론) — 제보자 2명을 닉슨과 연결</option><option value="N">닉슨 (행정부) — 여론 마커 5개로 임기 완수</option><option value="r">무작위</option></select></label>
+  <label>컴퓨터 속도 <select id="optSpeed"><option value="1100">천천히</option><option value="700" selected>보통</option><option value="250">빠르게</option></select></label>
+  <p style="font-size:13px;color:var(--mute)">워터게이트는 2인 전용 게임이라 컴퓨터와 1대1로 합니다. 무르기는 내 차례 안에서만 가능하고, 주머니에서 증거를 뽑거나 뒷면 증거가 공개되는 등 숨은 정보가 드러나면 잠겨요.</p>
+  <div class="btns"><button class="btn main" id="startBtn">시작하기</button></div>
+</dialog>
+<dialog id="rules">
+  <h2>규칙 요약</h2>
+  <ol class="rules">
+    <li><b>목표</b>: 닉슨은 여론 마커 5개를 모으거나(또는 여론 비축이 바닥나면) 승리. 편집장은 앞면 제보자 2명을 앞면 증거만으로 닉슨 사진과 연결하면 즉시 승리.</li>
+    <li><b>라운드 시작</b>: 주도권을 가진 쪽 5장, 상대 4장을 뽑음. 닉슨은 주머니에서 증거 3개를 몰래 보고 수사 트랙 0칸에 뒷면으로 놓음.</li>
+    <li><b>카드 내기</b>: 주도권을 가진 쪽부터 번갈아 1장씩, 손패가 바닥날 때까지. 카드는 <b>값</b>(주도권·여론 마커 또는 카드 색과 맞는 증거 1개를 내 쪽으로 그만큼 이동) 또는 <b>행동</b> 중 하나로 씀. 만능(3색) 카드는 아무 색이나.</li>
+    <li><b>뒷면 증거</b>: 닉슨은 색을 알고 있어 값으로 바로 공개해 옮길 수 있음. 편집장은 색을 요청하고, 있으면 닉슨이 하나를 골라 공개해 편집장 쪽으로 옮김. 없으면 다른 것을 옮김. 행동으로 뒷면 증거를 옮기면 공개됨.</li>
+    <li><b>5칸 도달</b>: 내 쪽 5칸에 닿은 것은 즉시 획득. 주도권 → 다음 라운드 주도권. 여론 → 내 여론 카드의 가장 작은 빈칸(편집장 3·4·5칸은 재판·청문회·탄핵 효과). 증거 → 증거판의 같은 색 빈칸에 붙임(편집장 앞면, 닉슨 뒷면). 📣 기호 증거는 여론 마커를 1칸 당김.</li>
+    <li><b>평가</b>: 0칸 증거는 주머니로. 아직 남은 주도권·여론 마커는 놓인 쪽이 가져감(주도권이 0칸이면 이번 라운드에 주도권이 없던 쪽, 여론이 0칸이면 비축으로). 새 주도권·여론 마커를 0칸에(비축이 없으면 닉슨 승리). 그다음 각자 자기 쪽 증거를 붙임(주도권 쪽 먼저).</li>
+    <li><b>사건</b> 카드는 행동 후 게임에서 빠지고, <b>공모자·기자</b>는 버림 더미로. <b>반응</b> 카드(존 미첼, 벤 브래들리, 대규모 시위, 돈을 따라가라!)는 상대 행동에 맞춰 즉시 씀.</li>
+  </ol>
+  <p style="font-size:13px;color:var(--mute)">프랑스어 규칙서를 옮겼습니다. 규칙서에 없는 부분은 이렇게 정했어요: 증거판은 규칙서 사진을 보고 다시 그린 39칸(파랑·노랑·초록 13칸씩)과 제보자 7자리(위치는 임의 배치) · 증거 36개 구성은 단색 8개씩, 2색 4개씩, 📣 기호 단색 2개씩 · 편집장 섭외 카드의 값·색은 닉슨의 협조 카드와 같게 · 반응에 맞반응이 나오면 원래 행동이 그대로 진행되고 추가 차례 없음. 개인 플레이용 비공식 구현입니다.</p>
+  <div class="btns"><button class="btn" data-close>닫기</button></div>
+</dialog>
+<script>
+const CARDS=[{"id": 2, "s": "N", "n": "로즈 메리 우즈의 협조", "v": 3, "c": "G", "t": "event", "a": "collab", "inf": "woods", "m": 1, "tx": "조건: 로즈 메리 우즈 사진이 제보자 후보에 있어야 함. 사진을 증거판에 뒷면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "닉슨의 오랜 개인 비서. 녹음테이프 18분 30초 공백을 \"실수로 지웠다\"고 증언해 오히려 의혹을 키웠어요."}, {"id": 3, "s": "N", "n": "알렉산더 버터필드의 협조", "v": 4, "c": "G", "t": "event", "a": "collab", "inf": "butter", "m": 2, "tx": "조건: 알렉산더 버터필드 사진이 제보자 후보에 있어야 함. 사진을 증거판에 뒷면으로 붙이고, 주도권 또는 여론 마커를 2칸 옮김.", "h": "백악관 보좌관. 1973년 상원 청문회에서 대통령 집무실에 자동 녹음 장치가 있다는 사실을 처음 밝혔어요."}, {"id": 4, "s": "N", "n": "휴 슬론의 협조", "v": 3, "c": "B", "t": "event", "a": "collab", "inf": "sloan", "m": 1, "tx": "조건: 휴 슬론 사진이 제보자 후보에 있어야 함. 사진을 증거판에 뒷면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "닉슨 재선위원회의 재무 담당. 수상한 현금 지출에 반발해 사임하고, 워싱턴 포스트의 중요한 정보원이 됐어요."}, {"id": 5, "s": "N", "n": "마사 미첼의 협조", "v": 4, "c": "B", "t": "event", "a": "collab", "inf": "mmitchell", "m": 2, "tx": "조건: 마사 미첼 사진이 제보자 후보에 있어야 함. 사진을 증거판에 뒷면으로 붙이고, 주도권 또는 여론 마커를 2칸 옮김.", "h": "법무장관 존 미첼의 아내. 남편 측근들의 연루를 기자에게 털어놓으려다 강제로 입막음을 당했어요."}, {"id": 6, "s": "N", "n": "존 딘의 협조", "v": 2, "c": "B", "t": "event", "a": "collab", "inf": "dean", "m": 1, "tx": "조건: 존 딘 사진이 제보자 후보에 있어야 함. 사진을 증거판에 뒷면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "백악관 법률고문. 은폐를 주도하다가 검찰에 협조해, 대통령이 은폐에 관여했다고 증언했어요."}, {"id": 7, "s": "N", "n": "앨프리드 볼드윈의 협조", "v": 3, "c": "Y", "t": "event", "a": "collab", "inf": "baldwin", "m": 1, "tx": "조건: 앨프리드 볼드윈 사진이 제보자 후보에 있어야 함. 사진을 증거판에 뒷면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "전 FBI 요원. 침입 당일 맞은편 호텔에서 무전으로 망을 봤고, 훗날 신문 인터뷰로 수사에 불을 붙였어요."}, {"id": 8, "s": "N", "n": "제임스 매코드의 협조", "v": 4, "c": "Y", "t": "event", "a": "collab", "inf": "mccord", "m": 2, "tx": "조건: 제임스 매코드 사진이 제보자 후보에 있어야 함. 사진을 증거판에 뒷면으로 붙이고, 주도권 또는 여론 마커를 2칸 옮김.", "h": "붙잡힌 침입범 5명 중 한 명인 도청 전문가. 판사에게 편지를 보내 윗선의 압력을 폭로했어요."}, {"id": 9, "s": "N", "n": "하워드 헌트", "v": 1, "c": "Y", "t": "consp", "a": "hunt", "tx": "여론 마커를 2칸 옮긴 뒤, 카드 1장을 뽑아 즉시 냄(값 또는 행동).", "h": "전 CIA 요원. 백악관 비밀 공작팀('배관공')에서 워터게이트 침입을 기획했고, 침입범 입막음 돈이 핵심 증거가 됐어요."}, {"id": 10, "s": "N", "n": "고든 리디", "v": 2, "c": "W", "t": "consp", "a": "liddy", "tx": "수사 트랙의 앞면 증거 1개를 주머니로 돌려보냄.", "h": "배관공 팀의 작전 책임자. 헌트와 함께 침입을 기획해 중형을 선고받았어요."}, {"id": 11, "s": "N", "n": "척 콜슨", "v": 1, "c": "G", "t": "consp", "a": "colson", "tx": "편집장은 손에서 무작위로 1장을 버림. 그다음 내가 한 번 더 함.", "h": "대통령 특별고문, '닉슨의 해결사'. 정적 명단을 만들고 헌트를 백악관으로 끌어들였어요."}, {"id": 12, "s": "N", "n": "밥 홀드먼", "v": 1, "c": "B", "t": "consp", "a": "haldeman", "tx": "수사 트랙의 모든 증거를 1칸씩 옮김.", "h": "백악관 비서실장. CIA를 시켜 FBI 수사를 막자고 대통령과 논의한 '스모킹 건' 테이프의 대화 상대예요."}, {"id": 13, "s": "N", "n": "존 얼리크먼", "v": 2, "c": "W", "t": "consp", "a": "ehrlich", "tx": "주도권과 여론 마커를 2칸씩 옮기고, 수사 트랙의 뒷면 증거 1개를 주머니로 돌려보냄.", "h": "대통령의 국내 담당 보좌관. 배관공 팀 창설에 관여하고 은폐에 가담해 유죄 판결을 받았어요."}, {"id": 14, "s": "N", "n": "존 미첼", "v": 2, "c": "Y", "t": "consp", "a": "mitchell", "tx": "반응: 편집장의 사건 카드 행동을 막음(그 카드는 버림). 그다음 편집장이 한 번 더 함.", "h": "법무장관 출신 재선 선거본부장. 침입 준비 회의에 관여하고 은폐를 지휘해 실형을 받았어요."}, {"id": 15, "s": "N", "n": "\"삼류 강도 사건\"", "v": 1, "c": "B", "t": "event", "a": "burglary", "tx": "증거 1개를 수사 트랙 0칸으로 되돌리고, 여론 마커를 내 쪽 1칸에 놓음.", "h": "백악관 대변인이 사건 이틀 뒤 \"삼류 강도 시도일 뿐\"이라며 사건을 축소한 말이에요."}, {"id": 16, "s": "N", "n": "\"대통령직의 암\"", "v": 2, "c": "G", "t": "event", "a": "cancer", "tx": "증거 1개를 3칸 옮김. 이번 라운드가 즉시 끝남(두 사람 모두 손패를 버림).", "h": "1973년 존 딘이 닉슨에게 \"대통령직에 암이 자라고 있다\"고 경고한 대화(백악관 녹음)예요."}, {"id": 17, "s": "N", "n": "대통령 연설", "v": 1, "c": "G", "t": "event", "a": "speech", "tx": "주머니에서 증거 1개를 뽑아 내 쪽 3칸에 앞면으로 놓음.", "h": "닉슨은 '대통령의 대화는 비밀이어야 한다'는 행정특권을 내세워 녹음테이프 제출을 거부했어요."}, {"id": 18, "s": "N", "n": "1972년 대통령 선거", "v": 2, "c": "B", "t": "event", "a": "election", "tx": "증거 1개 이상을 합계 4칸 옮김.", "h": "1972년 대선에서 닉슨은 49개 주를 이기는 압승으로 재선됐어요. 이때만 해도 사건은 큰 관심을 끌지 못했어요."}, {"id": 19, "s": "N", "n": "젬스톤 작전", "v": 1, "c": "Y", "t": "event", "a": "gemstone", "tx": "여론 마커와 증거 2개를 각각 2칸씩 옮김.", "h": "리디가 꾸민 불법 정보 공작 계획(도청·납치·공작 등). 워터게이트 침입은 그 일부였어요."}, {"id": 20, "s": "N", "n": "희생양", "v": 2, "c": "G", "t": "event", "a": "sacrifice", "tx": "여론 마커를 내 쪽 5칸으로 옮김(바로 획득). 이 카드를 게임에서 빼거나, 손패의 공모자 1장을 대신 빼고 이 카드는 버림.", "h": "측근을 희생시켜 대통령을 지키려는 전략. 1973년 홀드먼·얼리크먼이 사임하며 책임을 떠안았어요."}, {"id": 21, "s": "N", "n": "들뜬 분위기", "v": 2, "c": "Y", "t": "event", "a": "mood", "tx": "라운드 첫 차례에는 못 씀. 이번 라운드 동안 편집장은 사건 카드를 값으로만 낼 수 있음(기자 행동은 가능).", "h": "1972년 재선 직후 백악관의 의기양양한 분위기를 그린 카드예요."}, {"id": 23, "s": "E", "n": "로즈 메리 우즈 제보자로 섭외", "v": 3, "c": "G", "t": "event", "a": "recruit", "inf": "woods", "m": 1, "tx": "조건: 로즈 메리 우즈 사진이 제보자 후보에 있어야 함. 사진을 증거판에 앞면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "닉슨의 오랜 개인 비서. 녹음테이프 18분 30초 공백을 \"실수로 지웠다\"고 증언해 오히려 의혹을 키웠어요."}, {"id": 24, "s": "E", "n": "알렉산더 버터필드 제보자로 섭외", "v": 4, "c": "G", "t": "event", "a": "recruit", "inf": "butter", "m": 2, "tx": "조건: 알렉산더 버터필드 사진이 제보자 후보에 있어야 함. 사진을 증거판에 앞면으로 붙이고, 주도권 또는 여론 마커를 2칸 옮김.", "h": "백악관 보좌관. 1973년 상원 청문회에서 대통령 집무실에 자동 녹음 장치가 있다는 사실을 처음 밝혔어요."}, {"id": 25, "s": "E", "n": "휴 슬론 제보자로 섭외", "v": 3, "c": "B", "t": "event", "a": "recruit", "inf": "sloan", "m": 1, "tx": "조건: 휴 슬론 사진이 제보자 후보에 있어야 함. 사진을 증거판에 앞면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "닉슨 재선위원회의 재무 담당. 수상한 현금 지출에 반발해 사임하고, 워싱턴 포스트의 중요한 정보원이 됐어요."}, {"id": 26, "s": "E", "n": "마사 미첼 제보자로 섭외", "v": 4, "c": "B", "t": "event", "a": "recruit", "inf": "mmitchell", "m": 2, "tx": "조건: 마사 미첼 사진이 제보자 후보에 있어야 함. 사진을 증거판에 앞면으로 붙이고, 주도권 또는 여론 마커를 2칸 옮김.", "h": "법무장관 존 미첼의 아내. 남편 측근들의 연루를 기자에게 털어놓으려다 강제로 입막음을 당했어요."}, {"id": 27, "s": "E", "n": "존 딘 제보자로 섭외", "v": 2, "c": "B", "t": "event", "a": "recruit", "inf": "dean", "m": 1, "tx": "조건: 존 딘 사진이 제보자 후보에 있어야 함. 사진을 증거판에 앞면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "백악관 법률고문. 은폐를 주도하다가 검찰에 협조해, 대통령이 은폐에 관여했다고 증언했어요."}, {"id": 28, "s": "E", "n": "앨프리드 볼드윈 제보자로 섭외", "v": 3, "c": "Y", "t": "event", "a": "recruit", "inf": "baldwin", "m": 1, "tx": "조건: 앨프리드 볼드윈 사진이 제보자 후보에 있어야 함. 사진을 증거판에 앞면으로 붙이고, 주도권 또는 여론 마커를 1칸 옮김.", "h": "전 FBI 요원. 침입 당일 맞은편 호텔에서 무전으로 망을 봤고, 훗날 신문 인터뷰로 수사에 불을 붙였어요."}, {"id": 29, "s": "E", "n": "제임스 매코드 제보자로 섭외", "v": 4, "c": "Y", "t": "event", "a": "recruit", "inf": "mccord", "m": 2, "tx": "조건: 제임스 매코드 사진이 제보자 후보에 있어야 함. 사진을 증거판에 앞면으로 붙이고, 주도권 또는 여론 마커를 2칸 옮김.", "h": "붙잡힌 침입범 5명 중 한 명인 도청 전문가. 판사에게 편지를 보내 윗선의 압력을 폭로했어요."}, {"id": 30, "s": "E", "n": "딥 스로트", "v": 2, "c": "Y", "t": "event", "a": "deep", "tx": "증거판의 뒷면 제보자 사진 1장을 제보자 후보로 되돌림. 주도권 마커를 3칸 옮김.", "h": "FBI 부국장 마크 펠트의 별명. 우드워드에게 수사의 방향을 알려 준 익명 제보자로, 2005년에야 정체가 밝혀졌어요."}, {"id": 31, "s": "E", "n": "로즈 메리 스트레치", "v": 2, "c": "G", "t": "event", "a": "stretch", "tx": "수사 트랙의 초록 앞면 증거 1개를 가져와 증거판에 붙임.", "h": "우즈가 전화를 받다가 발로 녹음기 페달을 밟아 테이프를 지웠다며 보여 준 무리한 자세를 비꼰 이름이에요."}, {"id": 32, "s": "E", "n": "\"스모킹 건\" 테이프", "v": 2, "c": "G", "t": "event", "a": "smoking", "tx": "주도권 2칸, 여론 2칸, 뒷면 증거 1개를 1칸 옮김.", "h": "1972년 6월 23일 녹음. 닉슨이 CIA를 동원해 FBI 수사를 막으라고 지시한 내용이 공개되어 사임의 결정타가 됐어요."}, {"id": 33, "s": "E", "n": "밥 우드워드", "v": 2, "c": "W", "t": "journ", "a": "woodward", "tx": "주머니에서 증거 1개를 뽑아 내 쪽 2칸에 앞면으로 놓음. 주도권 또는 여론 마커를 2칸 옮김.", "h": "워싱턴 포스트 기자. 번스타인과 함께 사건을 파고들었고, 익명 제보자 '딥 스로트'를 만났어요."}, {"id": 34, "s": "E", "n": "칼 번스타인", "v": 2, "c": "W", "t": "journ", "a": "bernstein", "tx": "증거판의 증거 1개(앞면이든 뒷면이든)를 가져와 수사 트랙 0칸에 앞면으로 놓음.", "h": "워싱턴 포스트 기자. 침입범에게 흘러간 돈이 닉슨 재선위원회에서 나왔다는 사실을 추적했어요."}, {"id": 35, "s": "E", "n": "벤 브래들리", "v": 2, "c": "B", "t": "journ", "a": "bradlee", "tx": "반응: 닉슨의 공모자 행동을 막음(그 공모자는 게임에서 빠짐). 그다음 닉슨이 한 번 더 함.", "h": "워싱턴 포스트 편집국장. 정부의 거센 압력 속에서도 두 기자의 취재를 끝까지 지켜 냈어요."}, {"id": 36, "s": "E", "n": "누가 변호사비를 대는가?", "v": 2, "c": "Y", "t": "event", "a": "lawyers", "tx": "주도권 2칸, 여론 1칸, 앞면 증거 최대 2개를 1칸씩 옮김.", "h": "침입범 버나드 바커가 \"누군가 변호사비를 대 준다\"고 말한 데서 나온 카드. 입막음 돈의 흔적이에요."}, {"id": 37, "s": "E", "n": "펜타곤 페이퍼", "v": 3, "c": "G", "t": "event", "a": "pentagon", "tx": "주머니에서 증거 1개를 뽑아 증거판에 앞면으로 붙임.", "h": "베트남전 기밀 보고서를 대니얼 엘즈버그가 언론에 유출한 사건(1971). 백악관이 '배관공' 팀을 만든 계기가 됐어요."}, {"id": 38, "s": "E", "n": "토요일 밤의 학살", "v": 1, "c": "B", "t": "event", "a": "massacre", "tx": "주도권 마커와 모든 증거를 0칸으로 옮긴 뒤, 증거 1개를 1칸 옮김.", "h": "1973년 10월 닉슨이 특별검사 아치볼드 콕스를 해임하라고 지시하자 법무장관과 차관이 잇따라 사임한 사건이에요."}, {"id": 39, "s": "E", "n": "워터게이트 단지", "v": 3, "c": "Y", "t": "event", "a": "complex", "tx": "주도권 3칸, 앞면 증거 1개 2칸, 뒷면 증거 1개 1칸 옮김.", "h": "워싱턴 포토맥강 가의 호화 복합건물. 그 안의 민주당 전국위원회 본부가 1972년 6월 침입 현장이었어요."}, {"id": 40, "s": "E", "n": "대규모 시위", "v": 1, "c": "G", "t": "event", "a": "protest", "tx": "반응: 닉슨의 공모자 행동을 막음(그 공모자는 게임에서 빠짐). 그다음 닉슨이 한 번 더 함.", "h": "\"테이프 조작범을 탄핵하라\" 같은 구호가 등장한 반닉슨 시위를 뜻해요."}, {"id": 41, "s": "E", "n": "시스템은 작동한다", "v": 1, "c": "Y", "t": "event", "a": "system", "tx": "내가 게임에서 뺀 사건 카드 1장의 행동을 다시 씀(반응 카드 제외). 두 카드 모두 게임에서 뺌.", "h": "번스타인의 말 — \"워터게이트에서 놀라운 건 결국 언론과 제도가 제 역할을 했다는 것\"이라는 데서 나왔어요."}, {"id": 42, "s": "E", "n": "\"돈을 따라가라!\"", "v": 3, "c": "B", "t": "event", "a": "follow", "tx": "반응: 닉슨이 카드 값으로 증거를 옮기면 그 이동을 취소하고, 같은 증거를 원래 자리에서 내 쪽으로 같은 칸수만큼 옮김. 닉슨은 카드를 버리고 한 번 더 함.", "h": "영화 「대통령의 사람들」로 유명해진 말. 돈의 흐름을 쫓으면 진실에 닿는다는 뜻이에요."}];
+const INFN={"woods": "로즈 메리 우즈", "butter": "알렉산더 버터필드", "sloan": "휴 슬론", "mmitchell": "마사 미첼", "dean": "존 딘", "baldwin": "앨프리드 볼드윈", "mccord": "제임스 매코드"};
+const SP=[{"id": 0, "x": 700, "y": 60, "c": "B"}, {"id": 1, "x": 310, "y": 200, "c": "B"}, {"id": 2, "x": 465, "y": 200, "c": "B"}, {"id": 3, "x": 620, "y": 200, "c": "B"}, {"id": 4, "x": 770, "y": 200, "c": "B"}, {"id": 5, "x": 240, "y": 350, "c": "B"}, {"id": 6, "x": 390, "y": 350, "c": "B"}, {"id": 7, "x": 540, "y": 350, "c": "B"}, {"id": 8, "x": 695, "y": 350, "c": "B"}, {"id": 9, "x": 850, "y": 350, "c": "B"}, {"id": 10, "x": 160, "y": 495, "c": "B"}, {"id": 11, "x": 315, "y": 495, "c": "G"}, {"id": 12, "x": 465, "y": 495, "c": "B"}, {"id": 13, "x": 615, "y": 495, "c": "B"}, {"id": 14, "x": 770, "y": 495, "c": "Y"}, {"id": 15, "x": 925, "y": 495, "c": "Y"}, {"id": 16, "x": 90, "y": 640, "c": "G"}, {"id": 17, "x": 240, "y": 640, "c": "G"}, {"id": 18, "x": 390, "y": 640, "c": "G"}, {"id": 19, "x": 695, "y": 640, "c": "Y"}, {"id": 20, "x": 855, "y": 640, "c": "Y"}, {"id": 21, "x": 1005, "y": 640, "c": "Y"}, {"id": 22, "x": 165, "y": 785, "c": "G"}, {"id": 23, "x": 315, "y": 785, "c": "G"}, {"id": 24, "x": 465, "y": 785, "c": "G"}, {"id": 25, "x": 620, "y": 785, "c": "Y"}, {"id": 26, "x": 770, "y": 785, "c": "Y"}, {"id": 27, "x": 920, "y": 785, "c": "Y"}, {"id": 28, "x": 235, "y": 935, "c": "G"}, {"id": 29, "x": 390, "y": 935, "c": "G"}, {"id": 30, "x": 545, "y": 935, "c": "G"}, {"id": 31, "x": 700, "y": 935, "c": "Y"}, {"id": 32, "x": 855, "y": 935, "c": "Y"}, {"id": 33, "x": 310, "y": 1080, "c": "G"}, {"id": 34, "x": 460, "y": 1080, "c": "G"}, {"id": 35, "x": 615, "y": 1080, "c": "Y"}, {"id": 36, "x": 765, "y": 1080, "c": "Y"}, {"id": 37, "x": 540, "y": 1220, "c": "G"}, {"id": 38, "x": 695, "y": 1220, "c": "Y"}];
+const ADJ={"0": [3, 4], "1": [2, 5, 6], "2": [1, 3, 6, 7], "3": [0, 2, 4, 7, 8], "4": [0, 3, 8, 9], "5": [1, 6, 10, 11], "6": [1, 2, 5, 7, 11, 12], "7": [2, 3, 6, 8, 12, 13], "8": [3, 4, 7, 9, 13, 14], "9": [4, 8, 14, 15], "10": [5, 11, 16, 17], "11": [5, 6, 10, 12, 17, 18], "12": [6, 7, 11, 13, 18], "13": [7, 8, 12, 14, 19], "14": [8, 9, 13, 15, 19, 20], "15": [9, 14, 20, 21], "16": [10, 17, 22], "17": [10, 11, 16, 18, 22, 23], "18": [11, 12, 17, 23, 24], "19": [13, 14, 20, 25, 26], "20": [14, 15, 19, 21, 26, 27], "21": [15, 20, 27], "22": [16, 17, 23, 28], "23": [17, 18, 22, 24, 28, 29], "24": [18, 23, 25, 29, 30], "25": [19, 24, 26, 30, 31], "26": [19, 20, 25, 27, 31, 32], "27": [20, 21, 26, 32], "28": [22, 23, 29, 33], "29": [23, 24, 28, 30, 33, 34], "30": [24, 25, 29, 31, 34, 35], "31": [25, 26, 30, 32, 35, 36], "32": [26, 27, 31, 36], "33": [28, 29, 34], "34": [29, 30, 33, 35, 37], "35": [30, 31, 34, 36, 37, 38], "36": [31, 32, 35, 38], "37": [34, 35, 38], "38": [35, 36, 37]};
+const NXADJ=[12, 13, 18, 19, 24, 25];
+const INFH={"woods": "닉슨의 오랜 개인 비서. 녹음테이프 18분 30초 공백을 \"실수로 지웠다\"고 증언해 오히려 의혹을 키웠어요.", "butter": "백악관 보좌관. 1973년 상원 청문회에서 대통령 집무실에 자동 녹음 장치가 있다는 사실을 처음 밝혔어요.", "sloan": "닉슨 재선위원회의 재무 담당. 수상한 현금 지출에 반발해 사임하고, 워싱턴 포스트의 중요한 정보원이 됐어요.", "mmitchell": "법무장관 존 미첼의 아내. 남편 측근들의 연루를 기자에게 털어놓으려다 강제로 입막음을 당했어요.", "dean": "백악관 법률고문. 은폐를 주도하다가 검찰에 협조해, 대통령이 은폐에 관여했다고 증언했어요.", "baldwin": "전 FBI 요원. 침입 당일 맞은편 호텔에서 무전으로 망을 봤고, 훗날 신문 인터뷰로 수사에 불을 붙였어요.", "mccord": "붙잡힌 침입범 5명 중 한 명인 도청 전문가. 판사에게 편지를 보내 윗선의 압력을 폭로했어요."};
+const INFP={"butter": {"x": 560, "y": -40, "adj": [0, 3]}, "woods": {"x": 70, "y": 250, "adj": [1, 5]}, "sloan": {"x": 1020, "y": 330, "adj": [9, 15]}, "mmitchell": {"x": 60, "y": 930, "adj": [22, 28]}, "dean": {"x": 1060, "y": 860, "adj": [27, 32]}, "baldwin": {"x": 390, "y": 1300, "adj": [34, 37]}, "mccord": {"x": 820, "y": 1300, "adj": [38, 36]}};
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CD={};CARDS.forEach(c=>CD[c.id]=c);
+const COL={B:"파랑",Y:"노랑",G:"초록",W:"만능"};
+const NM={N:"닉슨",E:"편집장"};
+const other=p=>p==="N"?"E":"N";
+const sg=p=>p==="N"?1:-1;
+const ABORT={abort:1};
+class End{constructor(w,why){this.w=w;this.why=why}}
+let S=null,UNDO=[],PEND=null,SIM=false,AIPLAN=null,SPEED=700,RUN=0;
+function log(t){if(SIM)return;S.log.unshift(t);if(S.log.length>300)S.log.pop()}
+function lock(){if(SIM)return;UNDO=[];S.locked=true}
+const tokTxt=id=>S.toks[id].c.map(c=>COL[c]).join("/")+(S.toks[id].op?" 📣":"");
+
+/* ---------- 기본 상태 ---------- */
+function newGame(hum){
+  const toks={};let id=0;const add=(c,op)=>{toks[id]={c,op};id++};
+  for(const c of ["B","Y","G"]){for(let i=0;i<8;i++)add([c],i<2)}
+  for(const c of [["B","Y"],["Y","G"],["G","B"]])for(let i=0;i<4;i++)add(c,false);
+  const deck=s=>({draw:shuffle(CARDS.filter(c=>c.s===s).map(c=>c.id)),disc:[],hand:[],rem:[]});
+  S={hum,round:0,holder:"E",holderNext:null,turn:"E",ph:"start",track:[{k:"init",pos:0},{k:"op",pos:0}],initTaken:false,opTaken:false,
+    opN:0,opE:0,opRes:8,toks,bag:shuffle(Object.keys(toks).map(Number)),board:SP.map(()=>null),inf:Object.fromEntries(Object.keys(INFP).map(k=>[k,"res"])),
+    dk:{N:deck("N"),E:deck("E")},noEv:false,first:{N:true,E:true},again:null,roundEnd:false,over:null,log:[],locked:false,confirm:false};
+  log(`새 게임 — 나는 ${NM[hum]}, 컴퓨터는 ${NM[other(hum)]}. 첫 라운드는 편집장이 주도권을 갖고 시작합니다.`);
+}
+const H=p=>S.dk[p].hand;
+function drawCard(p){const d=S.dk[p];if(!d.draw.length){if(!d.disc.length)return null;d.draw=shuffle(d.disc);d.disc=[];log(`${NM[p]}: 버린 카드를 섞어 새 더미를 만듦.`)}const c=d.draw.pop();d.hand.push(c);return c}
+function bagDraw(){if(!S.bag.length)return null;lock();return S.bag.pop()}
+const items=k=>S.track.filter(x=>x.k===k);
+const evs=()=>S.track.filter(x=>x.k==="ev");
+const itemOf=k=>S.track.find(x=>x.k===k);
+function itemName(it,viewer){if(it.k==="init")return "주도권 마커";if(it.k==="op")return "여론 마커";const hidden=!it.up&&viewer==="E";return (hidden?"뒷면 증거":(it.up?"":"뒷면 ")+tokTxt(it.id)+" 증거")+` (${posTxt(it.pos)})`}
+function posTxt(pos){return pos===0?"0칸":pos>0?`닉슨 쪽 ${pos}칸`:`편집장 쪽 ${-pos}칸`}
+const tokMatch=(id,col)=>col==="W"||S.toks[id].c.includes(col);
+
+/* ---------- 결정 ---------- */
+function ask(title,choices,note,extra){return new Promise((res,rej)=>{PEND={title,choices:choices.filter(Boolean),note,res,rej,extra};render()})}
+async function decide(p,title,choices,ai,note,extra){choices=choices.filter(Boolean);if(!choices.length)return null;
+  if(p===S.hum&&!SIM){const v=await ask(title,choices,note,extra);return v}return ai(choices)}
+const best=(arr,f)=>{let b=null,bv=-1e18;for(const x of arr){const v=f(x)+Math.random()*1e-3;if(v>bv){bv=v;b=x}}return b};
+
+/* ---------- 증거판 ---------- */
+function connected(){const seen=new Set();const st=[];NXADJ.forEach(s=>{const b=S.board[s];if(b&&b.up){seen.add(s);st.push(s)}});
+  while(st.length){const s=st.pop();for(const n of ADJ[s]){const b=S.board[n];if(!seen.has(n)&&b&&b.up){seen.add(n);st.push(n)}}}return seen}
+function connectedInf(){const c=connected();return Object.keys(INFP).filter(k=>S.inf[k]==="up"&&INFP[k].adj.some(s=>c.has(s)))}
+function checkWin(){if(connectedInf().length>=2)throw new End("E","편집장이 제보자 2명을 닉슨과 증거로 연결했어요!")}
+function need(){// 편집장이 이기기 위해 더 필요한 증거 수(근사)
+  const D=SP.map(()=>1e9);const Q=[];NXADJ.forEach(s=>{const b=S.board[s];const c=!b?1:b.up?0:1e9;if(c<1e9){D[s]=c;Q.push(s)}});
+  while(Q.length){Q.sort((a,b)=>D[a]-D[b]);const s=Q.shift();for(const n of ADJ[s]){const b=S.board[n];const c=!b?1:b.up?0:1e9;if(c>=1e9)continue;if(D[s]+c<D[n]){D[n]=D[s]+c;Q.push(n)}}}
+  const ds=Object.keys(INFP).map(k=>{const d=Math.min(...INFP[k].adj.map(s=>D[s]));const st=S.inf[k];return Math.min(14,d+(st==="up"?0:st==="res"?2.5:7))}).sort((a,b)=>a-b);
+  return ds[0]+ds[1];
+}
+async function pin(p,tid,why){
+  const t=S.toks[tid];const sp=SP.filter(s=>!S.board[s.id]&&t.c.includes(s.c)).map(s=>s.id);
+  if(!sp.length){S.bag.push(tid);log(`${tokTxt(tid)} 증거를 붙일 빈칸이 없어 주머니로 돌아갔어요.`);return}
+  const s=await decide(p,`${NM[p]}: ${tokTxt(tid)} 증거를 붙일 칸을 고르세요 (${p==="E"?"앞면":"뒷면"})`,sp.map(s=>({label:`${COL[SP[s].c]} 칸 #${s+1}`,val:s,sp:s})),
+    ch=>best(ch,c=>{S.board[c.val]={t:tid,up:p==="E"};const v=need();S.board[c.val]=null;return p==="E"?-v:v}).val,null,{board:true});
+  S.board[s]={t:tid,up:p==="E"};log(`${NM[p]}: ${tokTxt(tid)} 증거를 증거판 #${s+1}에 ${p==="E"?"앞면":"뒷면"}으로 붙임${why?" ("+why+")":""}.`);
+  if(t.op){const o=itemOf("op");if(o){log("📣 여론 기호 — 여론 마커 1칸 이동.");await move(o,1,p)}}
+  checkWin();
+}
+
+/* ---------- 이동과 획득 ---------- */
+async function move(it,n,p,reveal){
+  if(!S.track.includes(it)||n<=0)return;
+  if(it.k==="ev"&&!it.up&&reveal!==false){it.up=true;lock();log(`뒷면 증거 공개: ${tokTxt(it.id)}.`)}
+  it.pos=Math.max(-5,Math.min(5,it.pos+sg(p)*n));
+  if(it.pos*sg(p)>=5)await win(it,p);
+}
+async function win(it,p){
+  S.track.splice(S.track.indexOf(it),1);
+  if(it.k==="init"){S.initTaken=true;S.holderNext=p;log(`${NM[p]}: 주도권 마커 획득 — 다음 라운드 주도권.`)}
+  else if(it.k==="op"){S.opTaken=true;await addOp(p)}
+  else{log(`${NM[p]}: 증거 ${tokTxt(it.id)} 획득.`);await pin(p,it.id)}
+}
+async function addOp(p){
+  if(p==="N"){S.opN++;log(`닉슨: 여론 마커 획득 (${S.opN}/5).`);if(S.opN>=5)throw new End("N","닉슨이 여론 마커 5개를 모아 임기를 마쳤어요!");return}
+  if(S.opE>=5){log("편집장 여론 카드가 가득 차 마커를 게임에서 뺐어요.");return}
+  S.opE++;log(`편집장: 여론 마커 획득 (${S.opE}/5).`);
+  if(S.opE===3){const t=bagDraw();if(t!=null){log("워터게이트 재판: 주머니에서 증거를 뽑아 붙입니다.");await pin("E",t,"재판")}}
+  if(S.opE===4){const ds=SP.filter(s=>S.board[s.id]&&!S.board[s.id].up).map(s=>s.id);if(ds.length){const s=await decide("E","워터게이트 청문회: 주머니로 돌려보낼 뒷면 증거를 고르세요",ds.map(s=>({label:`#${s+1} ${tokTxt(S.board[s].t)}`,val:s,sp:s})),ch=>best(ch,c=>{const b=S.board[c.val];S.board[c.val]=null;const v=-need();S.board[c.val]=b;return v}).val,null,{board:true});S.bag.push(S.board[s].t);S.board[s]=null;log(`청문회: #${s+1}의 뒷면 증거를 주머니로.`)}}
+  if(S.opE===5){const ds=SP.filter(s=>S.board[s.id]&&!S.board[s.id].up).map(s=>s.id);if(ds.length){const s=await decide("E","탄핵: 앞면으로 뒤집을 증거를 고르세요",ds.map(s=>({label:`#${s+1} ${tokTxt(S.board[s].t)}`,val:s,sp:s})),ch=>best(ch,c=>{S.board[c.val].up=true;const v=-need();S.board[c.val].up=false;return v}).val,null,{board:true});S.board[s].up=true;log(`탄핵: #${s+1} 증거를 앞면으로.`);checkWin()}}
+}
+
+/* ---------- AI 보조 판단 ---------- */
+function moveScore(p,it,n){const rel=it.pos*sg(p),nr=Math.min(5,rel+n);const w=it.k==="op"?(p==="N"?2:1.4):it.k==="init"?0.8:(S.toks[it.id].op?1.3:1);const bonus=nr>=5?(it.k==="op"?(p==="N"?7:4):it.k==="init"?2:3.5):0;return w*(nr-rel)+bonus+(rel<0?0.3*(-rel):0)}
+const aiMove=(p,n)=>ch=>best(ch,c=>c.item?moveScore(p,c.item,n):0).val;
+
+/* ---------- 카드 행동 ---------- */
+const isReact=c=>["mitchell","bradlee","protest","follow"].includes(c.a);
+function canAct(p,c){if(isReact(c))return false;if((c.a==="collab"||c.a==="recruit")&&S.inf[c.inf]!=="res")return false;if(c.a==="mood"&&S.first.N)return false;
+  if(p==="E"&&c.t==="event"&&S.noEv)return false;if(c.a==="system"&&!sysCands().length)return false;return true}
+function sysCands(){return S.dk.E.rem.filter(id=>{const c=CD[id];return c.t==="event"&&!isReact(c)&&c.a!=="system"&&(c.a!=="recruit"||S.inf[c.inf]==="res")})}
+async function chooseIO(p,n,title){const ch=[itemOf("init")&&{label:`주도권 마커 ${n}칸`,val:"init",item:itemOf("init")},itemOf("op")&&{label:`여론 마커 ${n}칸`,val:"op",item:itemOf("op")}];
+  const v=await decide(p,title||`주도권 또는 여론 마커를 ${n}칸 옮기세요`,ch,aiMove(p,n));if(v)await move(itemOf(v),n,p)}
+async function pickTok(p,filter,title,ai,skip){const list=evs().filter(filter);const ch=list.map(it=>({label:itemName(it,p),val:S.track.indexOf(it),item:it}));if(skip)ch.push({label:"하지 않음",val:"skip",ghost:1});
+  const v=await decide(p,title,ch,ai||(c=>best(c.filter(x=>x.val!=="skip"),x=>moveScore(p,x.item,1)).val));if(v==null||v==="skip")return null;return S.track[v]}
+async function act(p,c){
+  const o=itemOf("op"),ini=itemOf("init");
+  switch(c.a){
+  case"collab":case"recruit":S.inf[c.inf]=p==="E"?"up":"down";log(`${NM[p]}: ${INFN[c.inf]} 사진을 ${p==="E"?"앞면":"뒷면"}으로 붙임.`);await chooseIO(p,c.m);checkWin();break;
+  case"hunt":if(o)await move(o,2,p);{const nc=drawCard(p);lock();if(nc==null){log("뽑을 카드가 없어요.");break}log(`${NM[p]}: 카드 1장을 뽑아 즉시 냅니다.`);await playCard(p,nc,true)}break;
+  case"liddy":{const t=await pickTok(p,it=>it.up,"주머니로 돌려보낼 앞면 증거를 고르세요",ch=>best(ch,x=>-x.item.pos).val);if(t){S.track.splice(S.track.indexOf(t),1);S.bag.push(t.id);log(`리디: ${tokTxt(t.id)} 증거를 주머니로.`)}}break;
+  case"colson":{const h=H("E");if(h.length){const i=rnd(h.length);const id=h.splice(i,1)[0];S.dk.E.disc.push(id);lock();log(`콜슨: 편집장이 「${CD[id].n}」을(를) 무작위로 버림.`)}S.again="N";}break;
+  case"haldeman":for(const it of evs().slice())await move(it,1,p);break;
+  case"ehrlich":if(ini)await move(ini,2,p);if(itemOf("op"))await move(itemOf("op"),2,p);{const t=await pickTok(p,it=>!it.up,"주머니로 돌려보낼 뒷면 증거를 고르세요",ch=>best(ch,x=>-x.item.pos).val);if(t){S.track.splice(S.track.indexOf(t),1);S.bag.push(t.id);log("얼리크먼: 뒷면 증거 1개를 주머니로.")}}break;
+  case"burglary":{const t=await pickTok(p,()=>true,"0칸으로 되돌릴 증거를 고르세요",ch=>best(ch,x=>-x.item.pos).val);if(t)t.pos=0;if(o){o.pos=1}log("삼류 강도 사건: 증거를 0칸으로, 여론 마커를 닉슨 쪽 1칸으로.")}break;
+  case"cancer":{const t=await pickTok(p,()=>true,"3칸 옮길 증거를 고르세요",aiMove(p,3));if(t)await move(t,3,p);S.roundEnd=true;log("대통령직의 암: 라운드가 즉시 끝납니다!")}break;
+  case"speech":case"woodward":{const t=bagDraw();if(t!=null){S.track.push({k:"ev",id:t,pos:c.a==="speech"?3:-2,up:true});log(`${NM[p]}: 주머니에서 ${tokTxt(t)} 증거를 뽑아 ${posTxt(c.a==="speech"?3:-2)}에 놓음.`)}if(c.a==="woodward")await chooseIO(p,2)}break;
+  case"election":for(let k=0;k<4;k++){const t=await pickTok(p,()=>true,`증거를 1칸 옮기세요 (${k+1}/4)`,aiMove(p,1));if(!t)break;await move(t,1,p)}break;
+  case"gemstone":if(o)await move(o,2,p);{const done=new Set();for(let k=0;k<2;k++){const t=await pickTok(p,it=>!done.has(it),`2칸 옮길 증거를 고르세요 (${k+1}/2)`,aiMove(p,2));if(!t)break;done.add(t);await move(t,2,p)}}break;
+  case"sacrifice":if(o){o.pos=5;await win(o,"N")}break;
+  case"mood":S.noEv=true;log("들뜬 분위기: 이번 라운드 동안 편집장은 사건 카드를 값으로만 낼 수 있어요.");break;
+  case"deep":{const ds=Object.keys(INFP).filter(k=>S.inf[k]==="down");if(ds.length){const k=await decide(p,"제보자 후보로 되돌릴 뒷면 사진을 고르세요",ds.map(k=>({label:INFN[k],val:k})),ch=>ch[rnd(ch.length)].val);S.inf[k]="res";log(`딥 스로트: ${INFN[k]} 사진이 후보로 돌아감.`)}if(itemOf("init"))await move(itemOf("init"),3,p)}break;
+  case"stretch":{const t=await pickTok(p,it=>it.up&&S.toks[it.id].c.includes("G"),"증거판에 붙일 초록 앞면 증거를 고르세요",ch=>ch[0].val);if(t){S.track.splice(S.track.indexOf(t),1);await pin("E",t.id)}}break;
+  case"smoking":if(ini)await move(ini,2,p);if(itemOf("op"))await move(itemOf("op"),2,p);{const t=await pickTok(p,it=>!it.up,"1칸 옮길 뒷면 증거를 고르세요",ch=>ch[rnd(ch.length)].val);if(t)await move(t,1,p)}break;
+  case"bernstein":{const ss=SP.filter(s=>S.board[s.id]).map(s=>s.id);if(ss.length){const s=await decide(p,"수사 트랙 0칸으로 가져올 증거판 증거를 고르세요",ss.map(s=>({label:`#${s+1} ${S.board[s].up?"앞면":"뒷면"} ${tokTxt(S.board[s].t)}`,val:s,sp:s})),ch=>best(ch,x=>{const b=S.board[x.val];if(b.up)return -99;S.board[x.val]=null;const v=-need();S.board[x.val]=b;return v}).val,null,{board:true});
+    const b=S.board[s];S.board[s]=null;S.track.push({k:"ev",id:b.t,pos:0,up:true});log(`번스타인: 증거판 #${s+1}의 증거를 수사 트랙 0칸에 앞면으로.`)}}break;
+  case"lawyers":if(ini)await move(ini,2,p);if(itemOf("op"))await move(itemOf("op"),1,p);{const done=new Set();for(let k=0;k<2;k++){const t=await pickTok(p,it=>it.up&&!done.has(it),`1칸 옮길 앞면 증거 (${k+1}/2, 선택)`,aiMove(p,1),true);if(!t)break;done.add(t);await move(t,1,p)}}break;
+  case"pentagon":{const t=bagDraw();if(t!=null){log(`펜타곤 페이퍼: ${tokTxt(t)} 증거를 뽑음.`);await pin("E",t)}}break;
+  case"massacre":if(ini)ini.pos=0;evs().forEach(it=>it.pos=0);log("토요일 밤의 학살: 주도권 마커와 모든 증거가 0칸으로.");{const t=await pickTok(p,()=>true,"1칸 옮길 증거를 고르세요",aiMove(p,1));if(t)await move(t,1,p)}break;
+  case"complex":if(ini)await move(ini,3,p);{const t=await pickTok(p,it=>it.up,"2칸 옮길 앞면 증거를 고르세요",aiMove(p,2));if(t)await move(t,2,p)}{const t=await pickTok(p,it=>!it.up,"1칸 옮길 뒷면 증거를 고르세요",ch=>ch[rnd(ch.length)].val);if(t)await move(t,1,p)}break;
+  case"system":{const cs=sysCands();if(!cs.length)break;const id=await decide(p,"다시 쓸 사건 카드를 고르세요 (내가 게임에서 뺀 카드)",cs.map(id=>({label:`${CD[id].n}: ${CD[id].tx}`,val:id})),ch=>ch[rnd(ch.length)].val);log(`시스템은 작동한다: 「${CD[id].n}」을(를) 다시 씁니다.`);await act(p,CD[id])}break;
+  }
+}
+
+/* ---------- 반응 ---------- */
+async function reactConsp(card){// 닉슨 공모자 행동 → 편집장 반응
+  if(SIM)return false;const h=H("E");const opts=h.filter(id=>CD[id].a==="bradlee"||(CD[id].a==="protest"&&!S.noEv));if(!opts.length)return false;
+  const r=await decide("E",`닉슨이 공모자 「${card.n}」의 행동을 씁니다. 반응해서 막을까요?`,[...opts.map(id=>({label:`「${CD[id].n}」로 막기`,val:id})),{label:"막지 않음",val:"no",ghost:1}],
+    ch=>{const imp=["hunt","colson","ehrlich","haldeman"].includes(card.a)||(card.a==="liddy"&&evs().some(x=>x.up&&x.pos<0));return imp?ch[0].val:"no"});
+  if(r==="no"||r==null)return false;
+  h.splice(h.indexOf(r),1);lock();log(`편집장 반응: 「${CD[r].n}」!`);
+  if(CD[r].a==="protest"){const m=H("N").find(id=>CD[id].a==="mitchell");if(m!=null){const c2=await decide("N","편집장이 「대규모 시위」로 막으려 합니다. 「존 미첼」로 되받아 막을까요?",[{label:"존 미첼로 막기",val:"yes"},{label:"그냥 둠",val:"no",ghost:1}],()=> "yes");
+    if(c2==="yes"){H("N").splice(H("N").indexOf(m),1);S.dk.N.disc.push(m);S.dk.E.disc.push(r);log("닉슨 맞반응: 존 미첼이 시위를 막아 공모자 행동이 그대로 진행됩니다.");return false}}}
+  S.dk.N.rem.push(card.id);if(CD[r].t==="event")S.dk.E.rem.push(r);else S.dk.E.disc.push(r);S.again="N";log(`「${card.n}」 행동이 막혀 게임에서 빠졌어요. 닉슨이 한 번 더 합니다.`);return true;
+}
+async function reactEvent(card){// 편집장 사건 행동 → 닉슨 반응
+  if(SIM)return false;const m=H("N").find(id=>CD[id].a==="mitchell");if(m==null)return false;
+  const r=await decide("N",`편집장이 사건 「${card.n}」의 행동을 씁니다. 「존 미첼」로 막을까요?`,[{label:"존 미첼로 막기",val:"yes"},{label:"막지 않음",val:"no",ghost:1}],
+    ()=>["recruit","pentagon","deep","complex","smoking","lawyers","massacre","system","stretch"].includes(card.a)?"yes":"no");
+  if(r!=="yes")return false;H("N").splice(H("N").indexOf(m),1);lock();log("닉슨 반응: 「존 미첼」!");
+  const cs=H("E").filter(id=>CD[id].a==="bradlee"||(CD[id].a==="protest"&&!S.noEv));
+  if(cs.length){const c2=await decide("E","닉슨이 존 미첼로 막으려 합니다. 되받아 막을까요?",[...cs.map(id=>({label:`「${CD[id].n}」로 막기`,val:id})),{label:"그냥 둠",val:"no",ghost:1}],ch=>ch[0].val);
+    if(c2!=="no"&&c2!=null){H("E").splice(H("E").indexOf(c2),1);S.dk.N.rem.push(m);if(CD[c2].t==="event")S.dk.E.rem.push(c2);else S.dk.E.disc.push(c2);log(`편집장 맞반응: 「${CD[c2].n}」 — 존 미첼이 게임에서 빠지고 사건이 그대로 진행됩니다.`);return false}}
+  S.dk.N.disc.push(m);S.dk.E.disc.push(card.id);S.again="E";log(`「${card.n}」 행동이 막혀 버려졌어요. 편집장이 한 번 더 합니다.`);return true;
+}
+
+/* ---------- 카드 내기 ---------- */
+function valueTargets(p,c){const out=[];const ini=itemOf("init"),o=itemOf("op");
+  if(ini)out.push({label:`주도권 마커 (${posTxt(ini.pos)})`,val:"i:init",item:ini});
+  if(o)out.push({label:`여론 마커 (${posTxt(o.pos)})`,val:"i:op",item:o});
+  evs().forEach(it=>{const i=S.track.indexOf(it);if(it.up&&tokMatch(it.id,c.c))out.push({label:itemName(it,p),val:"t:"+i,item:it});
+    else if(!it.up&&p==="N"&&tokMatch(it.id,c.c))out.push({label:itemName(it,"N")+" — 공개됨",val:"t:"+i,item:it})});
+  if(p==="E"&&evs().some(it=>!it.up)){(c.c==="W"?["B","Y","G"]:[c.c]).forEach(col=>out.push({label:`뒷면 증거 중 ${COL[col]} 요청`,val:"a:"+col,sub:"닉슨이 있으면 공개해 옮겨야 해요 (무르기 잠김)"}))}
+  return out}
+async function useValue(p,c){
+  const n=c.v;const tg=valueTargets(p,c);if(!tg.length){log(`${NM[p]}: 「${c.n}」 값으로 옮길 것이 없음.`);return}
+  let v;if(AIPLAN&&AIPLAN.cid===c.id&&AIPLAN.target&&(p!==S.hum||SIM)){v=AIPLAN.target;AIPLAN.target=null}else v=await decide(p,`「${c.n}」 값 ${n}: 무엇을 옮길까요? (${COL[c.c]})`,tg,aiMove(p,n));
+  if(v[0]==="a"){const col=v.slice(2);const cands=evs().filter(it=>!it.up&&tokMatch(it.id,col));lock();
+    if(cands.length){const pick=await decide("N",`편집장이 뒷면 증거 중 ${COL[col]}을(를) 요청했어요. 공개할 증거를 고르세요`,cands.map(it=>({label:itemName(it,"N"),val:S.track.indexOf(it),item:it})),ch=>best(ch,x=>x.item.pos).val);
+      const it=S.track[pick];log(`${NM.E}: ${COL[col]} 뒷면 증거 요청 → 닉슨이 ${tokTxt(it.id)} 증거를 공개.`);await move(it,n,"E");return}
+    log(`${NM.E}: ${COL[col]} 뒷면 증거 요청 → 없음.`);const t2=valueTargets("E",{...c,c:c.c}).filter(x=>x.val[0]!=="a");if(!t2.length)return;
+    v=await decide("E","요청한 증거가 없어요. 대신 옮길 것을 고르세요",t2,aiMove("E",n))}
+  const it=v[0]==="i"?itemOf(v.slice(2)):S.track[+v.slice(2)];
+  if(p==="N"&&it.k==="ev"){const f=H("E").find(id=>CD[id].a==="follow");if(f!=null&&!S.noEv&&!SIM){
+      const r=await decide("E",`닉슨이 「${c.n}」 값으로 ${itemName(it,"E")}을(를) 옮기려 합니다. 「돈을 따라가라!」로 가로챌까요?`,[{label:"가로채기",val:"yes"},{label:"두기",val:"no",ghost:1}],()=>n>=2||it.pos>=2?"yes":"no");
+      if(r==="yes"){H("E").splice(H("E").indexOf(f),1);S.dk.E.rem.push(f);lock();log(`편집장 반응: 「돈을 따라가라!」 — 증거가 편집장 쪽으로 ${n}칸.`);if(!it.up){it.up=true}await move(it,n,"E");S.again="N";return}}}
+  log(`${NM[p]}: 「${c.n}」 값 ${n}만큼 ${itemName(it,"E")}을(를) 옮김.`);await move(it,n,p);
+}
+async function playCard(p,cid,forced){
+  const c=CD[cid];let mode;
+  if(AIPLAN&&AIPLAN.cid===cid&&(p!==S.hum||SIM))mode=AIPLAN.mode;
+  else if(p===S.hum&&!SIM){mode=await ask(`「${c.n}」 (${COL[c.c]} ${c.v})을(를) 어떻게 쓸까요?`,[{label:`값 ${c.v}로 옮기기 (${COL[c.c]})`,val:"v"},canAct(p,c)?{label:"행동 쓰기",sub:c.tx,val:"a"}:{label:"행동 쓸 수 없음",sub:isReact(c)?"반응 카드는 상대 행동에 맞춰서만 써요":c.a==="mood"?"라운드 첫 차례에는 못 써요":S.noEv&&p==="E"?"들뜬 분위기: 이번 라운드는 사건 행동 불가":"조건이 맞지 않아요",val:"x",ghost:1},forced?null:{label:"← 다른 카드",val:"back",ghost:1}]);
+    if(mode==="x"&&forced)return playCard(p,cid,forced);
+    if(mode==="x"||mode==="back")return "back"}
+  else mode=await aiForced(p,cid);
+  H(p).splice(H(p).indexOf(cid),1);S.first[p]=false;
+  if(mode==="v"){await useValue(p,c);S.dk[p].disc.push(cid);return}
+  log(`${NM[p]}: 「${c.n}」 행동!`);
+  if(p==="N"&&c.t==="consp"&&await reactConsp(c))return;
+  if(p==="E"&&c.t==="event"&&await reactEvent(c))return;
+  await act(p,c);
+  if(c.t!=="event"){S.dk[p].disc.push(cid);return}
+  if(c.a==="sacrifice"){const cs=H("N").filter(id=>CD[id].t==="consp");if(cs.length){const k=await decide("N","「희생양」: 손패의 공모자 1장을 대신 게임에서 빼고 이 카드는 버릴까요?",[...cs.map(id=>({label:`「${CD[id].n}」 빼기`,val:id})),{label:"희생양 카드를 뺌",val:"no",ghost:1}],ch=>best(ch,x=>x.val==="no"?0:(["liddy","haldeman"].includes(CD[x.val].a)?1:-1)).val);
+      if(k!=="no"){H("N").splice(H("N").indexOf(k),1);S.dk.N.rem.push(k);S.dk.N.disc.push(cid);log(`희생양: 「${CD[k].n}」을(를) 대신 뺐어요.`);return}}}
+  S.dk[p].rem.push(cid);if(c.a==="system"){}
+}
+
+/* ---------- AI ---------- */
+function evalN(){let v=S.opN*10-S.opE*4+(8-S.opRes)*1.5;S.track.forEach(it=>{v+=it.pos*(it.k==="init"?0.8:it.k==="op"?(S.opN>=3?2.6:1.7):(S.toks[it.id].op?1.3:1))});v+=3.2*need();v+=(S.holderNext||S.holder)==="N"?0.8:-0.8;return v}
+function candidates(p,cid){const c=CD[cid];const out=[];valueTargets(p,c).filter(t=>t.val[0]!=="a").forEach(t=>out.push({cid,mode:"v",target:t.val}));if(!out.length)out.push({cid,mode:"v",target:null});if(canAct(p,c))out.push({cid,mode:"a"});return out}
+async function simScore(p,cand){const snap=JSON.stringify(S);const sv=SIM;SIM=true;AIPLAN={...cand};let sc;
+  try{if(cand.mode==="v"&&!cand.target){H(p).splice(H(p).indexOf(cand.cid),1)}else{await playCard(p,cand.cid,true)}sc=evalN()*sg(p)}
+  catch(e){if(e instanceof End)sc=(e.w===p?1e5:-1e5);else{console.error(e);sc=-1e6}}
+  S=JSON.parse(snap);SIM=sv;AIPLAN=null;return sc+Math.random()*0.6}
+async function aiChoose(p,cids){let bestC=null,bs=-1e18;for(const cid of cids)for(const cand of candidates(p,cid)){const s=await simScore(p,cand);if(s>bs){bs=s;bestC=cand}}return bestC}
+async function aiForced(p,cid){if(SIM){const cs=candidates(p,cid);const v=cs.filter(c=>c.mode==="v");const t=v.length?best(v,x=>{if(!x.target)return 0;const it=x.target[0]==="i"?itemOf(x.target.slice(2)):S.track[+x.target.slice(2)];return moveScore(p,it,CD[cid].v)}):cs[0];AIPLAN={...t};return t.mode}
+  const b=await aiChoose(p,[cid]);AIPLAN=b;return b.mode}
+async function aiTurn(p){const b=await aiChoose(p,H(p).slice());AIPLAN=b;await playCard(p,b.cid,false);AIPLAN=null}
+
+/* ---------- 라운드 ---------- */
+async function startRound(){
+  S.round++;S.initTaken=S.opTaken=false;S.noEv=false;S.first={N:true,E:true};S.roundEnd=false;S.holderNext=null;S.again=null;
+  for(const p of ["N","E"]){const n=p===S.holder?5:4;for(let i=0;i<n;i++)drawCard(p)}
+  for(let i=0;i<3;i++){const t=S.bag.pop();if(t!=null)S.track.push({k:"ev",id:t,pos:0,up:false})}
+  lock();S.turn=S.holder;log(`━━ ${S.round}라운드 — 주도권: ${NM[S.holder]}(5장), 상대 4장. 닉슨이 뒷면 증거 3개를 0칸에 놓음. ━━`);
+}
+async function evaluate(){
+  log("━━ 평가 단계 ━━");
+  H("N").splice(0).forEach(id=>S.dk.N.disc.push(id));H("E").splice(0).forEach(id=>S.dk.E.disc.push(id));
+  evs().filter(it=>it.pos===0).forEach(it=>{S.track.splice(S.track.indexOf(it),1);S.bag.push(it.id)});
+  if(!S.initTaken){const it=itemOf("init");const w=it.pos>0?"N":it.pos<0?"E":other(S.holder);S.track.splice(S.track.indexOf(it),1);S.holderNext=w;log(`주도권 → ${NM[w]}.`)}
+  if(!S.opTaken){const it=itemOf("op");S.track.splice(S.track.indexOf(it),1);if(it.pos===0){S.opRes++;log("여론 마커가 0칸 — 비축으로 돌아감.")}else await addOp(it.pos>0?"N":"E")}
+  S.holder=S.holderNext||S.holder;
+  if(S.opRes<=0)throw new End("N","여론 마커 비축이 바닥나 닉슨이 임기를 마쳤어요!");
+  S.opRes--;S.track.unshift({k:"init",pos:0},{k:"op",pos:0});
+  for(const p of [S.holder,other(S.holder)]){const mine=evs().filter(it=>it.pos*sg(p)>0);for(const it of mine){S.track.splice(S.track.indexOf(it),1);log(`${NM[p]}: 자기 쪽 증거 ${tokTxt(it.id)} 획득.`);await pin(p,it.id)}}
+}
+async function loop(id){
+  try{
+    while(id===RUN&&!S.over){
+      if(S.ph==="start"){await startRound();S.ph="cards";render();continue}
+      if(S.ph==="eval"){await evaluate();S.ph="start";render();await sleep(SPEED);continue}
+      if(S.roundEnd||(!H("N").length&&!H("E").length)){S.ph="eval";continue}
+      let p=S.turn;if(!H(p).length)p=S.turn=other(p);
+      S.again=null;
+      if(p===S.hum){S.locked=false;UNDO=[JSON.stringify(S)];
+        for(;;){const cid=await ask("내 차례: 낼 카드를 고르세요",H(p).map(id=>({label:`${CD[id].n}`,sub:`${COL[CD[id].c]} ${CD[id].v} · ${CD[id].tx}`,val:id,card:id})));const r=await playCard(p,cid,false);if(r!=="back")break}
+        if(!S.locked&&!S.over&&UNDO.length){S.confirm=true;await ask("차례를 마칠까요?",[{label:"차례 마치기 ▶",val:1}],"아직 숨은 정보가 드러나지 않아 무를 수 있어요.");S.confirm=false}
+        UNDO=[];
+      }else{render();await sleep(SPEED);await aiTurn(p)}
+      S.turn=S.again||other(p);S.again=null;render();
+    }
+  }catch(e){if(e===ABORT)return;if(e instanceof End){S.over={w:e.w,why:e.why};UNDO=[];PEND=null;log(`🏁 ${e.why}`);render();return}console.error(e);log("오류: "+e.message);render()}
+  render();
+}
+function undo(){if(!PEND||!UNDO.length)return;const rej=PEND.rej;PEND=null;RUN++;S=JSON.parse(UNDO[0]);S.log.unshift("↶ 무르기 — 차례 처음으로");rej(ABORT);const id=RUN;setTimeout(()=>loop(id),0)}
+
+/* ---------- 화면 ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CC={B:"#3b7dd8",Y:"#e7b923",G:"#3f9a4b"};
+function tokSVG(x,y,id,up,size,seeColor){const t=S.toks[id];const s=size;let g="";
+  if(up||seeColor){const n=t.c.length;t.c.forEach((c,i)=>{g+=`<rect x="${x-s/2+i*s/n}" y="${y-s/2}" width="${s/n}" height="${s}" fill="${CC[c]}"/>`});if(!up)g+=`<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" fill="rgba(20,20,20,.55)"/>`}
+  else g+=`<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" fill="#555"/><text x="${x}" y="${y+s*0.18}" font-size="${s*0.55}" text-anchor="middle" fill="#fff">?</text>`;
+  g+=`<rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" fill="none" stroke="#222" stroke-width="2" rx="3"/>`;if(t.op&&(up||seeColor))g+=`<text x="${x}" y="${y+s*0.2}" font-size="${s*0.5}" text-anchor="middle">📣</text>`;return g}
+function boardSVG(){const sel=PEND&&PEND.extra&&PEND.extra.board?new Set(PEND.choices.filter(c=>c.sp!=null).map(c=>c.sp)):new Set();const con=connected();
+  let s=`<svg viewBox="-60 -110 1290 1520" role="img" aria-label="증거판">`;
+  const P=id=>id==="NX"?{x:540,y:640}:SP[id];
+  for(const a of SP)for(const b of ADJ[a.id])if(a.id<b)s+=`<line x1="${a.x}" y1="${a.y}" x2="${SP[b].x}" y2="${SP[b].y}" stroke="${con.has(a.id)&&con.has(b)?"#e2a227":"#b44"}" stroke-width="${con.has(a.id)&&con.has(b)?7:3}" opacity=".7"/>`;
+  NXADJ.forEach(b=>s+=`<line x1="540" y1="640" x2="${SP[b].x}" y2="${SP[b].y}" stroke="${con.has(b)?"#e2a227":"#b44"}" stroke-width="${con.has(b)?7:3}" opacity=".7"/>`);
+  for(const k in INFP){const f=INFP[k];f.adj.forEach(b=>s+=`<line x1="${f.x}" y1="${f.y}" x2="${SP[b].x}" y2="${SP[b].y}" stroke="${S.inf[k]==="up"&&con.has(b)?"#e2a227":"#b44"}" stroke-width="3" stroke-dasharray="${S.inf[k]==="up"?"0":"10 8"}"/>`)}
+  for(const sp of SP){const b=S.board[sp.id];const hl=sel.has(sp.id);
+    s+=`<g data-sp="${sp.id}" class="${hl?"hl":""}"><rect x="${sp.x-34}" y="${sp.y-30}" width="68" height="60" rx="8" fill="${CC[sp.c]}" opacity="${b?0.35:0.55}" stroke="${hl?"#ff6a00":"none"}" stroke-width="8"/>`;
+    if(b)s+=tokSVG(sp.x,sp.y,b.t,b.up,46,true);else s+=`<text x="${sp.x}" y="${sp.y+8}" font-size="22" text-anchor="middle" fill="#fff" opacity=".9">${sp.id+1}</text>`;s+="</g>"}
+  s+=`<rect x="485" y="575" width="110" height="130" rx="10" fill="#f4efe2" stroke="#333" stroke-width="3"/><text x="540" y="655" font-size="34" text-anchor="middle" font-weight="700">닉슨</text>`;
+  for(const k in INFP){const f=INFP[k],st=S.inf[k];const fill=st==="up"?"#fffbe8":st==="down"?"#3a3a3a":"none";
+    const nmw=INFN[k].length<=6?[INFN[k]]:INFN[k].split(" ");const fg=st==="down"?"#f2f2f2":"#1c1c1c";
+    s+=`<g><title>${INFN[k]} — ${INFH[k]}</title><rect x="${f.x-105}" y="${f.y-52}" width="210" height="104" rx="10" fill="${st==="res"?"rgba(255,251,232,.88)":fill}" stroke="${st==="up"?"#e2a227":"#333"}" stroke-width="${st==="up"?6:3}" stroke-dasharray="${st==="res"?"10 7":"0"}"/>
+    <text x="${f.x}" y="${nmw.length>1?f.y-14:f.y+2}" font-size="${nmw.length>1?27:30}" font-weight="700" text-anchor="middle" fill="${fg}">${nmw.length>1?nmw.slice(0,-1).join(" "):nmw[0]}</text><text x="${f.x}" y="${f.y+16}" font-size="27" font-weight="700" text-anchor="middle" fill="${fg}">${nmw.length>1?nmw[nmw.length-1]:""}</text><text x="${f.x}" y="${f.y+42}" font-size="20" text-anchor="middle" fill="${st==="down"?"#ccc":"#555"}">${st==="up"?"✓ 제보자":st==="down"?"뒷면 · 차단":"제보자 후보"}</text></g>`}
+  return s+"</svg>"}
+function trackHTML(){const cells=[];for(let pos=-5;pos<=5;pos++){const here=S.track.filter(it=>it.pos===pos);
+  cells.push(`<div class="tc ${pos<0?"e":pos>0?"n":"z"}"><div class="tn">${Math.abs(pos)}</div><div class="ti">${here.map(it=>it.k==="init"?'<span class="mk init" title="주도권">주</span>':it.k==="op"?'<span class="mk op" title="여론">여</span>':`<svg class="ev" viewBox="0 0 30 30">${tokSVG(15,15,it.id,it.up,26,S.hum==="N")}</svg>`).join("")}</div></div>`)}
+  return `<div class="tlab"><span>← 편집장 쪽</span><span>수사 트랙</span><span>닉슨 쪽 →</span></div><div class="track">${cells.join("")}</div>`}
+function cardHTML(id,btn,i){const c=CD[id];return `<${btn?"button":"div"} class="card ${c.s}" ${btn?`data-ch="${i}"`:""}><div class="ch"><span class="cv" style="background:${c.c==="W"?"linear-gradient(135deg,#3b7dd8 33%,#e7b923 33% 66%,#3f9a4b 66%)":CC[c.c]}">${c.v}</span><b>${esc(c.n)}</b></div><div class="ct">${{event:"사건",consp:"공모자",journ:"기자"}[c.t]}${isReact(c)?" · 반응":""}</div><div class="tx">${esc(c.tx)}</div><div class="hs">📜 ${esc(c.h)}</div></${btn?"button":"div"}>`}
+function render(){if(!S)return;const me=S.dk[S.hum]?S.hum:"E",op=other(me);
+  $("status").innerHTML=`<span><b>${S.round}라운드</b> · ${S.over?"게임 종료":`${NM[S.turn]} 차례`}</span><span>주도권: ${NM[S.holder]}${S.holderNext&&S.holderNext!==S.holder?` → 다음 ${NM[S.holderNext]}`:""}</span><span>여론 비축 ${S.opRes}개</span>${S.noEv?'<span class="warn">들뜬 분위기: 편집장 사건 행동 불가</span>':""}<span>주머니 증거 ${S.bag.length}개</span>`;
+  $("opc").innerHTML=`<div class="opcard n"><b>닉슨 여론</b>${[1,2,3,4,5].map(i=>`<span class="sl ${i<=S.opN?"on":""}">${i===5?"🏁":i}</span>`).join("")}</div><div class="opcard e"><b>편집장 여론</b>${[1,2,3,4,5].map(i=>`<span class="sl ${i<=S.opE?"on":""}" title="${{3:"재판",4:"청문회",5:"탄핵"}[i]||""}">${i}${{3:" 재판",4:" 청문회",5:" 탄핵"}[i]||""}</span>`).join("")}</div>`;
+  $("trk").innerHTML=trackHTML();$("brd").innerHTML=boardSVG();
+  $("people").innerHTML=`<summary>제보자 7명 소개</summary>${Object.keys(INFP).map(k=>`<p><b>${INFN[k]}</b> <small>(${S.inf[k]==="up"?"앞면 제보자":S.inf[k]==="down"?"뒷면·차단":"후보"})</small> — ${esc(INFH[k])}</p>`).join("")}`;
+  const ci=connectedInf();$("conn").textContent=`닉슨과 연결된 앞면 제보자: ${ci.length}명${ci.length?" ("+ci.map(k=>INFN[k]).join(", ")+")":""} — 2명이면 편집장 승리`;
+  // 프롬프트
+  let ph="";
+  if(S.over){ph=`<h3>${S.over.w===me?"🎉 승리!":"패배"} — ${esc(S.over.why)}</h3><div class="btns"><button class="btn main" id="again">새 게임</button></div>`}
+  else if(PEND){ph=`<h3>${esc(PEND.title)}</h3>${PEND.note?`<p class="note">${esc(PEND.note)}</p>`:""}${PEND.extra&&PEND.extra.board?'<p class="note">증거판의 주황 테두리 칸을 눌러도 돼요.</p>':""}<div class="btns">${PEND.choices.map((c,i)=>c.card!=null?cardHTML(c.card,true,i):`<button class="btn ${c.ghost?"ghost":"opt"}" data-ch="${i}"><b>${esc(c.label)}</b>${c.sub?`<small>${esc(c.sub)}</small>`:""}</button>`).join("")}</div>`}
+  else ph=`<h3>${S.turn!==me?"컴퓨터("+NM[op]+") 차례…":"…"}</h3>`;
+  $("prompt").innerHTML=ph;
+  const ub=$("undoBtn");ub.disabled=!(PEND&&UNDO.length&&JSON.stringify(S)!==UNDO[0]);ub.title=S.locked?"숨은 정보가 드러나 이번 차례는 무를 수 없어요":"이번 차례 처음으로 되돌립니다";
+  $("lockMsg").textContent=S.turn===me&&!S.over?(S.locked?"🔒 숨은 정보가 드러나 이번 차례는 무를 수 없어요":!ub.disabled?"↶ 무르기 가능":""):"";
+  $("myHand").innerHTML=`<h2>내 손패 (${NM[me]})</h2><div class="hand">${H(me).map(id=>cardHTML(id,false)).join("")||'<p class="note">손패 없음</p>'}</div>`;
+  const dk=S.dk;$("info").innerHTML=`<p>컴퓨터(${NM[op]}) 손패 ${H(op).length}장 · 더미 ${dk[op].draw.length}장</p><p>내 더미 ${dk[me].draw.length}장</p>
+   <details><summary>버린 카드·게임에서 뺀 카드 보기</summary>${["N","E"].map(p=>`<p><b>${NM[p]}</b> 버림: ${dk[p].disc.map(id=>CD[id].n).join(", ")||"없음"}<br>뺌: ${dk[p].rem.map(id=>CD[id].n).join(", ")||"없음"}</p>`).join("")}</details>`;
+  $("log").innerHTML=S.log.slice(0,150).map(l=>`<li>${esc(l)}</li>`).join("");
+}
+function choose(i){if(!PEND)return;const c=PEND.choices[i];const r=PEND.res;PEND=null;r(c.val)}
+$("prompt").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(b)return choose(+b.dataset.ch);if(e.target.id==="again")$("setup").showModal()});
+$("brd").addEventListener("click",e=>{const g=e.target.closest("[data-sp]");if(!g||!PEND)return;const i=PEND.choices.findIndex(c=>c.sp===+g.dataset.sp);if(i>=0)choose(i)});
+$("undoBtn").onclick=undo;$("newBtn").onclick=()=>$("setup").showModal();$("rulesBtn").onclick=()=>$("rules").showModal();
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+$("startBtn").onclick=()=>{const v=$("optSide").value;SPEED=+$("optSpeed").value;$("setup").close();if(PEND){const r=PEND.rej;PEND=null;r(ABORT)}RUN++;UNDO=[];newGame(v==="r"?(Math.random()<.5?"N":"E"):v);render();const id=RUN;loop(id)};
+$("setup").showModal();
+window.__wg={get S(){return S},get PEND(){return PEND},get UNDO(){return UNDO},start(h,sp){SPEED=sp||0;RUN++;UNDO=[];PEND=null;newGame(h);render();const id=RUN;loop(id)}};
+}
+
+</script>
+</body>
+</html>
