@@ -200,14 +200,14 @@ BB('S36','되살아난 형제','red red black yellow','shell3 any1','',{tt:32});
 ['red red white','blue blue white','black black white','yellow yellow white'].forEach((w,i)=>BB('S'+(23+i),'용병',w,'shell3 clay1','',{dmg:2,tt:i?0:47}));
 [['red black white','shell3 wood1','food2'],['blue yellow white','shell3 clay1','white1'],['red blue yellow','shell4','food2'],['black black red','shell4','shell3']].forEach(([w,rw,tr],i)=>BB('S'+(56+i),'산적 부족',w,rw,tr));
 BB('S46','원숭이 도적단','yellow black','food2 shell2','shell3',{tt:4});
-/* 기본 운하 10장 + 스토리 운하 */
-[[1,'white white',0,['clay1','destroy1'],3],[1,'white red',1,['wood1','destroy1']],[1,'white white',1,['clay1 wood1','destroy1']],[1,'white blue',0,['destroy1','food1'],5],
- [2,'white white red',2,['clay1','destroy1','wood1']],[2,'white white yellow',1,['destroy1','clay2'],24],[2,'white black blue',2,['wood2','destroy1'],26],
- [3,'white white white red',3,['destroy2','clay1 wood1']],[3,'white white black yellow',3,['destroy1','destroy1','shell2'],42],[3,'white red blue black',4,['destroy2','food2']]
+/* 기본 운하 10장 + 스토리 운하 — 룰북 준비 그림의 6장(①~⑥)을 그대로, 나머지 4장은 같은 패턴 */
+[[1,'white white',2,['clay1 wood1','destroy1']],[1,'white white',2,['clay1 wood1'],3],[1,'white white',2,['clay1 wood1','destroy1']],[1,'white white',2,['clay1 wood1']],
+ [2,'white white white',2,['clay1 wood1','destroy2']],[2,'white white white',2,['clay1 wood1','destroy2']],[2,'white white white',2,['clay1 wood1','destroy1'],26],
+ [3,'red yellow white white',3,['destroy2'],5],[3,'black blue white white',3,['destroy2'],42],[3,'red black white white',3,['destroy2'],24]
 ].forEach((a,i)=>CC('c'+i,...a));
-CC('C4',1,'white white',1,['clay1 food1','destroy1'],34);CC('C61',1,'white red',0,['wood1','destroy1']);
-CC('C12',2,'white white red',1,['clay1','destroy1']);CC('C13',2,'white white blue',1,['wood1','destroy1']);CC('C14',2,'white black',2,['destroy1','clay1 wood1']);CC('C15',2,'white white yellow',1,['destroy1','shell2']);
-CC('C34',2,'white white black',2,['destroy1','wood2'],36);CC('C37',3,'white white red yellow',3,['destroy1','clay2'],44);CC('C54',3,'white white white blue',2,['destroy2','shell3']);
+CC('C4',1,'white white',2,['clay1 food1','destroy1'],34);CC('C61',1,'white white',2,['clay1 wood1']);
+CC('C12',2,'white white red',2,['clay1 wood1','destroy1']);CC('C13',2,'white white blue',2,['clay1 wood1','destroy1']);CC('C14',2,'white white white',2,['clay1 wood1','destroy1']);CC('C15',2,'white white yellow',2,['wood2','destroy1']);
+CC('C34',2,'white white white',2,['clay1 wood1','destroy2'],36);CC('C37',3,'red blue white white',3,['destroy2'],44);CC('C54',3,'black yellow white white',3,['destroy2']);
 /* 오두막 카드 */
 [['white1 any1',1],['clay2 wood1',2],['shell3',11],['food2 shell1',31],['any2',41],['white2']].forEach(([g,tt],i)=>HH('h'+i,g,tt));
 HH('H1','white2 any1');HH('H2','clay2 wood2');HH('H3','shell4');HH('H40','wood2',21);HH('H63','any2 food1');HH('H64','white1 clay1 wood1');HH('H69','food2 shell2',51);
@@ -354,6 +354,11 @@ const bSlots=s=>s.row.map((c,i)=>c&&c.t==='b'?i:-1).filter(i=>i>=0);
 const addB=s=>1+SHORE.reduce((a,v,i)=>a+(i<s.canals?v:0),0)+bSlots(s).reduce((a,i)=>a+(CARD[s.row[i].id].plusB||0),0);
 const sum=(...gs)=>{const o={};gs.forEach(g=>{for(const k in g)o[k]=(o[k]||0)+g[k]});return o};
 const hasDestroy=c=>c.ef.some(e=>e.destroy);
+function harvestParts(s){const P=[['기본',G('white1 shell1 food1')]];
+  if(s.outposts)P.push(['전초기지 '+s.outposts,{shell:s.outposts}]);
+  FARMS.slice(0,s.farms).forEach((f,i)=>P.push(['농장 '+(i+1),f]));
+  s.tuck.forEach(id=>P.push(['보드 밑: '+CARD[id].n,CARD[id].t]));
+  if(luck('L52'))P.push(['행운 카드',{food:1}]);return P}
 const tuckMax=s=>1+s.huts+(luck('L68')?1:0);
 const trig=(s,id,extra)=>{const c=CARD[id];if(s.camp&&c&&c.tt&&!K.hist.includes(id)){s.queue.push(Object.assign({n:c.tt,src:id},extra||{}));if(!['v'].includes(c.k)||id==='s66')K.hist.includes(id)||K.hist.push(id)}};
 function revealBarbRight(s){
@@ -449,10 +454,7 @@ const A={
   harvest:()=>act('수확',s=>{
     s.hutW.forEach(k=>s.w[k]++);s.hutW=[];
     const got=drawReady(s,4);if(s.over)return got.join(', ');
-    let g=G('white1 shell1 food1');g.shell+=s.outposts;if(luck('L52'))g.food++;
-    FARMS.slice(0,s.farms).forEach(f=>g=sum(g,f));
-    s.tuck.forEach(id=>g=sum(g,CARD[id].t));
-    gain(s,g);s.phase=1;s.attacked=[];s.l45=false;
+    gain(s,sum(...harvestParts(s).map(p=>p[1])));s.phase=1;s.attacked=[];s.l45=false;
     return '손패: '+got.join(', ');
   },true),
   use:(a)=>{const [m,i]=a.split(':');const id=S.hand[+i],v=CARD[id];
@@ -619,7 +621,7 @@ function render(){
     '<span class="pill">운하 <b>'+s.canals+'</b>/6</span><span class="pill">매 라운드 야만족 +'+addB(s)+'</span>'+
     '<span class="pill'+(s.barge&&s.canals<6?' go':'')+'">바지선 '+(s.barge?'있음':'사용함')+'</span>'+(s.shield?'<span class="pill go">홍수 1회 막기</span>':'')+'</div>'+
     '<div class="river">'+cells+'<div class="flood" style="left:'+pos(Math.min(s.flood,7))+'"></div>'+(s.barge&&s.canals<6?'<div class="barge" style="left:'+pos(s.canals+1)+'"></div>':'')+'</div>'+
-    (s.req?reqHtml(s,act1):'')+
+    (s.req?reqHtml(s,act1):'')+harvestHtml(s)+
     '<p class="note">'+guide+(ph===0&&s.ready.length<4?' 준비 더미가 부족해서 이번 수확에 홍수가 전진해요!':'')+'</p><div class="btns">'+phBtn+'</div>';
   /* 손패 */
   const tuckFree=s.tuck.length<tuckMax(s);
@@ -678,6 +680,11 @@ function render(){
   $('log').innerHTML=s.log.map(l=>'<li class="'+(l.l?'l':'')+'"><small>R'+l.r+'</small><span>'+(l.l?lockIc+' ':'')+esc(l.t)+'</span></li>').join('');
   renderCamp();renderBar();renderCfg();
 }
+function harvestHtml(s){const P=harvestParts(s),tot=sum(...P.map(p=>p[1]));
+  const slots=[];for(let i=0;i<tuckMax(s);i++){const id=s.tuck[i];slots.push(id?'<div style="min-width:118px">'+vCard(id,'',s)+'</div>':'<div class="cd e" style="min-height:70px;min-width:118px">보드 밑 빈 칸</div>')}
+  return '<details class="alert" style="background:var(--soft);border-color:var(--line)"'+(s.phase===0||s.tuck.length?' open':'')+'><summary style="min-height:32px">'+(s.phase===0?'이번':'다음')+' 수확: 카드 4장 + '+tks(tot)+(s.hutW.length?' · 오두막 일꾼 '+s.hutW.length+'개 돌아옴':'')+'</summary>'+
+  '<div class="note" style="color:var(--ink)">'+P.map(p=>esc(p[0])+' '+tks(p[1])).join(' &nbsp;·&nbsp; ')+'</div>'+
+  '<div class="note">보드 밑 카드 '+s.tuck.length+'/'+tuckMax(s)+' — 수확할 때마다 카드 아래쪽 "보드 밑" 보상을 받아요</div><div class="hs" style="grid-auto-columns:140px">'+slots.join('')+'</div></details>'}
 function reqHtml(s,act1){const R=REQ[s.req.id];return '<div class="alert"><b>'+R.n+'</b> — 손패에서 순서대로 놓아야 승리할 수 있어요 <span class="tt">'+R.tt+'</span>'+(R.bonus2?' (두 번째: '+tks(G(R.bonus2))+')':'')+
   '<div class="req">'+R.need.map((f,i)=>{const id=s.req.placed[i];return '<div class="rs'+(id?' ok':'')+'">'+fd(f)+' '+FOOD[f][0]+(id?'<br>'+esc(CARD[id].n):'')+'</div>'}).join('')+'</div></div>'}
 function renderCamp(){
