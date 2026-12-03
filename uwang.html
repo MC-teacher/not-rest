@@ -107,6 +107,7 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:13px;min-height:40px}
 <div id="storyBox"></div>
 <section class="panel" id="top"></section>
 <section class="panel" id="handP"></section>
+<section class="panel" id="pileP"></section>
 <section class="panel" id="rowP"></section>
 <section class="panel" id="canalP"></section>
 <div class="grid">
@@ -115,7 +116,6 @@ label.ck{display:flex;gap:8px;align-items:center;font-size:13px;min-height:40px}
   <section class="panel" id="setP"></section>
   <section class="panel" id="tradeP"></section>
   <section class="panel"><h2>진행 기록</h2><ul class="log" id="log"></ul></section>
-  <section class="panel" id="pileP"></section>
   <section class="panel">
     <h2>설정 · 규칙</h2>
     <label class="ck"><input type="checkbox" id="cfm"> 무를 수 없는 행동 전에 확인 창 띄우기</label>
@@ -697,10 +697,20 @@ function render(){
     return '<div class="row'+(on?'':' off')+'"><span class="t">'+(t.i+1)+'. '+t.t+(on?'':' · 운하 '+t.i+'구간 후')+'</span><button class="'+(t.lock?'lk':'')+'" data-a="trade" data-v="'+i+'"'+(on&&!s.over&&!busy?'':' disabled')+'>거래</button></div>'}).join('');
   /* 더미 */
   const cnt=a=>{const o={};a.forEach(id=>o[CARD[id].n]=(o[CARD[id].n]||0)+1);return Object.entries(o).map(([n,c])=>'<span class="chip">'+esc(n)+(c>1?' ×'+c:'')+'</span>').join('')||'<span class="note">없음</span>'};
-  $('pileP').innerHTML='<h2>카드 더미</h2><div class="stat"><span class="pill">준비 '+s.ready.length+' (비공개)</span><span class="pill">주민 뽑기 '+s.draw.length+' (비공개)</span><span class="pill">야만족 뽑기 '+s.bDraw.length+'</span></div>'+
-    '<p class="note">내 덱(준비+소진+손) 구성 — 순서는 비공개</p><div class="chips">'+cnt(s.ready.concat(s.exh,s.hand))+'</div>'+
-    '<p class="note">소진 더미 '+s.exh.length+'장</p><div class="chips">'+cnt(s.exh)+'</div>'+
-    '<p class="note">마을 주민 버림 '+s.disc.length+'장</p><div class="chips">'+cnt(s.disc)+'</div>';
+  {const cnt2=a=>{const o={};a.forEach(id=>{const c=CARD[id],k=c.n+(s.camp?'|'+c.f:'');o[k]=o[k]||{c,n:0};o[k].n++});
+      return Object.values(o).sort((x,y)=>x.c.n.localeCompare(y.c.n)).map(({c,n})=>'<span class="chip">'+(s.camp?fd(c.f)+' ':'')+esc(c.n)+(n>1?' ×'+n:'')+' <span class="lb">'+tks(c.b)+'</span></span>').join('')||'<span class="note">없음</span>'};
+    const rd=s.ready.length,ex=s.exh.length,hd=s.hand.length,hv=Math.floor(rd/4),left=rd%4;
+    const next=ex+(s.phase===1?hd:0);
+    const warn=rd<4?'<b style="color:var(--seal)">다음 수확에 준비 더미가 모자라 소진 더미를 섞고 홍수가 1칸 전진해요.</b>':'지금 준비 더미로 수확 <b>'+hv+'번</b>'+(left?' (그다음 수확 땐 '+left+'장만 남아 섞기)':'')+' 더 할 수 있어요.';
+    const sec=(t,n,a,note)=>'<details'+(n&&n<=14?' open':'')+' style="margin-top:6px"><summary style="min-height:36px">'+t+' <b style="margin-left:6px">'+n+'장</b></summary>'+(note?'<p class="note">'+note+'</p>':'')+'<div class="chips">'+cnt2(a)+'</div></details>';
+    $('pileP').innerHTML='<h2>덱 현황</h2>'+
+      '<div class="stat"><span class="pill'+(rd<4?' warn':'')+'">준비 <b>'+rd+'</b></span><span class="pill">손 <b>'+hd+'</b></span><span class="pill">소진 <b>'+ex+'</b></span><span class="pill">버림 <b>'+s.disc.length+'</b></span><span class="pill">보드 밑 <b>'+s.tuck.length+'</b></span></div>'+
+      '<p class="note" style="color:var(--ink)">'+warn+'</p>'+
+      '<p class="note" style="color:var(--ink)">준비 더미가 비면 소진 더미를 섞어 새 준비 더미가 돼요 → 지금 기준 <b>'+next+'장</b>'+(s.phase===1&&hd?' (소진 '+ex+' + 이번 라운드 손패 '+hd+'장을 모두 소진했을 때. 버리기·보드 밑으로 쓴 카드는 빠져요)':'')+'.</p>'+
+      sec('준비 더미',rd,s.ready,'어떤 카드가 남았는지만 보여요. 뽑히는 순서는 비공개예요.')+
+      sec('소진 더미',ex,s.exh,'다음에 섞일 카드예요.')+
+      sec('버린 카드 (마을 주민 버림)',s.disc.length,s.disc,'버리기·해산·파괴된 카드예요. 내 덱으로 돌아오지 않고, 카드 열을 채울 때 뽑기 더미가 비면 다시 섞여 들어가요.')+
+      '<p class="note">마을 주민 뽑기 더미 '+s.draw.length+'장 · 야만족 뽑기 더미 '+s.bDraw.length+'장 · 야만족 버림 '+s.bDisc.length+'장 (비공개)</p>';}
   $('log').innerHTML=s.log.map(l=>'<li class="'+(l.l?'l':'')+'"><small>R'+l.r+'</small><span>'+(l.l?lockIc+' ':'')+esc(l.t)+'</span></li>').join('');
   renderCamp();renderBar();renderCfg();
 }
