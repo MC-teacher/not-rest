@@ -80,7 +80,7 @@ dialog select{font:inherit;padding:6px;border-radius:8px}
 <div class="players" id="players"></div>
 <div class="layout">
   <div><div class="ball"><svg id="ball" viewBox="0 0 600 600" role="img" aria-label="수정구 지도"></svg></div>
-    <p class="note" style="text-align:center">점 = 연결 칸(에너지 1개씩) · 동그라미 = 장소(색: 초록 숲·분홍 꽃밭·파랑 물가·주황 불의 땅, 안쪽 = 마법 칩) · 탑 안 💤 = 누운 마녀</p></div>
+    <p class="note" style="text-align:center">점 = 연결 칸(에너지 1개씩) · 동그라미 = 장소(색: 초록 숲·분홍 꽃밭·주황 불의 땅, 탑은 위치스톤 둘레, 안쪽 = 마법 칩) · 탑 안 💤 = 누운 마녀</p></div>
   <div>
     <div class="prompt" id="prompt"></div>
     <div class="panel" style="margin-top:10px"><h2>내 가마솥 · 손 타일</h2><div class="hand" id="hand"></div><div class="cau" id="myCau"></div></div>
@@ -110,7 +110,7 @@ dialog select{font:inherit;padding:6px;border-radius:8px}
  <li>📜 <b>두루마리</b>: 진열 앞쪽 N장 중 1장(N = 두루마리 액션 수). 강화 주문은 일어난 액션에 +2/+1, 예언은 끝에 1/3/5/7점.</li>
  <li><b>게임 끝</b>(11라운드 뒤): 부엉이 타일 + 마법 칩 1개당 2점 + 안 쓴 강화 주문 1장당 2점 + 예언 점수. 동점이면 지팡이에서 앞선 사람.</li>
  <li><b>무르기</b>: 내 차례 안에서 결정을 하나씩 되돌릴 수 있어요. 새 두루마리·특수 타일이 공개되거나 새 타일을 뽑으면 그 앞으로는 무를 수 없어요.</li></ol>
- <p class="note">원작: Witchstone (Reiner Knizia · Martino Chiacchiera, HUCH!). 수정구 지도 연결과 장소 종류, 두루마리 40장 구성은 규칙서를 바탕으로 이 웹판에 맞게 재구성했어요.</p>
+ <p class="note">원작: Witchstone (Reiner Knizia · Martino Chiacchiera, HUCH!). 수정구 지도는 규칙서 그림을 따랐고, 연결 칸 수 일부와 두루마리 40장 구성은 규칙서를 바탕으로 이 웹판에 맞게 재구성했어요.</p>
  <button class="btn" id="closeRules">닫기</button></div></dialog>
 <script>
 "use strict";
@@ -133,17 +133,19 @@ const EXITS=[];RING4.filter(c=>c.pos===1||c.pos===3).forEach(c=>EXITS.push({id:"
 const CRYSTAL_START=[["0,0","K"],["2,0","c"],["0,2","c"],["-2,2","c"],["-2,0","c"],["0,-2","c"],["2,-2","c"]];
 // 수정구
 const LOCS={
- T0:{n:"북쪽 탑",x:300,y:52,t:"T"},T1:{n:"동쪽 탑",x:548,y:300,t:"T"},T2:{n:"남쪽 탑",x:300,y:548,t:"T"},T3:{n:"서쪽 탑",x:52,y:300,t:"T"},
- O0:{n:"요정의 숲",x:478,y:122,t:"green"},O1:{n:"호수의 섬",x:478,y:478,t:"blue"},O2:{n:"용암 동굴",x:122,y:478,t:"orange"},O3:{n:"장미 언덕",x:122,y:122,t:"pink"},
- D0:{n:"꽃의 정원",x:400,y:200,t:"pink"},D1:{n:"고목 숲",x:400,y:400,t:"green"},D2:{n:"달빛 샘",x:200,y:400,t:"blue"},D3:{n:"불꽃 제단",x:200,y:200,t:"orange"},
- I0:{n:"화염 고개",x:300,y:160,t:"orange"},I1:{n:"분홍 동굴",x:440,y:300,t:"pink"},I2:{n:"이끼 골짜기",x:300,y:440,t:"green"},I3:{n:"푸른 늪",x:160,y:300,t:"blue"},
+ T0:{n:"북쪽 탑",x:300,y:150,t:"T"},T1:{n:"동쪽 탑",x:450,y:300,t:"T"},T2:{n:"남쪽 탑",x:300,y:450,t:"T"},T3:{n:"서쪽 탑",x:150,y:300,t:"T"},
+ A0:{n:"안개 숲",x:300,y:48,t:"green"},A1:{n:"요정의 숲",x:552,y:300,t:"green"},A2:{n:"고목 숲",x:300,y:552,t:"green"},A3:{n:"이끼 숲",x:48,y:300,t:"green"},
+ D0:{n:"장미 언덕",x:480,y:120,t:"pink"},D1:{n:"꽃의 정원",x:480,y:480,t:"pink"},D2:{n:"달꽃 들판",x:120,y:480,t:"pink"},D3:{n:"가시꽃 골짜기",x:120,y:120,t:"pink"},
+ I0:{n:"화염 고개",x:405,y:195,t:"orange"},I1:{n:"용암 동굴",x:405,y:405,t:"orange"},I2:{n:"잿불 언덕",x:195,y:405,t:"orange"},I3:{n:"불꽃 제단",x:195,y:195,t:"orange"},
  WS:{n:"위치스톤",x:300,y:300,t:"WS"}
 };
-const LTYPE={green:{n:"숲",c:"#3e9a4c"},pink:{n:"꽃밭",c:"#d65b9a"},blue:{n:"물가",c:"#3a7fd0"},orange:{n:"불의 땅",c:"#e0802a"},T:{n:"탑",c:"#ddd"},FT:{n:"남의 탑",c:"#ddd"}};
-const CONNS=[["T0","O0",3],["O0","T1",3],["T1","O1",3],["O1","T2",3],["T2","O2",3],["O2","T3",3],["T3","O3",3],["O3","T0",3],
- ["T0","I0",2],["T1","I1",2],["T2","I2",2],["T3","I3",2],["O0","D0",1],["O1","D1",1],["O2","D2",1],["O3","D3",1],
- ["I0","D0",1],["D0","I1",2],["I1","D1",1],["D1","I2",2],["I2","D2",1],["D2","I3",2],["I3","D3",1],["D3","I0",2],
- ["WS","I0",1],["WS","I1",1],["WS","I2",1],["WS","I3",1]].map((c,i)=>({id:i,a:c[0],b:c[1],len:c[2]}));
+const LTYPE={green:{n:"숲",c:"#3e9a4c"},pink:{n:"꽃밭",c:"#d65b9a"},orange:{n:"불의 땅",c:"#e0802a"},T:{n:"탑",c:"#ddd"},FT:{n:"남의 탑",c:"#ddd"}};
+const CONNS=[["A0","D0",3],["D0","A1",3],["A1","D1",3],["D1","A2",3],["A2","D2",3],["D2","A3",3],["A3","D3",3],["D3","A0",3],
+ ["A0","T0",2],["A1","T1",2],["A2","T2",2],["A3","T3",1],
+ ["D3","T0",3],["D0","T1",3],["D1","T2",3],["D2","T3",3],
+ ["D0","I0",2],["D1","I1",2],["D2","I2",2],["D3","I3",2],
+ ["I0","T0",2],["I0","T1",2],["I1","T1",2],["I1","T2",2],["I2","T2",2],["I2","T3",2],["I3","T3",2],["I3","T0",2],
+ ["WS","T0",2],["WS","T1",2],["WS","T2",2],["WS","T3",2],["WS","I0",2],["WS","I1",2],["WS","I2",2],["WS","I3",2]].map((c,i)=>({id:i,a:c[0],b:c[1],len:c[2]}));
 const WS_BONUS=[5,3,2,1];
 // 마법 지팡이: k=light/dark/silver/end
 const WAND=[{k:"start"},{k:"l"},{k:"d",s:"C",n:1},{k:"l"},{k:"s",sc:"conn"},{k:"l"},{k:"d",s:"E",n:1},{k:"l"},{k:"s",sc:"witch"},{k:"l"},{k:"d",s:"W",n:2},{k:"l"},{k:"s",sc:"scroll"},{k:"l"},{k:"d",s:"P",n:2},{k:"l"},{k:"s",sc:"chip"},{k:"l"},{k:"d",s:"S",n:1},{k:"l"},{k:"s",sc:"rack"},{k:"l"},{k:"l"},{k:"end",sc:"special"}];
@@ -161,9 +163,9 @@ const SCROLLS=[];
  for(const s of SYMS)A({k:"pro",p:"clu",s,th:[4,5,6]});
  A({k:"pro",p:"ws"});A({k:"pro",p:"board",th:[5,7,9]});A({k:"pro",p:"lying",th:[1,2,3]});A({k:"pro",p:"silver",th:[3,4,5]});
  A({k:"pro",p:"special",th:[2,3,4]});A({k:"pro",p:"scrolls",th:[4,5,6]});A({k:"pro",p:"chips",th:[4,5,7]});A({k:"pro",p:"rack",th:[3,4,5]});
- for(const seq of [["FT","pink","blue"],["green","FT","orange"],["blue","orange","FT"],["pink","green","FT"]])A({k:"pro",p:"diff",seq});
+ for(const seq of [["FT","pink","orange"],["green","FT","orange"],["orange","green","FT"],["pink","green","FT"]])A({k:"pro",p:"diff",seq});
  for(const t of ["green","pink","orange"])A({k:"pro",p:"same",t});
- for(const seq of [["FT","orange","FT"],["FT","pink","green"],["blue","FT","green"]])A({k:"pro",p:"conn",seq});
+ for(const seq of [["FT","orange","FT"],["FT","pink","green"],["orange","FT","green"]])A({k:"pro",p:"conn",seq});
 })();
 const SC={};for(const s of SCROLLS)SC[s.id]=s;
 function scrollText(s){
