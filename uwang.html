@@ -372,7 +372,7 @@ const addB=s=>1+SHORE.reduce((a,v,i)=>a+(i<s.canals?v:0),0)+bSlots(s).reduce((a,
 const sum=(...gs)=>{const o={};gs.forEach(g=>{for(const k in g)o[k]=(o[k]||0)+g[k]});return o};
 const hasDestroy=c=>c.ef.some(e=>e.destroy);
 function harvestParts(s){const P=[['기본',G('white1 shell1 food1')]];
-  if(s.outposts)P.push(['전초기지 '+s.outposts,{shell:s.outposts}]);
+  if(s.outposts)P.push(['전초기지 '+s.outposts+'개 × 패화 1',{shell:s.outposts}]);
   farmSp(s).forEach((b,i)=>{if(b)P.push(['농장 칸 '+(i+1),FARMS[i]])});
   s.tuck.forEach(id=>P.push(['보드 밑: '+CARD[id].n,CARD[id].t]));
   if(luck('L52'))P.push(['행운 카드',{food:1}]);return P}
@@ -589,6 +589,8 @@ const A={
 };
 
 /* ================= 화면 ================= */
+const BC={farm:['농장','#e8891c'],out:['전초기지','#5b3aa6'],hut:['오두막','#2f8a3f']};
+const bld=k=>'<svg width="17" height="15" viewBox="0 0 17 15" style="vertical-align:-2px;margin-right:2px" aria-label="'+BC[k][0]+'"><path d="M1 7 8.5 1 16 7v7H1z" fill="'+BC[k][1]+'" stroke="#0005"/><rect x="6.5" y="9" width="4" height="5" fill="#0003"/></svg>';
 const tk=(k,n=1)=>Array(n).fill('<span class="tk '+(['shell','clay','wood','food','card'].includes(k)?'r ':'')+'k-'+k+'" title="'+NM[k]+'">'+AB[k]+'</span>').join('');
 const tks=g=>Object.entries(g||{}).map(([k,n])=>n>4?tk(k)+'×'+n:tk(k,n)).join('')||'<span class="lb">없음</span>';
 const costT=c=>(c.w||[]).map(k=>tk(k)).join('')+['shell','clay','wood','food'].map(k=>c[k]?tk(k,c[k]):'').join('');
@@ -677,15 +679,15 @@ function render(){
     (s.any?'<div class="alert">유색 일꾼 '+s.any+'개를 골라 받으세요<div class="btns">'+COLD.map(k=>'<button data-a="pick" data-v="'+k+'"'+(wTot(s,k)<LIM[k]?'':' disabled')+'>'+tk(k)+' '+NM[k]+'</button>').join('')+'<button data-a="forfeit">포기</button></div></div>':'')+
     (s.outposts?'<p class="note">전초기지 효과: '+outGroup(s).map(k=>NM[k]).join(' = ')+' — 서로 대신 낼 수 있어요 (지불 시 자동)</p>':'');
   /* 정착지 */
-  $('setP').innerHTML='<h2>정착지</h2><h3>건설 부지 <span class="lb">(농장 '+tk('white')+tk('clay')+tk('wood')+' · 전초기지 '+tk('white')+tk('clay')+tk('wood',3)+' · 오두막 '+tk('white')+tk('clay',3)+tk('wood')+')</span></h3>'+
+  $('setP').innerHTML='<h2>정착지</h2><h3>건설 부지 <span class="lb">('+bld('farm')+'농장 '+tk('white')+tk('clay')+tk('wood')+' · '+bld('out')+'전초기지 '+tk('white')+tk('clay')+tk('wood',3)+' · '+bld('hut')+'오두막 '+tk('white')+tk('clay',3)+tk('wood')+')</span></h3>'+
     SITES.map((_,i)=>{const b=s.sites[i],g=sg(i),c=SCOL(i);let t,bt='';
-      if(b)t={farm:'농장',out:'전초기지',hut:'오두막'}[b]+' 완성';else if(c>s.canals)t='운하 '+c+'구간 후 열림';
-      else{t='보너스 '+tks(g);if(act1)bt='<button data-a="build" data-v="farm:'+i+'"'+(s.farms<3?'':' disabled')+'>농장</button><button data-a="build" data-v="out:'+i+'"'+(s.outposts<4?'':' disabled')+'>전초기지</button><button class="lk" data-a="hut" data-v="'+i+'"'+(s.huts<4?'':' disabled')+'>오두막</button>'}
+      if(b)t=bld(b)+BC[b][0]+' 완성';else if(c>s.canals)t='운하 '+c+'구간 후 열림';
+      else{t='보너스 '+tks(g);if(act1)bt='<button data-a="build" data-v="farm:'+i+'"'+(s.farms<3?'':' disabled')+'>'+bld('farm')+'농장</button><button data-a="build" data-v="out:'+i+'"'+(s.outposts<4?'':' disabled')+'>'+bld('out')+'전초기지</button><button class="lk" data-a="hut" data-v="'+i+'"'+(s.huts<4?'':' disabled')+'>'+bld('hut')+'오두막</button>'}
       return '<div class="row'+(c>s.canals&&!b?' off':'')+'"><span class="t">부지 '+(i+1)+' <span class="lb">('+(c?'운하 '+c+' 아래':'시작 칸')+')</span> · '+t+'</span>'+bt+'</div>'}).join('')+
-    (s.freeB.length?'<p class="note">보드 옆 건물: '+s.freeB.map(x=>x==='farm'?'농장':'전초기지').join(', ')+'</p>':'')+
-    '<div class="row"><span class="t"><b>농장 칸</b> (매 수확): '+FARMS.map((f,i)=>(farmSp(s)[i]?'<b>✓</b>':'')+tks(f)).join(' · ')+'</span></div>'+
-    '<div class="row"><span class="t"><b>전초기지 칸</b> (노동자와 같은 색 취급 · 매 수확 '+tk('shell')+'): '+tk('white')+' = '+OUTC.map((c,i)=>(outSp(s)[i]?'<b>✓</b>'+tk(c):'<span style="opacity:.35">'+tk(c)+'</span>')).join(' = ')+'</span></div>'+
-    '<h3 style="margin-top:10px">오두막 '+s.huts+'/4 <span class="lb">('+tk('white')+tk('clay',3)+tk('wood')+', 카드를 뒤집어 효과)</span></h3>'+
+    (s.freeB.length?'<p class="note">보드 옆 건물: '+s.freeB.map(x=>bld(x)+BC[x][0]).join(', ')+'</p>':'')+
+    '<div class="row"><span class="t">'+bld('farm')+'<b>농장 칸</b> (매 수확): '+FARMS.map((f,i)=>(farmSp(s)[i]?'<b>✓</b>':'')+tks(f)).join(' · ')+'</span></div>'+
+    '<div class="row"><span class="t">'+bld('out')+'<b>전초기지 칸</b> (노동자와 같은 색 취급 · 매 수확 '+tk('shell')+'): '+tk('white')+' = '+OUTC.map((c,i)=>(outSp(s)[i]?'<b>✓</b>'+tk(c):'<span style="opacity:.35">'+tk(c)+'</span>')).join(' = ')+'</span></div>'+
+    '<h3 style="margin-top:10px">'+bld('hut')+'오두막 '+s.huts+'/4 <span class="lb">('+tk('white')+tk('clay',3)+tk('wood')+', 카드를 뒤집어 효과)</span></h3>'+
     '<p class="note">오두막도 건설 부지에 지어요. 지으면 정착지의 다음 오두막 카드(왼쪽부터)를 뒤집어 효과를 받고, 오두막 칸과 보드 밑 칸이 1개씩 늘어나요.</p>'+
     '<h3 style="margin-top:6px">오두막 칸 <span class="lb">(열린 칸 아무 데나 일꾼 1개 · 놓으면 즉시 보상, 다음 수확에 돌아옴)</span></h3>'+
     HUTS.map((g,i)=>{const open=i<1+s.huts,w=s.hutW[i];let bt='';
@@ -717,7 +719,7 @@ function render(){
 function harvestHtml(s){const P=harvestParts(s),tot=sum(...P.map(p=>p[1]));
   const slots=[];for(let i=0;i<tuckMax(s);i++){const id=s.tuck[i];slots.push(id?'<div style="min-width:118px">'+vCard(id,'',s)+'</div>':'<div class="cd e" style="min-height:70px;min-width:118px">보드 밑 빈 칸</div>')}
   return '<details class="alert" style="background:var(--soft);border-color:var(--line)"'+(s.phase===0||s.tuck.length?' open':'')+'><summary style="min-height:32px">'+(s.phase===0?'이번':'다음')+' 수확: 카드 4장 + '+tks(tot)+(s.hutW.filter(Boolean).length?' · 오두막 일꾼 '+s.hutW.filter(Boolean).length+'개 돌아옴':'')+'</summary>'+
-  '<div class="note" style="color:var(--ink)">'+P.map(p=>esc(p[0])+' '+tks(p[1])).join(' &nbsp;·&nbsp; ')+'</div>'+
+  '<div class="note" style="color:var(--ink)">'+P.map(p=>(/^전초기지/.test(p[0])?bld('out'):/^농장/.test(p[0])?bld('farm'):'')+esc(p[0])+' '+tks(p[1])).join(' &nbsp;·&nbsp; ')+'</div>'+
   '<div class="note">보드 밑 카드 '+s.tuck.length+'/'+tuckMax(s)+' — 수확할 때마다 카드 아래쪽 "보드 밑" 보상을 받아요</div><div class="hs" style="grid-auto-columns:140px">'+slots.join('')+'</div></details>'}
 function reqHtml(s,act1){const R=REQ[s.req.id];return '<div class="alert"><b>'+R.n+'</b> — 손패에서 순서대로 놓아야 승리할 수 있어요 <span class="tt">'+R.tt+'</span>'+(R.bonus2?' (두 번째: '+tks(G(R.bonus2))+')':'')+
   '<div class="req">'+R.need.map((f,i)=>{const id=s.req.placed[i];return '<div class="rs'+(id?' ok':'')+'">'+fd(f)+' '+FOOD[f][0]+(id?'<br>'+esc(CARD[id].n):'')+'</div>'}).join('')+'</div></div>'}
