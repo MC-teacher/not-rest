@@ -256,13 +256,22 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,K,hist,redo,cfg})
 const H=id=>K&&K.hist.includes(id);
 const camp=()=>S&&S.camp&&K;
 
+/* 단계마다 운하 2장. 스토리로 빠진 카드 때문에 모자라면 같은 단계의 기본 카드(거북 효과는 이미 사용됨)로 채움 */
+const ALLC=Object.keys(CARD).filter(id=>CARD[id].k==='c');
+function pickCanals(cpool,have){have=have||[];const out=[];
+  for(const t of [1,2,3]){const need=2-have.filter(id=>CARD[id].tier===t).length;if(need<=0)continue;
+    let c=shuf(cpool.filter(id=>CARD[id].tier===t&&!have.includes(id)));
+    if(c.length<need)c=c.concat(shuf(BASE.c.filter(id=>CARD[id].tier===t&&!c.includes(id)&&!have.includes(id))));
+    if(c.length<need)c=c.concat(shuf(ALLC.filter(id=>CARD[id].tier===t&&!c.includes(id)&&!have.includes(id))));
+    out.push(...c.slice(0,need))}
+  return out}
 function setup(isCamp){
   const k=isCamp?K:null;
   const pool=(base,add)=>base.filter(id=>!(k&&k.hist.includes(id))).concat(k?add.filter(id=>!k.hist.includes(id)):[]);
   const vs=shuf(pool(BASE.v,k?k.vAdd:[])),bs=shuf(pool(BASE.b,k?k.bAdd:[]));
   const cpool=pool(BASE.c,k?k.cAdd:[]),hpool=pool(BASE.h,k?k.hAdd:[]);
   const row=Array(7).fill(null);for(let i=0;i<6;i++)row[i]={t:'v',id:vs.pop()};row[6]={t:'b',id:bs.pop()};
-  const canals=[1,2,3].flatMap(t=>shuf(cpool.filter(id=>CARD[id].tier===t)).slice(0,2));
+  const canals=pickCanals(cpool);
   const easy=cfg.easy;
   const s={camp:!!isCamp,round:1,phase:0,w:{white:0,red:0,blue:0,black:0,yellow:0},r:{shell:0,clay:0,wood:0,food:0},any:0,anyPair:0,
     ready:vs.splice(0,easy?12:10),draw:vs,hand:[],exh:[],disc:[],tuck:[],row,bDraw:bs,bDisc:[],
@@ -504,7 +513,7 @@ const A={
     pay(s,{w:cc.w,shell:cc.shell});s.barge=false;s.canals++;
     const out=[];cc.ef.forEach(e=>{if(e.destroy)out.push('파괴 '+destroy(s,e.destroy).join(', '));else gain(s,e)});
     trig(s,cid);return out.join(' / ');
-  },hasDestroy(cc)||!!(S.camp&&cc.tt))},
+  },hasDestroy(cc)||!!(S.camp&&cc.tt&&!H(cid)))},
   build:(a)=>{const [kind,i,sp]=a.split(':');const L=kind==='farm'?'농장':'전초기지';
     if(sp==null){const avail=kind==='farm'?farmSp(S):outSp(S);
       choose(L+' 짓기','어느 칸의 '+L+'을(를) 가져와 지을까요? '+(kind==='farm'?'가져간 칸에 드러난 아이콘을 매 수확마다 받아요.':'가져간 칸에 드러난 색 일꾼을 노동자와 같은 색으로 취급해요(드러난 색끼리도 서로 대체).'),
@@ -584,11 +593,11 @@ const tk=(k,n=1)=>Array(n).fill('<span class="tk '+(['shell','clay','wood','food
 const tks=g=>Object.entries(g||{}).map(([k,n])=>n>4?tk(k)+'×'+n:tk(k,n)).join('')||'<span class="lb">없음</span>';
 const costT=c=>(c.w||[]).map(k=>tk(k)).join('')+['shell','clay','wood','food'].map(k=>c[k]?tk(k,c[k]):'').join('');
 const fd=f=>'<span class="fd" title="'+FOOD[f][0]+'">'+FOOD[f][1]+'</span>';
-const ttB=(c,s)=>s&&s.camp&&c.tt?'<span class="tt" title="스토리북 항목">'+c.tt+'</span>':'';
-function vCard(id,btns,s){const v=CARD[id];return '<div class="cd v"><div class="nm">'+(s&&s.camp?fd(v.f)+' ':'')+esc(v.n)+' '+ttB(v,s)+'</div><div><span class="lb">소진</span> '+tks(v.b)+'</div><div><span class="lb">버리기 +</span> '+tks(v.r)+'</div><div><span class="lb">보드 밑</span> '+tks(v.t)+'</div>'+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>'}
+const ttB=(c,s,id)=>s&&s.camp&&c.tt&&!(id&&H(id))?'<span class="tt" title="스토리북 항목">'+c.tt+'</span>':'';
+function vCard(id,btns,s){const v=CARD[id];return '<div class="cd v"><div class="nm">'+(s&&s.camp?fd(v.f)+' ':'')+esc(v.n)+' '+ttB(v,s,id)+'</div><div><span class="lb">소진</span> '+tks(v.b)+'</div><div><span class="lb">버리기 +</span> '+tks(v.r)+'</div><div><span class="lb">보드 밑</span> '+tks(v.t)+'</div>'+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>'}
 function bCard(id,slot,btns,done,s){const b=CARD[id];const f=slot===6&&s.fort?FORT[s.fort]:null;
   const flags=[b.noAtk?'공격 없음':'',b.dmg>1?'피해 '+b.dmg:'',(!b.tr&&!b.noAtk)?'공물 불가':'',b.plusB?'야만족 +'+b.plusB+'/라운드':''].filter(Boolean).map(x=>'<span class="flag">'+x+'</span>').join('');
-  return '<div class="cd b'+(done?' done':'')+'"><div class="nm">'+esc(b.n)+' '+ttB(b,s)+'</div>'+(f?'<div class="flag">'+f.n+' 안: 일꾼 '+f.w.map(k=>tk(k)).join('')+' 추가 '+(s.camp?'<span class="tt">'+f.tt+'</span>':'')+'</div>':'')+
+  return '<div class="cd b'+(done?' done':'')+'"><div class="nm">'+esc(b.n)+' '+ttB(b,s,id)+'</div>'+(f?'<div class="flag">'+f.n+' 안: 일꾼 '+f.w.map(k=>tk(k)).join('')+' 추가 '+(s.camp?'<span class="tt">'+f.tt+'</span>':'')+'</div>':'')+
   '<div><span class="lb">필요</span> '+tk('food',SLOTF[slot])+b.w.map(k=>tk(k)).join('')+'</div><div><span class="lb">보상</span> '+tks(b.rw)+'</div>'+
   (b.noAtk?'':'<div><span class="lb">공격</span> '+tk('destroy',b.dmg)+(b.tr?' 또는 '+tks(b.tr):'')+'</div>')+(flags?'<div>'+flags+'</div>':'')+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>'}
 const lockIc='<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="8" height="6" rx="1" fill="currentColor"/><path d="M4 5V3.5a2 2 0 0 1 4 0V5" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>';
@@ -659,8 +668,8 @@ function render(){
   $('canalP').innerHTML='<h2>운하</h2><div class="hs">'+s.canalCards.map((id,i)=>{const c=CARD[id];
     if(i<s.canals)return '<div class="cd e">운하 '+(i+1)+'<br>완성</div>';
     const cur=i===s.canals;
-    return '<div class="cd c"><div class="nm">운하 '+(i+1)+' · '+'옥'.repeat(c.tier)+'</div><div><span class="lb">비용</span> '+costT({w:c.w,shell:c.shell})+'</div><div><span class="lb">효과 →</span> '+c.ef.map(e=>tks(e)).join(' → ')+(s.camp&&c.tt?' → '+ttB(c,s):'')+'</div>'+
-      (cur&&act1?'<div class="btns"><button class="'+(hasDestroy(c)||(s.camp&&c.tt)?'lk':'')+'" data-a="canal"'+(s.barge&&canPay(s,{w:c.w,shell:c.shell})?'':' disabled')+'>'+(s.barge?'건설':'다음 라운드')+'</button></div>':'')+
+    return '<div class="cd c"><div class="nm">운하 '+(i+1)+' · '+'옥'.repeat(c.tier)+'</div><div><span class="lb">비용</span> '+costT({w:c.w,shell:c.shell})+'</div><div><span class="lb">효과 →</span> '+c.ef.map(e=>tks(e)).join(' → ')+(s.camp&&c.tt&&!H(id)?' → '+ttB(c,s,id):'')+'</div>'+
+      (cur&&act1?'<div class="btns"><button class="'+(hasDestroy(c)||(s.camp&&c.tt&&!H(id))?'lk':'')+'" data-a="canal"'+(s.barge&&canPay(s,{w:c.w,shell:c.shell})?'':' disabled')+'>'+(s.barge?'건설':'다음 라운드')+'</button></div>':'')+
       '<div class="lb">'+(SHORE[i]?'완성 시 야만족 +1/라운드':'')+'</div></div>'}).join('')+'</div>';
   /* 보급소 */
   $('supP').innerHTML='<h2>보급소</h2><div class="sup">'+WK.map(k=>'<div class="si">'+tk(k)+'<span>'+NM[k]+'<br><small>'+wTot(s,k)+'/'+LIM[k]+'</small></span><b>'+s.w[k]+'</b></div>').join('')+
@@ -752,6 +761,10 @@ $('easy').onchange=e=>{cfg.easy=e.target.checked;save()};
 document.addEventListener('click',e=>{if(e.target.closest('#modal'))return;const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f)f(b.dataset.v)});
 $('undoBtn').onclick=undo;$('redoBtn').onclick=redoF;$('newBtn').onclick=newGame;
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redoF():undo()}});
+if(S&&S.canalCards&&S.canalCards.length<6){ /* 이전 버전에서 운하가 6장보다 적게 놓인 게임 고치기 */
+  const add=pickCanals([],S.canalCards);const built=S.canalCards.slice(0,S.canals),rest=S.canalCards.slice(S.canals).concat(add);
+  rest.sort((x,y)=>CARD[x].tier-CARD[y].tier);S.canalCards=built.concat(rest);
+  if(!S.barge&&S.canals<6&&S.phase===0)S.barge=true;save()}
 render();
 }
 </script>
