@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엘 그란데 — 보드게임 놀이터</title>
+<style>
+:root{--ink:#2b1d12;--paper:#f6ead0;--paper2:#ecdab3;--muted:#7a6650;--red:#8e1f1a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);
+  background:#3a1a12 radial-gradient(circle at 30% 0%,#6e2c1c,#24100b 75%) fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgba(0,0,0,.3);color:#f6ead0;position:sticky;top:0;z-index:40;backdrop-filter:blur(4px)}
+header h1{margin:0;font-size:20px;letter-spacing:.5px}
+header a.home{color:#f6ead0;text-decoration:none;opacity:.8;font-size:14px}
+.tabs{display:flex;gap:6px;margin-left:6px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#f6ead0;border-radius:999px;padding:6px 13px;font-size:14px}
+.tabs button.on{background:#f6ead0;color:var(--ink);font-weight:700}
+header .sp{flex:1}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#f6ead0;border-radius:8px;padding:6px 12px;font-size:14px}
+.hbtn:disabled{opacity:.35;cursor:not-allowed}
+#roomTag{font-size:13px;opacity:.85}
+#banner{background:#a8322a;color:#fff;text-align:center;padding:6px;font-size:14px}
+.page{max-width:1380px;margin:0 auto;padding:12px}
+.panel{background:var(--paper);border:2px solid #5a3417;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:10px 12px}
+.panel h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel h3 small{font-weight:400;color:var(--muted);font-size:12px}
+#gameTop{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:12px}
+@media (max-width:900px){#gameTop{grid-template-columns:1fr}}
+#side{display:flex;flex-direction:column;gap:12px}
+#roundBar{display:flex;gap:4px;justify-content:center;margin:2px 0 6px;flex-wrap:wrap;align-items:center}
+#roundBar span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#efe0bd;border:2px solid #b89a66;font-weight:700;font-size:13px}
+#roundBar span.sc{border-color:#8e1f1a;color:#8e1f1a}
+#roundBar span.now{background:#8e1f1a;color:#fff;border-color:#4a0f0c}
+#roundBar span.done{opacity:.4}
+#roundBar em{font-style:normal;font-size:12px;color:var(--muted);margin-left:6px}
+#map{width:100%;height:auto;display:block;border-radius:10px;user-select:none;-webkit-user-select:none}
+.reg{stroke:#6b4a22;stroke-width:1.6;stroke-linejoin:round}
+.reg.kad{stroke:#1d5fb8;stroke-width:2.6;stroke-dasharray:6 4}
+.reg.tg{cursor:pointer;stroke:#fff;stroke-width:3;animation:pulse 1.1s infinite}
+.reg.kreg{fill-opacity:.75}
+@keyframes pulse{50%{stroke:#ffd23a}}
+.rn{font-size:12.5px;font-weight:800;text-anchor:middle;fill:#3a2512;pointer-events:none}
+.rv{font-size:10px;text-anchor:middle;fill:#5e4a33;pointer-events:none;font-weight:700}
+.rv.mob{fill:#b3160f}
+.chip text{font-size:10.5px;font-weight:800;text-anchor:middle;fill:#fff;pointer-events:none}
+.chip.src{cursor:pointer}
+.chip.src circle{stroke:#fff;stroke-width:2.4;animation:pulse 1s infinite}
+.chip.sel circle{stroke:#ffd23a;stroke-width:3.4}
+.castle.tg rect.cb{cursor:pointer;stroke:#fff;stroke-width:3;animation:pulse 1.1s infinite}
+.lbl{font-size:12px;fill:rgba(60,45,30,.55);font-weight:700;text-anchor:middle;pointer-events:none}
+.sea{font-size:12px;fill:rgba(30,60,90,.45);font-style:italic;text-anchor:middle;pointer-events:none}
+#mapHint{margin-top:6px}
+/* turn box */
+#turnBox .rd{font-size:12px;color:var(--muted);font-weight:700}
+#turnBox .who{font-weight:800;font-size:17px;margin:2px 0 6px}
+#turnBox .desc{font-size:14px;line-height:1.55;margin-bottom:8px}
+.curcard{background:#fff8e6;border:1px dashed #b89a66;border-radius:9px;padding:6px 9px;font-size:13px;margin-bottom:8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:none;border-radius:9px;padding:8px 12px;font-weight:700;font-size:14px;background:#8e1f1a;color:#fff}
+.btn.alt{background:#2c5d9c}.btn.gray{background:#8a7a62}.btn.grn{background:#2f7a3d}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn .sub{font-weight:400;font-size:12px;opacity:.9}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.35);vertical-align:-2px}
+.pw{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 4px;border-radius:5px;background:#fffdf5;border:1.5px solid #7a5a2e;font-weight:800;font-size:12px}
+.pw.used{opacity:.25;text-decoration:line-through}
+.pw.now{background:#8e1f1a;color:#fff;border-color:#4a0f0c}
+/* players */
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;padding:6px 8px;border-radius:9px;border:1px solid transparent;font-size:13px}
+.prow.cur{background:#fff3d6;border-color:#d7b66e}
+.prow .nm{font-weight:800}
+.prow .sc{font-weight:900;font-size:18px}
+.prow .sub{grid-column:2/4;color:#5a4630;font-size:12px;display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center}
+.prow .hand{grid-column:1/4;display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
+/* action cards */
+.cards{display:flex;flex-wrap:wrap;gap:10px}
+.acard{width:178px;min-height:150px;border-radius:12px;border:2px solid #7a5a2e;background:linear-gradient(#f2dcae,#fff9ea 40%);font-size:12.5px;position:relative;display:flex;flex-direction:column;padding:7px 9px 9px}
+.acard .dk{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#6a4a28}
+.acard .cabs{letter-spacing:-1px;color:#8e1f1a;font-size:13px}
+.acard .an{font-weight:900;font-size:14px;margin:4px 0 3px;line-height:1.2}
+.acard .at{line-height:1.45;color:#3e2d1c}
+.acard.d5{background:linear-gradient(#e7c56a,#fff6da 45%);border-color:#8a6a10}
+.acard.click{cursor:pointer;outline:3px solid #2f9a45;outline-offset:1px}
+.acard.click:hover{transform:translateY(-2px)}
+.acard.taken{filter:grayscale(.55) brightness(.92)}
+.acard .tk{position:absolute;inset:auto 0 0 0;color:#fff;text-align:center;font-size:12px;font-weight:700;padding:3px;border-radius:0 0 10px 10px}
+.acard.taken{padding-bottom:26px}
+.acard.active{box-shadow:0 0 0 4px #ffd23a}
+#logBox{margin-top:12px;max-height:240px;overflow:auto;font-size:13px;line-height:1.55}
+#logBox div{padding:2px 0;border-bottom:1px dotted #dcc8a0}
+#cardsBox{margin-top:12px}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(15,8,5,.62);display:grid;place-items:center;z-index:60;padding:14px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border:2px solid #5a3417;border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mbox h2{margin:0 0 10px;font-size:20px}
+.opt{margin:10px 0}
+.opt label.t{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid #b89a66;background:#fff8e6;border-radius:9px;padding:7px 12px;font-size:14px}
+.seg button.on{background:#8e1f1a;color:#fff;border-color:#8e1f1a}
+.mbox input[type=text]{width:100%;padding:9px 11px;border-radius:9px;border:1.5px solid #b89a66;background:#fffdf4;font:inherit}
+.code{font-size:30px;font-weight:900;letter-spacing:6px;text-align:center;background:#fff;border-radius:10px;padding:6px;border:2px dashed #b89a66}
+.lp{display:flex;align-items:center;gap:8px;padding:4px 0}
+table.sc{border-collapse:collapse;width:100%;font-size:14px}
+table.sc td,table.sc th{border-bottom:1px solid #dcc8a0;padding:5px 6px;text-align:center}
+table.sc td:first-child,table.sc th:first-child{text-align:left}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b1d12;color:#fff;padding:9px 16px;border-radius:10px;z-index:80;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+/* docs */
+.doc{background:var(--paper);border-radius:14px;padding:18px 22px;line-height:1.75;font-size:15px;border:2px solid #5a3417}
+.doc h2{border-bottom:2px solid #d4bd8c;padding-bottom:4px;margin-top:26px;font-size:20px}
+.doc h2:first-child{margin-top:0}
+.doc h3{margin:18px 0 6px;font-size:16.5px;color:#8e1f1a}
+.doc table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+.doc td,.doc th{border:1px solid #d4bd8c;padding:5px 8px;vertical-align:top}
+.doc th{background:#efdcb5}
+.box{background:#fff8e6;border-left:4px solid #8e1f1a;padding:8px 12px;border-radius:6px;margin:10px 0}
+.doc .cards{margin:8px 0 4px}
+.doc .acard{width:200px}
+.doc .cnt{position:absolute;top:6px;right:8px;background:#8e1f1a;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html">← 놀이터</a>
+  <h1>🏰 엘 그란데</h1>
+  <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">전체 카드</button></div>
+  <span class="sp"></span>
+  <span id="roomTag"></span>
+  <button class="hbtn" id="undoBtn" title="비공개 정보가 공개되기 전까지 내 마지막 선택을 되돌립니다">↶ 무르기</button>
+  <button class="hbtn" id="newBtn">새 게임</button>
+</header>
+<div id="banner" hidden></div>
+
+<main class="page" id="pgGame">
+  <div id="gameTop">
+    <section class="panel" id="mapBox">
+      <div id="roundBar"></div>
+      <div id="mapWrap"></div>
+      <div class="hint" id="mapHint">파란 점선 = 왕과 인접한 지역(기사 배치 가능). 숫자는 지역 점수(1위/2위/3위), 빨간 숫자는 이동 점수판.</div>
+    </section>
+    <div id="side">
+      <section class="panel" id="turnBox"></section>
+      <section class="panel"><h3>플레이어 <small>이번 라운드 차례 순서 · 점수</small></h3><div id="players"></div></section>
+    </div>
+  </div>
+  <section class="panel" id="cardsBox"><h3>이번 라운드 액션 카드 <small id="deckInfo"></small></h3><div id="face" class="cards"></div></section>
+  <section class="panel" id="logBox"></section>
+</main>
+<main class="page" id="pgRules" hidden><div class="doc" id="rulesDoc"></div></main>
+<main class="page" id="pgCards" hidden><div class="doc" id="cardsDoc"></div></main>
+
+<div class="modal" id="setup"><div class="mbox">
+  <h2>🏰 엘 그란데 시작하기</h2>
+  <div class="opt"><label class="t">게임 방식</label><div class="seg" id="sMode"><button data-v="solo" class="on">컴퓨터와 하기</button><button data-v="host">온라인 방 만들기</button><button data-v="join">코드로 참가</button></div></div>
+  <div class="opt"><label class="t">내 이름</label><input type="text" id="sName" maxlength="10" placeholder="나"></div>
+  <div id="gameOpts">
+    <div class="opt"><label class="t">인원 (나 포함)</label><div class="seg" id="sN"><button data-v="2">2명</button><button data-v="3">3명</button><button data-v="4" class="on">4명</button><button data-v="5">5명</button></div><div class="hint" id="sNHint"></div></div>
+    <div class="opt"><label class="t">게임 길이</label><div class="seg" id="sR"><button data-v="9" class="on">9라운드 (기본)</button><button data-v="6">6라운드 (짧은 게임)</button></div></div>
+    <div class="opt"><label class="t">컴퓨터 실력</label><div class="seg" id="sD"><button data-v="0">보통</button><button data-v="1" class="on">어려움</button></div></div>
+  </div>
+  <div class="opt" id="joinBox" hidden><label class="t">방 코드 (4자리)</label><input type="text" id="sCode" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:5px;font-weight:800;font-size:20px"></div>
+  <div class="opt"><label class="t">컴퓨터 속도</label><div class="seg" id="sS"><button data-v="1.7">천천히</button><button data-v="1" class="on">보통</button><button data-v="0.35">빠르게</button></div></div>
+  <div class="hint" id="netMsg" style="color:#a8322a"></div>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="startBtn">시작</button><button class="btn alt" id="resumeBtn" hidden>저장된 게임 이어하기</button><button class="btn gray" id="setupClose">닫기</button></div>
+</div></div>
+
+<div class="modal" id="lobby" hidden><div class="mbox">
+  <h2>온라인 대기실</h2>
+  <div class="hint">이 코드를 친구에게 알려 주세요. 친구는 [코드로 참가]에 입력하면 됩니다.</div>
+  <div class="code" id="lobCode">----</div>
+  <div class="hint" style="margin:6px 0;word-break:break-all">초대 링크: <span id="lobLink"></span></div>
+  <div class="btns"><button class="btn gray" id="copyLink">🔗 초대 링크 복사</button></div>
+  <h3 style="margin:14px 0 4px">참가자</h3>
+  <div id="lobPlayers"></div>
+  <div class="hint" id="lobInfo" style="margin-top:6px;font-weight:700"></div>
+  <div class="hint" id="lobWait"></div>
+  <div class="btns" style="margin-top:10px"><button class="btn" id="lobStart">게임 시작</button><button class="btn gray" id="lobLeave">나가기</button></div>
+</div></div>
+
+<div class="modal" id="over" hidden><div class="mbox"><h2 id="overT">게임 종료</h2><div id="overBody"></div><div class="btns" style="margin-top:12px"><button class="btn" id="overNew">새 게임</button><button class="btn gray" id="overClose">판 보기</button></div></div></div>
+
+<script>
+'use strict';
+// ================= data =================
+const RG=[
+ {n:'갈리시아',v:[4,2,0],c:[100,110],poly:[[40,70],[155,55],[175,120],[165,175],[130,160],[40,160]]},
+ {n:'바스크',v:[5,3,1],c:[255,90],poly:[[155,55],[330,55],[345,110],[290,140],[175,120]]},
+ {n:'아라곤',v:[5,4,1],c:[394,152],poly:[[330,55],[420,70],[440,140],[450,200],[430,255],[380,250],[345,180],[345,110]]},
+ {n:'카탈루냐',v:[4,2,1],c:[497,140],poly:[[420,70],[560,95],[555,170],[500,215],[450,200],[440,140]]},
+ {n:'구 카스티야',v:[6,4,2],c:[262,175],poly:[[175,120],[290,140],[345,110],[345,180],[300,215],[200,215],[165,175]]},
+ {n:'신 카스티야',v:[7,4,2],c:[305,272],poly:[[200,215],[300,215],[345,180],[380,250],[395,330],[340,345],[280,345],[230,300]]},
+ {n:'세비야',v:[4,3,1],c:[192,350],poly:[[130,160],[165,175],[200,215],[230,300],[280,345],[275,445],[170,430],[125,410],[120,330],[140,260]]},
+ {n:'그라나다',v:[6,3,1],c:[360,393],poly:[[280,345],[340,345],[395,330],[455,335],[430,400],[360,440],[275,445]]},
+ {n:'발렌시아',v:[5,3,1],c:[428,290],poly:[[450,200],[500,215],[470,280],[455,335],[395,330],[380,250],[430,255]]},
+ {n:'성',v:[5,3,1],c:[540,395]}];
+const RFILL=['#e8d39b','#d5e0ad','#efc59c','#f2dc95','#e3c897','#f0d2a2','#d6c494','#e8bd9c','#dcdca6'];
+const CASTLE=9;
+const ADJ=[[1,4,6],[0,4,2],[1,4,5,3,8],[2,8],[0,1,2,5,6],[4,2,8,7,6],[0,4,5,7],[6,5,8],[3,2,5,7]];
+const PC=['#d63a2f','#2f6fd6','#2f9a45','#e0b21c','#8a5a32'], PCD=['#a8231b','#1d4fa3','#1f6e30','#9a7600','#5e3b1e'];
+const PNAME=['빨강','파랑','초록','노랑','갈색'];
+const POWC={1:6,2:5,3:5,4:4,5:4,6:3,7:3,8:2,9:2,10:1,11:1,12:0,13:0};
+const MOBV=[[8,4,0],[4,0,0]];
+const CARDS={
+ '1a':{d:1,k:'mvAllOne',c:1,n:'한 지역 전원 이동',t:'아무 한 지역에 있는 자신의 기사 전부를 다른 지역(들)이나 성으로 옮긴다. 일부만 옮기고 멈춰도 된다.'},
+ '1b':{d:1,k:'mv22',c:2,n:'자신 2명 + 상대 2명',t:'지역에 있는 자신의 기사 2명과 다른 사람의 기사 2명을 다른 지역(들)이나 성으로 옮긴다.'},
+ '1c':{d:1,k:'court2',c:1,n:'궁정의 지원군',t:'궁정에 있는 자신의 기사 2명을 (왕의 지역을 뺀) 아무 지역(들)이나 성에 놓는다. 기본 배치 1명까지 합쳐 최대 3명.'},
+ '1d':{d:1,k:'either',c:1,n:'둘 중 하나',t:'궁정의 자신의 기사 2명을 아무 지역(들)/성에 놓거나, 한 지역에 있는 자신의 기사 전부를 옮긴다. 둘 중 하나만.'},
+ '1e':{d:1,k:'mv5one',c:2,n:'한 지역에서 5명',t:'한 지역에서 누구의 기사든 최대 5명을 다른 지역(들)이나 성으로 옮긴다.'},
+ '1f':{d:1,k:'mv3opp',c:1,n:'상대 기사 3명',t:'다른 사람의 기사를 최대 3명까지 다른 지역(들)이나 성으로 옮긴다.'},
+ '1g':{d:1,k:'mv3any',c:1,n:'아무 기사 3명',t:'누구의 기사든 최대 3명을 다른 지역(들)이나 성으로 옮긴다.'},
+ '1h':{d:1,k:'mv4own',c:1,n:'자신의 기사 4명',t:'자신의 기사를 최대 4명까지 다른 지역(들)이나 성으로 옮긴다.'},
+ '1i':{d:1,k:'mv4any',c:1,n:'아무 기사 4명',t:'누구의 기사든 최대 4명을 다른 지역(들)이나 성으로 옮긴다.'},
+ '2a':{d:2,k:'scoreAny',c:3,n:'특별 점수: 한 지역',t:'원하는 한 지역(왕의 지역·성 포함)을 골라 그 지역만 점수 계산을 한다.'},
+ '2b':{d:2,k:'veto',c:2,n:'거부권 (Veto)',t:'이번 라운드나 다음 라운드에, 다른 사람이 특수 액션을 실행하기 직전에 그것을 취소시킬 수 있다. 다른 거부권을 막는 데도 쓸 수 있다. 다음 라운드 끝까지 안 쓰면 버린다.'},
+ '2c':{d:2,k:'courtAll',c:1,n:'권위의 추락 (전원)',t:'다른 플레이어들은 궁정에 있는 자신의 기사를 모두 지방으로 돌려보낸다.'},
+ '2d':{d:2,k:'court3',c:1,n:'권위의 추락 (3명)',t:'다른 플레이어들은 궁정에 있는 자신의 기사 3명을 지방으로 돌려보낸다. (3명 이하면 전부)'},
+ '2e':{d:2,k:'kingsReturn',c:1,n:'왕의 귀환',t:'다른 플레이어들은 아무 지역이나 궁정에서 자신의 기사 3명을 골라 지방으로 돌려보낸다. 내 왼쪽 사람부터 차례로.'},
+ '2f':{d:2,k:'purge',c:1,n:'한 명씩 추방',t:'각 플레이어(나 포함)의 기사를 1명씩, 내가 원하는 지역에서 골라 지방으로 보낸다.'},
+ '2g':{d:2,k:'cw2',c:1,n:'반란 (2명)',t:'다른 플레이어들은 비밀 디스크로 지역을 하나 몰래 골라, 그 지역의 자신의 기사 2명을 지방으로 보낸다. 2명 이상 있는 지역을 골라야 한다(그런 곳이 없으면 1명 있는 곳).'},
+ '2h':{d:2,k:'cwAll',c:1,n:'반란 (전원)',t:'다른 플레이어들은 비밀 디스크로 자신의 기사가 있는 지역을 하나 몰래 골라, 그 지역의 자신의 기사를 모두 지방으로 보낸다.'},
+ '3a':{d:3,k:'scoreAny',c:1,n:'특별 점수: 한 지역',t:'원하는 한 지역(왕의 지역·성 포함)을 골라 그 지역만 점수 계산을 한다.'},
+ '3b':{d:3,k:'score4',c:2,n:'특별 점수: 4점 지역',t:'1위 점수가 4점인 모든 지역(갈리시아·카탈루냐·세비야)을 계산한다. 이동 점수판이 놓인 지역은 그 점수판 기준.'},
+ '3c':{d:3,k:'score5',c:2,n:'특별 점수: 5점 지역',t:'1위 점수가 5점인 모든 지역(바스크·아라곤·발렌시아)을 계산한다. 성은 계산하지 않는다.'},
+ '3d':{d:3,k:'score67',c:1,n:'특별 점수: 6·7점 지역',t:'1위 점수가 6점이나 7점인 모든 지역(구 카스티야·신 카스티야·그라나다)을 계산한다.'},
+ '3e':{d:3,k:'scoreMost',c:1,n:'특별 점수: 기사가 가장 많은 지역',t:'기사가 가장 많은 지역(들)만 계산한다. 성은 제외.'},
+ '3f':{d:3,k:'scoreLeast',c:1,n:'특별 점수: 기사가 가장 적은 지역',t:'기사가 가장 적은 지역(들)만 계산한다. 기사가 하나도 없는 지역과 성은 제외.'},
+ '3g':{d:3,k:'scoreFirst',c:1,n:'특별 점수: 1위만',t:'모든 지역을 계산하되 1위 점수만 준다. 1위가 동점이면 아무도 받지 못한다. 성은 제외.'},
+ '3h':{d:3,k:'scoreCastle',c:2,n:'특별 점수: 성',t:'성을 열어 성의 점수를 계산한다. 기사는 그대로 성 안에 남는다.'},
+ '4a':{d:4,k:'mobile',c:3,n:'이동 점수판',t:'이동 점수판(8/4/0 또는 4/0/0) 하나를 아무 지역이나 성에 놓거나 옮긴다. 왕의 지역에는 놓을 수 없고, 거기서 옮길 수도 없다. 두 점수판을 겹칠 수 없다.'},
+ '4b':{d:4,k:'kingAdj',c:1,n:'왕실 고문',t:'왕을 지금 있는 지역과 인접한 지역으로 옮긴다.'},
+ '4c':{d:4,k:'evict',c:1,n:'추방',t:'지역 하나를 고른다(왕의 지역 제외). 다른 플레이어들은 비밀 디스크로 몰래 지역을 골라 그 지역의 자신의 기사 전부를 거기로 옮긴다. 왕의 지역이나 원래 지역을 고르면 기사는 궁정으로 간다.'},
+ '4d':{d:4,k:'secretScore',c:1,n:'특별 점수: 비밀 선택',t:'모든 플레이어가 비밀 디스크로 지역을 하나 몰래 고른다. 한 사람만 고른 지역들을 계산한다. 두 사람 이상 고른 지역은 계산하지 않는다.'},
+ '4e':{d:4,k:'grande',c:2,n:'영주 이동',t:'자신의 영주를 아무 지역으로 옮긴다(성·왕의 지역 제외, 다른 영주가 있어도 됨). 그곳이 새 홈 지역이 된다. 왕의 지역에 있는 영주는 옮길 수 없다.'},
+ '4f':{d:4,k:'powerBack',c:2,n:'파워 카드 회수',t:'이미 사용한 자신의 파워 카드(이번 라운드에 낸 카드 포함) 1장을 다시 손으로 가져온다.'},
+ '4g':{d:4,k:'court2from',c:1,n:'궁정 보충',t:'지방에서 자신의 기사 2명을 궁정으로 데려온다.'},
+ '5a':{d:5,k:'king',c:1,n:'왕',t:'왕을 아무 지역으로 옮긴다(성 제외). 이 카드는 매 라운드 다시 나온다.'}
+};
+const MOVSPEC={mvAllOne:{own:99,opp:0,tot:99,one:1},mv22:{own:2,opp:2,tot:4},mv5one:{own:5,opp:5,tot:5,one:1},mv3opp:{own:0,opp:3,tot:3},mv3any:{own:3,opp:3,tot:3},mv4own:{own:4,opp:0,tot:4},mv4any:{own:4,opp:4,tot:4}};
+
+// ================= helpers =================
+const $=id=>document.getElementById(id);
+const range=n=>[...Array(n).keys()];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function toast(s){const d=document.createElement('div');d.className='toast';d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+const AUTO=/[?&]auto=1/.test(location.search);
+let SPEED=1;
+
+let G=null, ME=0, MODE='solo', ROOM=null, LOBBY=[], MYNAME='';
+let UNDO=[], lastRev=0, aiTimer=null, SIMD=0, SIMSTOP=null;
+let opts={n:4,rounds:9,diff:1};
+let ui={msel:null,tab:'game',wait:false,shown:null};
+const P=i=>G.players[i];
+const rn=r=>RG[r].n;
+const nm=pi=>`<b style="color:${PCD[pi]}">${esc(P(pi).name)}</b>`;
+const viewer=()=>MODE==='solo'?0:ME;
+function addLog(s){ if(SIMD) return; G.log.push(s); if(G.log.length>220) G.log.splice(0,G.log.length-220); }
+function clone(g){ const l=g.log; g.log=[]; const c=JSON.parse(JSON.stringify(g)); g.log=l; return c; }
+function clockFrom(pi){ const a=[]; for(let k=1;k<G.n;k++) a.push((pi+k)%G.n); return a; }
+function cabsOn(pi){ return range(9).filter(r=>r!==G.king&&G.b[r][pi]>0); }
+function placeTargets(){ return [...ADJ[G.king],CASTLE]; }
+function canPlace(){ const c=G.cur; return !!c&&!c.placed&&c.left>0&&P(c.pi).court>0; }
+function rvalsFull(r){ const m=G.mobile.find(m=>m.at===r); return m?m.v:RG[r].v; }
+function rvals(r){ return rvalsFull(r).slice(0,G.n===2?1:G.n===3?2:3); }
+
+// ================= new game =================
+function newGame(seats){
+  const n=seats.length, regs=shuffle(range(9)), king=regs.pop();
+  const decks=[1,2,3,4].map(d=>{ const a=[]; Object.keys(CARDS).forEach(id=>{ if(CARDS[id].d===d) for(let k=0;k<CARDS[id].c;k++) a.push(id); }); return shuffle(a); });
+  G={gid:Math.random().toString(36).slice(2,9), n, opts:{rounds:opts.rounds,diff:opts.diff},
+    players:seats.map((s,i)=>({i,name:s.name,human:!!s.human,uid:s.uid||null,dropped:false,score:0,court:7,prov:21,home:null,grande:null,hand:range(13).map(k=>k+1),used:[]})),
+    b:range(10).map(()=>Array(n).fill(0)), king, mobile:[{v:MOBV[0],at:null},{v:MOBV[1],at:null}],
+    decks, face:[null,null,null,null,'5a'], taken:[null,null,null,null,null],
+    rounds:opts.rounds===6?[2,3,5,6,8,9]:[1,2,3,4,5,6,7,8,9], ri:-1, round:0, played:{}, order:[], powStart:Math.floor(Math.random()*n),
+    vetos:[], tasks:[{t:'round'}], pend:null, cur:null, sec:null, turnNo:0, reveal:0, log:[], over:false, result:null, uTop:-1};
+  G.players.forEach(p=>{ const r=regs.pop(); p.home=r; p.grande=r; G.b[r][p.i]=2; });
+  addLog(`게임 시작! 왕은 <b>${rn(king)}</b>에서 시작합니다. 영주(홈 지역): ${G.players.map(p=>`${nm(p.i)} ${rn(p.home)}`).join(', ')}`);
+  UNDO=[]; lastRev=0; ui.msel=null; ui.shown=null; ui.wait=false;
+  advance();
+}
+
+// ================= engine =================
+function run(){
+  let guard=0;
+  while(!G.pend&&!G.over&&guard++<5000){
+    const t=G.tasks.pop(); if(!t) return;
+    if(SIMD&&SIMSTOP&&SIMSTOP.has(t.t)){ G.tasks.push(t); return; }
+    TASK[t.t](t);
+  }
+}
+function ask(pd){ const op=OPTS[pd.ty](pd).filter(o=>!o.stop&&!o.done); if(op.length){ G.pend=pd; return true; } return false; }
+function legal(pd,mv){ return OPTS[pd.ty](pd).some(o=>Object.keys(o).every(k=>o[k]===mv[k])); }
+function apply(pi,mv){
+  const pd=G.pend; if(!pd||pd.pi!==pi||!mv||!legal(pd,mv)) return false;
+  G.pend=null; H[pd.ty](pd,mv); run(); return true;
+}
+function stepBack(){ const c=G.cur; if(!c) return; if(!c.acted||canPlace()) G.pend={ty:'step',pi:c.pi}; }
+function scoreList(rs,title,firstOnly){
+  const parts=[];
+  for(const r of rs){ const {pts,bonus}=regionPts(r,firstOnly), seg=[];
+    for(let i=0;i<G.n;i++){ const t=pts[i]+bonus[i]; if(t>0){ P(i).score+=t; seg.push(`${nm(i)} ${t}${bonus[i]?` (보너스 +${bonus[i]})`:''}`); } }
+    parts.push(`${rn(r)}: ${seg.join(', ')||'없음'}`); }
+  addLog(`📊 <b>${title}</b> — ${parts.join(' / ')||'계산할 지역 없음'}`);
+}
+function regionPts(r,firstOnly){
+  const n=G.n, pts=Array(n).fill(0), bonus=Array(n).fill(0), cnt=G.b[r], v=rvals(r);
+  const ps=range(n).filter(i=>cnt[i]>0).sort((a,b)=>cnt[b]-cnt[a]);
+  let i=0,k=0;
+  while(k<ps.length){ let j=k; while(j<ps.length&&cnt[ps[j]]===cnt[ps[k]]) j++; const g=ps.slice(k,j);
+    if(firstOnly){ if(g.length===1) pts[g[0]]+=v[0]||0; break; }
+    const val=v[g.length>1?i+1:i]||0; g.forEach(p=>pts[p]+=val); i+=g.length>1?2:1; k=j; }
+  if(r<9&&ps.length&&(ps.length===1||cnt[ps[0]]>cnt[ps[1]])){ const L=ps[0]; if(G.king===r) bonus[L]+=2; if(P(L).grande===r) bonus[L]+=2; }
+  return {pts,bonus};
+}
+function removeVeto(pi){ let bi=-1; G.vetos.forEach((v,i)=>{ if(v.pi===pi&&(bi<0||v.exp<G.vetos[bi].exp)) bi=i; }); if(bi>=0) G.vetos.splice(bi,1); }
+function finish(){
+  G.over=true; G.pend=null; G.cur=null;
+  const rank=range(G.n).sort((a,b)=>P(b).score-P(a).score);
+  G.result=rank; addLog(`🏆 게임 종료! <b>엘 그란데</b>는 ${nm(rank[0])} (${P(rank[0]).score}점)`);
+}
+
+const TASK={
+  round(){
+    const ri=G.ri+1; G.cur=null;
+    if(ri>=G.rounds.length){ finish(); return; }
+    G.ri=ri; G.round=G.rounds[ri]; G.vetos=G.vetos.filter(v=>v.exp>=G.round);
+    for(let d=0;d<4;d++) G.face[d]=G.decks[d].pop()||null;
+    G.face[4]='5a'; G.taken=[null,null,null,null,null]; G.played={}; G.reveal++;
+    const st=G.powStart; G.powOrder=range(G.n).map(k=>(st+k)%G.n);
+    addLog(`<hr style="border:0;border-top:1px solid #b89a66;margin:2px 0">🔔 <b>라운드 ${G.round}</b> 시작 — 새 액션 카드: ${G.face.filter(Boolean).map(id=>CARDS[id].n).join(', ')}`);
+    G.tasks.push({t:'turn',k:0},{t:'order'},{t:'power',k:0});
+  },
+  power(t){ if(t.k>=G.n) return; G.tasks.push({t:'power',k:t.k+1}); G.pend={ty:'power',pi:G.powOrder[t.k]}; },
+  order(){
+    G.order=range(G.n).sort((a,b)=>G.played[b]-G.played[a]); G.powStart=G.order[G.n-1];
+    addLog(`차례 순서: ${G.order.map(i=>`${nm(i)}(${G.played[i]})`).join(' → ')}`);
+  },
+  turn(t){
+    if(t.k>=G.n){ G.tasks.push({t:'endRound'}); return; }
+    const pi=G.order[t.k]; G.tasks.push({t:'turn',k:t.k+1}); G.turnNo++;
+    const p=P(pi), m=Math.min(POWC[G.played[pi]],p.prov); p.prov-=m; p.court+=m;
+    G.cur={pi,card:null,slot:null,left:0,placed:false,acted:false,cancel:false,plan:null};
+    if(m) addLog(`${nm(pi)} 차례 — 지방에서 궁정으로 기사 ${m}명`);
+    G.pend={ty:'pick',pi};
+  },
+  stepBack(){ stepBack(); },
+  vetoAsk(t){
+    if(SIMD||G.cur.cancel) return;
+    const list=t.list.filter(h=>G.vetos.some(v=>v.pi===h)); if(!list.length) return;
+    G.tasks.push({t:'vetoAsk',list:list.slice(1)}); G.pend={ty:'veto',pi:list[0]};
+  },
+  special(){
+    const c=G.cur, card=CARDS[c.card];
+    if(c.cancel){ addLog(`⛔ ${nm(c.pi)}의 특수 액션(${card.n})이 거부권으로 취소되었습니다`); return; }
+    SP[card.k](c.pi);
+  },
+  lose(t){ ask({ty:'lose',pi:t.pi,left:3}); },
+  secret(t){ if(t.k>=t.list.length) return; G.tasks.push({t:'secret',list:t.list,k:t.k+1}); G.pend={ty:'disc',pi:t.list[t.k],purpose:G.sec.purpose}; },
+  reveal(){ REVEAL[G.sec.purpose](); G.sec=null; },
+  endRound(){
+    G.cur=null; G.tasks.push({t:'round'});
+    if(G.round%3===0){
+      addLog(`🏰 <b>라운드 ${G.round} 정기 점수 계산</b>`);
+      G.sec={purpose:'castle',picks:{},list:range(G.n).filter(i=>G.b[CASTLE][i]>0)};
+      G.tasks.push({t:'reveal'},{t:'secret',list:G.sec.list,k:0});
+    }
+  }
+};
+
+const REVEAL={
+  castle(){
+    G.reveal++;
+    const c9=G.b[CASTLE];
+    addLog(`🏰 성 공개: ${range(G.n).filter(i=>c9[i]>0).map(i=>`${nm(i)} ${c9[i]}명`).join(', ')||'비어 있음'}`);
+    scoreList([CASTLE],'성 점수');
+    const mv=[];
+    for(const i of Object.keys(G.sec.picks).map(Number)){ const r=G.sec.picks[i], k=G.b[CASTLE][i]; G.b[r][i]+=k; G.b[CASTLE][i]=0; mv.push(`${nm(i)} ${k}명 → ${rn(r)}`); }
+    if(mv.length) addLog(`비밀 디스크 공개: ${mv.join(', ')}`);
+    scoreList(range(9),'지역 점수');
+  },
+  cwAll(){ G.reveal++; const out=[];
+    for(const i of Object.keys(G.sec.picks).map(Number)){ const r=G.sec.picks[i], k=G.b[r][i]; G.b[r][i]=0; P(i).prov+=k; out.push(`${nm(i)} ${rn(r)}에서 ${k}명`); }
+    addLog(`비밀 디스크 공개 — 지방으로: ${out.join(', ')||'없음'}`); },
+  cw2(){ G.reveal++; const out=[];
+    for(const i of Object.keys(G.sec.picks).map(Number)){ const r=G.sec.picks[i], k=Math.min(2,G.b[r][i]); G.b[r][i]-=k; P(i).prov+=k; out.push(`${nm(i)} ${rn(r)}에서 ${k}명`); }
+    addLog(`비밀 디스크 공개 — 지방으로: ${out.join(', ')||'없음'}`); },
+  ev(){ G.reveal++; const src=G.sec.src, out=[];
+    for(const i of Object.keys(G.sec.picks).map(Number)){ const r=G.sec.picks[i], k=G.b[src][i]; G.b[src][i]=0;
+      if(r===G.king||r===src){ P(i).court+=k; out.push(`${nm(i)} ${k}명 → 궁정(${rn(r)} 선택)`); } else { G.b[r][i]+=k; out.push(`${nm(i)} ${k}명 → ${rn(r)}`); } }
+    addLog(`비밀 디스크 공개 — ${rn(src)}에서 추방: ${out.join(', ')||'없음'}`); },
+  ss(){ G.reveal++; const cnt=Array(9).fill(0);
+    Object.values(G.sec.picks).forEach(r=>cnt[r]++);
+    addLog(`비밀 디스크 공개: ${Object.keys(G.sec.picks).map(i=>`${nm(+i)} ${rn(G.sec.picks[i])}`).join(', ')}`);
+    scoreList(range(9).filter(r=>cnt[r]===1),'비밀 선택 점수'); }
+};
+
+const SP={
+  mvAllOne:pi=>moveStart(pi,'mvAllOne'), mv22:pi=>moveStart(pi,'mv22'), mv5one:pi=>moveStart(pi,'mv5one'), mv3opp:pi=>moveStart(pi,'mv3opp'),
+  mv3any:pi=>moveStart(pi,'mv3any'), mv4own:pi=>moveStart(pi,'mv4own'), mv4any:pi=>moveStart(pi,'mv4any'),
+  court2:pi=>{ ask({ty:'cplace',pi,left:2}); },
+  either:pi=>{ ask({ty:'either',pi}); },
+  scoreAny:pi=>{ ask({ty:'scoreR',pi}); },
+  courtAll:pi=>{ const out=[]; for(const o of clockFrom(pi)){ const k=P(o).court; P(o).court=0; P(o).prov+=k; if(k) out.push(`${nm(o)} ${k}명`); } addLog(`궁정 → 지방: ${out.join(', ')||'없음'}`); },
+  court3:pi=>{ const out=[]; for(const o of clockFrom(pi)){ const k=Math.min(3,P(o).court); P(o).court-=k; P(o).prov+=k; if(k) out.push(`${nm(o)} ${k}명`); } addLog(`궁정 → 지방: ${out.join(', ')||'없음'}`); },
+  kingsReturn:pi=>{ clockFrom(pi).reverse().forEach(o=>G.tasks.push({t:'lose',pi:o})); },
+  purge:pi=>{ ask({ty:'purge',pi,rem:range(G.n).filter(o=>cabsOn(o).length)}); },
+  cw2:pi=>secretStart('cw2',clockFrom(pi).filter(o=>cabsOn(o).length)),
+  cwAll:pi=>secretStart('cwAll',clockFrom(pi).filter(o=>cabsOn(o).length)),
+  score4:()=>scoreList(range(9).filter(r=>rvalsFull(r)[0]===4),'특별 점수: 4점 지역'),
+  score5:()=>scoreList(range(9).filter(r=>rvalsFull(r)[0]===5),'특별 점수: 5점 지역'),
+  score67:()=>scoreList(range(9).filter(r=>rvalsFull(r)[0]>=6),'특별 점수: 6·7점 지역'),
+  scoreMost:()=>{ const t=range(9).map(r=>G.b[r].reduce((a,b)=>a+b,0)), mx=Math.max(...t); scoreList(mx>0?range(9).filter(r=>t[r]===mx):[],'특별 점수: 기사가 가장 많은 지역'); },
+  scoreLeast:()=>{ const t=range(9).map(r=>G.b[r].reduce((a,b)=>a+b,0)), nz=t.filter(x=>x>0), mn=nz.length?Math.min(...nz):0; scoreList(mn>0?range(9).filter(r=>t[r]===mn):[],'특별 점수: 기사가 가장 적은 지역'); },
+  scoreFirst:()=>scoreList(range(9),'특별 점수: 1위만',true),
+  scoreCastle:()=>{ G.reveal++; const c9=G.b[CASTLE]; addLog(`🏰 성 공개: ${range(G.n).filter(i=>c9[i]>0).map(i=>`${nm(i)} ${c9[i]}명`).join(', ')||'비어 있음'}`); scoreList([CASTLE],'특별 점수: 성'); },
+  mobile:pi=>{ ask({ty:'mobile',pi}); },
+  kingAdj:pi=>{ ask({ty:'king',pi,adj:1}); },
+  king:pi=>{ ask({ty:'king',pi,adj:0}); },
+  evict:pi=>{ ask({ty:'evictR',pi}); },
+  secretScore:pi=>secretStart('ss',[pi,...clockFrom(pi)]),
+  grande:pi=>{ if(P(pi).grande!==G.king) ask({ty:'grande',pi}); },
+  powerBack:pi=>{ ask({ty:'powerBack',pi}); },
+  court2from:pi=>{ const p=P(pi), m=Math.min(2,p.prov); p.prov-=m; p.court+=m; addLog(`${nm(pi)} 지방 → 궁정 ${m}명`); }
+};
+function moveStart(pi,k){ ask({ty:'move',pi,k,c:{o:0,p:0,t:0},from:null}); }
+function secretStart(purpose,list,extra){ G.sec={purpose,picks:{},list,...(extra||{})}; G.tasks.push({t:'reveal'},{t:'secret',list,k:0}); }
+
+const OPTS={
+  power:pd=>{ const pl=Object.values(G.played); return P(pd.pi).hand.filter(c=>!pl.includes(c)).map(c=>({c})); },
+  pick:()=>range(5).filter(s=>G.face[s]&&G.taken[s]==null).map(s=>({s})),
+  step:()=>{ const o=[]; if(canPlace()) o.push({a:'place'}); if(!G.cur.acted) o.push({a:'act'}); o.push({a:'end'}); return o; },
+  place:()=>[...placeTargets().map(r=>({r})),{done:1}],
+  cplace:()=>[...range(10).filter(r=>r!==G.king).map(r=>({r})),{stop:1}],
+  move:pd=>{ const sp=MOVSPEC[pd.k], c=pd.c, out=[]; if(c.t>=sp.tot) return [{stop:1}];
+    for(const f of (pd.from!=null?[pd.from]:range(9))){ if(f===G.king) continue;
+      for(let o=0;o<G.n;o++){ if(G.b[f][o]<=0) continue; const own=o===pd.pi; if(own?c.o>=sp.own:c.p>=sp.opp) continue;
+        for(let to=0;to<10;to++){ if(to===G.king||to===f) continue; out.push({f,o,to}); } } }
+    out.push({stop:1}); return out; },
+  either:pd=>{ const o=[]; if(P(pd.pi).court>0) o.push({c:'court'}); if(cabsOn(pd.pi).length) o.push({c:'all'}); o.push({stop:1}); return o; },
+  scoreR:()=>range(10).map(r=>({r})),
+  lose:pd=>{ const o=[]; if(P(pd.pi).court>0) o.push({src:'c'}); cabsOn(pd.pi).forEach(r=>o.push({src:r})); return o; },
+  purge:pd=>{ const out=[]; pd.rem.forEach(o=>cabsOn(o).forEach(r=>out.push({o,r}))); return out; },
+  disc:pd=>{ const pi=pd.pi;
+    switch(pd.purpose){
+      case 'castle': return range(9).filter(r=>r!==G.king).map(r=>({r}));
+      case 'cwAll': return cabsOn(pi).map(r=>({r}));
+      case 'cw2': { const two=cabsOn(pi).filter(r=>G.b[r][pi]>=2); return (two.length?two:cabsOn(pi)).map(r=>({r})); }
+      default: return range(9).map(r=>({r}));
+    } },
+  mobile:()=>{ const out=[]; G.mobile.forEach((m,mi)=>{ if(m.at===G.king) return; for(let to=0;to<10;to++){ if(to===G.king||to===m.at||G.mobile[1-mi].at===to) continue; out.push({m:mi,to}); } }); out.push({stop:1}); return out; },
+  king:pd=>[...(pd.adj?ADJ[G.king]:range(9).filter(r=>r!==G.king)).map(r=>({r})),{stop:1}],
+  evictR:pd=>[...range(9).filter(r=>r!==G.king&&G.b[r].some((k,o)=>o!==pd.pi&&k>0)).map(r=>({r})),{stop:1}],
+  grande:pd=>[...range(9).filter(r=>r!==G.king&&r!==P(pd.pi).grande).map(r=>({r})),{stop:1}],
+  powerBack:pd=>P(pd.pi).used.map(c=>({c})),
+  veto:()=>[{y:1},{y:0}], counter:()=>[{y:1},{y:0}]
+};
+
+const H={
+  power(pd,mv){ const p=P(pd.pi); p.hand=p.hand.filter(c=>c!==mv.c); p.used.push(mv.c); G.played[pd.pi]=mv.c; addLog(`${nm(pd.pi)} 파워 카드 <b>${mv.c}</b> (기사 ${POWC[mv.c]}명)`); },
+  pick(pd,mv){ const c=G.cur; G.taken[mv.s]=pd.pi; c.card=G.face[mv.s]; c.slot=mv.s; c.left=CARDS[c.card].d; c.plan=mv.plan||null;
+    addLog(`${nm(pd.pi)} 액션 카드 선택: <b>${CARDS[c.card].n}</b> (배치 최대 ${c.left}명)`); G.pend={ty:'step',pi:pd.pi}; },
+  step(pd,mv){ const c=G.cur, pi=pd.pi;
+    if(mv.a==='place'){ G.pend={ty:'place',pi}; return; }
+    if(mv.a==='end'){ return; }
+    c.acted=true; const card=CARDS[c.card];
+    if(card.k==='veto'){ G.vetos.push({pi,exp:G.round+1}); addLog(`${nm(pi)} 거부권을 손에 쥐었습니다 (라운드 ${G.round+1} 끝까지)`); stepBack(); return; }
+    const holders=clockFrom(pi).filter(o=>G.vetos.some(v=>v.pi===o));
+    addLog(`${nm(pi)} 특수 액션: <b>${card.n}</b>`);
+    G.tasks.push({t:'stepBack'},{t:'special'},{t:'vetoAsk',list:holders}); },
+  place(pd,mv){ const c=G.cur, pi=pd.pi;
+    if(mv.done){ c.placed=true; stepBack(); return; }
+    G.b[mv.r][pi]++; P(pi).court--; c.left--; c.np=(c.np||0)+1;
+    addLog(`${nm(pi)} 기사 1명 → ${rn(mv.r)}`);
+    if(c.left>0&&P(pi).court>0) G.pend={ty:'place',pi}; else { c.placed=true; stepBack(); } },
+  cplace(pd,mv){ if(mv.stop) return; G.b[mv.r][pd.pi]++; P(pd.pi).court--; addLog(`${nm(pd.pi)} 궁정에서 기사 1명 → ${rn(mv.r)}`); pd.left--; if(pd.left>0) ask(pd); },
+  move(pd,mv){ if(mv.stop) return; const sp=MOVSPEC[pd.k];
+    G.b[mv.f][mv.o]--; G.b[mv.to][mv.o]++; if(mv.o===pd.pi) pd.c.o++; else pd.c.p++; pd.c.t++; if(sp.one&&pd.from==null) pd.from=mv.f;
+    addLog(`${nm(pd.pi)}: ${nm(mv.o)}의 기사 ${rn(mv.f)} → ${rn(mv.to)}`); ask(pd); },
+  either(pd,mv){ if(mv.stop) return; if(mv.c==='court') ask({ty:'cplace',pi:pd.pi,left:2}); else moveStart(pd.pi,'mvAllOne'); },
+  scoreR(pd,mv){ if(mv.r===CASTLE){ G.reveal++; const c9=G.b[CASTLE]; addLog(`🏰 성 공개: ${range(G.n).filter(i=>c9[i]>0).map(i=>`${nm(i)} ${c9[i]}명`).join(', ')||'비어 있음'}`); } scoreList([mv.r],'특별 점수: '+rn(mv.r)); },
+  lose(pd,mv){ const p=P(pd.pi); if(mv.src==='c'){ p.court--; addLog(`${nm(pd.pi)} 궁정의 기사 1명 → 지방`); } else { G.b[mv.src][pd.pi]--; addLog(`${nm(pd.pi)} ${rn(mv.src)}의 기사 1명 → 지방`); } p.prov++; pd.left--; if(pd.left>0) ask(pd); },
+  purge(pd,mv){ G.b[mv.r][mv.o]--; P(mv.o).prov++; addLog(`${nm(pd.pi)}: ${nm(mv.o)}의 기사 1명 (${rn(mv.r)}) → 지방`); pd.rem=pd.rem.filter(o=>o!==mv.o&&cabsOn(o).length); ask(pd); },
+  disc(pd,mv){ G.sec.picks[pd.pi]=mv.r; addLog(`${nm(pd.pi)} 비밀 디스크 선택 완료`); },
+  mobile(pd,mv){ if(mv.stop) return; const m=G.mobile[mv.m]; m.at=mv.to; addLog(`${nm(pd.pi)} 이동 점수판(${m.v.join('/')}) → ${rn(mv.to)}`); },
+  king(pd,mv){ if(mv.stop) return; G.king=mv.r; addLog(`${nm(pd.pi)} 👑 왕을 ${rn(mv.r)}(으)로 옮김`); },
+  evictR(pd,mv){ if(mv.stop) return; addLog(`${nm(pd.pi)} 추방 지역: ${rn(mv.r)}`); secretStart('ev',clockFrom(pd.pi).filter(o=>G.b[mv.r][o]>0),{src:mv.r}); },
+  grande(pd,mv){ if(mv.stop) return; P(pd.pi).grande=mv.r; addLog(`${nm(pd.pi)} 영주를 ${rn(mv.r)}(으)로 옮김 (새 홈 지역)`); },
+  powerBack(pd,mv){ const p=P(pd.pi); p.used=p.used.filter(c=>c!==mv.c); p.hand.push(mv.c); p.hand.sort((a,b)=>a-b); addLog(`${nm(pd.pi)} 파워 카드 ${mv.c} 회수`); },
+  veto(pd,mv){ if(!mv.y) return; removeVeto(pd.pi); G.cur.cancel=true; addLog(`🛡 ${nm(pd.pi)} 거부권 사용!`);
+    if(G.vetos.some(v=>v.pi===G.cur.pi)) G.pend={ty:'counter',pi:G.cur.pi,by:pd.pi}; },
+  counter(pd,mv){ if(!mv.y) return; removeVeto(pd.pi); G.cur.cancel=false; addLog(`🛡 ${nm(pd.pi)} 자신의 거부권으로 맞섰습니다 — 거부권 무효`); }
+};
+
+// ================= AI =================
+function evalFor(pi){
+  const n=G.n, T=Array(n).fill(0);
+  const rest=G.rounds.slice(Math.max(0,G.ri)), nextSc=rest.find(r=>r%3===0);
+  const lam=G.over||!nextSc?0:(nextSc===G.round?0.95:0.55);
+  for(let r=0;r<10;r++){ const {pts,bonus}=regionPts(r); const tot=rvalsFull(r)[0]/7;
+    for(let i=0;i<n;i++) T[i]+=(pts[i]+bonus[i])*lam+G.b[r][i]*0.1*lam*tot; }
+  for(let i=0;i<n;i++){ const p=P(i); T[i]+=p.score+p.court*0.22+Math.min(p.prov,3)*0.04+G.b[CASTLE][i]*0.45*lam; }
+  const o=T.filter((_,i)=>i!==pi), mx=Math.max(...o), av=o.reduce((a,b)=>a+b,0)/o.length;
+  return T[pi]-0.5*mx-0.5*av;
+}
+function withSim(fn,stops){ const save=G, ss=SIMSTOP; G=clone(save); SIMSTOP=new Set(stops); SIMD++;
+  try{ return fn(); } finally{ G=save; SIMSTOP=ss; SIMD--; } }
+function simRun(){ let g=0; while(!G.over&&g++<300){ run(); if(!G.pend) return; const pd=G.pend; if(!apply(pd.pi,aiDecide(pd))) return; } }
+function bestLite(pi,op,f){ let best=null,bv=-1e9; for(const mv of op){ if(mv.stop||mv.done) continue; f(mv,1); const v=evalFor(pi); f(mv,-1); if(v>bv){bv=v;best=mv;} } return {best,bv}; }
+const noise=()=>G.opts.diff===0?(Math.random()-0.5)*3:(Math.random()-0.5)*0.4;
+function simTurnVal(pi,mv){ return withSim(()=>{ apply(pi,mv); simRun(); return evalFor(pi); },['turn','endRound','round']); }
+function simSpecialVal(pi,mv,who){ return withSim(()=>{ apply(G.pend.pi,mv); simRun(); return evalFor(who==null?pi:who); },['stepBack','turn','endRound','round']); }
+function aiDecide(pd){
+  const pi=pd.pi, op=OPTS[pd.ty](pd), base=()=>evalFor(pi);
+  switch(pd.ty){
+    case 'power': return {c:aiPower(pi,op)};
+    case 'pick': { let best=op[0],bv=-1e9;
+      for(const o of op){ const card=CARDS[G.face[o.s]], plans=card.k==='veto'||card.k.startsWith('score')||card.k==='court2from'||card.k==='powerBack'?['PA','P']:['PA','AP','P'];
+        for(const plan of plans){ const v=simTurnVal(pi,{s:o.s,plan})+(SIMD?0:noise()); if(v>bv){bv=v;best={s:o.s,plan};} } }
+      return best; }
+    case 'step': { const plan=(G.cur&&G.cur.plan)||'PA', has=a=>op.some(o=>o.a===a);
+      if(plan==='AP'){ if(has('act')) return {a:'act'}; if(has('place')) return {a:'place'}; return {a:'end'}; }
+      if(plan==='P'){ return has('place')?{a:'place'}:{a:'end'}; }
+      if(has('place')) return {a:'place'}; if(has('act')) return {a:'act'}; return {a:'end'}; }
+    case 'place': case 'cplace': { const {best,bv}=bestLite(pi,op,(m,s)=>{ G.b[m.r][pi]+=s; P(pi).court-=s; }); return best&&bv>base()-0.6?best:(pd.ty==='place'?{done:1}:{stop:1}); }
+    case 'move': { const {best,bv}=bestLite(pi,op,(m,s)=>{ G.b[m.f][m.o]-=s; G.b[m.to][m.o]+=s; }); return best&&bv>base()+0.05?best:{stop:1}; }
+    case 'either': { if(SIMD>=2) return op[0]; let best={stop:1},bv=base(); for(const o of op){ if(o.stop) continue; const v=simSpecialVal(pi,o); if(v>bv){bv=v;best=o;} } return best; }
+    case 'scoreR': return bestLite(pi,op,(m,s)=>{ const {pts,bonus}=regionPts(m.r); for(let i=0;i<G.n;i++) P(i).score+=s*(pts[i]+bonus[i]); }).best;
+    case 'lose': return bestLite(pi,op,(m,s)=>{ if(m.src==='c') P(pi).court-=s; else G.b[m.src][pi]-=s; P(pi).prov+=s; }).best;
+    case 'purge': return bestLite(pi,op,(m,s)=>{ G.b[m.r][m.o]-=s; P(m.o).prov+=s; }).best;
+    case 'disc': { const pu=pd.purpose;
+      if(pu==='castle'){ const k=G.b[CASTLE][pi]; return bestLite(pi,op,(m,s)=>{ G.b[m.r][pi]+=s*k; G.b[CASTLE][pi]-=s*k; }).best; }
+      if(pu==='cwAll'){ return bestLite(pi,op,(m,s)=>{ if(s>0){ m._k=G.b[m.r][pi]; G.b[m.r][pi]=0; } else G.b[m.r][pi]=m._k; }).best; }
+      if(pu==='cw2'){ return bestLite(pi,op,(m,s)=>{ if(s>0){ m._k=Math.min(2,G.b[m.r][pi]); G.b[m.r][pi]-=m._k; } else G.b[m.r][pi]+=m._k; }).best; }
+      if(pu==='ev'){ const src=G.sec.src, k=G.b[src][pi]; return bestLite(pi,op,(m,s)=>{ G.b[src][pi]-=s*k; if(m.r===G.king||m.r===src) P(pi).court+=s*k; else G.b[m.r][pi]+=s*k; }).best; }
+      const r=bestLite(pi,op,(m,s)=>{ const {pts,bonus}=regionPts(m.r); for(let i=0;i<G.n;i++) P(i).score+=s*(pts[i]+bonus[i]); });
+      return Math.random()<0.25&&!SIMD?rndPick(op):r.best; }
+    case 'mobile': { const {best,bv}=bestLite(pi,op,(m,s)=>{ const mo=G.mobile[m.m]; if(s>0){ m._a=mo.at; mo.at=m.to; } else mo.at=m._a; }); return best&&bv>base()+0.1?best:{stop:1}; }
+    case 'king': { const {best,bv}=bestLite(pi,op,(m,s)=>{ if(s>0){ m._k=G.king; G.king=m.r; } else G.king=m._k; }); return best&&bv>base()+0.05?best:{stop:1}; }
+    case 'grande': { const {best,bv}=bestLite(pi,op,(m,s)=>{ const p=P(pi); if(s>0){ m._g=p.grande; p.grande=m.r; } else p.grande=m._g; }); return best&&bv>base()+0.1?best:{stop:1}; }
+    case 'evictR': { if(SIMD>=2){ return op.length>1?op[0]:{stop:1}; } let best={stop:1},bv=base()+0.1; for(const o of op){ if(o.stop) continue; const v=simSpecialVal(pi,o); if(v>bv){bv=v;best=o;} } return best; }
+    case 'powerBack': return {c:Math.max(...op.map(o=>o.c))};
+    case 'veto': { const actor=G.cur.pi, before=evalFor(pi);
+      const after=withSim(()=>{ G.pend=null; while(G.tasks.length&&G.tasks[G.tasks.length-1].t==='vetoAsk') G.tasks.pop(); G.cur.cancel=false; run(); simRun(); return evalFor(pi); },['stepBack','turn','endRound','round']);
+      return {y:before-after>=2.2?1:0}; }
+    case 'counter': { const before=evalFor(pi);
+      const after=withSim(()=>{ G.pend=null; while(G.tasks.length&&G.tasks[G.tasks.length-1].t==='vetoAsk') G.tasks.pop(); G.cur.cancel=false; run(); simRun(); return evalFor(pi); },['stepBack','turn','endRound','round']);
+      return {y:after-before>=2.2?1:0}; }
+  }
+  return op[0];
+}
+const rndPick=a=>a[Math.floor(Math.random()*a.length)];
+function aiPower(pi,op){
+  const p=P(pi), scoring=G.round%3===0; let best=op[0].c,bv=-1e9;
+  for(const {c} of op){ const need=p.court<=2?1.5:p.court<=5?0.95:0.45, cab=Math.min(POWC[c],p.prov);
+    let v=c*0.5+cab*need*0.9+(scoring?c*0.25:0);
+    if(c>=12&&G.round<3&&!scoring) v-=1.5;
+    v+=G.opts.diff===0?(Math.random()-0.5)*4:(Math.random()-0.5)*2;
+    if(v>bv){bv=v;best=c;} }
+  return best;
+}
+
+// ================= flow / undo =================
+const isHumanSeat=i=>P(i).human&&!P(i).dropped&&!(AUTO&&MODE==='solo');
+function advance(){
+  if(!G) return;
+  if(MODE!=='guest'){ run();
+    if(G.reveal!==lastRev){ UNDO=[]; lastRev=G.reveal; }
+    G.uTop=UNDO.length?UNDO[UNDO.length-1].pi:-1; }
+  render(); saveLocal(); publish();
+  if(G.over){ if(ui.shown!==G.gid){ ui.shown=G.gid; setTimeout(showResult,600); } return; }
+  if(MODE==='guest') return;
+  const pd=G.pend; if(!pd) return;
+  if(!isHumanSeat(pd.pi)){
+    clearTimeout(aiTimer);
+    const gid=G.gid, pdKey=JSON.stringify(pd);
+    const delay=(pd.ty==='place'||pd.ty==='move'||pd.ty==='cplace'?380:pd.ty==='pick'?700:520)*SPEED*(AUTO?0.02:1);
+    aiTimer=setTimeout(()=>{ if(!G||G.gid!==gid||JSON.stringify(G.pend)!==pdKey) return;
+      const mv=aiDecide(G.pend); if(!apply(G.pend.pi,mv)){ console.warn('AI illegal',G.pend,mv); const op=OPTS[G.pend.ty](G.pend); apply(G.pend.pi,op[op.length-1]); } advance(); },delay);
+  }
+}
+function doMove(mv){
+  if(!G||!G.pend) return;
+  ui.msel=null;
+  if(MODE==='guest'){ if(ui.wait) return; ui.wait=true; Net.sendAction(ROOM,JSON.stringify({gid:G.gid,seat:ME,mv})); render(); return; }
+  const pi=G.pend.pi; if(pi!==ME||!isHumanSeat(pi)) return;
+  const snap=JSON.stringify(G);
+  if(!apply(pi,mv)){ toast('지금은 할 수 없는 선택이에요'); return; }
+  UNDO.push({s:snap,pi}); if(UNDO.length>60) UNDO.shift();
+  advance();
+}
+function hostUndo(seat){
+  if(!UNDO.length||UNDO[UNDO.length-1].pi!==seat) return false;
+  clearTimeout(aiTimer); G=JSON.parse(UNDO.pop().s); lastRev=G.reveal; ui.msel=null;
+  addLog(`↶ ${nm(seat)} 무르기`); advance(); return true;
+}
+function canUndo(){ if(!G||G.over) return false; if(MODE==='guest') return G.uTop===ME&&!ui.wait; return UNDO.length>0&&UNDO[UNDO.length-1].pi===ME; }
+$('undoBtn').onclick=()=>{ if(!canUndo()) return; if(MODE==='guest'){ ui.wait=true; Net.sendAction(ROOM,JSON.stringify({gid:G.gid,seat:ME,undo:1})); render(); } else hostUndo(ME); };
+
+// ================= render =================
+function render(){ if(!G) return; renderRound(); renderMap(); renderTurn(); renderPlayers(); renderFace(); renderLog();
+  $('undoBtn').disabled=!canUndo(); $('roomTag').textContent=ROOM?`온라인 방 ${ROOM}${MODE==='guest'?' (참가)':' (방장)'}`:''; }
+function renderRound(){
+  $('roundBar').innerHTML=G.rounds.map((r,i)=>`<span class="${r%3===0?'sc ':''}${i<G.ri?'done':i===G.ri?'now':''}" title="${r%3===0?'끝나면 정기 점수 계산':''}">${r}</span>`).join('')+'<em>빨간 테두리 = 라운드 끝에 점수 계산</em>';
+}
+function myPend(){ const pd=G&&G.pend; if(!pd||G.over) return null; if(pd.pi!==ME||!P(ME).human) return null; if(MODE==='guest'&&ui.wait) return null; if(MODE==='solo'&&AUTO) return null; return pd; }
+function regionTargets(pd){
+  const t=new Set(); if(!pd) return t;
+  const op=OPTS[pd.ty](pd);
+  if(pd.ty==='move'){ if(ui.msel) op.forEach(o=>{ if(o.f===ui.msel.f&&o.o===ui.msel.o) t.add(o.to); }); return t; }
+  if(pd.ty==='lose'){ op.forEach(o=>{ if(o.src!=='c') t.add(o.src); }); return t; }
+  if(pd.ty==='mobile'){ if(ui.msel&&ui.msel.m!=null) op.forEach(o=>{ if(o.m===ui.msel.m) t.add(o.to); }); return t; }
+  op.forEach(o=>{ if(o.r!=null) t.add(o.r); }); return t;
+}
+function chipSources(pd){
+  const s=new Set(); if(!pd) return s;
+  if(pd.ty==='move') OPTS.move(pd).forEach(o=>{ if(o.f!=null) s.add(o.f+':'+o.o); });
+  if(pd.ty==='purge') OPTS.purge(pd).forEach(o=>s.add(o.r+':'+o.o));
+  return s;
+}
+function renderMap(){
+  const pd=myPend(), tg=regionTargets(pd), src=chipSources(pd), V=viewer();
+  const kadj=new Set((pd&&pd.ty==='place')||(G.pend&&G.pend.ty==='step')?ADJ[G.king]:[]);
+  let s=`<svg viewBox="0 0 600 470" id="map" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9cfe0"/><stop offset="1" stop-color="#7fb0cc"/></linearGradient></defs>
+  <rect x="0" y="0" width="600" height="470" fill="url(#seaG)"/>
+  <polygon points="300,0 600,0 600,92 560,95 420,70 330,55 300,52" fill="#cdbfa3" stroke="#9c8a6a"/>
+  <polygon points="40,160 130,160 140,260 120,330 125,410 60,415 30,300" fill="#cdbfa3" stroke="#9c8a6a"/>
+  <polygon points="80,0 300,0 300,52 155,55 40,70 20,40" fill="none"/>
+  <text class="lbl" x="465" y="40">프랑스</text><text class="lbl" x="80" y="290">포르투갈</text>
+  <text class="sea" x="110" y="35">대서양</text><text class="sea" x="535" y="230">지중해</text>`;
+  for(let r=0;r<9;r++){
+    const cls=['reg']; if(tg.has(r)) cls.push('tg'); else if(kadj.has(r)) cls.push('kad'); if(r===G.king) cls.push('kreg');
+    s+=`<polygon class="${cls.join(' ')}" data-r="${r}" points="${RG[r].poly.map(p=>p.join(',')).join(' ')}" fill="${r===G.king?'#c9b07a':RFILL[r]}"/>`;
+  }
+  for(let r=0;r<9;r++) s+=regionContent(r,src,V);
+  // castle
+  const ct=tg.has(CASTLE);
+  s+=`<g class="castle${ct?' tg':''}" data-r="9"><rect class="cb" x="488" y="335" width="104" height="125" rx="10" fill="#e9dcc0" stroke="#6b4a22" stroke-width="1.8" data-r="9"/>
+    <g transform="translate(506,352)" fill="#8b7355" stroke="#4a3720" stroke-width="1"><rect x="0" y="10" width="22" height="34"/><rect x="-2" y="2" width="6" height="9"/><rect x="8" y="2" width="6" height="9"/><rect x="18" y="2" width="6" height="9"/><rect x="8" y="30" width="6" height="14" fill="#3a2a18"/></g>
+    <text class="rn" x="563" y="362">성</text><text class="rv${G.mobile.some(m=>m.at===CASTLE)?' mob':''}" x="563" y="376">${rvalsFull(CASTLE).join('/')}</text>`;
+  const tot=G.b[CASTLE].reduce((a,b)=>a+b,0), mineC=G.b[CASTLE][V]||0;
+  s+=`<text x="540" y="412" style="font-size:12px;font-weight:800;text-anchor:middle;fill:#3a2512">기사 총 ${tot}명</text>`;
+  if(G.players[V]) s+=`<circle cx="514" cy="436" r="9" fill="${PC[V]}" stroke="rgba(0,0,0,.4)"/><text x="514" y="440" style="font-size:10.5px;font-weight:800;text-anchor:middle;fill:#fff">${mineC}</text><text x="560" y="440" style="font-size:10.5px;text-anchor:middle;fill:#5e4a33">내 기사</text>`;
+  s+='</g></svg>';
+  $('mapWrap').innerHTML=s;
+  const svg=$('map');
+  svg.onclick=e=>{
+    const chip=e.target.closest('.chip.src');
+    if(chip){ const r=+chip.dataset.r,o=+chip.dataset.o; onChip(r,o); return; }
+    const el=e.target.closest('[data-r]'); if(!el) return; onRegion(+el.dataset.r);
+  };
+}
+function regionContent(r,src,V){
+  const [cx,cy]=RG[r].c; let s='';
+  const mob=G.mobile.some(m=>m.at===r);
+  s+=`<text class="rn" x="${cx}" y="${cy-22}">${RG[r].n}</text><text class="rv${mob?' mob':''}" x="${cx}" y="${cy-10}">${rvalsFull(r).join('/')}${mob?' ✦':''}</text>`;
+  const ps=range(G.n).filter(i=>G.b[r][i]>0);
+  const rows=[]; for(let i=0;i<ps.length;i+=3) rows.push(ps.slice(i,i+3));
+  let y=cy+4;
+  rows.forEach(row=>{ const w=(row.length-1)*20; row.forEach((i,k)=>{ const x=cx-w/2+k*20, key=r+':'+i, cls=['chip']; if(src.has(key)) cls.push('src'); if(ui.msel&&ui.msel.f===r&&ui.msel.o===i) cls.push('sel');
+    s+=`<g class="${cls.join(' ')}" data-r="${r}" data-o="${i}"><circle cx="${x}" cy="${y}" r="8.8" fill="${PC[i]}" stroke="rgba(0,0,0,.45)" stroke-width="1.3"/><text x="${x}" y="${y+3.8}">${G.b[r][i]}</text></g>`; }); y+=19; });
+  const icons=[]; if(G.king===r) icons.push('king'); G.players.forEach(p=>{ if(p.grande===r) icons.push('g'+p.i); });
+  if(icons.length){ y+=1; const w=(icons.length-1)*16; icons.forEach((ic,k)=>{ const x=cx-w/2+k*16;
+    if(ic==='king') s+=`<g transform="translate(${x},${y})"><title>왕</title><path d="M-5,7 L5,7 L3,1 Q6,-3 3,-6 Q0,-9 -3,-6 Q-6,-3 -3,1 Z" fill="#1d1d1d" stroke="#ffd23a" stroke-width="1"/><circle cx="0" cy="-9" r="2.3" fill="#1d1d1d" stroke="#ffd23a" stroke-width=".8"/></g>`;
+    else { const i=+ic.slice(1); s+=`<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="2" fill="${PC[i]}" stroke="#fff" stroke-width="1.6"><title>${esc(P(i).name)}의 영주</title></rect>`; } }); }
+  return s;
+}
+function onChip(r,o){
+  const pd=myPend(); if(!pd) return;
+  if(pd.ty==='move'){ ui.msel={f:r,o}; render(); return; }
+  if(pd.ty==='purge'){ doMove({o,r}); }
+}
+function onRegion(r){
+  const pd=myPend(); if(!pd) return;
+  if(pd.ty==='move'){ if(ui.msel){ const mv={f:ui.msel.f,o:ui.msel.o,to:r}; if(legal(pd,mv)) doMove(mv); } else { const own=OPTS.move(pd).find(o=>o.f===r&&o.o===pd.pi)||OPTS.move(pd).find(o=>o.f===r); if(own){ ui.msel={f:r,o:own.o}; render(); } } return; }
+  if(pd.ty==='lose'){ if(legal(pd,{src:r})) doMove({src:r}); return; }
+  if(pd.ty==='mobile'){ if(ui.msel&&ui.msel.m!=null&&legal(pd,{m:ui.msel.m,to:r})) doMove({m:ui.msel.m,to:r}); return; }
+  if(pd.ty==='purge'){ const o=OPTS.purge(pd).filter(x=>x.r===r); if(o.length===1) doMove(o[0]); return; }
+  if(legal(pd,{r})) doMove({r});
+}
+const B=(mv,label,cls='')=>`<button class="btn ${cls}" data-mv='${esc(JSON.stringify(mv))}'>${label}</button>`;
+function cardBrief(id){ const c=CARDS[id]; return `<b>${c.n}</b> <span class="hint">(덱 ${c.d} · 배치 최대 ${c.d}명)</span><br>${c.t}`; }
+function renderTurn(){
+  const box=$('turnBox');
+  if(G.over){ box.innerHTML=`<div class="who">게임 종료</div><div class="desc">${G.result.map((i,k)=>`${k+1}위 ${nm(i)} — ${P(i).score}점`).join('<br>')}</div><div class="btns">${'<button class="btn" id="tbNew">새 게임</button>'}</div>`; $('tbNew').onclick=()=>openSetup(); return; }
+  const pd=G.pend; let h=`<div class="rd">라운드 ${G.round}${G.round%3===0?' · 이번 라운드 끝에 점수 계산':''}</div>`;
+  if(!pd){ box.innerHTML=h+'<div class="hint">진행 중…</div>'; return; }
+  const mine=myPend();
+  const who=pd.pi===ME&&P(ME).human&&!(MODE==='solo'&&AUTO);
+  h+=`<div class="who">${who?'🙋 내 차례':nm(pd.pi)+'의 차례'} <span class="hint">· ${TYNAME[pd.ty]||''}</span></div>`;
+  if(G.cur&&G.cur.card&&['step','place','move','cplace','either','scoreR','mobile','king','evictR','grande','powerBack','purge'].includes(pd.ty)) h+=`<div class="curcard">${cardBrief(G.cur.card)}</div>`;
+  if(['veto','counter','lose','disc'].includes(pd.ty)&&G.cur&&G.cur.card) h+=`<div class="curcard">${nm(G.cur.pi)}의 카드 — ${cardBrief(G.cur.card)}</div>`;
+  if(mine){ h+=`<div class="desc">${pendDesc(pd)}</div><div class="btns" id="optBtns">${optButtons(pd)}</div>`; }
+  else if(MODE==='guest'&&ui.wait&&pd.pi===ME) h+='<div class="hint">전송 중…</div>';
+  else { h+=`<div class="hint">${P(pd.pi).human&&!P(pd.pi).dropped?'상대가 고르는 중…':'🤖 컴퓨터가 생각 중…'}</div>`;
+    if(pd.ty==='disc') h+=`<div class="hint">비밀 디스크는 모두 고른 뒤 한꺼번에 공개됩니다.</div>`; }
+  if(G.sec&&G.sec.picks&&G.sec.picks[ME]!=null&&P(ME)) h+=`<div class="hint" style="margin-top:6px">🔒 내 비밀 디스크: <b>${rn(G.sec.picks[ME])}</b></div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{ const mv=JSON.parse(b.dataset.mv); if(mv._sel!==undefined){ ui.msel=mv._sel; render(); return; } if(mv._cancel){ ui.msel=null; render(); return; } doMove(mv); });
+}
+const TYNAME={power:'파워 카드 내기',pick:'액션 카드 고르기',step:'행동 순서',place:'기사 배치',cplace:'궁정 기사 배치',move:'기사 이동',either:'선택',scoreR:'점수 지역 고르기',lose:'기사 돌려보내기',purge:'기사 추방',disc:'비밀 디스크',mobile:'이동 점수판',king:'왕 이동',evictR:'추방 지역',grande:'영주 이동',powerBack:'파워 카드 회수',veto:'거부권',counter:'거부권 맞대응'};
+function pendDesc(pd){
+  const p=P(pd.pi);
+  switch(pd.ty){
+    case 'power': return '파워 카드를 1장 내세요. <b>숫자가 높을수록 먼저</b> 행동하고, 카드의 기사 수만큼 지방에서 궁정으로 데려옵니다. 이번 라운드에 이미 나온 숫자는 낼 수 없어요.'+(Object.keys(G.played).length?`<br>이미 나온 카드: ${Object.keys(G.played).map(i=>`${nm(+i)} ${G.played[i]}`).join(', ')}`:'');
+    case 'pick': return '아래 <b>액션 카드</b> 중 하나를 고르세요. 카드의 덱 번호만큼 궁정의 기사를 왕 인접 지역·성에 놓을 수 있고, 특수 액션도 쓸 수 있어요.';
+    case 'step': return `배치(남은 ${G.cur.left}명, 궁정 ${p.court}명)와 특수 액션 중 <b>무엇을 먼저 할지</b> 고르세요. 두 가지를 섞어서 할 수는 없어요.`;
+    case 'place': return `궁정의 기사를 <b>왕과 인접한 지역</b>(파란 점선)이나 <b>성</b>에 놓으세요. 지도를 누르거나 버튼을 쓰세요. 남은 배치 ${G.cur.left}명 · 궁정 ${p.court}명`;
+    case 'cplace': return `궁정의 기사를 아무 지역(왕의 지역 제외)이나 성에 놓으세요. 남은 ${pd.left}명 · 궁정 ${p.court}명`;
+    case 'move': { const sp=MOVSPEC[pd.k]; const lim=[]; if(sp.own) lim.push(`자신 ${pd.c.o}/${sp.own>20?'∞':sp.own}`); if(sp.opp) lim.push(`상대 ${pd.c.p}/${sp.opp}`);
+      return `${ui.msel?`<b>${rn(ui.msel.f)}</b>의 ${nm(ui.msel.o)} 기사를 어디로 옮길까요? (지도에서 반짝이는 지역)`:'옮길 기사를 고르세요 — 지도의 반짝이는 원(기사)을 누르거나 아래 버튼.'}<br><span class="hint">이동: ${lim.join(' · ')} · 합계 ${pd.c.t}/${sp.tot>20?'∞':sp.tot}${sp.one?' · 한 지역에서만':''}</span>`; }
+    case 'either': return '궁정 기사 2명 배치와 한 지역 전원 이동 중 하나를 고르세요.';
+    case 'scoreR': return '점수 계산할 지역을 하나 고르세요 (지도 클릭 가능).';
+    case 'lose': return `자신의 기사 ${pd.left}명을 더 지방으로 돌려보내야 해요. 궁정이나 지역(지도 클릭)에서 고르세요.`;
+    case 'purge': return `플레이어마다 기사 1명씩 지방으로 보내세요. 남은 대상: ${pd.rem.map(o=>nm(o)).join(', ')}`;
+    case 'disc': return ({castle:'성 안의 내 기사들이 옮겨 갈 지역을 몰래 고르세요 (왕의 지역 제외).',cwAll:'내 기사를 <b>모두</b> 잃을 지역을 몰래 고르세요.',cw2:'내 기사 <b>2명</b>을 잃을 지역을 몰래 고르세요.',ev:`<b>${G.sec&&G.sec.src!=null?rn(G.sec.src):''}</b>에서 쫓겨난 내 기사들이 갈 지역을 몰래 고르세요. 왕의 지역이나 원래 지역을 고르면 궁정으로 갑니다.`,ss:'점수 계산할 지역을 몰래 고르세요. 나만 고른 지역만 계산됩니다.'})[pd.purpose]+'<br><span class="hint">🔒 다른 사람에게는 공개될 때까지 보이지 않아요.</span>';
+    case 'mobile': return ui.msel&&ui.msel.m!=null?`이동 점수판 ${G.mobile[ui.msel.m].v.join('/')}을(를) 놓을 곳을 고르세요.`:'옮길 이동 점수판을 고르세요.';
+    case 'king': return pd.adj?'왕을 인접한 지역으로 옮기세요.':'왕을 옮길 지역을 고르세요 (지금 자리 그대로 두려면 [안 옮김]).';
+    case 'evictR': return '다른 사람들의 기사를 쫓아낼 지역을 고르세요.';
+    case 'grande': return `영주를 옮길 지역을 고르세요. (지금: ${rn(p.grande)})`;
+    case 'powerBack': return '다시 가져올 파워 카드를 고르세요.';
+    case 'veto': return `${nm(G.cur.pi)}이(가) 특수 액션 <b>${CARDS[G.cur.card].n}</b>을(를) 실행하려 합니다. 거부권으로 막을까요?`;
+    case 'counter': return `${nm(pd.by)}이(가) 거부권으로 내 특수 액션을 막았어요. 내 거부권으로 맞설까요?`;
+  }
+  return '';
+}
+function optButtons(pd){
+  const op=OPTS[pd.ty](pd), p=P(pd.pi);
+  switch(pd.ty){
+    case 'power': return p.hand.map(c=>op.some(o=>o.c===c)?B({c},`${c} <span class="sub">기사 ${POWC[c]}</span>`):`<button class="btn" disabled>${c}</button>`).join('');
+    case 'pick': return op.map(o=>B(o,CARDS[G.face[o.s]].n,'alt')).join('');
+    case 'step': return op.map(o=>B(o,o.a==='place'?`기사 배치 (최대 ${Math.min(G.cur.left,p.court)}명)`:o.a==='act'?(CARDS[G.cur.card].k==='veto'?'거부권 받기':'특수 액션 실행'):'차례 끝내기',o.a==='end'?'gray':o.a==='act'?'alt':'')).join('');
+    case 'place': return op.map(o=>o.done?B(o,'배치 끝','gray'):B(o,rn(o.r))).join('');
+    case 'cplace': case 'king': case 'grande': case 'evictR': case 'scoreR': return op.map(o=>o.stop?B(o,pd.ty==='king'?'안 옮김':'그만하기','gray'):B(o,rn(o.r)+(pd.ty==='scoreR'?` <span class="sub">${rvals(o.r).join('/')}</span>`:''))).join('');
+    case 'move': {
+      if(ui.msel){ const d=op.filter(o=>o.f===ui.msel.f&&o.o===ui.msel.o); return d.map(o=>B(o,'→ '+rn(o.to))).join('')+B({_cancel:1},'다른 기사 고르기','gray'); }
+      const seen=new Set(), out=[]; op.forEach(o=>{ if(o.stop) return; const k=o.f+':'+o.o; if(seen.has(k)) return; seen.add(k); out.push(B({_sel:{f:o.f,o:o.o}},`${rn(o.f)} · <span style="color:${PC[o.o]}">●</span>${esc(P(o.o).name)} (${G.b[o.f][o.o]})`,'alt')); });
+      return out.join('')+B({stop:1},'이동 끝','gray'); }
+    case 'either': return op.map(o=>o.stop?B(o,'안 함','gray'):B(o,o.c==='court'?'궁정 기사 2명 배치':'한 지역 전원 이동')).join('');
+    case 'lose': return op.map(o=>B(o,o.src==='c'?`궁정 (${p.court})`:`${rn(o.src)} (${G.b[o.src][pd.pi]})`)).join('');
+    case 'purge': return op.map(o=>B(o,`<span style="color:${PC[o.o]}">●</span>${esc(P(o.o).name)} · ${rn(o.r)} (${G.b[o.r][o.o]})`)).join('');
+    case 'disc': return op.map(o=>B(o,rn(o.r),'alt')).join('');
+    case 'mobile': { if(ui.msel&&ui.msel.m!=null) return op.filter(o=>o.m===ui.msel.m).map(o=>B(o,'→ '+rn(o.to))).join('')+B({_cancel:1},'다른 점수판','gray');
+      return [0,1].filter(m=>op.some(o=>o.m===m)).map(m=>B({_sel:{m}},`점수판 ${G.mobile[m].v.join('/')} ${G.mobile[m].at!=null?'('+rn(G.mobile[m].at)+')':'(대기 중)'}`,'alt')).join('')+B({stop:1},'안 함','gray'); }
+    case 'powerBack': return op.map(o=>B(o,`${o.c} <span class="sub">기사 ${POWC[o.c]}</span>`)).join('');
+    case 'veto': case 'counter': return B({y:1},'🛡 거부권 사용','')+B({y:0},'그냥 둔다','gray');
+  }
+  return '';
+}
+function renderPlayers(){
+  const ord=G.order&&G.order.length&&Object.keys(G.played).length===G.n?G.order:range(G.n), V=viewer();
+  $('players').innerHTML=ord.map(i=>{ const p=P(i), cur=G.pend&&G.pend.pi===i, vt=G.vetos.filter(v=>v.pi===i);
+    const castle=i===V?G.b[CASTLE][i]:'?';
+    return `<div class="prow${cur?' cur':''}"><span class="dot" style="background:${PC[i]}"></span><span class="nm" style="color:${PCD[i]}">${esc(p.name)}${p.human&&!p.dropped?'':' 🤖'}${i===V&&P(V).human&&p.name!=='나'?' (나)':''}</span><span class="sc">${p.score}</span>
+      <div class="sub"><span>궁정 <b>${p.court}</b></span><span>지방 ${p.prov}</span><span>성 ${castle}</span><span>홈 ${rn(p.grande)}</span>${G.played[i]?`<span>파워 <b>${G.played[i]}</b></span>`:''}${vt.length?`<span title="거부권">🛡×${vt.length}</span>`:''}</div>
+      <div class="hand">${range(13).map(k=>k+1).map(c=>`<span class="pw${p.hand.includes(c)?'':' used'}${G.played[i]===c?' now':''}" title="기사 ${POWC[c]}명">${c}</span>`).join('')}</div></div>`; }).join('');
+}
+function cardHTML(id,extra=''){ const c=CARDS[id]; return `<div class="dk"><span class="cabs">${'♞'.repeat(c.d)}</span> 덱 ${c.d} · 배치 ${c.d}명</div><div class="an">${c.n}</div><div class="at">${c.t}</div>${extra}`; }
+function renderFace(){
+  const pd=myPend(), canPick=pd&&pd.ty==='pick';
+  $('deckInfo').textContent=`남은 카드: ${G.decks.map((d,i)=>`덱${i+1} ${d.length}`).join(' · ')}`;
+  $('face').innerHTML=G.face.map((id,s)=>{ if(!id) return ''; const t=G.taken[s], cls=['acard','d'+CARDS[id].d];
+    if(t!=null) cls.push('taken'); if(canPick&&t==null) cls.push('click'); if(G.cur&&G.cur.slot===s&&G.cur.card) cls.push('active');
+    return `<div class="${cls.join(' ')}" data-s="${s}">${cardHTML(id)}${t!=null?`<div class="tk" style="background:${PC[t]}">${esc(P(t).name)}</div>`:''}</div>`; }).join('');
+  $('face').querySelectorAll('.acard.click').forEach(el=>el.onclick=()=>doMove({s:+el.dataset.s}));
+}
+function renderLog(){ $('logBox').innerHTML='<h3 style="margin:0 0 6px">기록</h3>'+G.log.slice().reverse().map(x=>`<div>${x}</div>`).join(''); }
+function showResult(){
+  if(!G||!G.over) return;
+  $('overT').textContent='🏆 게임 종료';
+  $('overBody').innerHTML=`<p><b>${esc(P(G.result[0]).name)}</b>이(가) 엘 그란데가 되었습니다!</p><table class="sc"><tr><th>순위</th><th>플레이어</th><th>점수</th></tr>${G.result.map((i,k)=>`<tr><td>${k+1}</td><td>${nm(i)}</td><td><b>${P(i).score}</b></td></tr>`).join('')}</table>`;
+  $('over').hidden=false;
+}
+$('overNew').onclick=()=>{ $('over').hidden=true; if(MODE==='host'){ showLobby(); return; } if(MODE==='guest'){ toast('방장이 새 게임을 시작할 때까지 기다려 주세요'); return; } openSetup(); };
+$('overClose').onclick=()=>{ $('over').hidden=true; };
+
+// ================= save =================
+function saveLocal(){ if(MODE!=='solo'||!G||AUTO) return; try{ if(G.over) localStorage.removeItem('elGrandeSave'); else localStorage.setItem('elGrandeSave',JSON.stringify(G)); }catch(e){} }
+function loadLocal(){ try{ const s=localStorage.getItem('elGrandeSave'); return s?JSON.parse(s):null; }catch(e){ return null; } }
+
+// ================= setup =================
+let setupMode='solo';
+function bindSeg(id,fn){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); fn(b.dataset.v); setupVis(); }); }
+bindSeg('sMode',v=>setupMode=v); bindSeg('sN',v=>opts.n=+v); bindSeg('sR',v=>opts.rounds=+v); bindSeg('sD',v=>opts.diff=+v); bindSeg('sS',v=>SPEED=+v);
+function setupVis(){
+  $('gameOpts').hidden=setupMode==='join'; $('joinBox').hidden=setupMode!=='join';
+  $('sNHint').textContent=setupMode==='host'?`온라인: 들어온 친구 수만큼 사람, 나머지 자리는 컴퓨터가 맡아요.`:`나 1명 + 컴퓨터 ${opts.n-1}명`;
+  $('startBtn').textContent=setupMode==='solo'?'게임 시작':setupMode==='host'?'방 만들기':'참가하기';
+  $('resumeBtn').hidden=!(setupMode==='solo'&&loadLocal());
+}
+function openSetup(){ $('netMsg').textContent=''; setupVis(); $('setup').hidden=false; }
+$('setupClose').onclick=()=>{ if(G) $('setup').hidden=true; };
+$('resumeBtn').onclick=()=>{ const s=loadLocal(); if(!s) return; leaveRoom(true); G=s; MODE='solo'; ME=0; UNDO=[]; lastRev=G.reveal; opts={...opts,...G.opts}; $('setup').hidden=true; advance(); };
+$('startBtn').onclick=async()=>{
+  MYNAME=($('sName').value.trim()||'나').slice(0,10); try{ localStorage.setItem('elGrandeName',MYNAME); }catch(e){}
+  $('netMsg').textContent='';
+  if(setupMode==='solo'){ leaveRoom(true); MODE='solo'; ME=0; $('setup').hidden=true; $('over').hidden=true;
+    const seats=[{human:true,name:MYNAME}]; for(let k=1;k<opts.n;k++) seats.push({human:false,name:'컴퓨터 '+k}); newGame(seats); return; }
+  try{ $('netMsg').textContent='연결 중…'; await Net.init(); }catch(e){ $('netMsg').textContent='온라인 서버에 연결하지 못했어요: '+e.message; return; }
+  if(setupMode==='host'){ leaveRoom(true); const code=await Net.createRoom(MYNAME); G=null; enterRoom(code,'host'); return; }
+  const code=$('sCode').value.trim().toUpperCase(); if(code.length!==4){ $('netMsg').textContent='4자리 코드를 입력하세요.'; return; }
+  const host=await Net.roomHost(code); if(!host){ $('netMsg').textContent='그런 방이 없어요. 코드를 확인해 주세요.'; return; }
+  leaveRoom(true);
+  if(host===Net.uid){ resumeHost(code); return; }
+  await Net.presence(code,MYNAME); G=null; enterRoom(code,'guest');
+};
+$('newBtn').onclick=()=>{ if(MODE==='host'){ if(confirm('새 게임을 시작할까요? (대기실로 돌아갑니다)')) showLobby(); return; } if(MODE==='guest'){ if(confirm('방에서 나갈까요?')){ leaveRoom(); openSetup(); } return; } openSetup(); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){ ui.tab=t; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('pgGame').hidden=t!=='game'; $('pgRules').hidden=t!=='rules'; $('pgCards').hidden=t!=='cards';
+  if(t!=='game') $('setup').hidden=true; else if(!G&&$('lobby').hidden) openSetup(); window.scrollTo(0,0); }
+
+// ================= network (Firebase, host-authoritative) =================
+const FIREBASE_CONFIG={ databaseURL:"https://hanami-online-default-rtdb.asia-southeast1.firebasedatabase.app", projectId:"hanami-online" };
+const LOCALNET=/[?&]net=local/.test(location.search);
+const RP=code=>`rooms/EG-${code}`;
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('스크립트를 불러오지 못했어요')); document.head.appendChild(s); }); }
+function genCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+const Net={
+  uid:(()=>{ try{ let u=sessionStorage.getItem('egUid'); if(!u){ u=Math.random().toString(36).slice(2,10); sessionStorage.setItem('egUid',u); } return u; }catch(e){ return Math.random().toString(36).slice(2,10); } })(),
+  db:null, offs:[], pres:null,
+  async init(){ if(this.db) return; if(LOCALNET){ this.db=localDb(); return; }
+    const V='10.12.2';
+    await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-database-compat.js`);
+    if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); this.db=firebase.database(); },
+  r(p){ return this.db.ref(p); },
+  listen(ref,ev,cb){ ref.on(ev,cb); this.offs.push(()=>ref.off(ev,cb)); },
+  async roomHost(code){ const s=await this.r(`${RP(code)}/host`).once('value'); return s.exists()?s.val():null; },
+  async createRoom(name){ let code; for(let k=0;k<20;k++){ code=genCode(); if(!(await this.roomHost(code))) break; }
+    await this.r(RP(code)).set({host:this.uid,created:Date.now()}); await this.presence(code,name); return code; },
+  async presence(code,name){ const ref=this.r(`${RP(code)}/players/${this.uid}`), t=Date.now(), me=this;
+    const go=()=>{ ref.set({name,t}); ref.onDisconnect().remove(); }; this.pres=ref; go();
+    this.listen(this.r('.info/connected'),'value',s=>{ if(s.val()&&me.pres===ref) go(); }); },
+  onPlayers(code,cb){ this.listen(this.r(`${RP(code)}/players`),'value',s=>{ const v=s.val()||{}; cb(Object.keys(v).map(uid=>({uid,...v[uid]})).sort((a,b)=>a.t-b.t)); }); },
+  onRoom(code,cb){ this.listen(this.r(`${RP(code)}/host`),'value',s=>cb(s.val())); },
+  onState(code,cb){ this.listen(this.r(`${RP(code)}/state`),'value',s=>{ const v=s.val(); if(v) cb(v); }); },
+  onAction(code,cb){ this.listen(this.r(`${RP(code)}/actions`),'child_added',s=>{ const v=s.val(); s.ref.remove(); cb(v); }); },
+  sendAction(code,str){ return this.r(`${RP(code)}/actions`).push(str); },
+  setState(code,str){ return this.r(`${RP(code)}/state`).set(str); },
+  async getState(code){ const s=await this.r(`${RP(code)}/state`).once('value'); return s.val(); },
+  leave(code,isHost){ this.offs.forEach(f=>{try{f();}catch(e){}}); this.offs=[];
+    if(this.pres){ try{ this.pres.onDisconnect().cancel&&this.pres.onDisconnect().cancel(); this.pres.remove(); }catch(e){} this.pres=null; }
+    if(isHost&&code) this.r(RP(code)).remove(); }
+};
+function localDb(){
+  const KEY='egMockDb';
+  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}};
+  const parts=p=>p.split('/').filter(Boolean);
+  const getAt=(t,p)=>{ for(const k of parts(p)){ if(t==null||typeof t!=='object') return null; t=t[k]; } return t===undefined?null:t; };
+  const setAt=(t,p,v)=>{ const ks=parts(p); let o=t; for(let i=0;i<ks.length-1;i++){ if(typeof o[ks[i]]!=='object'||o[ks[i]]===null) o[ks[i]]={}; o=o[ks[i]]; } if(v===null) delete o[ks[ks.length-1]]; else o[ks[ks.length-1]]=v; };
+  const L=[];
+  const fire=()=>{ const t=load(); for(const l of L.slice()){ const v=getAt(t,l.path);
+    if(l.ev==='value'){ const j=JSON.stringify(v); if(j!==l.last){ l.last=j; l.cb(snap(l.path,v)); } }
+    else { const o=v&&typeof v==='object'?v:{}; for(const k of Object.keys(o)) if(!l.seen.has(k)){ l.seen.add(k); l.cb(snap(l.path+'/'+k,o[k])); } } } };
+  window.addEventListener('storage',e=>{ if(e.key===KEY) setTimeout(fire,0); });
+  const write=(p,v)=>{ const t=load(); setAt(t,p,v); localStorage.setItem(KEY,JSON.stringify(t)); setTimeout(fire,0); };
+  const discs=[]; window.addEventListener('pagehide',()=>discs.forEach(f=>f()));
+  function snap(p,v){ return {key:parts(p).pop(),val:()=>v,exists:()=>v!==null,ref:ref(p)}; }
+  function ref(p){ return { set:v=>{write(p,v);return Promise.resolve();}, remove:()=>{write(p,null);return Promise.resolve();},
+    push:v=>{ write(p+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v); return Promise.resolve(); },
+    once:()=>Promise.resolve(snap(p,getAt(load(),p))),
+    on:(ev,cb)=>{ if(p==='.info/connected'){ cb(snap(p,true)); return cb; } L.push({path:p,ev,cb,last:undefined,seen:new Set()}); setTimeout(fire,0); return cb; },
+    off:(ev,cb)=>{ const i=L.findIndex(l=>l.cb===cb); if(i>=0) L.splice(i,1); },
+    onDisconnect:()=>({remove:()=>{discs.push(()=>write(p,null));},cancel:()=>{}}) }; }
+  return {ref};
+}
+let pubTimer=null,lastPub='';
+function publish(){ if(!ROOM||!G||MODE!=='host') return; clearTimeout(pubTimer); pubTimer=setTimeout(()=>{ const s=JSON.stringify(G); if(s!==lastPub){ lastPub=s; Net.setState(ROOM,s); } },60); }
+function inviteLink(){ return location.origin+location.pathname+'#'+ROOM; }
+function enterRoom(code,role){
+  ROOM=code; MODE=role; $('setup').hidden=true; $('netMsg').textContent='';
+  try{ history.replaceState(null,'','#'+code); }catch(e){}
+  Net.onPlayers(code,list=>{ LOBBY=list; renderLobby(); if(MODE==='host') checkDisconnects(); else checkHost(); });
+  if(role==='guest'){ Net.onState(code,onRemoteState); Net.onRoom(code,h=>{ if(!h&&MODE==='guest'){ leaveRoom(); openSetup(); $('netMsg').textContent='방이 닫혔어요.'; } }); }
+  else Net.onAction(code,onRemoteAction);
+  showLobby(); render();
+}
+async function resumeHost(code){
+  enterRoom(code,'host'); const s=await Net.getState(code); if(!s) return;
+  G=JSON.parse(s); ME=G.players.findIndex(p=>p.uid===Net.uid); if(ME<0) ME=0; UNDO=[]; lastRev=G.reveal;
+  $('lobby').hidden=true; advance();
+}
+function showLobby(){ $('lobby').hidden=false; renderLobby(); }
+function renderLobby(){
+  if(!ROOM) return;
+  $('lobCode').textContent=ROOM; $('lobLink').textContent=inviteLink();
+  const np=MODE==='host'?opts.n:null;
+  $('lobPlayers').innerHTML=LOBBY.map((p,k)=>`<div class="lp"><span class="dot" style="background:${PC[k%5]}"></span><b>${esc(p.name)}</b>${k===0?' <span class="hint">방장</span>':''}${p.uid===Net.uid?' <span class="hint">(나)</span>':''}${np&&k>=np?' <span class="hint">관전</span>':''}</div>`).join('')||'<div class="hint">연결 중…</div>';
+  if(MODE==='host'){ const humans=Math.min(LOBBY.length,np);
+    $('lobInfo').textContent=`${np}인전 · 사람 ${humans}명 + 컴퓨터 ${np-humans}명 · ${opts.rounds}라운드`;
+    $('lobWait').textContent='친구에게 코드나 링크를 보내고, 모두 들어오면 시작하세요.'; $('lobStart').hidden=false; }
+  else { $('lobInfo').textContent=''; $('lobWait').textContent='방장이 게임을 시작하길 기다리는 중…'; $('lobStart').hidden=true; }
+}
+$('copyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(inviteLink()); $('copyLink').textContent='✅ 복사했어요'; }catch(e){ $('copyLink').textContent='링크를 길게 눌러 복사하세요'; } setTimeout(()=>{$('copyLink').textContent='🔗 초대 링크 복사';},2000); };
+$('lobStart').onclick=()=>{
+  const np=opts.n, others=LOBBY.filter(p=>p.uid!==Net.uid).slice(0,np-1);
+  const seats=[{human:true,name:MYNAME,uid:Net.uid}]; others.forEach(p=>seats.push({human:true,name:p.name,uid:p.uid}));
+  let k=1; while(seats.length<np) seats.push({human:false,name:'컴퓨터 '+(k++)});
+  ME=0; $('lobby').hidden=true; $('over').hidden=true; dropT={}; clearTimeout(aiTimer); newGame(seats);
+};
+$('lobLeave').onclick=()=>{ leaveRoom(); openSetup(); };
+function leaveRoom(silent){
+  if(ROOM) Net.leave(ROOM,MODE==='host');
+  ROOM=null; LOBBY=[]; $('lobby').hidden=true; $('banner').hidden=true; clearTimeout(aiTimer);
+  if(MODE!=='solo'){ MODE='solo'; ME=0; if(G&&!silent){ G=null; } }
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  $('roomTag').textContent='';
+}
+function onRemoteAction(str){
+  let m; try{ m=JSON.parse(str); }catch(e){ return; }
+  if(!G||m.gid!==G.gid||G.over) return;
+  const seat=m.seat; if(seat==null||seat===ME||!P(seat)||!P(seat).human) return;
+  if(m.undo){ if(!hostUndo(seat)){ publish(); } return; }
+  if(!G.pend||G.pend.pi!==seat){ publish(); return; }
+  const snap=JSON.stringify(G);
+  if(apply(seat,m.mv)){ UNDO.push({s:snap,pi:seat}); if(UNDO.length>60) UNDO.shift(); }
+  lastPub=''; advance();
+}
+function onRemoteState(str){
+  const S=JSON.parse(str); const ng=!G||G.gid!==S.gid;
+  G=S; ME=G.players.findIndex(p=>p.uid===Net.uid); if(ME<0) ME=-1;
+  ui.wait=false; if(ng){ ui.msel=null; ui.shown=null; $('over').hidden=true; }
+  if(G.pend&&ui.msel&&G.pend.pi!==ME) ui.msel=null;
+  $('lobby').hidden=true; render();
+  if(G.over&&ui.shown!==G.gid){ ui.shown=G.gid; setTimeout(showResult,600); }
+}
+let dropT={};
+function checkDisconnects(){
+  if(!G||G.over) return;
+  const ids=new Set(LOBBY.map(p=>p.uid));
+  G.players.forEach(p=>{
+    if(!p.uid||p.i===ME) return;
+    if(ids.has(p.uid)){ clearTimeout(dropT[p.uid]); delete dropT[p.uid];
+      if(p.dropped){ p.dropped=false; addLog(`${nm(p.i)} 다시 연결됨 (직접 둡니다)`); advance(); } }
+    else if(!p.dropped&&!dropT[p.uid]){
+      dropT[p.uid]=setTimeout(()=>{ delete dropT[p.uid];
+        if(!G||G.over||LOBBY.some(x=>x.uid===p.uid)) return;
+        G.players[p.i].dropped=true; addLog(`${nm(p.i)} 연결이 끊겨 컴퓨터가 대신 둡니다`); advance();
+      },20000);
+    }
+  });
+}
+function checkHost(){
+  const hostGone=G&&!G.over&&!LOBBY.some(p=>G.players[0]&&p.uid===G.players[0].uid);
+  $('banner').hidden=!hostGone; if(hostGone) $('banner').textContent='방장의 연결이 끊겼어요. 방장이 돌아오면 이어서 진행돼요.';
+}
+
+// ================= docs =================
+function renderDocs(){
+  $('rulesDoc').innerHTML=`
+<h2>게임 소개</h2>
+<p>15세기 스페인. 여러분은 한 지역의 <b>영주(그란데)</b>가 되어 기사(카바예로)들을 스페인 곳곳에 보내 영향력을 넓힙니다. 지역마다 기사가 가장 많은 사람이 가장 높은 점수를 받아요. <b>3·6·9라운드</b>가 끝날 때마다 모든 지역의 점수를 계산하고, 9라운드 뒤 점수가 가장 높은 사람이 <b>엘 그란데</b>가 되어 승리합니다. (2~5인, 이 사이트는 첨부된 한국어 룰북 = 클래식 판 기준)</p>
+<div class="box">핵심 흐름: <b>파워 카드</b>로 순서와 기사 보충 수를 정하고 → <b>액션 카드</b>를 골라 기사를 지도에 놓고 특수 액션을 쓴다 → 3라운드마다 <b>점수 계산</b>.</div>
+
+<h2>기사가 있는 세 곳</h2>
+<table><tr><th>장소</th><th>룰북 표기</th><th>설명</th></tr>
+<tr><td><b>지방</b></td><td>저장소</td><td>아직 쓸 수 없는 기사들. 처음 21명.</td></tr>
+<tr><td><b>궁정</b></td><td>창고</td><td>지도에 놓을 준비가 된 기사들. 처음 7명.</td></tr>
+<tr><td><b>지도</b></td><td>게임 보드</td><td>9개 지역 + 성. 처음엔 홈 지역에 2명.</td></tr></table>
+<p>기사는 <b>지방 → 궁정 → 지도</b> 순서로만 나아갑니다. 몇몇 카드는 기사를 지방으로 되돌려 보내요.</p>
+
+<h2>게임 준비 (자동)</h2>
+<ul><li>지역 카드를 섞어 한 장을 뒤집어 그 지역에 <b>왕</b>을 놓습니다.</li>
+<li>각자 지역 카드를 한 장씩 받아 그 지역이 <b>홈 지역</b>이 되고, 거기에 <b>영주</b>와 기사 2명을 놓습니다.</li>
+<li>궁정에 7명, 지방에 21명. 파워 카드 1~13을 손에 듭니다.</li>
+<li>액션 카드는 덱 1~4를 각각 섞고, 덱 5는 <b>왕 카드</b> 1장뿐입니다.</li></ul>
+
+<h2>라운드 진행</h2>
+<h3>1. 액션 카드 공개</h3>
+<p>덱 1~4의 맨 위 카드를 한 장씩 뒤집고, 왕 카드를 더해 <b>5장</b>이 펼쳐집니다. 어떤 카드를 가져갈지 미리 생각해 두세요.</p>
+<h3>2. 파워 카드 내기</h3>
+<p>첫 라운드는 무작위로 정한 사람부터, 이후에는 <b>지난 라운드에 마지막 차례였던 사람</b>부터 시계 방향으로 파워 카드를 1장씩 공개적으로 냅니다.</p>
+<ul><li><b>같은 라운드에 이미 나온 숫자는 낼 수 없어요.</b></li>
+<li>쓴 파워 카드는 버려지고 다시 쓸 수 없습니다(‘파워 카드 회수’ 액션 제외). 게임 내내 13장 중 9장만 쓰게 됩니다.</li>
+<li>숫자가 높은 사람부터 차례를 진행합니다.</li></ul>
+<table><tr><th>파워 카드</th>${range(13).map(k=>`<th>${k+1}</th>`).join('')}</tr><tr><td>지방→궁정 기사 수</td>${range(13).map(k=>`<td>${POWC[k+1]}</td>`).join('')}</tr></table>
+<h3>3. 내 차례</h3>
+<ol><li><b>기사 보충:</b> 파워 카드의 기사 수만큼 지방 → 궁정 (자동).</li>
+<li><b>액션 카드 1장 선택:</b> 남은 카드 중 하나를 가져옵니다.</li>
+<li><b>기사 배치</b>와 <b>특수 액션</b>을 원하는 순서로 (섞어서 하면 안 됨):
+  <ul><li>배치: 궁정의 기사를 카드의 덱 번호(1~5)만큼까지 <b>왕과 인접한 지역</b>이나 <b>성</b>에 놓습니다. 덜 놓아도 돼요.</li>
+  <li>특수 액션: 카드에 적힌 일을 합니다. 하지 않아도 됩니다. (상대가 쓰지 못하게 카드를 가져가기만 하는 전략도 있어요.)</li></ul></li>
+<li>사용한 액션 카드는 버립니다. 남은 카드도 라운드가 끝나면 버리고, 왕 카드만 매 라운드 다시 나옵니다.</li></ol>
+
+<h2>왕과 왕의 지역</h2>
+<ul><li>기사는 왕과 <b>인접한</b> 지역(과 성)에만 놓을 수 있습니다.</li>
+<li><b>왕의 지역은 금지 구역:</b> 어떤 기사도, 영주도, 이동 점수판도 들어가거나 나올 수 없습니다. 왕을 옮기는 것만 예외예요.</li>
+<li><b>왕 보너스:</b> 점수 계산 때 왕의 지역에서 기사가 혼자 가장 많은 사람은 <b>+2점</b>. 동점이면 아무도 못 받아요.</li></ul>
+
+<h2>성 (카스티요)</h2>
+<ul><li>왕이 어디 있든 언제나 기사를 놓을 수 있습니다. 성에 놓을 때는 몇 명인지 말해야 하지만, 성 안은 닫혀 있어서 누가 몇 명 있는지는 <b>기억</b>에 맡깁니다. (화면에는 전체 수와 내 기사 수만 보여요.)</li>
+<li>성 안의 기사는 다른 카드로 옮길 수 없습니다.</li></ul>
+
+<h2>정기 점수 계산 (3·6·9라운드 끝)</h2>
+<ol><li>성에 기사가 있는 사람은 <b>비밀 디스크</b>로 성의 기사가 옮겨 갈 지역을 몰래 고릅니다(왕의 지역 제외).</li>
+<li><b>성의 점수</b>(5/3/1)를 먼저 계산합니다.</li>
+<li>디스크를 공개하고 성의 기사를 모두 고른 지역으로 옮깁니다. 성은 다시 비어요.</li>
+<li>9개 지역의 점수를 계산합니다.</li></ol>
+<h3>지역 점수 계산법</h3>
+<table><tr><th>지역</th><th>1위/2위/3위</th><th>지역</th><th>1위/2위/3위</th></tr>
+${[0,1,2,3,4].map(k=>`<tr><td>${RG[k].n}</td><td>${RG[k].v.join(' / ')}</td><td>${k+5<10?RG[k+5].n:''}</td><td>${k+5<10?RG[k+5].v.join(' / '):''}</td></tr>`).join('')}</table>
+<ul><li>기사가 가장 많은 사람이 1위 점수, 다음이 2위, 다음이 3위 점수. <b>영주는 기사 수에 들어가지 않아요.</b></li>
+<li><b>동점</b>이면 동점자 모두 <b>한 단계 낮은 순위</b>의 점수를 받습니다. 예) 5/3/1 지역에서 빨강·파랑·노랑이 4명씩, 초록이 3명 → 세 사람은 3점씩, 초록은 1점.</li>
+<li>예) 6/4/2 지역에서 빨강 4, 파랑 3, 노랑 2, 초록 2 → 빨강 6, 파랑 4, 노랑·초록은 받을 점수가 없음(0).</li>
+<li><b>2인 게임</b>은 1위 점수만, <b>3인 게임</b>은 1·2위 점수만 줍니다.</li>
+<li><b>홈 보너스:</b> 자기 영주가 있는 지역에서 혼자 1위면 <b>+2점</b>.</li>
+<li><b>왕 보너스:</b> 왕의 지역에서 혼자 1위면 <b>+2점</b>. 두 보너스는 특수 점수 계산 때도 적용됩니다.</li></ul>
+
+<h2>이동 점수판</h2>
+<p>8/4/0, 4/0/0 두 개가 있으며 ‘이동 점수판’ 액션 카드로 지역(또는 성)에 놓으면 그 지역의 원래 점수를 대신합니다. 지도에서 빨간 숫자와 ✦ 표시로 보여요.</p>
+
+<h2>거부권 (Veto)</h2>
+<p>덱 2의 거부권 카드를 가져와 특수 액션을 실행하면 거부권을 쥐게 됩니다. 이번 라운드나 다음 라운드에 다른 사람이 특수 액션을 <b>실행하기 직전</b>에 그것을 취소시킬 수 있어요(기사 배치는 막을 수 없음). 막힌 사람이 거부권을 가지고 있으면 그것으로 맞설 수도 있습니다. 다음 라운드 끝까지 안 쓰면 사라져요. 이 사이트에서는 누군가 특수 액션을 실행할 때 거부권을 가진 사람에게 자동으로 물어봅니다.</p>
+
+<h2>게임 끝</h2>
+<p>세 번째 정기 점수 계산(9라운드 끝)이 끝나면 점수가 가장 높은 사람이 승리합니다. <b>짧은 게임(6라운드)</b>은 1·4·7라운드를 건너뜁니다.</p>
+
+<h2>이 사이트에서 하는 법</h2>
+<ul><li><b>컴퓨터와 하기:</b> 나 + 컴퓨터 1~4명. 진행은 브라우저에 자동 저장되어 [이어하기]로 계속할 수 있어요.</li>
+<li><b>온라인:</b> [온라인 방 만들기]로 4자리 코드를 받고 친구는 [코드로 참가]에 입력합니다. 빈자리는 컴퓨터가 맡고, 연결이 끊긴 사람도 20초 뒤 컴퓨터가 대신 둡니다.</li>
+<li><b>무르기:</b> 내 마지막 선택을 되돌립니다. 단 <b>새 액션 카드 공개, 비밀 디스크 공개, 성 공개</b>처럼 숨겨진 정보가 드러난 뒤에는 그 이전으로 되돌릴 수 없어요. 온라인에서는 내 선택 뒤에 다른 사람이 아직 아무것도 하지 않았을 때만 됩니다.</li>
+<li><b>기사 이동:</b> 지도의 반짝이는 기사 원을 누른 뒤 옮길 지역을 누르세요. 버튼으로도 할 수 있어요.</li></ul>
+<p class="hint">※ 번역 룰북의 ‘파워 카드 1~15’는 실제로 1~13입니다. 첨부해 주신 새 판(2023) 카드 번역본은 카드 구성이 달라, 이 사이트는 룰북·카드 목록이 일치하는 클래식 판 45장으로 만들었습니다.</p>`;
+  const groups=[1,2,3,4,5].map(d=>{ const ids=Object.keys(CARDS).filter(id=>CARDS[id].d===d); const tot=ids.reduce((a,id)=>a+CARDS[id].c,0);
+    return `<h3>덱 ${d} — 기사 ${d}명 배치 (${tot}장)</h3><div class="cards">${ids.map(id=>`<div class="acard d${d}" style="position:relative">${cardHTML(id)}<span class="cnt">×${CARDS[id].c}</span></div>`).join('')}</div>`; }).join('');
+  $('cardsDoc').innerHTML=`<h2>전체 액션 카드 (45장)</h2>
+<p>덱 번호 = 그 카드로 궁정에서 지도에 놓을 수 있는 기사 수입니다. 매 라운드 덱 1~4에서 한 장씩, 그리고 항상 왕 카드가 나옵니다.</p>
+<div class="box"><b>모든 액션 카드 공통:</b> 왕의 지역에는 기사를 넣거나 뺄 수 없고(점수 계산은 가능), 기사를 옮길 때 성으로 보낼 수는 있지만 성에서 꺼낼 수는 없습니다. 배치와 특수 액션은 원하는 순서로 하되 섞을 수 없고, 특수 액션은 하지 않아도 됩니다. ‘옮긴다’는 기사를 지역에서 다른 지역(들)/성으로 옮기는 것입니다.</div>
+${groups}
+<h2>파워 카드 (각자 13장)</h2>
+<table><tr><th>숫자</th>${range(13).map(k=>`<th>${k+1}</th>`).join('')}</tr><tr><td>궁정으로 오는 기사</td>${range(13).map(k=>`<td>${POWC[k+1]}</td>`).join('')}</tr></table>
+<h2>지역 (9곳 + 성)</h2>
+<table><tr><th>지역</th><th>점수 (1/2/3위)</th><th>인접 지역</th></tr>
+${range(10).map(r=>`<tr><td><b>${RG[r].n}</b></td><td>${RG[r].v.join(' / ')}</td><td>${r<9?ADJ[r].map(rn).join(', '):'어느 지역과도 인접하지 않음 · 언제나 배치 가능'}</td></tr>`).join('')}</table>
+<h2>이동 점수판</h2><p>8 / 4 / 0 과 4 / 0 / 0 — 놓인 지역의 점수를 대신합니다.</p>`;
+}
+
+// ================= init =================
+renderDocs();
+try{ MYNAME=localStorage.getItem('elGrandeName')||''; $('sName').value=MYNAME; }catch(e){}
+(function init(){
+  const code=(location.hash||'').replace('#','').trim().toUpperCase();
+  if(AUTO){ SPEED=0.02; const n=+(new URLSearchParams(location.search).get('n')||4); opts.n=n; $('setup').hidden=true; const seats=range(n).map(k=>({human:k===0,name:k===0?'나':'컴퓨터 '+k})); newGame(seats); return; }
+  if(/^[A-Z0-9]{4}$/.test(code)){ setupMode='join'; $('sMode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==='join')); $('sCode').value=code; }
+  openSetup();
+})();
+</script>
+</body>
+</html>
