@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>킹스 파우치 — 보드게임 놀이터</title>
+<style>
+:root{--ink:#2b2117;--paper:#f6ecd4;--paper2:#efe0bd;--edge:#a8865a;--muted:#7a6a52;--blue:#2c5d9c;
+  --cC:#3d7fd8;--cO:#8d3fb0;--cS:#d33a2c;--cM:#e5ad12;--cL:#36a04d}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);
+  background:#20344f radial-gradient(circle at 30% 0%,#35577f,#18263a 75%) fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:rgba(0,0,0,.28);color:#f6ecd4;position:sticky;top:0;z-index:55;backdrop-filter:blur(4px)}
+header h1{margin:0;font-size:20px;letter-spacing:.5px}
+header a.home{color:#f6ecd4;text-decoration:none;opacity:.8;font-size:14px}
+.tabs{display:flex;gap:6px;margin-left:8px}
+.tabs button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#f6ecd4;border-radius:999px;padding:6px 14px;font-size:14px}
+.tabs button.on{background:#f6ecd4;color:var(--ink);font-weight:700}
+header .sp{flex:1}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#f6ecd4;border-radius:8px;padding:6px 12px;font-size:14px}
+#banner{background:#a8322a;color:#fff;text-align:center;padding:6px;font-size:14px}
+.page{max-width:1380px;margin:0 auto;padding:12px}
+.panel{background:var(--paper);border:2px solid #5d4426;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:10px 12px}
+.panel h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.panel h3 small{font-weight:400;color:var(--muted);font-size:12px}
+#gameTop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);gap:12px}
+@media (max-width:920px){#gameTop{grid-template-columns:1fr}}
+#mapBox{position:relative;padding:6px}
+#map{width:100%;height:auto;display:block;background:linear-gradient(#9fc4d8,#7fa9c4);border-radius:10px}
+.terr{stroke:#6b4a22;stroke-width:1.4;stroke-linejoin:round;transition:fill .2s}
+.terr.unused{fill:#9b8f78 !important}
+.terr.tgt{cursor:pointer;stroke:#fff;stroke-width:2.6;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{stroke:#ffe04a}}
+.costb{font-size:13px;font-weight:800;pointer-events:none}
+#roundBar{display:flex;gap:4px;justify-content:center;margin:6px 0 2px;flex-wrap:wrap}
+#roundBar span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e9dcbc;border:2px solid #b89a66;font-weight:700;font-size:13px}
+#roundBar span.cn{border-color:#8a1c1c;color:#8a1c1c}
+#roundBar span.now{background:#2c5d9c;color:#fff;border-color:#183a66}
+#roundBar span.done{opacity:.45}
+#side{display:flex;flex-direction:column;gap:10px}
+#turnBox .who{font-weight:800;font-size:16px}
+#turnBox .res{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#fff8e6;border:1px solid #d7c296;border-radius:999px;padding:3px 9px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{border:none;border-radius:9px;padding:8px 13px;font-weight:700;font-size:14px;background:#2c5d9c;color:#fff}
+.btn.alt{background:#8a6a3c}.btn.red{background:#a8322a}.btn.gray{background:#8a8070}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;padding:6px 8px;border-radius:9px;border:1px solid transparent;font-size:13px}
+.prow.cur{background:#fff8e6;border-color:#d7b66e}
+.prow .nm{font-weight:700}
+.prow .vp{font-weight:800;font-size:16px}
+.prow .sub{grid-column:2/4;color:#5a4a35;font-size:12px;display:flex;gap:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(0,0,0,.35)}
+.mk{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;border:1.5px solid rgba(0,0,0,.4)}
+/* cards */
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.bcard{width:150px;border-radius:10px;border:2px solid #7a5a2e;background:#fff7e3;font-size:12px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.bcard.R{border-color:#b43a2b;background:linear-gradient(#f6d2c6,#fff4ea 38%)}
+.bcard.Y{border-color:#c49512;background:linear-gradient(#f9e7a7,#fffaea 38%)}
+.bcard.G{border-color:#4f8f3a;background:linear-gradient(#d6edc0,#f8fff0 38%)}
+.bcard.V{border-color:#7c3fa0;background:linear-gradient(#e6d0f1,#fbf4ff 38%)}
+.bcard .bh{display:flex;align-items:center;gap:4px;padding:5px 6px 3px;font-weight:800;font-size:13px}
+.bcard .bh .nm{flex:1;line-height:1.15}
+.bcard .cost{background:#e4b522;color:#4a3300;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px;border:1.5px solid #8a6a10}
+.bcard .pv{background:#2b4f86;color:#fff;border-radius:5px 5px 9px 9px;width:20px;height:21px;display:grid;place-items:center;font-size:12px}
+.bcard .bl{padding:2px 6px 6px;display:flex;flex-direction:column;gap:4px}
+.bcard .line{display:flex;align-items:center;gap:5px;flex-wrap:wrap;line-height:1.35}
+.bcard .line+.line{border-top:1px dashed rgba(0,0,0,.18);padding-top:3px}
+.bcard.click{cursor:pointer}.bcard.click:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.bcard.can{outline:3px solid #2c9c5d;outline-offset:1px}
+.bcard.down{filter:grayscale(.7) brightness(.85)}
+.bcard .downtag{position:absolute;inset:auto 0 0 0;background:rgba(40,30,20,.8);color:#fff;text-align:center;font-size:11px;padding:2px}
+.bcard.hasera{padding-bottom:13px}
+.bcard .era{position:absolute;right:5px;bottom:3px;font-size:10px;color:#7a6a52}
+.slotrow{display:flex;align-items:center;gap:5px}
+.slot{width:26px;height:26px;border-radius:5px;border:2px solid rgba(0,0,0,.35);flex:none;display:grid;place-items:center;position:relative}
+.slot.ok{cursor:pointer;box-shadow:0 0 0 3px #ffe04a;animation:pulse2 1s infinite}
+@keyframes pulse2{50%{box-shadow:0 0 0 3px #fff}}
+.slot.lock{opacity:.45}
+.passive{font-size:11px;color:#6a5a40;font-style:italic}
+.ic{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;border-radius:50%;font-size:11.5px;font-weight:800;padding:0 3px}
+.ic.g{background:#f0c330;color:#4a3300;border:1.5px solid #9a7408}
+.ic.a{background:#d9dde3;color:#333;border:1.5px solid #777;border-radius:4px}
+.ic.v{background:#2b4f86;color:#fff;border-radius:4px 4px 9px 9px}
+.ic.neg{background:#fff;border:1.5px dashed #a8322a;color:#a8322a}
+.cit{display:inline-block;width:14px;height:14px;border-radius:3px;border:1.5px solid rgba(0,0,0,.45);vertical-align:-2px}
+.cit.C,.cit.O{border-radius:3px 3px 6px 6px;width:12px;height:16px}
+.cit.C{background:var(--cC)}.cit.O{background:var(--cO)}.cit.S{background:var(--cS)}.cit.M{background:var(--cM)}.cit.L{background:var(--cL)}
+.cit.ANY{background:conic-gradient(var(--cS) 0 33%,var(--cM) 0 66%,var(--cL) 0)}
+.tx{font-size:11.5px}
+/* characters */
+.ccard{width:118px;border-radius:10px;border:2px solid #8a7a62;background:linear-gradient(#ece6da,#fffdf8);padding:6px;font-size:11.5px;position:relative}
+.ccard .cn{font-weight:800;font-size:13px;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+.ccard .ce{line-height:1.35;color:#4a3b29}
+.ccard.click{cursor:pointer}.ccard.can{outline:3px solid #2c9c5d}
+.ccard .own{position:absolute;right:6px;top:6px}
+/* board */
+#boardBox{margin-top:12px}
+#boardTabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#boardTabs button{border:1px solid #b89a66;background:#fff8e6;border-radius:999px;padding:4px 12px;font-size:13px}
+#boardTabs button.on{background:#2c5d9c;color:#fff;border-color:#2c5d9c}
+.areas{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-bottom:10px}
+@media (max-width:700px){.areas{grid-template-columns:1fr}}
+.area{border-radius:10px;padding:7px 9px;min-height:60px}
+.area.act{background:#f3cdbf;border:2px solid #c0654d}
+.area.rst{background:#e6e1d6;border:2px solid #9a9184}
+.area.pch{background:#e2d3b6;border:2px solid #8a6a3c}
+.area .lbl{font-size:12px;font-weight:700;margin-bottom:5px;color:#4a3626}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border-radius:999px;background:#fff8ee;border:1.5px solid rgba(0,0,0,.2);font-size:13px;font-weight:700}
+.chip.sel{outline:3px solid #2c5d9c;background:#dfeaff}
+.chip.click{cursor:pointer}
+.bgrid{display:flex;flex-wrap:wrap;gap:8px}
+#logBox{margin-top:12px;max-height:220px;overflow:auto;font-size:13px;line-height:1.55}
+#logBox div{padding:1px 0;border-bottom:1px dotted #dccaa4}
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.6);display:grid;place-items:center;z-index:50;padding:14px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border:2px solid #5d4426;border-radius:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mbox h2{margin:0 0 10px;font-size:20px}
+.opt{margin:10px 0}
+.opt label.t{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid #b89a66;background:#fff8e6;border-radius:9px;padding:7px 12px;font-size:14px}
+.seg button.on{background:#2c5d9c;color:#fff;border-color:#2c5d9c}
+.mbox input[type=text]{width:100%;padding:9px 11px;border-radius:9px;border:1.5px solid #b89a66;background:#fffdf4;font:inherit}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0}
+#askOpts{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+#askOpts button{text-align:left;border:1.5px solid #b89a66;background:#fff8e6;border-radius:10px;padding:9px 12px;font-size:14px;display:flex;align-items:center;gap:8px}
+#askOpts button:hover{background:#fff1cc}
+.lp{display:flex;align-items:center;gap:8px;padding:4px 0}
+.code{font-size:30px;font-weight:900;letter-spacing:6px;text-align:center;background:#fff;border-radius:10px;padding:6px;border:2px dashed #b89a66}
+table.sc{border-collapse:collapse;width:100%;font-size:14px}
+table.sc td,table.sc th{border-bottom:1px solid #dccaa4;padding:5px 6px;text-align:center}
+table.sc td:first-child,table.sc th:first-child{text-align:left}
+/* rules / card pages */
+.doc{background:var(--paper);border-radius:14px;padding:18px 22px;line-height:1.75;font-size:15px;border:2px solid #5d4426}
+.doc h2{border-bottom:2px solid #d4bd8c;padding-bottom:4px;margin-top:26px;font-size:20px}
+.doc h2:first-child{margin-top:0}
+.doc h3{margin:16px 0 4px;font-size:16px;color:#2c5d9c}
+.doc .box{background:#fff8e6;border:1px solid #d7c296;border-radius:10px;padding:8px 12px;margin:8px 0}
+.doc table{border-collapse:collapse;margin:8px 0;font-size:14px}
+.doc td,.doc th{border:1px solid #d4bd8c;padding:4px 8px}
+.doc th{background:#efe0bd}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2117;color:#fff;padding:9px 16px;border-radius:10px;z-index:60;font-size:14px;max-width:90vw}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html">← 놀이터</a>
+  <h1>👑 킹스 파우치</h1>
+  <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+  <span class="sp"></span>
+  <button class="hbtn" id="newBtn">새 게임</button>
+</header>
+<div id="banner" hidden></div>
+
+<div class="page" id="pgGame">
+  <div id="gameTop">
+    <section class="panel" id="mapBox">
+      <div id="roundBar"></div>
+      <svg id="map" viewBox="0 0 504 467"></svg>
+      <div class="hint" style="margin-top:4px">● 숫자는 영지 위 마커 수 · 🏰 성 · 👑 왕궁(점령하면 휴식 단계에 시민 1명 더 뽑기) · 회색은 사용하지 않는 영지</div>
+    </section>
+    <div id="side">
+      <section class="panel" id="turnBox"></section>
+      <section class="panel"><h3>플레이어 <small>차례 순서대로 · 명성 점수</small></h3><div id="players"></div></section>
+      <section class="panel"><h3>건물 카드 <small id="mkHint"></small></h3><div class="cards" id="market"></div></section>
+      <section class="panel"><h3>인물 카드 <small>대의회(3·6·9라운드 끝)에서 점수</small></h3><div class="cards" id="chars"></div></section>
+    </div>
+  </div>
+  <section class="panel" id="boardBox">
+    <div id="boardTabs"></div>
+    <div id="board"></div>
+  </section>
+  <section class="panel" id="logBox"></section>
+</div>
+
+<div class="page" id="pgRules" hidden><div class="doc" id="rulesDoc"></div></div>
+<div class="page" id="pgCards" hidden><div class="doc" id="cardsDoc"></div></div>
+
+<!-- setup -->
+<div class="modal" id="setup">
+  <div class="mbox">
+    <h2>👑 킹스 파우치</h2>
+    <div class="hint">봉건 영주가 되어 주머니에서 시민을 뽑아 건물에 배치하고, 건물을 짓고 인물을 얻고 영지를 점령해 9라운드 뒤 가장 많은 명성 점수를 노리세요.</div>
+    <div class="opt"><label class="t">방식</label><div class="seg" id="optM"><button data-v="solo" class="on">컴퓨터와 하기</button><button data-v="host">온라인 방 만들기</button><button data-v="join">코드로 참가</button></div></div>
+    <div class="opt" id="nameRow" hidden><label class="t">내 이름</label><input type="text" id="myName" maxlength="8" placeholder="이름"></div>
+    <div class="opt" id="joinRow" hidden><label class="t">방 코드 (4자리)</label><input type="text" id="joinCode" maxlength="4" placeholder="예: K7QP" style="text-transform:uppercase"></div>
+    <div id="gameOpts">
+      <div class="opt"><label class="t">인원 <small class="hint" id="nHint">나 + 컴퓨터</small></label><div class="seg" id="optN"><button data-v="2">2인</button><button data-v="3" class="on">3인</button><button data-v="4">4인</button></div></div>
+      <div class="opt"><label class="t">컴퓨터 실력</label><div class="seg" id="optD"><button data-v="0">쉬움</button><button data-v="1" class="on">보통</button></div></div>
+      <div class="opt"><label class="t">변형 규칙</label>
+        <label class="chk"><input type="checkbox" id="optVC"> <span><b>다양한 인물</b> — 인물 카드 12장을 모두 사용</span></label>
+        <label class="chk"><input type="checkbox" id="optVB"> <span><b>다양한 건물</b> — 색과 상관없이 시대별로 섞어 한 더미로 사용</span></label>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:12px"><button class="btn" id="startBtn">게임 시작</button><button class="btn alt" id="resumeBtn" hidden>이어하기</button><button class="btn gray" id="setupRules">규칙 보기</button></div>
+    <div class="hint" id="netMsg" style="margin-top:8px;color:#a8322a"></div>
+  </div>
+</div>
+<!-- lobby -->
+<div class="modal" id="lobby" hidden>
+  <div class="mbox">
+    <h2>온라인 방</h2>
+    <div class="code" id="lobCode">----</div>
+    <div class="hint" style="text-align:center;margin:6px 0">친구는 “코드로 참가”에서 이 코드를 넣으면 들어와요.</div>
+    <div class="hint" style="word-break:break-all;text-align:center" id="lobLink"></div>
+    <div class="btns" style="justify-content:center;margin:8px 0"><button class="btn alt" id="copyLink">🔗 초대 링크 복사</button></div>
+    <div id="lobPlayers"></div>
+    <div class="hint" id="lobInfo" style="font-weight:700;margin-top:6px"></div>
+    <div class="hint" id="lobWait"></div>
+    <div class="btns" style="margin-top:12px"><button class="btn" id="lobStart">게임 시작</button><button class="btn gray" id="lobLeave">나가기</button></div>
+  </div>
+</div>
+<!-- ask -->
+<div class="modal" id="ask" hidden><div class="mbox"><h2 id="askT"></h2><div class="hint" id="askD"></div><div id="askOpts"></div></div></div>
+<!-- result -->
+<div class="modal" id="over" hidden><div class="mbox"><h2 id="overT">게임 종료</h2><div id="overBody"></div><div class="btns" style="margin-top:12px"><button class="btn" id="overNew">새 게임</button><button class="btn gray" id="overClose">판 보기</button></div></div></div>
+
+<script>
+const MAPD={"polys":[[[298,30],[288,34],[284,30],[269,33],[264,28],[258,28],[248,41],[239,36],[236,38],[237,42],[233,49],[213,68],[201,71],[201,74],[207,79],[206,90],[215,93],[218,97],[215,102],[217,108],[215,118],[222,125],[224,136],[245,138],[256,130],[259,123],[267,115],[278,108],[278,102],[274,102],[270,97],[270,86],[274,83],[282,83],[290,77],[291,73],[302,68],[308,54],[301,42]],[[200,74],[193,74],[184,80],[173,94],[170,93],[167,109],[156,120],[156,124],[146,134],[139,135],[132,142],[129,142],[129,145],[141,154],[140,166],[144,182],[149,186],[145,194],[148,199],[161,198],[157,189],[162,183],[163,176],[158,167],[165,160],[170,160],[168,154],[170,147],[175,146],[185,137],[190,137],[196,143],[205,143],[220,150],[232,143],[230,137],[221,135],[222,127],[214,118],[216,108],[213,103],[217,97],[205,90],[205,78]],[[271,86],[271,97],[274,101],[279,102],[280,107],[297,106],[307,110],[314,107],[321,113],[321,122],[330,126],[332,135],[330,142],[321,151],[321,168],[324,170],[338,171],[347,169],[354,171],[361,163],[367,165],[382,161],[386,154],[385,140],[389,135],[389,128],[379,116],[378,108],[359,90],[351,87],[346,92],[336,93],[331,89],[322,92],[305,69],[295,71],[282,84]],[[319,111],[315,109],[307,111],[297,107],[279,108],[267,116],[260,123],[257,130],[245,139],[233,138],[233,143],[219,154],[217,174],[223,187],[230,188],[237,185],[253,184],[265,178],[273,178],[278,184],[285,184],[299,180],[309,170],[318,167],[320,151],[329,142],[328,138],[331,135],[329,126],[325,126],[320,122]],[[432,114],[426,114],[424,120],[414,130],[403,122],[391,125],[390,135],[386,140],[388,150],[383,161],[367,166],[361,164],[353,172],[358,191],[361,194],[357,200],[358,209],[368,207],[374,199],[398,203],[417,197],[428,198],[437,204],[449,202],[459,212],[457,193],[434,175],[438,162],[444,156],[445,143],[443,134],[434,125],[434,116]],[[106,115],[86,120],[75,136],[77,143],[75,171],[78,174],[71,181],[62,181],[59,184],[61,193],[47,207],[43,206],[46,218],[60,232],[62,241],[67,242],[75,251],[91,244],[91,241],[98,235],[105,236],[112,227],[112,220],[115,217],[134,217],[135,211],[147,202],[143,195],[148,186],[142,180],[143,176],[139,166],[140,154],[128,145],[126,138],[114,144],[106,136],[105,124],[109,120]],[[185,138],[175,147],[169,149],[171,160],[169,162],[165,161],[160,166],[164,179],[158,192],[163,197],[160,200],[151,200],[142,205],[136,211],[135,220],[148,229],[160,225],[166,229],[178,227],[181,235],[186,239],[202,233],[212,238],[213,246],[216,249],[232,249],[237,243],[237,239],[231,234],[234,231],[238,209],[228,196],[230,190],[225,190],[222,187],[216,174],[219,150],[205,144],[196,144],[190,138]],[[347,170],[336,172],[316,168],[296,182],[304,193],[303,200],[305,202],[301,215],[304,237],[301,242],[302,251],[300,253],[304,260],[314,260],[323,254],[336,256],[347,253],[361,240],[356,234],[358,220],[356,200],[359,193],[353,175]],[[294,183],[281,186],[273,179],[265,179],[253,185],[231,188],[229,196],[239,209],[233,233],[238,239],[238,243],[234,249],[221,252],[223,263],[214,268],[216,275],[239,281],[243,272],[259,268],[265,271],[274,268],[285,268],[291,259],[301,251],[300,242],[303,234],[300,215],[304,202],[302,200],[302,191]],[[359,211],[357,234],[363,239],[368,239],[374,249],[381,249],[386,246],[397,248],[400,257],[404,257],[412,251],[424,251],[430,254],[449,256],[455,250],[455,236],[458,232],[457,227],[461,217],[449,203],[438,206],[428,199],[417,198],[398,204],[374,200],[368,208]],[[134,219],[115,218],[113,227],[105,237],[98,236],[92,241],[91,245],[78,252],[78,271],[75,275],[75,283],[78,289],[75,302],[81,311],[70,321],[57,325],[42,337],[42,345],[49,346],[56,353],[55,358],[58,362],[63,363],[77,358],[88,346],[103,338],[109,332],[117,330],[120,333],[128,333],[142,326],[143,317],[132,295],[131,278],[133,276],[139,277],[147,268],[149,250],[141,243],[143,227],[138,225]],[[144,229],[142,231],[142,243],[150,250],[148,268],[139,278],[132,278],[133,295],[144,317],[143,324],[154,323],[160,325],[166,322],[176,322],[188,333],[188,354],[193,356],[195,364],[199,364],[208,353],[226,349],[226,343],[232,336],[232,327],[229,323],[215,321],[207,314],[208,305],[213,302],[213,286],[217,281],[213,268],[222,263],[220,250],[216,250],[212,246],[211,238],[203,235],[186,240],[180,235],[178,228],[166,230],[160,226],[150,230]],[[398,250],[388,247],[374,250],[368,240],[362,240],[349,253],[336,257],[323,255],[314,261],[304,261],[299,256],[295,256],[289,267],[307,282],[306,288],[313,303],[322,304],[326,302],[332,305],[345,304],[350,301],[376,303],[388,300],[391,296],[392,279],[388,264],[398,260]],[[334,318],[328,312],[326,303],[320,305],[313,304],[310,301],[305,288],[305,281],[289,268],[274,269],[268,272],[259,269],[243,273],[239,282],[219,277],[214,286],[214,302],[208,308],[208,314],[215,320],[229,322],[233,327],[233,336],[228,342],[225,354],[244,355],[249,361],[265,355],[269,356],[272,339],[278,334],[290,332],[294,329],[309,331],[324,322],[334,321]],[[389,264],[393,279],[392,296],[397,299],[405,298],[417,311],[418,333],[412,343],[427,360],[444,354],[455,362],[465,362],[469,358],[475,358],[482,362],[485,357],[481,353],[481,348],[463,328],[463,322],[468,313],[467,287],[454,270],[452,260],[449,257],[430,255],[424,252],[412,252],[406,257],[400,258],[397,262]],[[94,366],[98,377],[93,390],[98,401],[123,420],[126,420],[127,414],[136,405],[147,403],[155,397],[159,400],[170,399],[177,406],[181,416],[187,421],[195,422],[200,427],[208,422],[208,417],[199,408],[200,402],[187,385],[185,369],[193,364],[193,358],[187,354],[187,333],[176,323],[166,323],[158,327],[155,325],[143,326],[128,334],[123,334],[124,337],[111,353]],[[273,339],[270,358],[285,367],[290,373],[289,382],[291,386],[288,398],[291,398],[301,386],[312,396],[313,401],[320,401],[329,392],[332,394],[339,391],[348,394],[371,395],[375,391],[379,393],[387,391],[387,376],[360,373],[351,361],[351,340],[344,345],[336,345],[320,327],[308,333],[303,330],[294,330],[290,333],[280,334]],[[329,305],[328,310],[336,319],[332,323],[322,324],[321,327],[336,344],[344,344],[351,339],[353,342],[351,353],[353,363],[360,372],[387,375],[387,388],[395,397],[395,403],[397,403],[400,396],[413,386],[426,363],[425,357],[411,343],[417,333],[415,310],[405,299],[397,300],[393,297],[388,301],[376,304],[350,302],[345,305]],[[186,369],[190,389],[201,402],[200,408],[216,426],[225,427],[235,433],[256,426],[270,434],[277,430],[276,426],[284,418],[287,418],[289,373],[268,357],[262,357],[250,363],[244,356],[226,356],[223,351],[217,351],[208,354],[199,365],[192,365]]],"anchor":[[242,80],[190,113],[359,134],[287,145],[408,171],[109,184],[194,200],[330,218],[269,229],[419,225],[105,296],[178,286],[363,275],[263,305],[430,284],[150,362],[314,361],[382,333],[235,394]],"adj":[[0,1],[0,2],[0,3],[1,3],[1,5],[1,6],[2,3],[2,4],[2,7],[3,6],[3,7],[3,8],[4,7],[4,9],[5,6],[5,10],[6,8],[6,10],[6,11],[7,8],[7,9],[7,12],[8,11],[8,12],[8,13],[9,12],[9,14],[10,11],[10,15],[11,13],[11,15],[11,18],[12,13],[12,14],[12,17],[13,16],[13,17],[13,18],[14,17],[15,18],[16,17],[16,18]]};
+// ================= data =================
+const CT={C:{n:'평민',sh:'평민'},O:{n:'부패 관리',sh:'부패'},S:{n:'병사',sh:'병사'},M:{n:'상인',sh:'상인'},L:{n:'성직자',sh:'성직자'}};
+const TYPES=['C','O','S','M','L'], CUBES=['S','M','L'];
+const COLN={R:'빨강',Y:'노랑',G:'초록',V:'보라'};
+const SLOTOF={R:'S',Y:'M',G:'L'};
+const PCOL=['#e2742b','#139a96','#d64b8c','#5b5fc7'], PCOLD=['#a84f12','#0b6b68','#9c2a60','#363a95'];
+const PNAME=['주황','청록','분홍','남색'];
+const PALACE=8;
+// building defs: slots:[{acc,lines}], pas: passive lines (no slot)
+const BD={};
+function defB(k,name,col,cost,vp,lines,opt={}){ BD[k]={k,name,col,cost,vp,era:cost,nameKey:opt.nameKey||k,copies:2,
+  slots:opt.passive?[]:[{acc:SLOTOF[col],lines}], pas:opt.passive?lines:null, basic:false}; }
+defB('archery','궁술 연습장','R',1,2,[[['army',2]]]);
+defB('thieves','도둑 길드','R',1,2,[[['gold',1]],[['army',1]]]);
+defB('citywatch','도시 경비대','R',1,2,[[['draw',1]],[['remove','O',1,'AR'],['army',1]]]);
+defB('stables','마구간','R',2,4,[[['army',1]],[['redOcc',1]]],{passive:true});
+defB('watchtower','망루','R',2,4,[[['army',1]],[['draw',2],['moveAR',1]]]);
+defB('mercR','용병 길드','R',2,4,[[['payArmy',1],['gold',4]]],{nameKey:'merc'});
+defB('militia','민병대','R',3,6,[[['army',1]]],{passive:true});
+defB('citadel','성채','R',3,6,[[['army',3]]]);
+defB('market','장터','Y',1,2,[[['gold',2]]]);
+defB('gambling','도박장','Y',1,2,[[['gain','O',1,'R'],['gold',3]]]);
+defB('inn','여관','Y',1,2,[[['gold',1]],[['refresh']]]);
+defB('bank','은행','Y',2,4,[[['gold',1]],[['redGold',1]]]);
+defB('university','대학','Y',2,4,[[['gain','ANY',2,'A'],['moveAR',1]]]);
+defB('mercY','용병 길드','Y',2,4,[[['payGold',1],['army',4]]],{nameKey:'merc'});
+defB('festival','축제 광장','Y',3,6,[[['free','claim']]]);
+defB('harbor','항구','Y',3,6,[[['gold',1]]],{passive:true});
+defB('sanctum','성소','G',1,2,[[['vp',2]],[['exch','O','C']]]);
+defB('workshop','공방','G',1,2,[[['free','build']]]);
+defB('monastery','수도원','G',1,2,[[['vp',3]],[['addMarker']]]);
+defB('templar','성전 기사단','G',2,4,[[['free','occ']]]);
+defB('school','학교','G',2,4,[[['vp',5]],[['exch','C','ANY']]]);
+defB('catacomb','카타콤','G',2,4,[[['remove','C',1,'A'],['vp',8]]]);
+defB('memorial','기념비','G',3,6,[[['payArmy',1],['vp',8]]]);
+defB('cathedral','대성당','G',3,6,[[['payGold',1],['vp',8]]]);
+const BASIC={
+  chapel:{k:'chapel',name:'예배당',col:'G',cost:0,vp:0,basic:true,nameKey:'chapel',slots:[{acc:'LC',lines:[[['vp',2]]]},{acc:'C',lines:[[['gain','L',1,'A']]]}]},
+  cityhall:{k:'cityhall',name:'시청',col:'V',cost:0,vp:0,basic:true,nameKey:'cityhall',slots:[{acc:'O',lines:[]},{acc:'O',lines:[[['gain','C',1,'A']]]}]},
+  barracks:{k:'barracks',name:'병영',col:'R',cost:0,vp:0,basic:true,nameKey:'barracks',slots:[{acc:'SC',lines:[[['army',1]]]},{acc:'C',lines:[[['gain','S',1,'A']]]}]},
+  tavern:{k:'tavern',name:'선술집',col:'Y',cost:0,vp:0,basic:true,nameKey:'tavern',slots:[{acc:'MC',lines:[[['gold',1]]]},{acc:'C',lines:[[['gain','M',1,'A']]]}]},
+};
+Object.assign(BD,BASIC);
+const BKEYS={R:['archery','thieves','citywatch','stables','watchtower','mercR','militia','citadel'],
+  Y:['market','gambling','inn','bank','university','mercY','festival','harbor'],
+  G:['sanctum','workshop','monastery','templar','school','catacomb','memorial','cathedral']};
+// characters
+const CH={
+  jester:{n:'광대',d:'인물 카드 위 내 마커 수(광대 포함) 1 / 2 / 3+ → 3 / 6 / 9점'},
+  princess:{n:'공주',d:'공주 카드(2장) 위 내 마커 수 1 / 2 → 카드마다 5 / 7점'},
+  prince:{n:'왕자',d:'첫째 / 둘째 / 셋째 대의회 → 5 / 7 / 9점'},
+  queen:{n:'왕비',d:'영지 위 내 마커 수(성 포함) ~3 / 4 / 5+ → 3 / 6 / 9점'},
+  mayor:{n:'시장',d:'활동 구역의 평민 ~1 / 2 / 3+ → 3 / 6 / 9점'},
+  chancellor:{n:'재상',d:'빨강·노랑·초록 건물 세트 수(기본 건물 포함) 1 / 2 / 3+ → 3 / 6 / 9점'},
+  architect:{n:'건축가',d:'한 가지 색 건물 수 최댓값(기본 건물 포함) ~3 / 4–5 / 6+ → 3 / 6 / 9점'},
+  chamberlain:{n:'시종장',d:'왕궁을 점령했으면 8점, 아니면 4점'},
+  archbishop:{n:'대주교',d:'고정 6점'},
+  inquisitor:{n:'종교재판관',d:'활동 구역의 부패 관리 2+ / 1 / 0 → 3 / 6 / 9점'},
+  scholar:{n:'학자',d:'활동 구역의 큐브(병사·상인·성직자) ~3 / 4 / 5+ → 3 / 6 / 9점'},
+};
+const STDCH=['jester','princess','princess','prince','queen'], EXTRACH=['mayor','chancellor','architect','chamberlain','archbishop','inquisitor','scholar'];
+const SETUP={2:{castles:[9,10],unused:[0,1,2,4,5,14,15,16,17,18]},3:{castles:[0,14,15],unused:[1,4,5,9,16,18]},4:{castles:[4,5,14,15],unused:[9,10]}};
+const NT=MAPD.polys.length;
+const ADJ=Array.from({length:NT},()=>[]); MAPD.adj.forEach(([a,b])=>{ADJ[a].push(b);ADJ[b].push(a);});
+const DEFNAME=['나','컴퓨터 1','컴퓨터 2','컴퓨터 3'];
+
+// ================= utils =================
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const AUTO=/[?&]auto=1/.test(location.search);
+window.SPEED=/[?&]fast=1/.test(location.search)?0:1;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*window.SPEED));
+const sum=o=>TYPES.reduce((s,t)=>s+(o[t]||0),0);
+const zero=()=>({C:0,O:0,S:0,M:0,L:0});
+function toast(s){const d=document.createElement('div');d.className='toast';d.textContent=s;document.body.appendChild(d);setTimeout(()=>d.remove(),2400);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+// ================= text / icons =================
+const cit=t=>`<i class="cit ${t}"></i>`;
+const icG=n=>`<span class="ic g">${n}</span>`, icA=n=>`<span class="ic a">⚔${n}</span>`, icV=n=>`<span class="ic v">${n}</span>`;
+function effText(e){
+  const [k,a,b,c]=e;
+  switch(k){
+    case 'vp': return `명성 ${a}점`;
+    case 'army': return `군대 ${a}`;
+    case 'gold': return `금 ${a}`;
+    case 'payArmy': return `군대 ${a} 지불`;
+    case 'payGold': return `금 ${a} 지불`;
+    case 'gain': return `${a==='ANY'?'원하는 큐브 시민(병사·상인·성직자)':CT[a].n} ${b}명을 공용 더미에서 ${c==='A'?'활동 구역':'휴식 구역'}으로`;
+    case 'draw': return `주머니에서 시민 ${a}명 뽑아 활동 구역으로`;
+    case 'moveAR': return `활동 구역의 시민 ${a}명을 휴식 구역으로`;
+    case 'exch': return `${CT[a].n} 1명을 ${b==='ANY'?'원하는 큐브 시민':CT[b].n} 1명으로 교환(같은 구역)`;
+    case 'remove': return `${c==='A'?'활동 구역':'활동/휴식 구역'}의 ${CT[a].n} ${b}명을 공용 더미로 제거`;
+    case 'free': return {build:'무료 건설 1회',claim:'무료 인물 획득 1회',occ:'무료 점령 1회'}[a];
+    case 'redOcc': return `이번 턴 영지마다 점령에 필요한 군대 −${a}`;
+    case 'redGold': return `이번 턴 건설·인물 획득 비용 각각 금 −${a}`;
+    case 'refresh': return `휴식 단계에 휴식 구역 시민을 모두 주머니로 되돌릴 수 있음`;
+    case 'addMarker': return `내 영지(성 제외) 마커 위에 마커 1개 추가(최대 2개)`;
+  }
+  return k;
+}
+function effIcon(e){
+  const [k,a,b,c]=e;
+  switch(k){
+    case 'vp': return icV(a);
+    case 'army': return icA(a);
+    case 'gold': return icG(a);
+    case 'payArmy': return `<span class="ic a neg" title="군대 지불">−⚔${a}</span>`;
+    case 'payGold': return `<span class="ic g neg" title="금 지불">−${a}</span>`;
+    case 'gain': return `<span class="tx">+${b}</span>${cit(a)}<span class="tx">${c==='A'?'활동':'휴식'}</span>`;
+    case 'draw': return `<span class="tx">👝 ${a}명 뽑기</span>`;
+    case 'moveAR': return `<span class="tx">→ ${a}명 휴식</span>`;
+    case 'exch': return `${cit(a)}<span class="tx">→</span>${cit(b)}`;
+    case 'remove': return `<span class="tx">✖</span>${cit(a)}<span class="tx">${c==='A'?'활동':'아무 구역'}</span>`;
+    case 'free': return `<span class="tx">${{build:'🔨 무료 건설',claim:'🤝 무료 인물',occ:'🚩 무료 점령'}[a]}</span>`;
+    case 'redOcc': return `<span class="tx">🚩 점령 −${a}</span>`;
+    case 'redGold': return `<span class="tx">🔨🤝 금 −${a}</span>`;
+    case 'refresh': return `<span class="tx">♻ 주머니 새로 고침</span>`;
+    case 'addMarker': return `<span class="tx">🚩 마커 +1</span>`;
+  }
+  return '';
+}
+const lineText=l=>l.map(effText).join(' + ');
+const lineIcon=l=>l.map(effIcon).join('');
+function slotStyle(acc){
+  const cols=[...acc].map(t=>`var(--c${t})`);
+  return cols.length===1?`background:${cols[0]}`:`background:linear-gradient(135deg,${cols[0]} 50%,${cols[1]} 50%)`;
+}
+function cardHTML(k,opt={}){
+  const d=BD[k]; let h='';
+  d.slots.forEach((s,i)=>{
+    const occ=opt.occ?opt.occ[i]:null; const cls=opt.slotCls?opt.slotCls(i):'';
+    const lines=s.lines.length?s.lines.map(l=>`<div class="line">${lineIcon(l)}</div>`).join(''):'<div class="line tx" style="color:#7a6a52">(효과 없음)</div>';
+    h+=`<div class="slotrow"><div class="slot ${cls}" data-slot="${i}" style="${slotStyle(s.acc)}" title="${[...s.acc].map(t=>CT[t].n).join('·')} 배치">${occ?`<i class="cit ${occ}" style="outline:2px solid #fff"></i>`:''}</div><div style="flex:1">${lines}</div></div>`;
+  });
+  if(d.pas) h+=`<div class="passive">시민 없이 매 라운드 자동</div>`+d.pas.map(l=>`<div class="line">${lineIcon(l)}</div>`).join('');
+  return `<div class="bcard ${d.col} ${opt.cls||''} ${opt.era?'hasera':''}" ${opt.attr||''}><div class="bh">${d.basic?'':`<span class="cost">${d.cost}</span>`}<span class="nm">${d.name}</span>${d.basic?'':`<span class="pv">${d.vp}</span>`}</div><div class="bl">${h}</div>${opt.down?'<div class="downtag">공사 중 (턴 끝에 완공)</div>':''}${opt.era?`<span class="era">${d.era}시대</span>`:''}</div>`;
+}
+
+// ================= state =================
+let G=null;
+let opts={n:3,d:1,m:'solo',vc:false,vb:false};
+let MODE='solo', ME=0, ROOM=null, LOBBY=[], MYNAME='';
+let ui={sel:null,busy:false,undo:[],view:null,tab:'game',tnSeen:null,shown:null};
+const P=i=>G.players[i];
+function newGame(seats){
+  const np=opts.n;
+  G={np,round:0,players:[],terr:[],decks:{},market:[],chars:[],pool:{C:28-4*np,O:28,S:20,M:20,L:20},
+     order:[],ti:0,cur:0,phase:'castle',T:null,taxed:[],council:0,log:[],tn:0,vpc:0,over:false,result:null,
+     gid:Math.random().toString(36).slice(2,8),opts:{...opts},castleHit:[]};
+  for(let i=0;i<np;i++){
+    const s=seats?seats[i]:{human:AUTO?false:i===0,name:DEFNAME[i]};
+    G.players.push({i,human:s.human,name:s.name,uid:s.uid||null,vp:0,vpT:0,mk:12,
+      pouch:zero(),act:{...zero(),C:4},rest:zero(),
+      b:['chapel','cityhall','barracks','tavern'].map(k=>({k,occ:[null,null],down:false}))});
+  }
+  for(let t=0;t<NT;t++) G.terr.push({o:null,n:0,castle:false,unused:SETUP[np].unused.includes(t)});
+  // decks
+  const mk=keys=>{ const by={1:[],2:[],3:[]}; keys.forEach(k=>{ for(let c=0;c<(np===2?1:2);c++) by[BD[k].era].push(k); });
+    return [...shuffle(by[1]),...shuffle(by[2]),...shuffle(by[3])]; };
+  if(opts.vb) G.decks={X:mk([...BKEYS.R,...BKEYS.Y,...BKEYS.G])};
+  else G.decks={R:mk(BKEYS.R),Y:mk(BKEYS.Y),G:mk(BKEYS.G)};
+  let ch=opts.vc?[...STDCH,...EXTRACH]:[...STDCH,...shuffle(EXTRACH.slice()).slice(0,np===4?4:np===3?2:0)];
+  G.chars=ch.map(k=>({k,o:null}));
+  // random stacking at 0: order array top-first
+  const ord=shuffle([...Array(np).keys()]);
+  ord.slice().reverse().forEach(i=>{P(i).vpT=++G.vpc;});
+  G.order=ord; G.ti=0; G.cur=ord[0]; G.phase='castle'; G.tn=1;
+  addLog(`새 게임 — ${np}인전${opts.vc?' · 다양한 인물':''}${opts.vb?' · 다양한 건물':''}. 시작 순서대로 성(시작 영지)을 고릅니다.`);
+  ui.undo=[]; ui.sel=null; ui.view=null;
+  flow();
+}
+function addLog(s,pi){ G.log.push((pi!==undefined?`<b style="color:${PCOLD[pi]}">${esc(P(pi).name)}</b> `:'')+s); if(G.log.length>160) G.log.splice(0,G.log.length-160); }
+function addVP(p,n,why){ if(!n) return; p.vp+=n; p.vpT=++G.vpc; }
+function turnOrder(){ return G.players.map(p=>p.i).sort((a,b)=>P(b).vp-P(a).vp||P(b).vpT-P(a).vpT); }
+
+// ---- citizens ----
+function takePool(p,t,area,src){ // returns true if taken
+  if(G.pool[t]>0){ G.pool[t]--; p[area][t]++; return true; }
+  if(t==='O'){ addVP(p,-2); addLog(`공용 더미에 부패 관리가 없어 명성 −2점`,p.i); }
+  else addLog(`공용 더미에 ${CT[t].n}이(가) 없어 받지 못함`,p.i);
+  return false;
+}
+function refillPouch(p){ // pouch empty: add O from pool + all rest
+  if(G.pool.O>0){ G.pool.O--; p.pouch.O++; } else { addVP(p,-2); addLog('부패 관리를 넣어야 하는데 공용 더미에 없어 명성 −2점',p.i); }
+  TYPES.forEach(t=>{p.pouch[t]+=p.rest[t]; p.rest[t]=0;});
+  addLog('주머니가 비어 부패 관리 1명과 휴식 구역 시민을 모두 주머니에 넣음',p.i);
+}
+const PIL=['C','O'], CUB=['S','M','L'];
+const cnt=(o,ts)=>ts.reduce((a,t)=>a+o[t],0);
+function drawFrom(p,ts){ // random color within chosen shape
+  const n=cnt(p.pouch,ts); let r=Math.floor(Math.random()*n);
+  for(const t of ts){ if(r<p.pouch[t]){ p.pouch[t]--; p.act[t]++; return t; } r-=p.pouch[t]; }
+  return null;
+}
+function pouchDesc(p){ return `주머니: 기둥 ${cnt(p.pouch,PIL)}개 (${cit('C')}평민 ${p.pouch.C} · ${cit('O')}부패 관리 ${p.pouch.O}) / 큐브 ${cnt(p.pouch,CUB)}개 (${cit('S')}병사 ${p.pouch.S} · ${cit('M')}상인 ${p.pouch.M} · ${cit('L')}성직자 ${p.pouch.L})`; }
+function aiPillars(p,lo,hi){ // how many pillars to draw
+  const c=p.pouch.C,o=p.pouch.O; const evP=c+o?(c*0.9-o*1.3)/(c+o):-9; const evC=G.round>=9?0.6:1.3;
+  return evP>evC?hi:lo;
+}
+// draw n citizens: player chooses how many pillars(평민·부패) vs cubes(병사·상인·성직자); colors are random within the shape
+async function drawN(p,n,why){
+  const got=[];
+  while(n>0){
+    if(sum(p.pouch)===0) refillPouch(p);
+    const tot=sum(p.pouch); if(!tot) break;
+    const m=Math.min(n,tot), Pp=cnt(p.pouch,PIL), Pc=cnt(p.pouch,CUB);
+    const lo=Math.max(0,m-Pc), hi=Math.min(m,Pp);
+    let k=lo;
+    if(hi>lo){
+      const opts=[]; for(let x=lo;x<=hi;x++) opts.push({label:`${'<i class="cit C" style="background:#8a8a8a"></i>'.repeat(x)}${'<i class="cit S" style="background:#8a8a8a"></i>'.repeat(m-x)} &nbsp;기둥 ${x}개 + 큐브 ${m-x}개`,val:x});
+      k=await choose(p.i,{kind:'drawSplit',lo,hi,title:`${why||'주머니'}: 시민 ${m}명 뽑기`,desc:`손으로 더듬어 <b>모양(기둥/큐브)</b>은 고를 수 있지만 <b>색은 무작위</b>예요.<br>${pouchDesc(p)}`,options:opts});
+    }
+    for(let x=0;x<m;x++){ const t=drawFrom(p,x<k?PIL:CUB); if(t) got.push(t); }
+    n-=m;
+  }
+  G._barrier=true; return got;
+}
+const fmtCits=a=>a.length?a.map(t=>CT[t].n).join(', '):'없음';
+
+// ---- territories ----
+function connectedSet(pi){
+  const c=G.terr.findIndex(t=>t.castle&&t.o===pi); const S=new Set(); if(c<0) return S;
+  const q=[c]; S.add(c);
+  while(q.length){ const x=q.shift(); for(const y of ADJ[x]) if(!S.has(y)&&G.terr[y].o===pi){S.add(y);q.push(y);} }
+  return S;
+}
+function distFromCastle(pi){
+  const c=G.terr.findIndex(t=>t.castle&&t.o===pi); const D=new Array(NT).fill(Infinity); if(c<0) return D;
+  D[c]=0; const q=[c];
+  while(q.length){ const x=q.shift(); for(const y of ADJ[x]) if(D[y]===Infinity&&!G.terr[y].unused){D[y]=D[x]+1;q.push(y);} }
+  return D;
+}
+function occTargets(pi){ // [{t,cost,kind}]
+  const p=P(pi), T=G.T, res=[]; if(p.mk<=0) return res;
+  const con=connectedSet(pi), D=distFromCastle(pi);
+  for(let t=0;t<NT;t++){
+    const tr=G.terr[t]; if(tr.unused||tr.o===pi) continue;
+    if(!ADJ[t].some(y=>con.has(y))) continue;
+    if(tr.castle&&T.castleHit.includes(tr.o)) continue;
+    let cost=D[t]+(tr.o!==null?tr.n:0);
+    cost=Math.max(0,cost-T.redOcc);
+    res.push({t,cost,kind:tr.castle?'castle':tr.o!==null?'enemy':'empty',free:T.free.occ>0});
+  }
+  return res;
+}
+// ---- costs ----
+function ownCharCount(pi){ return G.chars.filter(c=>c.o===pi).length; }
+function claimCost(pi){ return Math.max(0,2+ownCharCount(pi)-G.T.redGold); }
+function buildCost(k){ return Math.max(0,BD[k].cost-G.T.redGold); }
+function canBuildK(pi,k){
+  const p=P(pi); if(G.phase!=='manage'||G.T.built) return false;
+  if(p.b.some(b=>b.down)) return false;
+  if(p.b.some(b=>BD[b.k].nameKey===BD[k].nameKey)) return false;
+  return G.T.free.build>0||G.T.gold>=buildCost(k);
+}
+function canClaim(pi,ci){ const c=G.chars[ci]; return G.phase==='manage'&&c.o===null&&P(pi).mk>0&&(G.T.free.claim>0||G.T.gold>=claimCost(pi)); }
+
+// ---- slot legality ----
+function slotOK(pi,bi,si,t){
+  const p=P(pi), b=p.b[bi]; if(!b||b.down) return false; const d=BD[b.k]; const s=d.slots[si]; if(!s) return false;
+  if(b.occ[si]) return false; if(d.basic&&si===1&&!b.occ[0]) return false;
+  if(!s.acc.includes(t)) return false; return p.act[t]>0;
+}
+function legalPlacements(pi){ const p=P(pi), out=[];
+  p.b.forEach((b,bi)=>BD[b.k].slots.forEach((s,si)=>{ for(const t of s.acc) if(slotOK(pi,bi,si,t)) out.push({bi,si,t}); }));
+  return out;
+}
+// ---- effects ----
+function effFeasible(p,e,T){
+  const [k,a,b,c]=e;
+  if(k==='payArmy') return T.army>=a;
+  if(k==='payGold') return T.gold>=a;
+  if(k==='remove') return (p.act[a]+(c==='AR'?p.rest[a]:0))>=b;
+  if(k==='exch') return p.act[a]+p.rest[a]>0;
+  if(k==='addMarker') return p.mk>0&&G.terr.some(tr=>tr.o===p.i&&!tr.castle&&tr.n<2);
+  return true;
+}
+const lineFeasible=(p,l)=>l.every(e=>effFeasible(p,e,G.T));
+const lineCostly=l=>l.some(e=>['payArmy','payGold'].includes(e[0])||(e[0]==='remove'&&e[1]==='C'));
+async function runLine(pi,line,src){
+  const p=P(pi);
+  if(!line.length) return;
+  if(!lineFeasible(p,line)){ addLog(`${src}: “${lineText(line)}” 조건이 맞지 않아 건너뜀`,pi); return; }
+  if(lineCostly(line)){ const ok=await choose(pi,{kind:'yn',line,title:`${src}`,desc:`“${lineText(line)}” 효과를 쓸까요?`,
+      options:[{label:'✔ 사용',val:true},{label:'✖ 사용 안 함',val:false}]}); if(!ok){ addLog(`${src}: 효과를 쓰지 않음`,pi); return; } }
+  for(const e of line) await runEff(pi,e,src);
+}
+async function pickCube(pi,title){
+  const av=CUBES.filter(t=>G.pool[t]>0); if(!av.length) return null; if(av.length===1) return av[0];
+  return await choose(pi,{kind:'cube',title,options:av.map(t=>({label:`${cit(t)} ${CT[t].n} (남은 ${G.pool[t]})`,val:t}))});
+}
+async function runEff(pi,e,src){
+  const p=P(pi), T=G.T; const [k,a,b,c]=e;
+  switch(k){
+    case 'vp': addVP(p,a); addLog(`${src}: 명성 +${a}점`,pi); break;
+    case 'army': T.army+=a; addLog(`${src}: 군대 +${a}`,pi); break;
+    case 'gold': T.gold+=a; addLog(`${src}: 금 +${a}`,pi); break;
+    case 'payArmy': T.army-=a; break;
+    case 'payGold': T.gold-=a; break;
+    case 'gain': { const got=[];
+      for(let n=0;n<b;n++){ let t=a; if(a==='ANY'){ t=await pickCube(pi,`${src}: 받을 큐브 시민 고르기 (${n+1}/${b})`); if(!t){ addLog('공용 더미에 큐브 시민이 없음',pi); break; } }
+        if(takePool(p,t,c==='A'?'act':'rest')) got.push(t); }
+      if(got.length) addLog(`${src}: ${fmtCits(got)} → ${c==='A'?'활동':'휴식'} 구역`,pi); break; }
+    case 'draw': { const got=await drawN(p,a,src); addLog(`${src}: 주머니에서 ${fmtCits(got)} 뽑음`,pi); break; }
+    case 'moveAR': for(let n=0;n<a;n++){ const av=TYPES.filter(t=>p.act[t]>0); if(!av.length) break;
+        const t=av.length===1?av[0]:await choose(pi,{kind:'moveAR',title:`${src}: 휴식 구역으로 보낼 시민`,options:av.map(t=>({label:`${cit(t)} ${CT[t].n} (활동 ${p.act[t]})`,val:t}))});
+        p.act[t]--; p.rest[t]++; addLog(`${src}: ${CT[t].n} 1명을 휴식 구역으로`,pi); } break;
+    case 'exch': { const areas=['act','rest'].filter(ar=>p[ar][a]>0); if(!areas.length) break;
+      const ar=areas.length===1?areas[0]:await choose(pi,{kind:'area',title:`${src}: 어느 구역의 ${CT[a].n}을(를) 바꿀까요?`,options:[{label:`활동 구역 (${p.act[a]}명)`,val:'act'},{label:`휴식 구역 (${p.rest[a]}명)`,val:'rest'}]});
+      let to=b; if(b==='ANY') to=await pickCube(pi,`${src}: 바꿔 받을 큐브 시민`); if(!to||G.pool[to]<=0){ addLog(`${src}: 공용 더미에 바꿀 시민이 없음`,pi); break; }
+      p[ar][a]--; G.pool[a]++; G.pool[to]--; p[ar][to]++; addLog(`${src}: ${CT[a].n} → ${CT[to].n} (${ar==='act'?'활동':'휴식'} 구역)`,pi); break; }
+    case 'remove': for(let n=0;n<b;n++){ const areas=(c==='A'?['act']:['act','rest']).filter(ar=>p[ar][a]>0); if(!areas.length) break;
+        const ar=areas.length===1?areas[0]:await choose(pi,{kind:'area',title:`${src}: 어느 구역의 ${CT[a].n}을(를) 제거할까요?`,options:[{label:`활동 구역 (${p.act[a]}명)`,val:'act'},{label:`휴식 구역 (${p.rest[a]}명)`,val:'rest'}]});
+        p[ar][a]--; G.pool[a]++; addLog(`${src}: ${CT[a].n} 1명 제거`,pi); } break;
+    case 'free': T.free[a]++; addLog(`${src}: ${effText(e)}`,pi); break;
+    case 'redOcc': T.redOcc+=a; addLog(`${src}: ${effText(e)}`,pi); break;
+    case 'redGold': T.redGold+=a; addLog(`${src}: ${effText(e)}`,pi); break;
+    case 'refresh': T.refresh=true; addLog(`${src}: 휴식 단계에 주머니를 새로 고칠 수 있음`,pi); break;
+    case 'addMarker': { const cand=G.terr.map((tr,i)=>i).filter(i=>G.terr[i].o===pi&&!G.terr[i].castle&&G.terr[i].n<2); if(!cand.length||p.mk<=0) break;
+      const t=await choose(pi,{kind:'terr',title:`${src}: 마커를 더할 영지`,options:[...cand.map(i=>({label:`영지 ${i+1}${i===PALACE?' (왕궁)':''}`,val:i})),{label:'✖ 사용 안 함',val:-1}]});
+      if(t<0) break; G.terr[t].n++; p.mk--; addLog(`${src}: 영지 ${t+1}에 마커 1개 추가`,pi); break; }
+  }
+}
+
+// ================= turn flow =================
+function startRound(){
+  G.round++; G.market=[]; G.taxed=G.players.map(()=>false); G.castleHit=[];
+  if(G.round<=8){
+    const per=G.np===2?1:2;
+    if(G.opts.vb) G.market=G.decks.X.splice(0,per*3);
+    else ['R','Y','G'].forEach(c=>G.market.push(...G.decks[c].splice(0,per)));
+  }
+  G.order=turnOrder(); G.ti=0;
+  addLog(`<b>── ${G.round}라운드 ──</b> 차례: ${G.order.map(i=>esc(P(i).name)).join(' → ')}${G.round===9?' (9라운드: 건물 카드 없음)':''}`);
+  startTurn();
+}
+function startTurn(){
+  G.cur=G.order[G.ti]; G.phase='place'; G.tn++;
+  G.T={gold:0,army:0,redOcc:0,redGold:0,free:{build:0,claim:0,occ:0},refresh:false,built:false,castleHit:[]};
+  const p=P(G.cur);
+  // passive buildings
+  p.b.forEach(b=>{ const d=BD[b.k]; if(d.pas&&!b.down) d.pas.forEach(l=>l.forEach(e=>{ const [k,a]=e;
+    if(k==='army') G.T.army+=a; else if(k==='gold') G.T.gold+=a; else if(k==='redOcc') G.T.redOcc+=a; }));
+    if(d.pas&&!b.down) addLog(`${d.name}: ${d.pas.map(lineText).join(', ')}`,p.i); });
+}
+async function endTurnCore(refresh){
+  const p=P(G.cur), T=G.T;
+  const don=T.gold+T.army; if(don){ addVP(p,don); }
+  const bonus=!G.taxed[p.i]; if(bonus) addVP(p,3);
+  addLog(`휴식: 남은 금·군대 ${don} → 명성 +${don}${bonus?', 차례 카드 보너스 +3':''}`,p.i);
+  p.b.forEach(b=>b.occ=b.occ.map(o=>{ if(o) p.rest[o]++; return null; }));
+  TYPES.forEach(t=>{p.rest[t]+=p.act[t]; p.act[t]=0;});
+  if(T.refresh&&refresh){ TYPES.forEach(t=>{p.pouch[t]+=p.rest[t]; p.rest[t]=0;}); addLog('여관: 휴식 구역 시민을 모두 주머니로 되돌림',p.i); }
+  const n=5+(G.terr[PALACE].o===p.i?1:0);
+  const got=await drawN(p,n,'휴식 단계');
+  addLog(`새 시민 ${got.length}명 뽑음${n===6?' (왕궁 +1)':''}`,p.i);
+  p.b.forEach(b=>{ if(b.down){ b.down=false; addLog(`${BD[b.k].name} 완공`,p.i);} });
+  G.T=null; G.ti++;
+  if(G.ti<G.np) startTurn(); else endRound();
+}
+function endRound(){
+  if(G.round%3===0) council();
+  if(G.round>=9){ finalScore(); return; }
+  startRound();
+}
+function charPoints(pi,k,cno,hyp){
+  const p=P(pi);
+  const cnt3=(v,a,b2)=>v>=b2?9:v>=a?6:3;
+  switch(k){
+    case 'jester': { const m=G.chars.filter(c=>c.o===pi).length+(hyp?1:0); return m>=3?9:m===2?6:3; }
+    case 'princess': { const m=G.chars.filter(c=>c.k==='princess'&&c.o===pi).length+(hyp==='princess'?1:0); return m>=2?7:5; }
+    case 'prince': return [5,7,9][cno-1]||5;
+    case 'queen': { const m=G.terr.reduce((s,t)=>s+(t.o===pi?t.n:0),0); return m>=5?9:m===4?6:3; }
+    case 'mayor': { const m=p.act.C; return m>=3?9:m===2?6:3; }
+    case 'chancellor': { const c=bColorCount(p); const s=Math.min(c.R,c.Y,c.G); return s>=3?9:s===2?6:3; }
+    case 'architect': { const c=bColorCount(p); const m=Math.max(c.R,c.Y,c.G); return m>=6?9:m>=4?6:3; }
+    case 'chamberlain': return G.terr[PALACE].o===pi?8:4;
+    case 'archbishop': return 6;
+    case 'inquisitor': { const m=p.act.O; return m>=2?3:m===1?6:9; }
+    case 'scholar': { const m=p.act.S+p.act.M+p.act.L; return m>=5?9:m===4?6:3; }
+  }
+  return 0;
+}
+function bColorCount(p){ const c={R:0,Y:0,G:0,V:0}; p.b.forEach(b=>c[BD[b.k].col]++); return c; }
+function council(){
+  G.council++; const mult=G.council;
+  addLog(`<b>⚜ ${mult}번째 대의회</b>`);
+  const ord=turnOrder(); const rows=[];
+  for(const pi of ord){
+    const p=P(pi); const con=connectedSet(pi);
+    let tm=0; con.forEach(t=>tm+=G.terr[t].n);
+    const tp=tm*mult; addVP(p,tp);
+    let cp=0; const det=[];
+    G.chars.forEach(c=>{ if(c.o===pi){ const v=charPoints(pi,c.k,mult); cp+=v; det.push(`${CH[c.k].n} ${v}`); } });
+    addVP(p,cp);
+    addLog(`영지 마커 ${tm}개 × ${mult} = ${tp}점${cp?`, 인물 ${cp}점 (${det.join(', ')})`:''}`,pi);
+    rows.push({pi,tp,cp});
+  }
+  G.chars.forEach(c=>{ if(c.o!==null){ P(c.o).mk++; c.o=null; } });
+  G.lastCouncil=rows;
+}
+function finalScore(){
+  const res=[];
+  G.players.forEach(p=>{
+    const bv=p.b.reduce((s,b)=>s+BD[b.k].vp,0);
+    const o=p.pouch.O+p.act.O+p.rest.O+p.b.reduce((s,b)=>s+b.occ.filter(x=>x==='O').length,0);
+    addVP(p,bv); addVP(p,-2*o);
+    addLog(`최종: 건물 명성 +${bv}, 부패 관리 ${o}명 −${2*o}`,p.i);
+    res.push({pi:p.i,vp:p.vp,bv,o,cits:sum(p.pouch)+sum(p.act)+sum(p.rest)});
+  });
+  res.sort((a,b)=>b.vp-a.vp||a.o-b.o||b.cits-a.cits);
+  G.result=res; G.over=true; G.phase='over';
+  const w=res.filter(r=>r.vp===res[0].vp&&r.o===res[0].o&&r.cits===res[0].cits);
+  addLog(`<b>🏆 ${w.map(r=>esc(P(r.pi).name)).join(', ')} 승리!</b>`);
+}
+
+// ================= player actions (shared by human & AI) =================
+async function actPlace(pi,bi,si,t){
+  const p=P(pi), b=p.b[bi], d=BD[b.k];
+  p.act[t]--; b.occ[si]=t;
+  addLog(`${CT[t].n} → ${d.name}${d.basic?` (${si+1}번 칸)`:''}`,pi);
+  for(const l of d.slots[si].lines) await runLine(pi,l,d.name);
+}
+function actTax(pi){ G.taxed[pi]=true; G.T.gold++; addLog('세금 징수: 금 +1 (차례 카드 뒤집음, 보너스 3점 포기)',pi); }
+function actBuild(pi,mi){
+  const k=G.market[mi]; const p=P(pi);
+  let how;
+  if(G.T.free.build>0){ G.T.free.build--; how='무료'; } else { const c=buildCost(k); G.T.gold-=c; how=`금 ${c}`; }
+  G.market.splice(mi,1); p.b.push({k,occ:[null],down:true}); G.T.built=true;
+  addLog(`${BD[k].name} 건설 (${how}, 명성 ${BD[k].vp}점은 게임 끝에)`,pi);
+}
+function actClaim(pi,ci){
+  const p=P(pi); let how;
+  if(G.T.free.claim>0){ G.T.free.claim--; how='무료'; } else { const c=claimCost(pi); G.T.gold-=c; how=`금 ${c}`; }
+  G.chars[ci].o=pi; p.mk--; addLog(`인물 ${CH[G.chars[ci].k].n} 획득 (${how})`,pi);
+}
+function actOccupy(pi,t){
+  const p=P(pi); const tg=occTargets(pi).find(x=>x.t===t); if(!tg) return;
+  let how; if(G.T.free.occ>0){ G.T.free.occ--; how='무료'; } else { G.T.army-=tg.cost; how=`군대 ${tg.cost}`; }
+  const tr=G.terr[t];
+  if(tr.castle){
+    const q=P(tr.o); G.T.castleHit.push(tr.o);
+    if(G.pool.O>0){ G.pool.O--; q.rest.O++; } else { addVP(q,-2); }
+    addVP(p,5); addLog(`${esc(q.name)}의 성 공격 (${how}) — 부패 관리 1명을 상대 휴식 구역에, 명성 +5`,pi);
+  } else if(tr.o!==null){
+    const q=P(tr.o); q.mk+=tr.n; addLog(`${esc(q.name)}의 영지 ${t+1} 점령 (${how}) — 마커 ${tr.n}개 돌려줌, 명성 +5`,pi);
+    tr.o=pi; tr.n=1; p.mk--; addVP(p,5);
+  } else { tr.o=pi; tr.n=1; p.mk--; addVP(p,2); addLog(`빈 영지 ${t+1}${t===PALACE?' (왕궁)':''} 점령 (${how}) — 명성 +2`,pi); }
+}
+function actPickCastle(pi,t){ const tr=G.terr[t]; tr.o=pi; tr.n=1; tr.castle=true; addLog(`영지 ${t+1}을(를) 성으로 정함`,pi); }
+
+// ================= flow control =================
+function nextCastle(){
+  G.ti++; G.tn++;
+  if(G.ti<G.np){ G.cur=G.order[G.ti]; }
+  else { startRound(); }
+}
+function isMyTurn(){ return G&&!G.over&&G.players[G.cur]&&(MODE==='solo'?P(G.cur).human:G.cur===ME)&&P(G.cur).human; }
+function flow(){
+  render(); publish(true);
+  if(!G) return;
+  if(G.over){ ui.busy=true; render(); showResult(); saveLocal(); return; }
+  const p=P(G.cur);
+  if(p.human){
+    if(MODE==='solo'||G.cur===ME){ ui.busy=false; ui.undo=[]; ui.sel=null; if(MODE==='solo') saveLocal(); render(); }
+    else { ui.busy=true; render(); }
+  } else {
+    if(MODE==='guest'){ ui.busy=true; render(); return; }
+    ui.busy=true; render(); aiTurn(G.cur);
+  }
+}
+// human action wrapper with undo
+async function hAct(fn){
+  if(ui.busy||!isMyTurn()) return;
+  const snap=JSON.stringify(G); ui.busy=true; G._barrier=false;
+  try{ await fn(); }catch(e){ console.error(e); }
+  if(G._barrier){ ui.undo=[]; addLog('🔒 숨겨진 정보가 공개되어 이전 행동은 무를 수 없어요',G.cur); } else ui.undo.push(snap);
+  delete G._barrier; ui.busy=false; ui.sel=null; render(); publish(false);
+}
+function doUndo(){ if(ui.busy||!ui.undo.length||!isMyTurn()) return; G=JSON.parse(ui.undo.pop()); ui.sel=null; render(); publish(false); }
+async function humanEndTurn(){
+  if(ui.busy||!isMyTurn()) return;
+  let refresh=false;
+  if(G.T.refresh&&sum(P(G.cur).rest)+sum(P(G.cur).act)>0){
+    refresh=await choose(G.cur,{kind:'yn',title:'여관: 주머니 새로 고침',desc:'휴식 구역의 시민(이번 턴에 쓴 시민 포함)을 모두 주머니로 되돌린 뒤 새 시민을 뽑을까요?',options:[{label:'✔ 되돌리고 뽑기',val:true},{label:'✖ 그대로 뽑기',val:false}]});
+  }
+  ui.busy=true; ui.undo=[];
+  await endTurnCore(refresh); afterTurn();
+}
+function afterTurn(){
+  if(MODE==='guest'){ sendFinal(); render(); flowGuestLocal(); return; }
+  flow();
+}
+function flowGuestLocal(){ ui.busy=true; render(); }
+
+// ================= AI =================
+function cubeOwned(p,t){ return p.pouch[t]+p.act[t]+p.rest[t]; }
+function effVal(pi,e,ctx){
+  const p=P(pi),[k,a,b,c]=e, late=G.round>=9;
+  switch(k){
+    case 'vp': return a;
+    case 'army': case 'gold': return a*1.05;
+    case 'payArmy': case 'payGold': return -a*1.05;
+    case 'gain': { const per=a==='O'?-1.6:a==='C'?(late?0.2:0.9):(late?0.3:1.5); return per*b; }
+    case 'draw': return late?0.3*a:1.1*a;
+    case 'moveAR': return -0.2;
+    case 'exch': return a==='O'?2.3:(late?0.1:0.7);
+    case 'remove': return a==='O'?2.2:-0.9;
+    case 'free': if(a==='build') return G.round<=8&&!G.T.built&&!P(pi).b.some(x=>x.down)&&G.market.some(k=>canBuildK2(pi,k))?3:0;
+      if(a==='claim') return G.chars.some(c=>c.o===null)&&p.mk>0?3.5:0;
+      if(a==='occ') return occTargets(pi).length?3:0;
+    case 'redOcc': return 0.6;
+    case 'redGold': return 0.7;
+    case 'refresh': return 0.4;
+    case 'addMarker': return 3-G.council*0.9;
+  }
+  return 0;
+}
+function canBuildK2(pi,k){ const p=P(pi); return !p.b.some(b=>BD[b.k].nameKey===BD[k].nameKey); }
+function placeVal(pi,pl){
+  const p=P(pi), d=BD[p.b[pl.bi].k]; let v=0;
+  for(const l of d.slots[pl.si].lines) if(lineFeasible(p,l)){ const lv=l.reduce((s,e)=>s+effVal(pi,e),0); if(lv>0) v+=lv; }
+  if(pl.t==='C') v-=0.25; if(pl.t==='O') v+=0.3;
+  if(d.basic&&pl.si===0&&d.slots[1].lines.length) v+=0.4; // unlocks 2nd slot
+  if(G.opts&&ctxEasy(pi)) v+=Math.random()*2-1;
+  return v;
+}
+const ctxEasy=pi=>G.opts.d===0;
+function aiChoose(pi,req){
+  const p=P(pi);
+  if(req.kind==='yn'){ if(req.refresh!==undefined) return req.refresh; if(req.line){ const v=req.line.reduce((s,e)=>s+effVal(pi,e),0); return v>0; } return true; }
+  if(req.kind==='cube'){ // prefer the color with most open slots relative to owned
+    let best=null,bs=-1e9;
+    for(const o of req.options){ const t=o.val; const col={S:'R',M:'Y',L:'G'}[t];
+      const slots=p.b.filter(b=>BD[b.k].col===col).length; const s=slots/(cubeOwned(p,t)+1)+Math.random()*0.1; if(s>bs){bs=s;best=t;} }
+    return best;
+  }
+  if(req.kind==='moveAR'){ const pref=['O','C','M','S','L']; for(const t of pref) if(req.options.some(o=>o.val===t)) return t; return req.options[0].val; }
+  if(req.kind==='drawSplit') return aiPillars(p,req.lo,req.hi);
+  if(req.kind==='area') return req.options[0].val;
+  if(req.kind==='terr'){ const o=req.options.find(o=>o.val===PALACE); return o?o.val:req.options[0].val; }
+  return req.options[0].val;
+}
+function buildValue(pi,k){
+  const p=P(pi), d=BD[k], left=Math.max(0,9-G.round);
+  let use;
+  if(d.pas) use=d.pas.flat().reduce((s,e)=>s+Math.max(0,effVal(pi,e)),0);
+  else { const t=d.slots[0].acc; const own=cubeOwned(p,t), tot=sum(p.pouch)+sum(p.act)+sum(p.rest)||1;
+    const slots=p.b.filter(b=>BD[b.k].slots.some(s=>s.acc.includes(t))).length+1;
+    const prob=Math.min(1,(own/tot*5.5)/slots+0.1);
+    use=prob*d.slots[0].lines.reduce((s,l)=>s+Math.max(0.3,l.reduce((x,e)=>x+effVal(pi,e),0)),0); }
+  return d.vp+use*left*0.75;
+}
+function expectedAct(p){ const tot=sum(p.pouch)+sum(p.rest)+sum(p.act)||1, n=5; const a={}; TYPES.forEach(t=>a[t]=Math.round((p.pouch[t]+p.rest[t]+p.act[t])/tot*n)); return a; }
+function charValue(pi,ci){
+  const c=G.chars[ci], p=P(pi); const cno=Math.min(3,G.council+1);
+  let v;
+  if(['mayor','inquisitor','scholar'].includes(c.k)){ const save=p.act; p.act=expectedAct(p); v=charPoints(pi,c.k,cno); p.act=save; }
+  else v=charPoints(pi,c.k,cno,c.k==='princess'?'princess':c.k==='jester'?true:false);
+  if(c.k!=='jester'&&G.chars.some(x=>x.k==='jester'&&x.o===pi)) v+=3;
+  return v*0.95;
+}
+function occValue(pi,tg){
+  const tr=G.terr[tg.t]; const nextMult=G.council<3?G.council+1:0;
+  let v=tg.kind==='empty'?2:5;
+  if(tg.kind==='castle') v+=1.5; else v+=nextMult*0.9;
+  if(tg.t===PALACE&&tg.kind!=='castle') v+=Math.max(0,(9-G.round))*0.5+(G.chars.some(c=>c.k==='chamberlain')?1.5:0);
+  if(tg.kind!=='castle'&&P(pi).mk<=1) v-=1;
+  return v;
+}
+async function aiTurn(pi){
+  await sleep(500);
+  const p=P(pi);
+  if(G.phase==='castle'){
+    const av=SETUP[G.np].castles.filter(t=>G.terr[t].o===null);
+    actPickCastle(pi,rnd(av)); nextCastle(); flow(); return;
+  }
+  // placement
+  for(let guard=0;guard<30;guard++){
+    const pls=legalPlacements(pi); if(!pls.length) break;
+    let best=null,bv=0.05;
+    for(const pl of pls){ const v=placeVal(pi,pl); if(v>bv){bv=v;best=pl;} }
+    if(!best) break;
+    await actPlace(pi,best.bi,best.si,best.t); render(); publish(false); await sleep(350);
+  }
+  G.phase='manage'; addLog('관리 단계',pi); render(); await sleep(250);
+  // management
+  for(let guard=0;guard<25;guard++){
+    const T=G.T; const opt=[];
+    if(G.market.length&&!T.built&&!p.b.some(b=>b.down)) G.market.forEach((k,mi)=>{ if(!canBuildK2(pi,k)) return;
+      const c=T.free.build>0?0:buildCost(k); opt.push({kind:'build',mi,c,net:buildValue(pi,k)-c*1.05,gold:true}); });
+    if(p.mk>0) G.chars.forEach((c,ci)=>{ if(c.o!==null) return; const cost=T.free.claim>0?0:claimCost(pi); opt.push({kind:'claim',ci,c:cost,net:charValue(pi,ci)-cost*1.05,gold:true}); });
+    occTargets(pi).forEach(tg=>{ const c=tg.free?0:tg.cost; opt.push({kind:'occ',t:tg.t,c,net:occValue(pi,tg)-c*1.05,gold:false}); });
+    if(ctxEasy(pi)) opt.forEach(o=>o.net+=Math.random()*3-1.5);
+    const aff=opt.filter(o=>o.gold?o.c<=T.gold:o.c<=T.army).sort((a,b)=>b.net-a.net);
+    if(aff.length&&aff[0].net>0.2){
+      const o=aff[0];
+      if(o.kind==='build') actBuild(pi,o.mi); else if(o.kind==='claim') actClaim(pi,o.ci); else actOccupy(pi,o.t);
+      render(); publish(false); await sleep(450); continue;
+    }
+    if(!G.taxed[pi]){ const near=opt.filter(o=>o.gold&&o.c===T.gold+1&&o.net>2.2).sort((a,b)=>b.net-a.net);
+      if(near.length){ actTax(pi); render(); await sleep(300); continue; } }
+    break;
+  }
+  await sleep(300);
+  const rf=G.T.refresh&&(p.rest.S+p.rest.M+p.rest.L+p.act.S+p.act.M+p.act.L>=p.rest.O+p.act.O);
+  await endTurnCore(rf);
+  if(MODE==='guest') return;
+  flow();
+}
+
+// ================= human choice modal =================
+let askResolve=null;
+function choose(pi,req){
+  if(!P(pi).human||(MODE!=='solo'&&pi!==ME)) return Promise.resolve(aiChoose(pi,req));
+  return new Promise(res=>{
+    askResolve=res; $('askT').innerHTML=req.title||'선택'; $('askD').innerHTML=req.desc||'';
+    $('askOpts').innerHTML=req.options.map((o,i)=>`<button data-i="${i}">${o.label}</button>`).join('');
+    $('askOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('ask').hidden=true; const r=askResolve; askResolve=null; r(req.options[+b.dataset.i].val); });
+    $('ask').hidden=false;
+  });
+}
+
+// ================= render =================
+function render(){
+  if(!G) return;
+  renderRound(); renderMap(); renderTurn(); renderPlayers(); renderMarket(); renderChars(); renderBoard(); renderLog();
+}
+function renderRound(){
+  let h=''; for(let r=1;r<=9;r++) h+=`<span class="${r%3===0?'cn':''} ${r===G.round?'now':r<G.round?'done':''}" title="${r%3===0?'라운드 끝에 대의회':''}">${r}</span>`;
+  $('roundBar').innerHTML=h;
+}
+function renderMap(){
+  const my=isMyTurn()&&!ui.busy;
+  let tg={};
+  if(my&&G.phase==='manage') occTargets(G.cur).forEach(x=>tg[x.t]=x);
+  if(my&&G.phase==='castle') SETUP[G.np].castles.filter(t=>G.terr[t].o===null).forEach(t=>tg[t]={t,castlePick:true});
+  let h='';
+  MAPD.polys.forEach((pts,i)=>{
+    const tr=G.terr[i]; let fill='#f1d699';
+    if(tr.o!==null) fill=PCOL[tr.o]+'99';
+    h+=`<polygon class="terr ${tr.unused?'unused':''} ${tg[i]?'tgt':''}" data-t="${i}" points="${pts.map(p=>p.join(',')).join(' ')}" style="fill:${fill}"/>`;
+  });
+  MAPD.polys.forEach((pts,i)=>{
+    const [x,y]=MAPD.anchor[i], tr=G.terr[i];
+    if(i===PALACE) h+=`<text x="${x}" y="${y-14}" text-anchor="middle" font-size="18">👑</text>`;
+    h+=`<text x="${x+16}" y="${y+18}" font-size="9" fill="#5a4426" opacity=".75">${i+1}</text>`;
+    if(tr.unused) h+=`<circle cx="${x}" cy="${y}" r="10" fill="#7d3a8a" stroke="#3d1a45" stroke-width="2"/>`;
+    if(!G.terr.some(t=>t.castle)&&SETUP[G.np].castles.includes(i)) h+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" opacity=".6">🏰</text>`;
+    if(tr.o!==null){
+      for(let k=0;k<tr.n;k++) h+=`<ellipse cx="${x}" cy="${y-k*5}" rx="11" ry="7" fill="${PCOL[tr.o]}" stroke="${PCOLD[tr.o]}" stroke-width="2"/>`;
+      if(tr.castle) h+=`<text x="${x}" y="${y-tr.n*5+4}" text-anchor="middle" font-size="13">🏰</text>`;
+      else if(tr.n>1) h+=`<text x="${x}" y="${y-2}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">${tr.n}</text>`;
+    }
+    const t=tg[i];
+    if(t&&!t.castlePick){ h+=`<g pointer-events="none"><rect x="${x-17}" y="${y+9}" width="34" height="16" rx="8" fill="#fff" stroke="#333"/><text class="costb" x="${x}" y="${y+21}" text-anchor="middle">${t.free?'무료':'⚔'+t.cost}</text></g>`; }
+  });
+  $('map').innerHTML=h;
+  $('map').querySelectorAll('.terr.tgt').forEach(el=>el.onclick=()=>{
+    const t=+el.dataset.t;
+    if(G.phase==='castle'){ if(ui.busy||!isMyTurn()) return; ui.busy=true; actPickCastle(G.cur,t); nextCastle(); afterTurnCastle(); return; }
+    const x=tg[t]; if(!x) return;
+    if(!x.free&&x.cost>G.T.army){ toast(`군대가 ${x.cost} 필요해요 (지금 ${G.T.army})`); return; }
+    hAct(async()=>actOccupy(G.cur,t));
+  });
+}
+function afterTurnCastle(){ ui.undo=[]; if(MODE==='guest'){ sendFinal(); ui.busy=true; render(); return; } flow(); }
+function renderTurn(){
+  const p=P(G.cur), my=isMyTurn(), T=G.T;
+  let h=`<div class="who"><span class="dot" style="background:${PCOL[p.i]}"></span> ${esc(p.name)}${my?' — 내 차례':p.human?' 차례':' (컴퓨터) 차례'}</div>`;
+  if(G.over){ h=`<div class="who">게임 끝</div><div class="btns" style="margin-top:8px"><button class="btn" onclick="showResult()">결과 보기</button></div>`; $('turnBox').innerHTML=h; return; }
+  if(G.phase==='castle'){ h+=`<div class="hint" style="margin-top:6px">${my?'지도에서 반짝이는 🏰 자리 중 하나를 골라 성(시작 영지)으로 정하세요.':'성을 고르는 중…'}</div>`; $('turnBox').innerHTML=h; return; }
+  const ph={place:'① 배치 단계',manage:'② 관리 단계'}[G.phase]||'';
+  h+=`<div class="hint">${G.round}라운드 · ${ph}</div><div class="res">`;
+  h+=`<span class="pill">${icG(T.gold)} 금</span><span class="pill">${icA(T.army)} 군대</span>`;
+  if(T.redGold) h+=`<span class="pill">🔨🤝 비용 −${T.redGold}</span>`;
+  if(T.redOcc) h+=`<span class="pill">🚩 점령 −${T.redOcc}</span>`;
+  if(T.free.build) h+=`<span class="pill">🔨 무료 건설 ${T.free.build}</span>`;
+  if(T.free.claim) h+=`<span class="pill">🤝 무료 인물 ${T.free.claim}</span>`;
+  if(T.free.occ) h+=`<span class="pill">🚩 무료 점령 ${T.free.occ}</span>`;
+  if(T.refresh) h+=`<span class="pill">♻ 주머니 새로 고침 가능</span>`;
+  h+=`<span class="pill">${G.taxed[p.i]?'차례 카드: 세금 걷음':'차례 카드: 3점 보너스 예정'}</span></div>`;
+  if(my){
+    const can=!ui.busy;
+    h+=`<div class="btns">`;
+    if(!G.taxed[p.i]) h+=`<button class="btn alt" id="bTax" ${can?'':'disabled'}>세금 걷기 (+금 1, 보너스 3점 포기)</button>`;
+    if(G.phase==='place') h+=`<button class="btn" id="bMan" ${can?'':'disabled'}>관리 단계로 →</button>`;
+    h+=`<button class="btn red" id="bEnd" ${can?'':'disabled'}>턴 끝내기 (휴식)</button>`;
+    h+=`<button class="btn gray" id="bUndo" ${can&&ui.undo.length?'':'disabled'}>↶ 무르기</button></div>`;
+    h+=`<div class="hint" style="margin-top:6px">${G.phase==='place'?'아래 내 판의 <b>활동 구역</b>에서 시민을 누른 뒤, 반짝이는 같은 색 칸을 누르세요. 다 배치했으면 “관리 단계로”.':'건물 카드를 눌러 <b>건설</b>, 인물 카드를 눌러 <b>획득</b>, 지도의 반짝이는 영지를 눌러 <b>점령</b>하세요. 남은 금·군대는 턴 끝에 1:1로 명성이 됩니다.'}</div>`;
+  } else h+=`<div class="hint">기다리는 중…</div>`;
+  $('turnBox').innerHTML=h;
+  if(my){
+    $('bTax')&&($('bTax').onclick=()=>hAct(async()=>actTax(G.cur)));
+    $('bMan')&&($('bMan').onclick=()=>hAct(async()=>{ G.phase='manage'; addLog('관리 단계',G.cur); }));
+    $('bEnd').onclick=async()=>{
+      if(G.phase==='place'&&legalPlacements(G.cur).length){ const ok=await choose(G.cur,{kind:'yn',title:'아직 배치할 수 있는 시민이 있어요',desc:'그래도 턴을 끝낼까요?',options:[{label:'턴 끝내기',val:true},{label:'돌아가기',val:false}]}); if(!ok) return; }
+      if(G.T.gold+G.T.army>0&&G.phase==='place'){ /* fine */ }
+      humanEndTurn();
+    };
+    $('bUndo').onclick=doUndo;
+  }
+}
+function renderPlayers(){
+  const ord=G.round?turnOrder():G.order; const curOrd=G.round?G.order:G.order;
+  $('players').innerHTML=curOrd.map((i,k)=>{ const p=P(i);
+    const oc=p.pouch.O+p.act.O+p.rest.O;
+    return `<div class="prow ${i===G.cur&&!G.over?'cur':''}"><span class="dot" style="background:${PCOL[i]}"></span><span class="nm">${k+1}. ${esc(p.name)}${p.human?'':' 🤖'}${MODE!=='solo'&&i===ME?' (나)':''}</span><span class="vp">${p.vp}점</span>
+      <div class="sub"><span>🚩 남은 마커 ${p.mk}</span><span>👝 ${sum(p.pouch)}</span><span>활동 ${sum(p.act)} · 휴식 ${sum(p.rest)}</span><span>부패 ${oc}</span>${G.round?`<span>${G.taxed[i]?'세금 걷음':'보너스 3점'}</span>`:''}</div></div>`; }).join('');
+}
+function renderMarket(){
+  const my=isMyTurn()&&!ui.busy&&G.phase==='manage';
+  $('mkHint').textContent=G.round>=9?'9라운드에는 건물 카드가 없어요':`턴마다 1채 · 금으로 건설 · 남은 카드는 라운드 끝에 버림 · 덱 ${Object.values(G.decks).reduce((s,d)=>s+d.length,0)}장`;
+  $('market').innerHTML=G.market.map((k,mi)=>{ const ok=my&&canBuildK(G.cur,k);
+    return cardHTML(k,{cls:(my?'click ':'')+(ok?'can':''),attr:`data-mi="${mi}" title="${ok?(G.T.free.build?'무료 건설':`금 ${buildCost(k)}로 건설`):''}"`,era:true}); }).join('')||'<div class="hint">없음</div>';
+  $('market').querySelectorAll('.bcard').forEach(el=>el.onclick=()=>{
+    if(!(isMyTurn()&&!ui.busy)) return; if(G.phase!=='manage'){ toast('건설은 관리 단계에서 해요'); return; }
+    const mi=+el.dataset.mi, k=G.market[mi];
+    if(!canBuildK(G.cur,k)){ const p=P(G.cur); toast(G.T.built||p.b.some(b=>b.down)?'이번 턴에 이미 건설했어요':p.b.some(b=>BD[b.k].nameKey===BD[k].nameKey)?'같은 이름의 건물은 한 채만 지을 수 있어요':`금이 ${buildCost(k)} 필요해요`); return; }
+    hAct(async()=>actBuild(G.cur,mi));
+  });
+}
+function renderChars(){
+  const my=isMyTurn()&&!ui.busy&&G.phase==='manage';
+  $('chars').innerHTML=G.chars.map((c,ci)=>{ const ok=my&&canClaim(G.cur,ci);
+    return `<div class="ccard ${my&&c.o===null?'click':''} ${ok?'can':''}" data-ci="${ci}"><div class="cn">${CH[c.k].n}${c.o!==null?`<span class="mk" style="background:${PCOL[c.o]}"></span>`:''}</div><div class="ce">${CH[c.k].d}</div></div>`; }).join('');
+  if(my) $('chars').insertAdjacentHTML('beforeend',`<div class="hint" style="width:100%">획득 비용: ${G.T.free.claim?'무료':`금 ${claimCost(G.cur)}`} (금 2 + 인물 카드 위 내 마커 수${G.T.redGold?` − ${G.T.redGold}`:''})</div>`);
+  $('chars').querySelectorAll('.ccard').forEach(el=>el.onclick=()=>{
+    if(!(isMyTurn()&&!ui.busy)) return; if(G.phase!=='manage'){ toast('인물 획득은 관리 단계에서 해요'); return; }
+    const ci=+el.dataset.ci; if(G.chars[ci].o!==null) return;
+    if(!canClaim(G.cur,ci)){ toast(P(G.cur).mk<=0?'남은 마커가 없어요':`금이 ${claimCost(G.cur)} 필요해요`); return; }
+    hAct(async()=>actClaim(G.cur,ci));
+  });
+}
+function renderBoard(){
+  const def=MODE==='solo'?(P(G.cur).human?G.cur:G.players.findIndex(p=>p.human)):ME;
+  let v=ui.view; if(v===null||v===undefined||!G.players[v]) v=def<0?G.cur:def;
+  $('boardTabs').innerHTML=G.players.map(p=>`<button class="${p.i===v?'on':''}" data-v="${p.i}"><span class="mk" style="background:${PCOL[p.i]}"></span> ${esc(p.name)}의 판</button>`).join('');
+  $('boardTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.view=+b.dataset.v; renderBoard(); });
+  const p=P(v); const mine=v===G.cur&&isMyTurn()&&!ui.busy&&G.phase==='place';
+  const chips=(o,area)=>TYPES.filter(t=>o[t]>0).map(t=>`<span class="chip ${area==='act'&&mine?'click':''} ${area==='act'&&mine&&ui.sel===t?'sel':''}" data-t="${t}">${cit(t)} ${CT[t].n} ×${o[t]}</span>`).join('')||'<span class="hint">비어 있음</span>';
+  let h=`<div class="areas"><div class="area act"><div class="lbl">활동 구역 ${mine?'— 시민을 누르고 칸을 고르세요':''}</div><div class="chips" id="actChips">${chips(p.act,'act')}</div></div>
+    <div class="area rst"><div class="lbl">휴식 구역</div><div class="chips">${chips(p.rest,'rest')}</div></div>
+    <div class="area pch"><div class="lbl">👝 주머니 (${sum(p.pouch)}명 · 내용은 공개 정보)</div><div class="chips">${chips(p.pouch,'pouch')}</div></div></div><div class="bgrid">`;
+  p.b.forEach((b,bi)=>{
+    h+=cardHTML(b.k,{occ:b.occ,down:b.down,attr:`data-bi="${bi}"`,slotCls:si=>{
+      if(!mine) return ''; if(ui.sel&&slotOK(v,bi,si,ui.sel)) return 'ok';
+      if(BD[b.k].basic&&si===1&&!b.occ[0]) return 'lock'; return ''; }});
+  });
+  h+=`</div><div class="hint" style="margin-top:6px">기본 건물의 두 번째 칸은 첫 번째 칸을 쓴 뒤에만 쓸 수 있어요. 건물 명성(파란 방패)은 게임이 끝날 때 더해져요.</div>`;
+  $('board').innerHTML=h;
+  if(mine){
+    $('actChips').querySelectorAll('.chip').forEach(el=>el.onclick=()=>{ const t=el.dataset.t; ui.sel=ui.sel===t?null:t;
+      if(ui.sel&&!legalPlacements(v).some(x=>x.t===ui.sel)) toast(`${CT[t].n}을(를) 놓을 빈칸이 없어요`); renderBoard(); });
+    $('board').querySelectorAll('.bcard').forEach(card=>{ const bi=+card.dataset.bi;
+      card.querySelectorAll('.slot').forEach(s=>s.onclick=()=>{ const si=+s.dataset.slot;
+        let t=ui.sel;
+        if(!t){ const opts=[...BD[p.b[bi].k].slots[si].acc].filter(x=>slotOK(v,bi,si,x)); if(opts.length===1) t=opts[0]; else if(!opts.length){ toast('여기에 놓을 수 있는 시민이 없어요'); return; } else { toast('먼저 활동 구역에서 시민을 고르세요'); return; } }
+        if(!slotOK(v,bi,si,t)){ toast('그 칸에는 놓을 수 없어요'); return; }
+        hAct(async()=>actPlace(G.cur,bi,si,t));
+      }); });
+  }
+}
+function renderLog(){ $('logBox').innerHTML='<h3>기록</h3>'+G.log.slice().reverse().map(x=>`<div>${x}</div>`).join(''); }
+function showResult(){
+  if(!G||!G.result) return;
+  const r=G.result;
+  $('overT').textContent=`🏆 ${r.filter(x=>x.vp===r[0].vp&&x.o===r[0].o&&x.cits===r[0].cits).map(x=>P(x.pi).name).join(', ')} 승리!`;
+  $('overBody').innerHTML=`<table class="sc"><tr><th>플레이어</th><th>최종 명성</th><th>건물</th><th>부패 관리</th></tr>${r.map((x,k)=>`<tr><td>${k+1}. <span class="mk" style="background:${PCOL[x.pi]}"></span> ${esc(P(x.pi).name)}</td><td><b>${x.vp}</b></td><td>+${x.bv}</td><td>${x.o}명 (−${x.o*2})</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">동점이면 부패 관리가 적은 사람, 그다음 시민이 많은 사람이 이깁니다.</div>`;
+  $('over').hidden=false;
+}
+$('overClose').onclick=()=>{$('over').hidden=true;};
+$('overNew').onclick=()=>{$('over').hidden=true; if(MODE==='host'){ showLobby(); return; } openSetup();};
+
+// ================= save (solo) =================
+function saveLocal(){ if(MODE!=='solo'||!G) return; try{ localStorage.setItem('kingsPouchSave',JSON.stringify(G)); }catch(e){} }
+function loadLocal(){ try{ const s=localStorage.getItem('kingsPouchSave'); return s?JSON.parse(s):null; }catch(e){ return null; } }
+
+// ================= setup UI =================
+function bindSeg(id,key,num){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); opts[key]=num?+b.dataset.v:b.dataset.v; setupVis(); }); }
+bindSeg('optN','n',true); bindSeg('optD','d',true); bindSeg('optM','m',false);
+function setupVis(){
+  const m=opts.m;
+  $('nameRow').hidden=m==='solo'; $('joinRow').hidden=m!=='join'; $('gameOpts').hidden=m==='join';
+  $('nHint').textContent=m==='solo'?'나 + 컴퓨터':'빈자리는 컴퓨터가 맡아요';
+  $('startBtn').textContent=m==='solo'?'게임 시작':m==='host'?'방 만들기':'참가하기';
+  const sv=loadLocal(); $('resumeBtn').hidden=!(m==='solo'&&sv&&!sv.over);
+  $('netMsg').textContent='';
+}
+function openSetup(){ setupVis(); $('setup').hidden=false; }
+try{ $('myName').value=localStorage.getItem('kpName')||''; }catch(e){}
+$('resumeBtn').onclick=()=>{ const s=loadLocal(); if(!s) return; leaveRoom(true); MODE='solo'; ME=0; G=s; opts={...opts,...s.opts}; $('setup').hidden=true; ui.undo=[]; ui.busy=false; ui.view=null; if(G.T&&!P(G.cur).human){} flow(); };
+$('startBtn').onclick=async()=>{
+  opts.vc=$('optVC').checked; opts.vb=$('optVB').checked;
+  const m=opts.m;
+  if(m==='solo'){ leaveRoom(true); MODE='solo'; ME=0; $('setup').hidden=true; $('over').hidden=true; newGame(); return; }
+  MYNAME=($('myName').value.trim()||'친구').slice(0,8); try{localStorage.setItem('kpName',MYNAME);}catch(e){}
+  const code=$('joinCode').value.trim().toUpperCase();
+  if(m==='join'&&!/^[A-Z0-9]{4}$/.test(code)){ $('netMsg').textContent='방 코드 4자리를 입력해 주세요.'; return; }
+  $('netMsg').textContent='연결 중…'; $('startBtn').disabled=true;
+  try{
+    await Net.init();
+    if(m==='host'){ const c=await Net.createRoom(MYNAME); enterRoom(c,'host'); }
+    else {
+      const host=await Net.roomHost(code);
+      if(!host){ $('netMsg').textContent='그런 방이 없어요. 코드를 확인해 주세요.'; return; }
+      await Net.presence(code,MYNAME);
+      if(host===Net.uid) await resumeHost(code); else enterRoom(code,'guest');
+    }
+  }catch(e){ $('netMsg').textContent='서버에 연결하지 못했어요: '+(e&&e.message||e); }
+  finally{ $('startBtn').disabled=false; }
+};
+$('setupRules').onclick=()=>{ $('setup').hidden=true; showTab('rules'); };
+$('newBtn').onclick=()=>{ if(MODE==='host'){ showLobby(); return; } openSetup(); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){ ui.tab=t; if(t!=='game') $('setup').hidden=true; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('pgGame').hidden=t!=='game'; $('pgRules').hidden=t!=='rules'; $('pgCards').hidden=t!=='cards';
+  if(t==='game'&&!G&&$('lobby').hidden) openSetup(); window.scrollTo(0,0); }
+
+// ================= network (Firebase, host-authoritative) =================
+const FIREBASE_CONFIG = { databaseURL: "https://hanami-online-default-rtdb.asia-southeast1.firebasedatabase.app", projectId: "hanami-online" };
+const LOCALNET=/[?&]net=local/.test(location.search);
+const RP=code=>`rooms/KP-${code}`;
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>no(new Error('스크립트를 불러오지 못했어요')); document.head.appendChild(s); }); }
+function genCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
+const Net={
+  uid:(()=>{ try{ let u=sessionStorage.getItem('kpUid'); if(!u){ u=Math.random().toString(36).slice(2,10); sessionStorage.setItem('kpUid',u); } return u; }catch(e){ return Math.random().toString(36).slice(2,10); } })(),
+  db:null, offs:[], pres:null,
+  async init(){ if(this.db) return; if(LOCALNET){ this.db=localDb(); return; }
+    const V='10.12.2';
+    await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-app-compat.js`);
+    await loadScript(`https://www.gstatic.com/firebasejs/${V}/firebase-database-compat.js`);
+    firebase.initializeApp(FIREBASE_CONFIG); this.db=firebase.database(); },
+  r(p){ return this.db.ref(p); },
+  listen(ref,ev,cb){ ref.on(ev,cb); this.offs.push(()=>ref.off(ev,cb)); },
+  async roomHost(code){ const s=await this.r(`${RP(code)}/host`).once('value'); return s.exists()?s.val():null; },
+  async createRoom(name){ let code; for(let k=0;k<20;k++){ code=genCode(); if(!(await this.roomHost(code))) break; }
+    await this.r(RP(code)).set({host:this.uid,created:Date.now()}); await this.presence(code,name); return code; },
+  async presence(code,name){ const ref=this.r(`${RP(code)}/players/${this.uid}`), t=Date.now(), me=this;
+    const go=()=>{ ref.set({name,t}); ref.onDisconnect().remove(); }; this.pres=ref; go();
+    this.listen(this.r('.info/connected'),'value',s=>{ if(s.val()&&me.pres===ref) go(); }); },
+  onPlayers(code,cb){ this.listen(this.r(`${RP(code)}/players`),'value',s=>{ const v=s.val()||{}; cb(Object.keys(v).map(uid=>({uid,...v[uid]})).sort((a,b)=>a.t-b.t)); }); },
+  onRoom(code,cb){ this.listen(this.r(`${RP(code)}/host`),'value',s=>cb(s.val())); },
+  onState(code,cb){ this.listen(this.r(`${RP(code)}/state`),'value',s=>{ const v=s.val(); if(v) cb(v); }); },
+  onAction(code,cb){ this.listen(this.r(`${RP(code)}/actions`),'child_added',s=>{ const v=s.val(); s.ref.remove(); cb(v); }); },
+  sendAction(code,str){ return this.r(`${RP(code)}/actions`).push(str); },
+  setState(code,str){ return this.r(`${RP(code)}/state`).set(str); },
+  async getState(code){ const s=await this.r(`${RP(code)}/state`).once('value'); return s.val(); },
+  leave(code,isHost){ this.offs.forEach(f=>{try{f();}catch(e){}}); this.offs=[];
+    if(this.pres){ try{ this.pres.onDisconnect().cancel&&this.pres.onDisconnect().cancel(); this.pres.remove(); }catch(e){} this.pres=null; }
+    if(isHost&&code) this.r(RP(code)).remove(); }
+};
+function localDb(){
+  const KEY='kpMockDb';
+  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{};}catch(e){return {};}};
+  const parts=p=>p.split('/').filter(Boolean);
+  const getAt=(t,p)=>{ for(const k of parts(p)){ if(t==null||typeof t!=='object') return null; t=t[k]; } return t===undefined?null:t; };
+  const setAt=(t,p,v)=>{ const ks=parts(p); let o=t; for(let i=0;i<ks.length-1;i++){ if(typeof o[ks[i]]!=='object'||o[ks[i]]===null) o[ks[i]]={}; o=o[ks[i]]; } if(v===null) delete o[ks[ks.length-1]]; else o[ks[ks.length-1]]=v; };
+  const L=[];
+  const fire=()=>{ const t=load(); for(const l of L.slice()){ const v=getAt(t,l.path);
+    if(l.ev==='value'){ const j=JSON.stringify(v); if(j!==l.last){ l.last=j; l.cb(snap(l.path,v)); } }
+    else { const o=v&&typeof v==='object'?v:{}; for(const k of Object.keys(o)) if(!l.seen.has(k)){ l.seen.add(k); l.cb(snap(l.path+'/'+k,o[k])); } } } };
+  window.addEventListener('storage',e=>{ if(e.key===KEY) setTimeout(fire,0); });
+  const write=(p,v)=>{ const t=load(); setAt(t,p,v); localStorage.setItem(KEY,JSON.stringify(t)); setTimeout(fire,0); };
+  const discs=[]; window.addEventListener('pagehide',()=>discs.forEach(f=>f()));
+  function snap(p,v){ return {key:parts(p).pop(),val:()=>v,exists:()=>v!==null,ref:ref(p)}; }
+  function ref(p){ return { set:v=>{write(p,v);return Promise.resolve();}, remove:()=>{write(p,null);return Promise.resolve();},
+    push:v=>{ write(p+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),v); return Promise.resolve(); },
+    once:()=>Promise.resolve(snap(p,getAt(load(),p))),
+    on:(ev,cb)=>{ if(p==='.info/connected'){ cb(snap(p,true)); return cb; } L.push({path:p,ev,cb,last:undefined,seen:new Set()}); setTimeout(fire,0); return cb; },
+    off:(ev,cb)=>{ const i=L.findIndex(l=>l.cb===cb); if(i>=0) L.splice(i,1); },
+    onDisconnect:()=>({remove:()=>{discs.push(()=>write(p,null));},cancel:()=>{}}) }; }
+  return {ref};
+}
+let pubTimer=null,lastPub='';
+function publish(now){
+  if(!ROOM||!G) return;
+  if(MODE==='host'){ if(now){ clearTimeout(pubTimer); pubTimer=null; doPub(); } else if(!pubTimer) pubTimer=setTimeout(()=>{pubTimer=null;doPub();},150); }
+  else if(MODE==='guest'&&G.cur===ME&&!G.over){ if(!pubTimer) pubTimer=setTimeout(()=>{ pubTimer=null; if(G.cur===ME) Net.sendAction(ROOM,JSON.stringify({gid:G.gid,seat:ME,final:false,state:G})); },250); }
+}
+function doPub(){ const s=JSON.stringify(G); if(s!==lastPub){ lastPub=s; Net.setState(ROOM,s); } }
+function sendFinal(){ clearTimeout(pubTimer); pubTimer=null; Net.sendAction(ROOM,JSON.stringify({gid:G.gid,seat:ME,final:true,state:G})); }
+function inviteLink(){ return location.origin+location.pathname+'#'+ROOM; }
+function enterRoom(code,role){
+  ROOM=code; MODE=role; $('setup').hidden=true; $('netMsg').textContent='';
+  try{ history.replaceState(null,'','#'+code); }catch(e){}
+  Net.onPlayers(code,list=>{ LOBBY=list; renderLobby(); if(MODE==='host') checkDisconnects(); else checkHost(); });
+  if(role==='guest'){ Net.onState(code,onRemoteState); Net.onRoom(code,h=>{ if(!h&&MODE==='guest'){ leaveRoom(); openSetup(); $('netMsg').textContent='방이 닫혔어요.'; } }); }
+  else Net.onAction(code,onRemoteAction);
+  showLobby();
+}
+async function resumeHost(code){
+  enterRoom(code,'host'); const s=await Net.getState(code); if(!s) return;
+  G=JSON.parse(s); ME=G.players.findIndex(p=>p.uid===Net.uid); if(ME<0) ME=0; opts={...opts,...G.opts};
+  $('lobby').hidden=true; flow();
+}
+function showLobby(){ $('lobby').hidden=false; renderLobby(); }
+function renderLobby(){
+  if(!ROOM) return;
+  $('lobCode').textContent=ROOM; $('lobLink').textContent=inviteLink();
+  const np=MODE==='host'?opts.n:null;
+  $('lobPlayers').innerHTML=LOBBY.map((p,k)=>`<div class="lp"><span class="dot" style="background:${PCOL[k%4]}"></span><b>${esc(p.name)}</b>${k===0?' <span class="hint">방장</span>':''}${p.uid===Net.uid?' <span class="hint">(나)</span>':''}${np&&k>=np?' <span class="hint">관전</span>':''}</div>`).join('')||'<div class="hint">연결 중…</div>';
+  if(MODE==='host'){ const humans=Math.min(LOBBY.length,np);
+    $('lobInfo').textContent=`${np}인전 · 사람 ${humans}명 + 컴퓨터 ${np-humans}명`;
+    $('lobWait').textContent='친구에게 코드나 링크를 보내고, 모두 들어오면 시작하세요.'; $('lobStart').hidden=false; }
+  else { $('lobInfo').textContent=''; $('lobWait').textContent='방장이 게임을 시작하길 기다리는 중…'; $('lobStart').hidden=true; }
+}
+$('copyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(inviteLink()); $('copyLink').textContent='✅ 복사했어요'; }catch(e){ $('copyLink').textContent='링크를 길게 눌러 복사하세요'; } setTimeout(()=>{$('copyLink').textContent='🔗 초대 링크 복사';},2000); };
+$('lobStart').onclick=()=>{
+  const np=opts.n, others=LOBBY.filter(p=>p.uid!==Net.uid).slice(0,np-1);
+  const seats=[{human:true,name:MYNAME,uid:Net.uid}]; others.forEach(p=>seats.push({human:true,name:p.name,uid:p.uid}));
+  let k=1; while(seats.length<np) seats.push({human:false,name:'컴퓨터 '+(k++)});
+  ME=0; $('lobby').hidden=true; $('over').hidden=true; dropT={}; newGame(seats);
+};
+$('lobLeave').onclick=()=>{ leaveRoom(); openSetup(); };
+function leaveRoom(silent){
+  if(ROOM) Net.leave(ROOM,MODE==='host');
+  ROOM=null; LOBBY=[]; $('lobby').hidden=true; $('banner').hidden=true;
+  if(MODE!=='solo'){ MODE='solo'; ME=0; if(G&&!silent){ G.over=true; ui.busy=true; render(); } }
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+}
+function onRemoteAction(str){
+  let m; try{ m=JSON.parse(str); }catch(e){ return; }
+  if(!G||G.over||m.gid!==G.gid||m.seat!==G.cur||m.seat===ME||!P(m.seat).human) return;
+  // keep seat bookkeeping from host (human/dropped flags)
+  const S=m.state; S.players.forEach((p,i)=>{ p.human=G.players[i].human; p.dropped=G.players[i].dropped; });
+  G=S;
+  if(m.final) flow(); else { render(); publish(false); }
+}
+let myKey=null;
+function onRemoteState(str){
+  const S=JSON.parse(str);
+  if(G&&!G.over&&G.gid===S.gid&&S.cur===ME&&S.tn===G.tn&&myKey===S.gid+':'+S.tn) return; // echo of my own turn
+  G=S; ME=G.players.findIndex(p=>p.uid===Net.uid); opts={...opts,...G.opts};
+  $('lobby').hidden=true;
+  const key=G.gid+':'+G.tn;
+  if(!G.over&&G.cur===ME&&P(ME).human){ if(myKey!==key){ myKey=key; ui.busy=false; ui.undo=[]; ui.sel=null; } }
+  else ui.busy=true;
+  render();
+  if(G.over&&G.result){ if(ui.shown!==G.gid){ ui.shown=G.gid; showResult(); } }
+}
+let dropT={};
+function checkDisconnects(){
+  if(!G||G.over) return;
+  const ids=new Set(LOBBY.map(p=>p.uid));
+  G.players.forEach(p=>{
+    if(!p.uid||p.i===ME) return;
+    if(ids.has(p.uid)){ clearTimeout(dropT[p.uid]); delete dropT[p.uid];
+      if(p.dropped){ p.dropped=false; p.human=true; addLog('다시 연결됐어요 (다음 차례부터 직접 둡니다)',p.i); render(); publish(true); } }
+    else if(p.human&&!dropT[p.uid]){
+      dropT[p.uid]=setTimeout(()=>{ delete dropT[p.uid];
+        if(!G||G.over||!p.human||LOBBY.some(x=>x.uid===p.uid)) return;
+        const q=G.players[p.i]; q.human=false; q.dropped=true; addLog('연결이 끊겨 컴퓨터가 대신 둡니다',p.i);
+        if(G.cur===p.i){ ui.busy=true; render(); aiTurn(p.i); } else { render(); publish(true); }
+      },20000);
+    }
+  });
+}
+function checkHost(){
+  const hostGone=G&&!G.over&&!LOBBY.some(p=>G.players[0]&&p.uid===G.players[0].uid);
+  $('banner').hidden=!hostGone; if(hostGone) $('banner').textContent='방장의 연결이 끊겼어요. 방장이 돌아오면 이어서 진행돼요.';
+}
+
+// ================= docs =================
+function renderDocs(){
+  $('rulesDoc').innerHTML=`
+<h2>게임 소개</h2>
+<p>왕이 죽은 뒤 공작과 백작들이 패권을 다투는 왕국. 여러분은 봉건 영주가 되어 <b>주머니(파우치)</b>에서 시민을 뽑아 건물에 배치하고, 그 힘으로 건물을 짓고, 영향력 있는 인물의 지지를 얻고, 영지를 점령합니다. <b>9라운드</b>가 끝났을 때 <b>명성 점수</b>가 가장 높은 사람이 이깁니다. 단, 부패 관리가 너무 많으면 몰락할 수 있어요!</p>
+<div class="box">덱빌딩과 비슷한 개념: 시민을 주머니에서 뽑아 쓰고, 다 쓴 시민은 휴식 구역에 모아 두었다가 <b>주머니가 비었을 때에만</b> 다시 주머니로 돌아갑니다. 이때마다 부패 관리가 1명씩 늘어납니다.</div>
+
+<h2>구성물 (이 사이트에서 쓰는 것)</h2>
+<table><tr><th>시민</th><th>수</th><th>설명</th></tr>
+<tr><td>${cit('C')} 평민(파랑)</td><td>28</td><td>기본 건물에 놓을 수 있는 만능 일꾼</td></tr>
+<tr><td>${cit('O')} 부패 관리(보라)</td><td>28</td><td>시청에만 놓을 수 있음. 게임 끝에 1명당 −2점</td></tr>
+<tr><td>${cit('S')} 병사(빨강)</td><td>20</td><td>빨간 칸 → 주로 군대</td></tr>
+<tr><td>${cit('M')} 상인(노랑)</td><td>20</td><td>노란 칸 → 주로 금</td></tr>
+<tr><td>${cit('L')} 성직자(초록)</td><td>20</td><td>초록 칸 → 주로 명성 점수</td></tr></table>
+<p>건물 카드 48장(빨강·노랑·초록 각 16장), 인물 카드 12장, 차례 카드 4장, 플레이어 마커 각 14개(그중 2개는 성 표시 / 점수 표시), 중립 마커 11개, 지도(영지 19곳, 가운데 왕궁).</p>
+
+<h2>준비</h2>
+<ol>
+<li>각자 플레이어 판(기본 건물 4채: 예배당·시청·병영·선술집), 빈 주머니, 마커 12개를 받고 <b>평민 4명</b>을 활동 구역에 놓습니다.</li>
+<li>건물 덱은 색마다 1시대(비용 1) → 2시대(비용 2) → 3시대(비용 3) 순으로 위에서부터 쌓습니다(시대 안에서는 섞음). <b>2인전</b>은 같은 카드를 1장씩만 씁니다.</li>
+<li>인물 카드: 왕자, 공주 2장, 왕비, 광대(기본 5장) + 3인전은 2장, 4인전은 4장을 무작위로 추가합니다.</li>
+<li>인원에 따라 사용하지 않는 영지에 중립 마커(보라 원)를 놓습니다. 아무도 그곳을 공격하거나 가질 수 없습니다.</li>
+<li>시작 순서를 무작위로 정하고, 그 순서대로 🏰 표시된 자리 중 하나를 골라 <b>성(시작 영지)</b>으로 정합니다.</li>
+</ol>
+
+<h2>라운드 진행</h2>
+<h3>Ⅰ. 라운드 시작</h3>
+<ul>
+<li>지난 라운드에 남은 건물 카드를 버리고 새 카드를 공개합니다: 3~4인전은 더미마다 2장(총 6장), 2인전은 1장씩(총 3장). <b>9라운드에는 건물 카드가 없어</b> 아무도 건설할 수 없습니다.</li>
+<li><b>차례 순서</b>는 명성 점수가 높은 사람부터. 같으면 점수 트랙에서 위에 쌓인 마커(그 점수에 나중에 도착한 사람)가 먼저입니다.</li>
+<li>차례 카드는 <b>3점 면</b>이 보이게 받습니다.</li>
+</ul>
+<div class="box"><b>세금 걷기</b> — 자기 턴 아무 때나 차례 카드를 뒤집고 금 1을 얻을 수 있습니다. 그러면 턴 끝의 차례 카드 보너스 3점은 받지 못합니다.</div>
+
+<h3>Ⅱ. 각 플레이어의 턴 — 3단계</h3>
+<p><b>① 배치 단계</b> — 활동 구역의 시민을 내 건물의 <b>같은 색 칸</b>에 놓습니다. 놓는 즉시 그 칸의 효과가 발동합니다.</p>
+<ul>
+<li>기본 건물은 칸이 2개이며, <b>두 번째 칸은 첫 번째 칸을 쓴 뒤에만</b> 쓸 수 있습니다. (예: 예배당 첫 칸에 평민이나 성직자 → 2점, 둘째 칸에 평민 → 공용 더미의 성직자 1명을 활동 구역으로. 새로 얻은 시민은 이번 턴에 바로 쓸 수 있어요.)</li>
+<li>한 칸의 효과 중 같은 줄에 있는 효과는 <b>모두 하거나 모두 안 합니다</b>. 다른 줄의 효과는 따로 고를 수 있습니다.</li>
+<li>칸이 없는 건물(마구간·민병대·항구)은 시민 없이 매 라운드 한 번 효과가 납니다(이 사이트에서는 턴 시작에 자동 적용).</li>
+<li>금과 군대는 토큰이 없고, <b>그 턴에만</b> 쓸 수 있습니다.</li>
+</ul>
+<p><b>② 관리 단계</b> — 모은 금·군대로 아래 행동을 원하는 만큼(조건이 되는 한) 합니다.</p>
+<ul>
+<li><b>🔨 건설</b>: 공개된 건물 카드 1장을 금(카드 왼쪽 위 숫자)을 내고 가져와 내 판에 <b>뒷면(공사 중)</b>으로 놓습니다. 같은 이름의 건물은 한 채만(빨강·노랑 용병 길드도 같은 이름!). 공사 중인 건물이 있으면 또 지을 수 없으므로 사실상 턴마다 1채. 건물의 명성(파란 방패)은 게임 끝에 더합니다.</li>
+<li><b>🤝 인물 획득</b>: 아무도 마커를 놓지 않은 인물 카드에 내 마커를 놓습니다. 비용은 <b>금 2 + 이미 인물 카드 위에 있는 내 마커 수</b>. 여러 장 가능.</li>
+<li><b>🚩 영지 점령</b>: 군대로 영지를 차지합니다. 대상은 <b>내 성에서 내 영지만 거쳐 이어지는</b> 곳과 맞닿아야 합니다. 필요한 군대 = <b>내 성에서의 거리 + 그 영지 위 다른 플레이어 마커 수</b>. 빈 영지면 +2점, 다른 사람 영지면 그 마커를 주인에게 돌려주고 +5점. 새로 얻은 영지를 거쳐 계속 점령할 수 있습니다. 남은 마커가 없으면 점령할 수 없습니다.</li>
+</ul>
+<div class="box"><b>성</b> — 성은 빼앗기지 않습니다. 다른 사람의 성을 공격하면(거리 + 마커 1) 공용 더미의 부패 관리 1명을 그 사람의 휴식 구역에 놓고 내가 +5점. 같은 성은 라운드에 한 번만 공격할 수 있습니다.<br>
+<b>👑 왕궁</b> — 지도 가운데 영지. 휴식 단계에 이곳을 가진 사람은 시민을 1명 더(6명) 뽑습니다.</div>
+<p><b>③ 휴식 단계</b></p>
+<ol>
+<li>남은 금·군대를 기부해 1개당 1점.</li>
+<li>세금을 걷지 않았으면 차례 카드 보너스 +3점.</li>
+<li>판 위의 모든 시민(건물 위·활동 구역)을 휴식 구역으로.</li>
+<li>‘주머니 새로 고침’ 효과(여관)가 있으면 휴식 구역 시민을 주머니로 되돌릴 수 있음.</li>
+<li>주머니에서 시민 5명(왕궁 주인은 6명)을 뽑아 활동 구역에 놓음. 손으로 더듬어 <b>기둥(평민·부패 관리)</b>을 뽑을지 <b>큐브(병사·상인·성직자)</b>를 뽑을지는 고를 수 있지만, <b>색은 알 수 없어</b> 그 모양 안에서 무작위로 나옵니다.</li>
+<li>공사 중인 건물을 완공(앞면으로).</li>
+</ol>
+<div class="box"><b>주머니가 비었을 때</b> — 뽑아야 하는데 주머니가 비어 있으면, 공용 더미의 <b>부패 관리 1명</b>과 <b>휴식 구역의 시민 전부</b>를 주머니에 넣고 이어서 뽑습니다. (첫 턴 끝에 주머니가 비어 있으므로 바로 첫 부패 관리가 들어옵니다.) 부패 관리가 공용 더미에 없으면 대신 2점을 잃습니다.</div>
+
+<h3>Ⅲ. 라운드 끝 — 대의회 (3·6·9라운드)</h3>
+<ul>
+<li><b>영지 점수</b>: 성과 이어진 내 영지 위의 마커(성 포함, 수도원으로 추가한 마커 포함) 1개당 1점 / 2점 / 3점(첫째 / 둘째 / 셋째 대의회). 성과 끊긴 영지는 점수가 없습니다. 마커는 지도에 남습니다.</li>
+<li><b>인물 점수</b>: 인물 카드 위 내 마커마다 카드에 적힌 점수. 점수를 받은 뒤 인물 카드의 마커는 주인에게 돌아가므로 다음 3라운드 동안 다시 획득할 수 있습니다.</li>
+<li>활동 구역을 보는 인물(시장·학자·종교재판관)은 방금 휴식 단계에서 뽑은 시민을 기준으로 합니다. 그래서 9라운드에도 시민을 뽑습니다.</li>
+</ul>
+
+<h2>게임 끝</h2>
+<p>9라운드 대의회 뒤: <b>내 건물의 명성 점수</b>를 모두 더하고, <b>주머니와 판 위의 부패 관리 1명당 −2점</b>. 가장 높은 사람이 승리. 동점이면 부패 관리가 적은 사람, 또 같으면 시민이 많은 사람이 이깁니다.</p>
+
+<h2>변형 규칙</h2>
+<ul><li><b>다양한 인물</b>: 인물 카드 12장을 모두 씁니다.</li>
+<li><b>다양한 건물</b>: 색과 상관없이 시대별로 나눠 섞은 뒤 한 더미로 쌓고, 라운드마다 6장(2인 3장)을 공개합니다.</li></ul>
+
+<h2>자주 묻는 질문</h2>
+<ul>
+<li><b>주머니와 휴식 구역이 모두 비었는데 뽑아야 하면?</b> 부패 관리 1명을 주머니에 넣고 그것을 뽑습니다.</li>
+<li><b>공용 더미에 시민이 떨어지면?</b> 부패 관리를 받아야 할 때 없으면 −2점, 그 밖에는 그냥 받지 못합니다.</li>
+<li><b>마구간만으로 군대 없이 성 옆 빈 영지를 공격할 수 있나요?</b> 네(거리 1 − 1 = 0).</li>
+<li><b>빨강·노랑 용병 길드를 둘 다 가질 수 있나요?</b> 아니요, 이름이 같습니다.</li>
+</ul>
+
+<h2>이 사이트에서</h2>
+<ul>
+<li><b>배치</b>: 내 판의 활동 구역에서 시민을 누르고 → 반짝이는 칸을 누르세요. 칸을 바로 눌러도 놓을 수 있는 시민이 한 종류면 바로 놓입니다.</li>
+<li><b>관리</b>: “관리 단계로”를 누른 뒤 건물 카드·인물 카드·지도의 반짝이는 영지(필요한 군대가 표시됨)를 누르세요.</li>
+<li><b>뽑기</b>: 주머니에서 시민을 뽑을 때(휴식 단계, 도시 경비대·망루) 기둥 몇 개·큐브 몇 개를 뽑을지 고르는 창이 나옵니다. 주머니 구성은 공개 정보라 창에 함께 보여 줘요. 한쪽 모양만 남아 있으면 자동으로 뽑습니다.</li>
+<li><b>무르기</b>: 내 턴 안에서 한 행동을 하나씩 되돌립니다. 단, <b>주머니에서 시민을 뽑는 등 숨겨진 정보가 공개되면</b> 그 앞의 행동은 무를 수 없습니다. 턴을 끝내면(휴식 단계의 뽑기) 무를 수 없습니다.</li>
+<li><b>온라인</b>: “온라인 방 만들기”로 4자리 코드를 받아 친구에게 알려 주세요. 친구는 “코드로 참가”에 코드를 넣으면 됩니다. 빈자리는 컴퓨터가 맡고, 연결이 20초 이상 끊긴 사람의 차례도 컴퓨터가 대신합니다.</li>
+<li>컴퓨터와 하는 게임은 내 턴이 시작될 때마다 자동 저장되어 “이어하기”로 계속할 수 있어요.</li>
+</ul>`;
+
+  // ---------- card info ----------
+  const colorBlock=c=>{
+    let h=`<h3>${COLN[c]} 건물 (16장 · 이름마다 2장)</h3><div class="cards">`;
+    BKEYS[c].slice().sort((a,b)=>BD[a].cost-BD[b].cost).forEach(k=>h+=cardHTML(k,{era:true}));
+    h+=`</div><table style="margin-top:10px"><tr><th>건물</th><th>시대·비용</th><th>명성</th><th>칸</th><th>효과 (줄마다 따로 선택, 줄 안은 모두 하거나 안 함)</th></tr>`;
+    BKEYS[c].slice().sort((a,b)=>BD[a].cost-BD[b].cost).forEach(k=>{ const d=BD[k];
+      const eff=d.pas?`<i>시민 없이 매 라운드:</i> ${d.pas.map(lineText).join(' / ')}`:d.slots[0].lines.map(lineText).join(' <b>/</b> ');
+      h+=`<tr><td><b>${d.name}</b></td><td>${d.era}시대 · 금 ${d.cost}</td><td>${d.vp}</td><td>${d.pas?'없음':cit(d.slots[0].acc)+' '+CT[d.slots[0].acc].n}</td><td>${eff}</td></tr>`; });
+    return h+'</table>';
+  };
+  let ch=Object.keys(CH).map(k=>`<tr><td><b>${CH[k].n}</b>${k==='princess'?' ×2':''}</td><td>${STDCH.includes(k)?'기본':'추가'}</td><td>${CH[k].d}</td></tr>`).join('');
+  $('cardsDoc').innerHTML=`
+<h2>카드 정보</h2>
+<p class="hint">건물 카드는 비용으로 시대를 나눕니다: 금 1 = 1시대(1~3라운드), 금 2 = 2시대(4~6라운드), 금 3 = 3시대(7~8라운드). 카드 왼쪽 위 노란 원 = 건설 비용, 오른쪽 위 파란 방패 = 게임 끝 명성 점수, 색 네모 = 시민을 놓는 칸.</p>
+<div class="box">아이콘: ${icG(1)} 금 · ${icA(1)} 군대 · ${icV(2)} 명성 점수 · ${cit('ANY')} 병사·상인·성직자 중 원하는 시민 · 👝 주머니에서 뽑기 · 활동 = 활동 구역, 휴식 = 휴식 구역</div>
+<h2>기본 건물 (모든 플레이어 판에 처음부터)</h2>
+<div class="cards">${['chapel','cityhall','barracks','tavern'].map(k=>cardHTML(k)).join('')}</div>
+<table style="margin-top:10px"><tr><th>건물</th><th>첫 번째 칸</th><th>두 번째 칸 (첫 칸을 쓴 뒤)</th></tr>
+<tr><td>예배당</td><td>${cit('L')}성직자 또는 ${cit('C')}평민 → 명성 2점</td><td>${cit('C')}평민 → 성직자 1명을 활동 구역으로</td></tr>
+<tr><td>시청</td><td>${cit('O')}부패 관리 → 효과 없음 (부패 관리를 쉬게 하는 자리)</td><td>${cit('O')}부패 관리 → 평민 1명을 활동 구역으로</td></tr>
+<tr><td>병영</td><td>${cit('S')}병사 또는 ${cit('C')}평민 → 군대 1</td><td>${cit('C')}평민 → 병사 1명을 활동 구역으로</td></tr>
+<tr><td>선술집</td><td>${cit('M')}상인 또는 ${cit('C')}평민 → 금 1</td><td>${cit('C')}평민 → 상인 1명을 활동 구역으로</td></tr></table>
+<h2>건물 카드 48장</h2>
+${colorBlock('R')}${colorBlock('Y')}${colorBlock('G')}
+<h2>인물 카드 12장</h2>
+<table><tr><th>인물</th><th>구분</th><th>대의회 점수 (카드 위 내 마커 1개마다)</th></tr>${ch}</table>
+<p class="hint">기본 5장(왕자·공주 2장·왕비·광대)은 항상 쓰고, 3인전은 추가 2장, 4인전은 추가 4장을 무작위로 더합니다. ‘다양한 인물’ 변형에서는 12장을 모두 씁니다. 획득 비용: 금 2 + 이미 인물 카드 위에 있는 내 마커 수.</p>
+<h2>차례 카드 4장</h2>
+<table><tr><th>번호</th><th>앞면</th><th>뒷면 (세금 걷기)</th></tr>${[1,2,3,4].map(n=>`<tr><td>${n}</td><td>턴 끝에 명성 ${icV(3)}</td><td>즉시 ${icG(1)} 금 1</td></tr>`).join('')}</table>
+<h2>지도</h2>
+<table><tr><th>인원</th><th>시작 성 후보</th><th>사용하지 않는 영지</th></tr>
+${[2,3,4].map(n=>`<tr><td>${n}인</td><td>${SETUP[n].castles.map(t=>'영지 '+(t+1)).join(', ')}</td><td>${SETUP[n].unused.map(t=>t+1).join(', ')}</td></tr>`).join('')}</table>
+<p class="hint">왕궁 = 영지 ${PALACE+1}.</p>`;
+}
+
+
+// ================= boot =================
+renderDocs();
+(function boot(){
+  const h=(location.hash||'').replace('#','').toUpperCase();
+  if(/^[A-Z0-9]{4}$/.test(h)){ opts.m='join'; $('optM').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==='join')); $('joinCode').value=h; }
+  if(AUTO){ opts.n=+(new URLSearchParams(location.search).get('n')||3); $('setup').hidden=true; newGame(); return; }
+  setupVis();
+})();
+</script>
+</body>
+</html>
