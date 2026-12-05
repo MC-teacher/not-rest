@@ -33,16 +33,18 @@ header .sp{flex:1}
 .chip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12.5px;background:#fff;border:1px solid #d8c99c}
 .b{display:inline-block;width:15px;height:15px;border-radius:50% 50% 45% 45%;border:1.5px solid rgba(0,0,0,.45);vertical-align:-3px}
 .b.W{background:var(--W)}.b.Y{background:var(--Y)}.b.R{background:var(--R)}.b.V{background:var(--V)}.b.K{background:var(--K)}.b.A{background:conic-gradient(var(--W) 0 20%,var(--Y) 0 40%,var(--R) 0 60%,var(--V) 0 80%,var(--K) 0)}
-.tile{display:inline-flex;flex-direction:column;gap:2px;min-width:88px;max-width:120px;border-radius:10px;padding:5px 6px;font-size:11.5px;line-height:1.25;border:2px solid #5a3a1a;color:#fff;cursor:default;vertical-align:top}
+.tile{display:inline-flex;flex-direction:column;gap:2px;min-width:96px;max-width:150px;border-radius:10px;padding:6px 8px;font-size:13px;line-height:1.25;border:2px solid #5a3a1a;color:#fff;cursor:default;vertical-align:top}
 .tile.C{background:#6b4423}.tile.U{background:#b38452}.tile.X{background:#7d8a99}
-.tile b{font-size:12px}
+.tile b{font-size:13px}
 .tile.can{box-shadow:0 0 0 3px #ffe24a;cursor:pointer}
-.card{flex:none;display:inline-flex;flex-direction:column;width:150px;border-radius:10px;border:3px solid #999;background:#fff;font-size:11.5px;line-height:1.3;overflow:hidden;vertical-align:top}
-.card.r{border-color:#c8352b}.card.y{border-color:#d7a90f}.card.b{border-color:#2b6fc4}.card.s{border-color:#3f8f3a}
+.card{flex:none;display:inline-flex;flex-direction:column;width:170px;border-radius:10px;border:3px solid #999;background:#fff;font-size:13px;line-height:1.4;overflow:hidden;vertical-align:top}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:stretch}
+.grid2 .card,.grid2 .tile{width:auto;max-width:none;min-width:0}
+.card.gr{border-color:#c8352b}.card.gy{border-color:#d7a90f}.card.gb{border-color:#2b6fc4}.card.gs{border-color:#3f8f3a}
 .card .h{background:#e9f3e1;padding:4px 6px}.card .c{background:#f6efe0;padding:4px 6px;border-top:1px dashed #bbb}
 .card.can{box-shadow:0 0 0 3px #ffe24a;cursor:pointer}
 .wheels{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.wheels svg{width:210px;height:210px}
+.wheels svg{width:230px;height:234px}
 .farm{display:grid;grid-template-columns:auto repeat(7,minmax(24px,42px)) auto;justify-content:start;gap:3px;align-items:center;font-size:11px}
 .patch{aspect-ratio:1;border-radius:50%;background:#7a5a3a;display:grid;place-items:center;color:#fff;font-size:10px;border:2px solid #5a3e22;min-width:26px}
 .patch.planted{border-color:#fff}
@@ -55,7 +57,7 @@ header .sp{flex:1}
 .stat span{background:#fff;border:1px solid #d8c99c;border-radius:8px;padding:2px 8px}
 #ask{position:sticky;bottom:0;z-index:30}
 #askBox{background:#fffbe9;border:3px solid #e0a21a;border-radius:14px;padding:9px 11px;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
-@media (max-width:700px){#askBox{padding-right:96px}}
+@media (max-width:700px){#askBox{padding-right:96px} header{position:static} header h1{font-size:17px}}
 #askBox .t{font-weight:800;font-size:15px}
 #askBox .d{font-size:13px;color:var(--muted);margin:2px 0 6px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
@@ -845,7 +847,7 @@ function renderMap(){
  $('mapInfo').textContent=`지어진 풍차 ${Object.keys(S.wm).length}/36`;
 }
 function fieldIcon(rw){ if(rw.startsWith('b:')) return '🌷'; return {g1:'🪙1',g2:'🪙2',g3:'🪙3',tool:'🔨',plant2:'🌱2',mkt1:'🛒',water2:'💧2',enh:'⚙️',farm:'🧑‍🌾'}[rw]||'?'; }
-function cardHTML(f){ const F=FARM[f]; return `<span class="card ${F.grp}"><span class="h">🧑‍🌾 <b>도우미</b>: ${helperText(F)}</span><span class="c">📜 <b>계약</b>: ${contractText(F)}</span></span>`; }
+function cardHTML(f){ const F=FARM[f]; return `<span class="card g${F.grp}"><span class="h">🧑‍🌾 <b>도우미</b>: ${helperText(F)}</span><span class="c">📜 <b>계약</b>: ${contractText(F)}</span></span>`; }
 function renderBoard(){
  const T=S.trade, card=TRADE[T.stack[0]];
  let h=`<h3>📋 공용 보드 <small>수문 속도 ${S.flood} · 물 높이 ${S.water}/${WATER_MAX}</small></h3>`;
@@ -854,8 +856,8 @@ function renderBoard(){
  h+=`<p style="margin:8px 0 3px"><b>📅 달력</b> <span class="hint">큰 바퀴가 한 바퀴 돌 때마다 한 칸 · Ⅳ에 닿으면 게임 끝 신호</span></p><div class="row">`;
  for(let k=1;k<=4;k++){ const c=CAL[k]; h+=`<span class="chip" style="flex-direction:column;align-items:flex-start;border-radius:10px"><b>${['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][k]} ${S.players.filter(p=>p.cal===k).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</b>공통: ${c.c.map(rwHTML).join(' ')}<br>고유: ${c.u.map(([r,mn],j)=>`<span style="${(S.calTaken[k]||[]).includes(j)||(mn&&S.n<mn)?'text-decoration:line-through;opacity:.45':''}">${rwHTML(r)}</span>`).join(' · ')}</span>`; }
  h+=`</div>`;
- h+=`<p style="margin:8px 0 3px"><b>⚙️ 바퀴 개량 타일</b> <span class="hint">일반 무료 · 희귀 🪙1 · 고유 🪙2 · 새로 바꾸기 🪙1</span></p><div class="row">${S.offerT.map(t=>t==null?'':`<span class="tile ${TILES[t].tier}"><b>${TIER_N[TILES[t].tier]}</b>${actHTML(tileAct(t))}</span>`).join('')}</div>`;
- h+=`<p style="margin:8px 0 3px"><b>🧑‍🌾 농장 개량 카드</b> <span class="hint">새로 바꾸기 🪙1 · 덱 ${S.farmDeck.length}장</span></p><div class="row">${S.offerF.map(f=>f==null?'':cardHTML(f)).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>⚙️ 바퀴 개량 타일</b> <span class="hint">일반 무료 · 희귀 🪙1 · 고유 🪙2 · 새로 바꾸기 🪙1</span></p><div class="grid2">${S.offerT.map(t=>t==null?'':`<span class="tile ${TILES[t].tier}"><b>${TIER_N[TILES[t].tier]}</b>${actHTML(tileAct(t))}</span>`).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>🧑‍🌾 농장 개량 카드</b> <span class="hint">새로 바꾸기 🪙1 · 덱 ${S.farmDeck.length}장</span></p><div class="grid2">${S.offerF.map(f=>f==null?'':cardHTML(f)).join('')}</div>`;
  h+=`<p style="margin:8px 0 3px"><b>⛵ 외국 무역 카드</b> <span class="hint">구근 자리 i → 양옆 두 구역 보상</span></p><div class="row">${[0,1,2,3].map(i=>`<span class="chip">구역 ${i+1}: ${rwHTML(card[i])}</span>`).join('')}</div><div class="row" style="margin-top:4px">${[0,1,2,3].map(i=>`<span class="chip">자리 ${i+1} (구역 ${i+1}·${(i+1)%4+1}): ${T.bulbs[i]?bul(T.bulbs[i]):'빈자리'}</span>`).join('')}</div>`;
  h+=`<p style="margin:8px 0 3px"><b>🛒 시장 구역 보상</b></p><div class="row">${MARKET.map((m,a)=>`<span class="chip">${a+1}구역: ${m.map(rwHTML).join(' / ')}</span>`).join('')}</div>`;
  if(S.wish!=null) h+=`<p style="margin:8px 0 3px"><b>👑 여왕의 소원</b>: ${STARTS[S.wish].wT} <span class="hint">(${WISH_VP.map((v,k)=>k<S.wishTaken.length?`<s>${v}</s>`:v).join(' · ')}점)</span></p>`;
@@ -869,9 +871,13 @@ function wheelSVG(p,pick){
    const e=p.enh[w][idx]; const can=pick&&pick.has(w+idx);
    const fill=i===0?'#ffe68a':e!=null?{C:'#9b6a3a',U:'#d1a66e',X:'#a4b0bf'}[TILES[e].tier]:'#c9a06a';
    s+=`<path d="M${cx},${cy} L${x0},${y0} A${R},${R} 0 0,1 ${x1},${y1} Z" fill="${fill}" stroke="${can?'#ffe24a':'#5a3a1a'}" stroke-width="${can?4:1.5}" ${can?`data-sp="${w}${idx}" style="cursor:pointer"`:''}/>`;
-   const am=(A0+A1)/2; s+=`<text x="${cx+Math.cos(am)*R*0.62}" y="${cy+Math.sin(am)*R*0.62+4}" text-anchor="middle" font-size="${R>80?11:10}" pointer-events="none">${shortAct(spaceAct(p,w,idx))}</text>`; }
+   const am=(A0+A1)/2; s+=`<text x="${cx+Math.cos(am)*R*0.62+(i===0?(R>80?20:15):0)}" y="${cy+Math.sin(am)*R*0.62+4}" text-anchor="middle" font-size="${R>80?11:10}" pointer-events="none">${shortAct(spaceAct(p,w,idx))}</text>`; }
   return s; };
- return `<svg viewBox="0 0 210 210"><g>${draw('L',105,72,70,p.lp)}${draw('S',105,168,42,p.sp)}</g><text x="4" y="14" font-size="10" fill="#555">큰 바퀴(노랑=이번 칸)</text></svg>`;
+ return `<svg viewBox="0 0 210 214"><g>${draw('L',105,74,70,p.lp)}${draw('S',105,170,42,p.sp)}</g>`+
+  `<line x1="105" y1="74" x2="105" y2="170" stroke="#e0201b" stroke-width="4" stroke-linecap="round"/>`+
+  `<circle cx="105" cy="74" r="5" fill="#e0201b"/><circle cx="105" cy="170" r="5" fill="#e0201b"/>`+
+  `<polygon points="96,0 114,0 105,10" fill="#e0201b"/><polygon points="96,214 114,214 105,204" fill="#e0201b"/>`+
+  `<text x="2" y="12" font-size="10" fill="#555">빨간 선 = 이번 칸</text></svg>`;
 }
 function shortAct(a){ const m={build:'🏗️',market:'🛒'+a.mv,plant:'🌱'+a.n,trade:'⛵',enh:'⚙️',farm:'🧑‍🌾',water:'💧'+a.s,gain:'🎁',remove:'🏚️'}[a.t]; return m+(a.other?'+':''); }
 function farmHTML(p,pickRows){
@@ -896,7 +902,7 @@ function renderMe(){
   <p style="margin:6px 0 2px"><b>창고</b> <span class="hint">(6·7번 칸은 🪙1·2)</span></p><div class="stor">${[...Array(7).keys()].map(k=>p.stor[k]?`<span class="b ${p.stor[k]}" style="width:26px;height:26px"></span>`:`<span class="slot">${STOR_COST[k]?'🪙'+STOR_COST[k]:''}</span>`).join('')}</div>
   <p style="margin:6px 0 2px"><b>풍차 무리</b></p><div class="row">${GROUP_COL.map((c,g)=>`<span class="chip">${bul(c)} ${p.groups[g]}/${GROUP_SIZE[g]}${p.groups[g]===0?' ✅':''}</span>`).join('')}</div></div></div>`;
  h+=`<p style="margin:6px 0 3px"><b>🌷 농장</b></p>${farmHTML(p,pickR)}`;
- h+=`<p style="margin:6px 0 3px"><b>능력·도우미·계약</b></p><div class="row">${p.start!=null?`<span class="card s"><span class="h">🌟 <b>시작 능력</b>: ${STARTS[p.start].abT}</span></span>`:''}${p.helpers.map(f=>`<span class="card ${FARM[f].grp}"><span class="h">🧑‍🌾 ${helperText(FARM[f])}</span></span>`).join('')}${p.contracts.map(f=>`<span class="card ${FARM[f].grp}"><span class="c">📜 ${contractText(FARM[f])} <b>(지금 ${contractScore(p,FARM[f])}점)</b></span></span>`).join('')}</div>`;
+ h+=`<p style="margin:6px 0 3px"><b>능력·도우미·계약</b></p><div class="row">${p.start!=null?`<span class="card gs"><span class="h">🌟 <b>시작 능력</b>: ${STARTS[p.start].abT}</span></span>`:''}${p.helpers.map(f=>`<span class="card g${FARM[f].grp}"><span class="h">🧑‍🌾 ${helperText(FARM[f])}</span></span>`).join('')}${p.contracts.map(f=>`<span class="card g${FARM[f].grp}"><span class="c">📜 ${contractText(FARM[f])} <b>(지금 ${contractScore(p,FARM[f])}점)</b></span></span>`).join('')}</div>`;
  $('mePanel').innerHTML=h;
  $('mePanel').querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>answer(e.dataset.sp));
  $('mePanel').querySelectorAll('[data-row]').forEach(e=>e.onclick=()=>answer(+e.dataset.row));
