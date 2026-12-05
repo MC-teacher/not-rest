@@ -112,6 +112,7 @@ dialog select{font:inherit;padding:6px;border-radius:8px}
  <li><b>무르기</b>: 내 차례 안에서 결정을 하나씩 되돌릴 수 있어요. 새 두루마리·특수 타일이 공개되거나 새 타일을 뽑으면 그 앞으로는 무를 수 없어요.</li></ol>
  <p class="note">원작: Witchstone (Reiner Knizia · Martino Chiacchiera, HUCH!). 수정구 지도는 규칙서 그림을 따랐고, 연결 칸 수 일부와 두루마리 40장 구성은 규칙서를 바탕으로 이 웹판에 맞게 재구성했어요.</p>
  <button class="btn" id="closeRules">닫기</button></div></dialog>
+<script src="netplay.js"></script>
 <script>
 "use strict";
 /* ===== 위치스톤 (Witchstone) — 데이터 ===== */
@@ -180,6 +181,7 @@ function scrollText(s){
 const $=id=>document.getElementById(id);
 const ABORT={abort:1};
 let S=null,PEND=null,RUN=0,SPEED=500,SNAP=null,DEC=[],REPLAY=[],LOCKI=0;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);let ME=0,GV=false,RAQ=null,raSeq=0,GRAW=null,GASK=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function rand(){let t=(S.seed+=0x6D2B79F5);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}
 const rnd=n=>Math.floor(rand()*n);
@@ -194,13 +196,15 @@ function vp(p,n,why){if(!n)return;p.vp+=n;log(`  ${p.name} ${n>0?"+":""}${n}점$
 function ask(title,choices,note,opt){
   choices=choices.filter(Boolean);
   const p=me();
+  if(ON()&&NP.isHost&&p.remote){ const id=++raSeq; S.ask={id,seat:p.i,title,choices:choices.map(c=>{const o=Object.assign({},c);delete o.ai;return o;}),note,opt:opt||{}}; render();
+    return new Promise(res=>{RAQ={id,res:v=>{RAQ=null;S.ask=null;res(v);},choices};}); }
   if(!p.hum){let b=choices[0],bs=-1e9;for(const c of choices){const s=(c.ai||0)+Math.random()*.001;if(s>bs){bs=s;b=c}}return Promise.resolve(b.val)}
   if(REPLAY.length){const v=REPLAY.shift();DEC.push(v);return Promise.resolve(v)}
   if(choices.length===1&&opt&&opt.auto){DEC.push(choices[0].val);return Promise.resolve(choices[0].val)}
   return new Promise((res,rej)=>{PEND={title,choices,note,res,rej,opt:opt||{}};render()});
 }
 function choose(v){if(!PEND)return;const p=PEND;PEND=null;DEC.push(v);p.res(v);render()}
-function canUndo(){return !!PEND&&!S.over&&me().hum&&DEC.length>LOCKI}
+function canUndo(){return !!PEND&&!S.over&&me().hum&&DEC.length>LOCKI&&!GV}
 function undo(){if(!canUndo())return;const q=DEC.slice(0,-1);const rej=PEND.rej;PEND=null;RUN++;S=JSON.parse(SNAP);DEC=[];REPLAY=q;LOCKI=0;rej(ABORT);const id=RUN;setTimeout(()=>loop(id),0)}
 
 function newGame(o){
@@ -581,7 +585,7 @@ function drawBall(){
 }
 function render(){
   if(!S)return;
-  const hum=S.pl[0];
+  const hum=S.pl[ME];
   $("players").innerHTML=S.pl.map(p=>`<div class="panel pc ${S.cur===p.i&&!S.over?"cur":""}" style="border-left-color:${p.colc}"><span class="vp">${p.vp}</span><b>${esc(p.name)}</b> <span style="color:var(--mute)">${p.tower?LOCS[p.tower].n:"탑 선택 전"}</span>
    <small>⚡ 남은 에너지 ${p.energy} · 🧙 대기 ${p.wsup}/누움 ${p.lying}/선 ${p.standing.length} · 🪄 ${p.wand}/${WAND.length-1} · ⛤ ${p.penta}칸 · 손 타일 ${p.hand.length} · 남은 타일 ${p.sup.length}</small>
    <small>부엉이 ${p.owls.join("+")||"-"} · 칩 ${p.chips.length} · 두루마리 ${p.scrolls.length+p.usedSp.length} · 특수 ${p.special.length}${p.crOut?` · 뺀 크리스탈 ${p.crOut}`:""}</small></div>`).join("")+`<div class="panel"><b>${Math.min(S.round,11)} / 11 라운드</b><small style="color:var(--mute);display:block">남은 두루마리 덱 ${S.deck.length} · 특수 타일 더미 ${S.spStack.length} · 탁자 칩: ${S.table.map(chipName).join(", ")||"없음"}</small></div>`;
@@ -601,7 +605,7 @@ function render(){
     const fb=$("flipBtn");if(fb)fb.onclick=()=>{FLIP^=1;render()};
     const sx=$("selX");if(sx)sx.onclick=()=>{SEL=null;render()};
     const cs=$("crStop");if(cs)cs.onclick=()=>{SEL=null;choose("stop")};
-  }else P0.innerHTML=`<h3>${me().hum?"…":`${esc(me().name)} 차례…`}</h3><p class="note">컴퓨터가 생각하고 있어요.</p>`;
+  }else P0.innerHTML=ON()&&me().hum?`<h3>${esc(me().name)} 차례…</h3><p class="note">상대가 고르는 중이에요.</p>`:`<h3>${me().hum?"…":`${esc(me().name)} 차례…`}</h3><p class="note">컴퓨터가 생각하고 있어요.</p>`;
   // 손 타일
   const hg=PEND&&PEND.opt.group==="hand";
   $("hand").innerHTML=hum.hand.map((t,i)=>`<button class="tile ${hg?"can":""}" data-t="${i}" ${hg?"":"disabled"} title="${SYM[t[0]].n}/${SYM[t[1]].n}"><span>${SYM[t[0]].i}</span><span>${SYM[t[1]].i}</span></button>`).join("")+`<span class="note" style="align-self:center">남은 타일 ${hum.sup.length}</span>`;
@@ -628,19 +632,32 @@ function render(){
   $("rack").innerHTML=`<div class="rack">${["W","E","C","S","P","M","B"].map(sh=>`<div>${sh==="B"?"맨 아래(칩)":SYM[sh].i+" "+SYM[sh].n}</div>${[0,1,2,3,4,5].map(i=>{const c=S.rack[sh][i];const cap=shelfCap(sh);return `<div class="vial ${i>=cap?"x":""}" style="${c?`background:${c==="K"?"#222":COLORS.find(o=>o.k===c).c}`:""}"></div>`}).join("")}`).join("")}</div>`;
   $("disp").innerHTML=S.disp.map((id,i)=>`<div class="scr ${SC[id].k==="pro"?"pro":"sp"}"><b>${i+1}.</b> ${esc(scrollText(SC[id]))}</div>`).join("")||`<p class="note">없음</p>`;
   $("mine").innerHTML=(hum.scrolls.map(id=>`<div class="scr ${SC[id].k==="pro"?"pro":"sp"}">${esc(scrollText(SC[id]))}${SC[id].k==="pro"?` <b>· 지금 ${[1,3,5,7][prophecyLevel(hum,SC[id])]}점</b>`:""}</div>`).join("")||`<p class="note">두루마리 없음</p>`)+`<p>${hum.chips.map(c=>`<span class="chip">${chipName(c)}</span>`).join("")||`<span class="note">칩 없음</span>`}</p><p class="note">특수 타일 ${hum.special.length}개 · 쓴 강화 주문 ${hum.usedSp.length}장</p>`;
-  $("opp").innerHTML=S.pl.slice(1).map(p=>`<div class="panel"><h2 style="color:${p.colc}">${esc(p.name)}의 가마솥</h2><div class="cau2">${cauSVG(p,14,false)}</div><p class="note">두루마리: ${p.scrolls.map(id=>esc(scrollText(SC[id]))).join(" · ")||"없음"}</p></div>`).join("");
+  $("opp").innerHTML=S.pl.filter(p=>p.i!==ME).map(p=>`<div class="panel"><h2 style="color:${p.colc}">${esc(p.name)}의 가마솥</h2><div class="cau2">${cauSVG(p,14,false)}</div><p class="note">두루마리: ${p.scrolls.map(id=>esc(scrollText(SC[id]))).join(" · ")||"없음"}</p></div>`).join("");
   $("log").innerHTML=S.log.slice(0,250).map(l=>`<li>${esc(l)}</li>`).join("");
   $("undoBtn").disabled=!canUndo();
+  if(window.NP)NP.changed();
   if(S.over){const rows=S.over.res.map((r,j)=>{const p=P(r.i);return `<tr><td>${j+1}위</td><td><b>${esc(p.name)}</b></td><td>${r.b.base}</td><td>+부엉이 ${r.b.owls}</td><td>+칩 ${r.b.chips}</td><td>+강화 ${r.b.unused}</td><td>+예언 ${r.b.pro}</td><td><b>${r.b.total}점</b></td></tr>`}).join("");
-    const w=P(S.over.res[0].i);$("overBox").innerHTML=`<div class="over"><b>${w.hum?"🏆 승리! 위치스톤의 주인이 되었어요.":`${esc(w.name)} 승리`}</b><table>${rows}</table></div>`}else $("overBox").innerHTML="";
+    const w=P(S.over.res[0].i);$("overBox").innerHTML=`<div class="over"><b>${(ON()?w.i===ME:w.hum)?"🏆 승리! 위치스톤의 주인이 되었어요.":`${esc(w.name)} 승리`}</b><table>${rows}</table></div>`}else $("overBox").innerHTML="";
 }
 function openSetup(){$("setup").showModal()}
 function start(o){if(PEND){const r=PEND.rej;PEND=null;r(ABORT)}RUN++;DEC=[];REPLAY=[];LOCKI=0;SEL=null;newGame(o);render();const id=RUN;loop(id)}
-$("newBtn").onclick=openSetup;$("cancelSetup").onclick=()=>$("setup").close();
+$("newBtn").onclick=()=>{if(ON()){if(NP.isHost)NP.showLobby();return;}openSetup()};$("cancelSetup").onclick=()=>$("setup").close();
 $("startBtn").onclick=()=>{SPEED=+$("optSpeed").value;$("setup").close();start({n:+$("optN").value})};
 $("undoBtn").onclick=()=>{SEL=null;undo()};
 $("rulesBtn").onclick=()=>$("rules").showModal();$("closeRules").onclick=()=>$("rules").close();
 window.__ws={get S(){return S},get PEND(){return PEND},start(o,sp){SPEED=sp||0;start(o)},choose,undo,canUndo,get DEC(){return DEC},get LOCKI(){return LOCKI}};
+NP.setup({key:'WITCH',title:'위치스톤',min:2,max:4,def:2,
+  start(seats){ ME=0;GV=false;RAQ=null; if(PEND){const r=PEND.rej;PEND=null;r(ABORT)} RUN++;DEC=[];REPLAY=[];LOCKI=0;SEL=null; newGame({n:seats.length});
+    S.pl.forEach((p,i)=>{p.name=seats[i].name;p.hum=seats[i].human;p.remote=i>0&&seats[i].human;}); S.ask=null; render(); const id=RUN; loop(id); },
+  getState(){ return GV?GRAW:S; },
+  setState(x){ GV=true; GRAW=x; RUN++; ME=NP.me; const old=PEND; S=JSON.parse(JSON.stringify(x));
+    const a=S.ask; if(a&&a.seat===ME){ if(GASK!==a.id||!old){ GASK=a.id; SEL=null; const id=a.id; PEND={title:a.title,choices:a.choices,note:a.note,opt:a.opt||{},res:v=>NP.sendMove({id,v}),rej:()=>{}}; } else PEND=old; } else { PEND=null; }
+    render(); },
+  actor(){ if(!S||S.over) return null; if(S.ask) return S.ask.seat; return S.cur; },
+  over(){ return !!(S&&S.over); },
+  onMove(seat,m){ if(RAQ&&m.id===S.ask?.id&&seat===S.ask.seat){ const ok=RAQ.choices.some(c=>String(c.val)===String(m.v)); if(ok) RAQ.res(RAQ.choices.find(c=>String(c.val)===String(m.v)).val); } },
+  onDrop(i){ const p=S.pl[i]; p.remote=false; p.hum=false; p.name+=' (컴퓨터)'; if(RAQ&&S.ask&&S.ask.seat===i){ let b=RAQ.choices[0],bs=-1e9; for(const c of RAQ.choices){const v=(c.ai||0); if(v>bs){bs=v;b=c}} RAQ.res(b.val); } render(); },
+  onLeave(){ ME=0;GV=false;SPEED=450;start({n:2}); } });
 SPEED=450;start({n:2});
 </script>
 </body>

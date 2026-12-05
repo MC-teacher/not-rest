@@ -186,6 +186,7 @@ details li{margin-bottom:3px}
   </div>
 </div>
 
+<script src="netplay.js"></script>
 <script>
 (() => {
 const N = 9, SZ = 81, B = 1, O = 2, NEU = 3, CENTER = 40, WIN = 10000;
@@ -394,14 +395,20 @@ function doPass(fromHuman) {
 }
 function finish(w, reason) {
   S.over = true; S.winner = w; S.reason = reason; render();
+  showOver();
+}
+function showOver() {
+  const w = S.winner, reason = S.reason;
   const me = w === human;
   $("mIcon").textContent = me ? "🏆" : "🏳️";
-  $("mTitle").textContent = me ? "승리했습니다!" : "컴퓨터 승리";
+  $("mTitle").textContent = me ? "승리했습니다!" : (NP.online ? NP.name(seatOf(w)) + " 승리" : "컴퓨터 승리");
   $("mText").textContent = `${name(w)} 승리 — ${reason}`;
   setTimeout(() => $("overlay").classList.add("show"), 450);
 }
+const seatOf = p => p === B ? 0 : 1;
 function maybeAI() {
   if (S.over || S.turn === human) return;
+  if (NP.online && (!NP.isHost || !NP.ai(seatOf(S.turn)))) return;
   S.thinking = true; render();
   aiTimer = setTimeout(() => {
     const oppPassed = S.passes === 1;
@@ -413,7 +420,7 @@ function maybeAI() {
   }, 380);
 }
 function undo() {
-  if (!S.history.length || S.thinking) return;
+  if (NP.online || !S.history.length || S.thinking) return;
   clearTimeout(aiTimer);
   const h = S.history.pop();
   Object.assign(S, { bd: h.bd, turn: h.turn, passes: h.passes, last: h.last, log: h.log, over: false, winner: 0, cap: [], thinking: false });
@@ -450,18 +457,20 @@ function render() {
   }
   boardEl.innerHTML = html;
   $("sb").textContent = t.cnt[B]; $("so").textContent = t.cnt[O];
-  $("wb").textContent = human === B ? "나" : "컴퓨터";
-  $("wo").textContent = human === O ? "나" : "컴퓨터";
+  const lab = p => NP.online ? NP.name(seatOf(p)) + (p === human ? " (나)" : "") : (p === human ? "나" : "컴퓨터");
+  $("wb").textContent = lab(B);
+  $("wo").textContent = lab(O);
   const d = t.cnt[B] - t.cnt[O];
   $("diff").innerHTML = `현재 차이 <b>${d >= 0 ? "+" : ""}${d}</b> (파랑 기준) → 지금 끝나면 <b>${d >= 3 ? "파랑" : "주황"}</b> 승<br>파랑은 3칸 이상 앞서야 이깁니다.`;
   const turnEl = $("turn");
   if (S.over) turnEl.innerHTML = `<span class="dot ${S.winner === B ? "b" : "o"}"></span>${name(S.winner)} 승리`;
-  else turnEl.innerHTML = `<span class="dot ${S.turn === B ? "b" : "o"}"></span>${name(S.turn)} 차례 ${S.turn === human ? "(나)" : `<span class="thinking">컴퓨터 생각 중</span>`}`;
+  else turnEl.innerHTML = `<span class="dot ${S.turn === B ? "b" : "o"}"></span>${name(S.turn)} 차례 ${S.turn === human ? "(나)" : (NP.online && !NP.ai(seatOf(S.turn)) && NP.ai(seatOf(S.turn)) !== null ? `<span class="thinking">${NP.name(seatOf(S.turn))} 두는 중</span>` : NP.online && NP.isGuest ? `<span class="thinking">${NP.name(seatOf(S.turn))} 차례</span>` : `<span class="thinking">컴퓨터 생각 중</span>`)}`;
   $("passBtn").disabled = !canPlay;
-  $("undoBtn").disabled = !S.history.length || S.thinking;
+  $("undoBtn").disabled = NP.online || !S.history.length || S.thinking;
   const log = $("log");
   log.innerHTML = S.log.length ? S.log.map(([p, m], k) => `<span class="${p === B ? "b" : "o"}">${k + 1}. ${m}</span>`).join("") : `<span class="note">아직 둔 수가 없습니다.</span>`;
   log.scrollTop = log.scrollHeight;
+  NP.changed();
 }
 
 /* ---------- 이벤트 ---------- */
@@ -470,8 +479,9 @@ $("cols").innerHTML = COLS.split("").map(c => `<div>${c}</div>`).join("");
 boardEl.addEventListener("click", e => { const b = e.target.closest(".cell"); if (b) humanMove(+b.dataset.i); });
 $("passBtn").onclick = () => doPass(true);
 $("undoBtn").onclick = undo;
-$("newBtn").onclick = newGame;
-$("mNew").onclick = newGame;
+const newOrLobby = () => { if (NP.online) { $("overlay").classList.remove("show"); NP.showLobby(); } else newGame(); };
+$("newBtn").onclick = newOrLobby;
+$("mNew").onclick = newOrLobby;
 $("mClose").onclick = () => $("overlay").classList.remove("show");
 $("showTerr").onchange = e => boardEl.parentElement.classList.toggle("notr", !e.target.checked);
 function seg(id, fn) {
@@ -480,8 +490,26 @@ function seg(id, fn) {
     [...$(id).children].forEach(x => x.classList.toggle("on", x === b)); fn(b.dataset.v);
   });
 }
-seg("colorSeg", v => { human = +v; newGame(); });
+seg("colorSeg", v => { if (NP.online) return; human = +v; newGame(); });
 seg("levelSeg", v => { level = v; });
+NP.setup({
+  key: "CA", title: "캐슬", min: 2, max: 2, def: 2,
+  start(seats) { human = B; newGame(); },
+  getState() { return { ...S, bd: Array.from(S.bd), history: [], thinking: false }; },
+  setState(st) {
+    clearTimeout(aiTimer); aiTimer = null;
+    S = { ...st, bd: Int8Array.from(st.bd), history: [], thinking: false };
+    human = NP.me === 1 ? O : B;
+    render();
+    if (S.over) showOver(); else $("overlay").classList.remove("show");
+  },
+  actor() { return S.over ? -1 : seatOf(S.turn); },
+  over() { return S.over; },
+  afterRemote() { maybeAI(); },
+  onDrop() { maybeAI(); },
+  resume() { maybeAI(); },
+  onLeave() { human = B; newGame(); }
+});
 newGame();
 })();
 </script>

@@ -771,6 +771,7 @@ function canBoostAt(S, sp) { return boostersAvail(S) > 0; }
 if (typeof module !== 'undefined' && typeof window === 'undefined') module.exports = { newGame, act, getPending, aiDecide, scoreBreakdown, SPACES, DICE_LOG_RESET: () => (DICE_LOG = []), getLog: () => DICE_LOG };
 
 </script>
+<script src="netplay.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -927,7 +928,8 @@ function renderAct() {
 
 function renderAll() {
   renderMat(); renderRocket(); renderScore(); renderLog(); renderFail(); renderAct();
-  $('undoBtn').disabled = !undoStack.length;
+  $('undoBtn').disabled = !undoStack.length || (window.NP && NP.online);
+  if (window.NP) NP.changed();
 }
 
 // ---------- 진행 ----------
@@ -943,6 +945,7 @@ function wrapAct(a) {
   }
 }
 function humanAct(a, noSnap) {
+  if (window.NP && NP.online && NP.seats) { if (!NP.myTurn()) return; sel = { faces: [], boosters: 0 }; if (NP.isGuest) { NP.sendMove(a); return; } noSnap = true; }
   if (!noSnap) undoStack.push(JSON.stringify(S));
   if (undoStack.length > 200) undoStack.shift();
   sel = { faces: [], boosters: 0 };
@@ -954,6 +957,7 @@ function step() {
   if (S.over) return;
   const pend = getPending(S);
   if (pend.p !== human) {
+    if (window.NP && NP.online && NP.seats && (!NP.isHost || !S.players[pend.p].isAI)) return;
     const my = ++runId;
     const delay = fast ? 250 : (pend.type === 'roll' ? 700 : 950);
     setTimeout(() => {
@@ -964,7 +968,7 @@ function step() {
   }
 }
 function undo() {
-  if (!undoStack.length) return;
+  if (!undoStack.length || (window.NP && NP.online)) return;
   runId++;
   S = JSON.parse(undoStack.pop());
   sel = { faces: [], boosters: 0 };
@@ -993,7 +997,7 @@ $('goBtn').onclick = () => {
   step();
 };
 $('undoBtn').onclick = undo;
-$('newBtn').onclick = openSetup;
+$('newBtn').onclick = () => { if (window.NP && NP.online) { if (NP.isHost) NP.showLobby(); return; } openSetup(); };
 $('rulesBtn').onclick = () => $('rules').classList.add('on');
 $('closeRules').onclick = () => $('rules').classList.remove('on');
 $('speedBtn').onclick = () => { fast = !fast; $('speedBtn').textContent = fast ? '🐇 빠르게' : '🐢 보통'; };
@@ -1001,6 +1005,18 @@ $('astroRules').innerHTML = ASTRO_KEYS.map(t => `<li>${ASTROS[t].icon} <b>${ASTR
 $('goalRules').innerHTML = GOALS.map(g => `<li>🏅 <b>${g.name}</b>: ${g.desc}</li>`).join('');
 
 window.__S = () => S;
+NP.setup({ key: 'MLEM', title: 'MLEM', min: 2, max: 5, def: 3,
+  start(seats) { runId++; DICE_LOG = []; human = 0; undoStack = [];
+    S = newGame({ players: seats.map(x => ({ name: x.name, isAI: !x.human })), starter: Math.floor(Math.random() * seats.length) });
+    S.lastRoll = null; $('setup').classList.remove('on'); step(); },
+  getState() { return S; },
+  setState(x) { S = x; human = NP.me; undoStack = []; sel = { faces: [], boosters: 0 }; $('setup').classList.remove('on'); renderAll(); },
+  actor() { if (!S || S.over) return null; const p = getPending(S); return p ? p.p : null; },
+  over() { return !!(S && S.over); },
+  onMove(seat, a) { const p = getPending(S); if (!p || p.p !== seat || !NP.remote(seat)) return; try { wrapAct(a); } catch (e) { console.error(e); } step(); },
+  onDrop(i) { S.players[i].isAI = true; S.players[i].name += ' (컴퓨터)'; step(); },
+  resume() { human = 0; step(); },
+  onLeave() { human = 0; openSetup(); } });
 // 첫 화면: 미리보기용 게임을 만들고 설정 창 띄우기
 S = newGame({ players: [{ name: '나', isAI: false }, { name: AI_NAMES[0], isAI: true }, { name: AI_NAMES[1], isAI: true }], starter: 0 });
 S.lastRoll = null;

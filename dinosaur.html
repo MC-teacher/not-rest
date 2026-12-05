@@ -168,7 +168,9 @@ em.ok{color:var(--green);font-style:normal;font-weight:800;margin-left:4px}em.lo
 </div>
 <div id="flash"></div>
 <div id="modal"></div>
+<script src="netplay.js"></script>
 <script>
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
 'use strict';
 /* ===================== 상수 / 데이터 ===================== */
 const N = 16;
@@ -1083,6 +1085,7 @@ function pump() {
 function head() { return G.q[0]; }
 // 사람 행동: 스냅샷 후 실행
 function act(fn) {
+  if (ON()) { const t = head(); if (!t || t.p !== NP.me) return; }
   const snap = JSON.stringify(G);
   UNDO.push(snap);
   if (UNDO.length > 200) UNDO.shift();
@@ -1431,7 +1434,7 @@ function aiDestroyRoads(p, n) {
 
 /* ===================== UI ===================== */
 const ui = { view: 0, selDie: null, orient: 0, hover: null, roadShape: 'auto', attrKind: null, plan: {}, spend: {}, lastHead: null, tourHover: null, logOpen: true };
-const ME = () => G.players[humanIdx()];
+const ME = () => G.players[ON()?NP.me:humanIdx()];
 const AIP = () => G.players[1 - humanIdx()];
 const $ = s => document.querySelector(s);
 
@@ -1742,7 +1745,7 @@ document.addEventListener('keydown', e => {
 function btn(label, onclick, cls) { return `<button class="pb ${cls || ''}" onclick="${onclick}">${label}</button>`; }
 function renderPrompt() {
   const t = head(); const me = ME(); const el = $('#prompt');
-  if (G.over) { el.innerHTML = `<div class="ptitle">🏁 게임 종료</div><p>${G.winner < 0 ? '무승부!' : G.players[G.winner].ai ? '컴퓨터가 이겼습니다.' : '🎉 승리했습니다!'}</p>${btn('결과 보기', 'showFinal()', 'primary')}${btn('새 게임', 'showSetup()')}`; return; }
+  if (G.over) { el.innerHTML = `<div class="ptitle">🏁 게임 종료</div><p>${G.winner < 0 ? '무승부!' : (ON() ? (G.winner === NP.me ? '🎉 승리했습니다!' : `${G.players[G.winner].name}이(가) 이겼습니다.`) : G.players[G.winner].ai ? '컴퓨터가 이겼습니다.' : '🎉 승리했습니다!')}</p>${btn('결과 보기', 'showFinal()', 'primary')}${btn('새 게임', 'showSetup()')}`; return; }
   if (!t) { el.innerHTML = '<div class="ptitle">…</div>'; return; }
   if (t.p !== me.idx) { el.innerHTML = `<div class="ptitle">컴퓨터 차례…</div>`; return; }
   const p = me; let h = '';
@@ -1871,6 +1874,7 @@ function render() {
   if (t && t.p === me.idx && mapMode() === null && ['roads', 'attr', 'paddock', 'placeCard'].includes(t.t)) ui.view = me.idx;
   renderTop(); renderBoard(); renderSheet(); renderPrompt(); renderLog();
   save();
+  if (window.NP) NP.changed();
   if (changed && window.innerWidth <= 980 && t && t.p === me.idx) {
     const mapTasks = ['roads', 'attr', 'paddock', 'placeCard', 'destroyRoads', 'disasterPick', 'tour'];
     const tgt = mapTasks.includes(t.t) || (t.t === 'special' && t.sp === 'architect') ? document.getElementById('livemap') : ['draft', 'placeDie'].includes(t.t) ? document.getElementById('board') : null;
@@ -1882,7 +1886,7 @@ function flash(msg) { const f = $('#flash'); f.textContent = msg; f.classList.ad
 
 /* ---------- 사람 행동 ---------- */
 const H = {
-  undo() { if (undo()) { ui.lastHead = null; ui.shownFinal = G.over; render(); flash('한 수 무르기'); } },
+  undo() { if (ON()) { const t = head(); if (!t || t.p !== NP.me) return; } if (undo()) { ui.lastHead = null; ui.shownFinal = G.over; render(); flash('한 수 무르기'); } },
   confirm() { act(() => G.q.shift()); render(); },
   draft(i) { act(() => { G.q.shift(); takeDie(ME(), i); }); render(); },
   choose(i) { act(() => { const t = G.q.shift(); log(`${ME().name}: ${t.opts[i].label} 선택`, ME().idx); front({ t: 'eff', p: t.p, eff: t.opts[i].eff }); }); render(); },
@@ -1930,7 +1934,7 @@ const H = {
 TASK.disasterPick = { inter: true, ai(t, p) { } };
 
 /* ---------- 저장 / 모달 ---------- */
-function save() { try { localStorage.setItem('rawr_kr_save', JSON.stringify(G)); } catch (e) { } }
+function save() { if (ON()) return; try { localStorage.setItem('rawr_kr_save', JSON.stringify(G)); } catch (e) { } }
 function modal(html, cls) { const m = $('#modal'); m.innerHTML = `<div class="mbox ${cls || ''}"><button class="mx" onclick="closeModal()">✕</button>${html}</div>`; m.classList.add('on'); }
 function closeModal() { $('#modal').classList.remove('on'); }
 function showFinal() {
@@ -1945,6 +1949,7 @@ function showFinal() {
     <div class="row">${btn('새 게임', 'showSetup()', 'primary')}${btn('닫고 공원 보기', 'closeModal()')}</div>`);
 }
 function showSetup(first) {
+  if (ON() && !first) { if (NP.isHost) NP.showLobby(); return; }
   const hasSave = first ? ui.hasSave : false;
   modal(`<h2>🦖 다이노소어 아일랜드: 로어 앤 라이트</h2>
     <p class="muted">컴퓨터와 1:1로 대결하는 한글판입니다. 3시즌 동안 공룡 공원을 지어 더 많은 승점을 얻으세요.</p>
@@ -1978,6 +1983,16 @@ function showRules() {
   <li>주사위 10개의 면 구성은 규칙서에 목록이 없어, 규칙서 사진 예시를 바탕으로 재구성했습니다(한 면 최대 위협 2).</li><li>2인 게임이며 3~4인 전용 요소는 빠져 있습니다. 게임은 자동 저장되어 새로고침해도 이어집니다.</li></ul></div>`, 'wide');
 }
 window.addEventListener('touchstart', () => { ui.touch = true; }, { once: true, passive: true });
+NP.setup({ key: 'DINO', title: '다이노소어 아일랜드', min: 2, max: 2, def: 2,
+  start(seats) { closeModal(); newGame({ names: seats.map(x => x.name), ais: seats.map(x => !x.human) }); ui.view = 0; ui.shownFinal = false; ui.lastHead = null; render(); },
+  getState() { return G; },
+  setState(x) { const fresh = !G || G.q === undefined; if (JSON.stringify(x) !== JSON.stringify(G)) UNDO = []; G = x; if (ui.view == null || fresh) ui.view = NP.me; ui.shownFinal = ui.shownFinal && G.over; closeModal(); render(); },
+  actor() { if (!G || G.over) return null; const t = head(); return t ? t.p : null; },
+  over() { return !!(G && G.over); },
+  afterRemote() { UNDO = []; pump(); render(); },
+  onDrop(i) { G.players[i].ai = true; pump(); render(); },
+  resume() { pump(); render(); },
+  onLeave() { newGame({ ais: [false, true] }); ui.view = 0; render(); showSetup(true); } });
 window.addEventListener('load', () => {
   HOOK.onRandom = () => { UNDO = []; };
   let loaded = false;

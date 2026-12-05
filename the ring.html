@@ -167,6 +167,7 @@ table.ref td.s{font-weight:900;text-align:center;width:28px;font-family:'Gowun B
 
 <div id="ov"><div class="sheet" id="sheet"></div></div>
 
+<script src="netplay.js"></script>
 <script>
 // ===ENGINE START===
 const CH = {
@@ -223,6 +224,13 @@ for(const id in R) FWD_D[id]=Object.keys(R).filter(x=>FWD_L[x].includes(id));
 const RIVER={mirkwood:'fangorn', fangorn:'rohan'};
 
 let G=null;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);let GV=false,GASK=null,RAQ=null,raSeq=0,HOSTSIDE='L';
+const seatOfSide=sd=>sd===HOSTSIDE?0:1;
+const isRemoteSide=sd=>ON()&&NP.isHost&&sd!==G.human&&NP.remote(seatOfSide(sd));
+const isPiece=v=>v&&typeof v==='object'&&typeof v.id==='string'&&'alive' in v&&'side' in v;
+const ser=v=>JSON.parse(JSON.stringify(v,(k,x)=>x instanceof Set?[...x].map(y=>isPiece(y)?{_pid:y.id}:y):(k!==''&&isPiece(x)?{_pid:x.id}:x)));
+function rev(v){ if(Array.isArray(v)) return v.map(rev); if(v&&typeof v==='object'){ if(v._pid) return G.pieces.find(p=>p.id===v._pid); const o={}; for(const k in v) o[k]=rev(v[k]); return o; } return v; }
+const SNM=sd=>ON()?NP.name(seatOfSide(sd)):(sd===G.human?'당신':'컴퓨터');
 const opp=s=>s==='L'?'D':'L';
 const A=side=>G.pieces.filter(p=>p.alive&&p.side===side);
 const at=(reg,side)=>G.pieces.filter(p=>p.alive&&p.reg===reg&&(!side||p.side===side));
@@ -283,7 +291,14 @@ function retreatDests(p,reg,dir){
   const list = dir==='side' ? SIDE[reg] : back(reg,p.side);
   return list.filter(d=>at(d,opp(p.side)).length===0 && at(d,p.side).filter(x=>x!==p).length<R[d].cap);
 }
-const decide=(side,type,data)=> side===G.human ? HUMAN(type,data) : Promise.resolve(AI(side,type,data));
+async function remoteDecide(side,type,data){
+  const id=++raSeq; G.ask={id,side,type,data:ser(data)}; setStatus(`${SNM(side)}이(가) 고르는 중…`,side); pub();
+  const v=await new Promise(res=>{RAQ={id,res,side,type,data};});
+  RAQ=null; G.ask=null; pub(); return rev(v);
+}
+function pub(){ if(window.NP) NP.changed(); }
+async function localDecide(type,data){ G.hask=true; pub(); try{ return await HUMAN(type,data); } finally{ G.hask=false; pub(); } }
+const decide=(side,type,data)=> side===G.human ? (ON()?localDecide(type,data):HUMAN(type,data)) : isRemoteSide(side) ? remoteDecide(side,type,data) : Promise.resolve(AI(side,type,data));
 
 async function runGame(){
   G.phase='play';
@@ -767,35 +782,36 @@ function showInfo(p){
   $('info').innerHTML=`<b>${CH[p.type].n}</b> (전투력 ${CH[p.type].str}) · ${R[p.reg].name}<br>${CH[p.type].t}${mine&&p.known?'<br><span class="muted">● 상대가 이미 정체를 알고 있습니다.</span>':''}`;
 }
 const UI={
-  render(){ drawBoard(); renderSide(); },
-  log(t,cls){ const d=document.createElement('div'); d.className=cls||''; d.textContent=`${G.turnNo+1}. ${t}`; $('log').prepend(d); },
+  render(){ drawBoard(); renderSide(); pub(); },
+  log(t,cls){ const d=document.createElement('div'); d.className=cls||''; d.textContent=`${G.turnNo+1}. ${t}`; $('log').prepend(d); (G.logs=G.logs||[]).push([d.textContent,cls||'']); pub(); },
   async turnStart(s){
     if(s===G.human) setStatus('<b>당신의 차례</b> — 움직일 캐릭터를 누르세요', s);
-    else setStatus('컴퓨터가 생각 중…', s);
+    else setStatus(isRemoteSide(s)?`${SNM(s)}의 차례…`:'컴퓨터가 생각 중…', s);
     UI.render();
-    if(s!==G.human) await sleep(650);
+    if(s!==G.human&&!isRemoteSide(s)) await sleep(650);
   },
   async beforeMove(m){
     if(m.p.side!==G.human){ sel=m.p; selMoves=[m]; UI.render(); await sleep(750); sel=null; selMoves=[]; }
   },
-  async combatStart(c){ openCombat(c); await sleep(150); },
-  line(t,cls){ const d=document.createElement('div'); d.className=cls||''; d.textContent=t; const ml=$('mlines'); if(ml){ ml.appendChild(d); } },
+  async combatStart(c){ G.cv={id:++raSeq,dest:c.dest,L:c.L.id,D:c.D.id,att:c.att.id,lAb:c.lAb,lines:[],cards:null,open:true}; openCombat(c); pub(); await sleep(150); },
+  line(t,cls){ if(G.cv) G.cv.lines.push([t,cls||'']); const d=document.createElement('div'); d.className=cls||''; d.textContent=t; const ml=$('mlines'); if(ml){ ml.appendChild(d); } pub(); },
   showCards(lc,dc){
+    if(G.cv) G.cv.cards=[lc,dc]; pub();
     const ml=$('mlines'); if(!ml) return;
     const d=document.createElement('div'); d.style.background='transparent'; d.style.border='0';
     d.innerHTML=`<div class="playrow"><div>${cardHTML(lc,'L','big')}<div class="lab">원정대</div></div><div>${cardHTML(dc,'D','big')}<div class="lab">사우론</div></div></div>`;
     ml.appendChild(d);
   },
-  async combatEnd(c){ refreshCombatHead(c); UI.render(); await askOpts('', [{label:'확인',v:1,cls:'primary'}]); closeModal(); UI.render(); },
-  async notice(title,html){ openModal(`<h2>${title}</h2><div style="font-size:14px;line-height:1.6">${html}</div><div id="mchoice"></div>`); await askOpts('',[{label:'확인',v:1,cls:'primary'}]); closeModal(); UI.render(); },
+  async combatEnd(c){ refreshCombatHead(c); if(G.cv) G.cv.done=true; G.hask=true; UI.render(); await askOpts('', [{label:'확인',v:1,cls:'primary'}]); G.hask=false; if(G.cv) G.cv.open=false; closeModal(); UI.render(); },
+  async notice(title,html){ openModal(`<h2>${title}</h2><div style="font-size:14px;line-height:1.6">${html}</div><div id="mchoice"></div>`); G.hask=true; pub(); await askOpts('',[{label:'확인',v:1,cls:'primary'}]); G.hask=false; closeModal(); UI.render(); },
   async gameOver(){
     const win=G.over.w===G.human;
     setStatus(win?'🎉 당신의 승리!':'패배했습니다', G.over.w);
     UI.log(`게임 종료 — ${G.over.w==='L'?'원정대':'사우론'} 승리: ${G.over.why}`,'sys');
     UI.render();
-    openModal(`<h2>${win?'승리했습니다!':'컴퓨터의 승리'}</h2><p style="font-size:15px">${G.over.why}</p><p class="muted">지도에서 모든 캐릭터의 정체를 확인할 수 있습니다.</p><div id="mchoice"></div>`);
+    openModal(`<h2>${win?'승리했습니다!':(ON()?SNM(G.over.w)+'의 승리':'컴퓨터의 승리')}</h2><p style="font-size:15px">${G.over.why}</p><p class="muted">지도에서 모든 캐릭터의 정체를 확인할 수 있습니다.</p><div id="mchoice"></div>`);
     const v=await askOpts('',[{label:'새 게임',v:'new',cls:'primary'},{label:'지도 보기',v:'map'}]);
-    closeModal(); if(v==='new') startScreen();
+    closeModal(); if(v==='new'){ if(ON()){ if(NP.isHost) NP.showLobby(); } else startScreen(); }
   }
 };
 // 모달
@@ -866,7 +882,8 @@ $('board').addEventListener('click',ev=>{
   if(G.phase==='setup'){
     if(p){ showInfo(p);
       if(p.side===G.human){
-        if(swapSel && swapSel!==p){ const r=swapSel.reg; swapSel.reg=p.reg; p.reg=r; swapSel=null; }
+        if(ON()&&G.ready&&G.ready[G.human]) return;
+        if(swapSel && swapSel!==p){ if(GV){ NP.sendMove({t:'swap',a:swapSel.id,b:p.id}); } const r=swapSel.reg; swapSel.reg=p.reg; p.reg=r; swapSel=null; }
         else swapSel = swapSel===p?null:p;
         UI.render();
       } }
@@ -905,10 +922,11 @@ function setup(side){
   $('info').innerHTML=side==='L'?'프로도를 어디에 숨길지 정하세요. 컴퓨터는 당신의 캐릭터 정체를 모릅니다.':'사우론의 군대를 배치하세요. 원정대의 정체는 전투로 드러납니다.';
   UI.render();
 }
-$('bStart').onclick=()=>{ if(!G||G.phase!=='setup') return; swapSel=null; $('setupBar').style.display='none'; UI.log(`게임 시작 — 당신은 ${G.human==='L'?'원정대':'사우론'}입니다. 사우론이 먼저 둡니다.`,'sys');
+$('bStart').onclick=()=>{ if(!G||G.phase!=='setup') return;
+  if(ON()){ swapSel=null; if(GV){ NP.sendMove({t:'ready'}); G.ready[G.human]=true; setStatus('준비 완료! 상대를 기다리는 중…',G.human); return; } G.ready[G.human]=true; setStatus('준비 완료! 상대를 기다리는 중…',G.human); pub(); tryStartOnline(); return; } swapSel=null; $('setupBar').style.display='none'; UI.log(`게임 시작 — 당신은 ${G.human==='L'?'원정대':'사우론'}입니다. 사우론이 먼저 둡니다.`,'sys');
   runGame().catch(e=>{ console.error(e); setStatus('오류가 났습니다: '+e.message); }); };
-$('bShuffle').onclick=()=>{ if(G&&G.phase==='setup'){ placeSide(G.human); swapSel=null; UI.render(); } };
-$('bNew').onclick=()=>{ if(G && G.phase==='play'){ openModal(`<h2>새 게임을 시작할까요?</h2><p>진행 중인 게임은 사라집니다.</p><div id="mchoice"></div>`); askOpts('',[{label:'새 게임',v:1,cls:'primary'},{label:'취소',v:0}]).then(v=>{ closeModal(); if(v) location.reload(); }); } else startScreen(); };
+$('bShuffle').onclick=()=>{ if(G&&G.phase==='setup'){ if(ON()&&G.ready[G.human]) return; if(GV){ NP.sendMove({t:'shuffle'}); return; } placeSide(G.human); swapSel=null; UI.render(); } };
+$('bNew').onclick=()=>{ if(ON()){ if(NP.isHost) NP.showLobby(); return; } if(G && G.phase==='play'){ openModal(`<h2>새 게임을 시작할까요?</h2><p>진행 중인 게임은 사라집니다.</p><div id="mchoice"></div>`); askOpts('',[{label:'새 게임',v:1,cls:'primary'},{label:'취소',v:0}]).then(v=>{ closeModal(); if(v) location.reload(); }); } else startScreen(); };
 $('bRef').onclick=()=>{
   const row=t=>`<tr><td class="s">${CH[t].str}</td><td><b>${CH[t].n}</b><br>${CH[t].t}</td></tr>`;
   const crow=(c,s)=>`<tr><td class="s">${cardNum(c)||'★'}</td><td><b>${cardName(c)}</b><br>${cardDesc(c,s)}</td></tr>`;
@@ -958,6 +976,54 @@ $('fPhoto').onchange=e=>{ const f=e.target.files[0]; if(!f) return;
   const r=new FileReader(); r.onload=()=>{ try{localStorage.setItem('lotrMap',r.result);}catch(_){} usePhoto(r.result); }; r.readAsDataURL(f); };
 $('bPlain').onclick=()=>{ PHOTO=null; try{localStorage.removeItem('lotrMap');}catch(_){} $('bPlain').style.display='none'; $('photoNote').textContent=''; UI.render(); };
 try{ const saved=localStorage.getItem('lotrMap'); if(saved) usePhoto(saved); }catch(_){}
+// ===== 온라인 =====
+function tryStartOnline(){
+  if(!G||G.phase!=='setup') return;
+  const g=HOSTSIDE==='L'?'D':'L';
+  if(!NP.remote(1)) G.ready[g]=true;
+  if(G.ready.L&&G.ready.D){ $('setupBar').style.display='none'; UI.log('게임 시작 — 사우론이 먼저 둡니다.','sys'); runGame().catch(e=>{ console.error(e); setStatus('오류가 났습니다: '+e.message); }); }
+}
+function netState(){ const x=Object.assign({},G); delete x.awaitMove; return JSON.parse(JSON.stringify(x)); }
+let lastCv=null;
+function guestApply(x){
+  const old=G; const mySide=HOSTSIDE==='L'?'D':'L';
+  G=x; G.human=mySide; G.ai=HOSTSIDE;
+  const ask=G.ask;
+  if(old&&GASK&&ask&&ask.id===GASK&&old.awaitMove) G.awaitMove=old.awaitMove;
+  $('log').innerHTML=''; (G.logs||[]).forEach(([t,c])=>{ const d=document.createElement('div'); d.className=c; d.textContent=t; $('log').prepend(d); });
+  $('setupBar').style.display=G.phase==='setup'?'block':'none';
+  // 전투 화면
+  const cv=G.cv;
+  if(cv&&cv.open){
+    if(!lastCv||lastCv.id!==cv.id){ const c={L:G.pieces.find(p=>p.id===cv.L),D:G.pieces.find(p=>p.id===cv.D),att:G.pieces.find(p=>p.id===cv.att),dest:cv.dest,lAb:cv.lAb}; openCombat(c); lastCv={id:cv.id,n:0,cards:false}; }
+    const ml=$('mlines'); if(ml){ for(let i=lastCv.n;i<cv.lines.length;i++){ const d=document.createElement('div'); d.className=cv.lines[i][1]; d.textContent=cv.lines[i][0]; ml.appendChild(d); }
+      if(cv.cards&&!lastCv.cards){ const d=document.createElement('div'); d.style.background='transparent'; d.style.border='0'; d.innerHTML=`<div class="playrow"><div>${cardHTML(cv.cards[0],'L','big')}<div class="lab">원정대</div></div><div>${cardHTML(cv.cards[1],'D','big')}<div class="lab">사우론</div></div></div>`; ml.appendChild(d); lastCv.cards=true; } }
+    lastCv.n=cv.lines.length;
+    const c={L:G.pieces.find(p=>p.id===cv.L),D:G.pieces.find(p=>p.id===cv.D),att:G.pieces.find(p=>p.id===cv.att),lAb:cv.lAb}; refreshCombatHead(c);
+    if(cv.done&&!(ask&&ask.side===G.human)){ const mc=$('mchoice'); if(mc&&!mc.innerHTML) askOpts('',[{label:'확인',v:1,cls:'primary'}]).then(()=>closeModal()); }
+  } else if(lastCv&&!(cv&&cv.open)){ lastCv=null; if(!(ask&&ask.side===G.human)) closeModal(); }
+  drawBoard(); renderSide();
+  if(G.phase==='setup') setStatus(G.ready&&G.ready[G.human]?'준비 완료! 상대를 기다리는 중…':'<b>배치 단계</b> — 내 캐릭터 두 개를 차례로 눌러 자리를 바꿀 수 있어요',G.human);
+  else if(G.over){ if(!old||!old.over){ const win=G.over.w===G.human; setStatus(win?'🎉 당신의 승리!':'패배했습니다',G.over.w); openModal(`<h2>${win?'승리했습니다!':SNM(G.over.w)+'의 승리'}</h2><p style="font-size:15px">${G.over.why}</p><div id="mchoice"></div>`); askOpts('',[{label:'지도 보기',v:1}]).then(()=>closeModal()); } }
+  else if(ask&&ask.side===G.human){ if(GASK!==ask.id){ GASK=ask.id; const id=ask.id;
+      if(ask.type==='move') setStatus('<b>당신의 차례</b> — 움직일 캐릭터를 누르세요',G.human);
+      HUMAN(ask.type,rev(ask.data)).then(v=>{ if(GASK===id) NP.sendMove({id,v:ser(v)}); }); } }
+  else if(!(ask&&ask.side===G.human)) setStatus(`${SNM(ask?ask.side:G.turn)}의 차례…`,ask?ask.side:G.turn);
+}
+NP.setup({key:'LOTR',title:'반지의 제왕: 대결',min:2,max:2,def:2,
+  start(seats){ GV=false; RAQ=null; lastCv=null; closeModal(); setup(HOSTSIDE); G.ready={L:false,D:false}; G.logs=[]; G.ask=null; G.cv=null; if(!seats[1].human){ G.ready[HOSTSIDE==='L'?'D':'L']=true; } pub(); },
+  getState(){ return GV?GRAWX():netState(); },
+  setState(x){ GV=true; GRAWV=JSON.stringify(x); guestApply(x); },
+  actor(){ if(!G||G.over)return null; if(G.phase==='setup') return ['L','D'].filter(sd=>!G.ready||!G.ready[sd]).map(seatOfSide); if(G.ask) return seatOfSide(G.ask.side); if(G.hask) return 0; return seatOfSide(G.turn); },
+  over(){ return !!(G&&G.over); },
+  onMove(seat,m){ const gs=HOSTSIDE==='L'?'D':'L'; if(seat!==1) return;
+    if(m.t==='swap'&&G.phase==='setup'&&!G.ready[gs]){ const a=G.pieces.find(p=>p.id===m.a),b=G.pieces.find(p=>p.id===m.b); if(a&&b&&a.side===gs&&b.side===gs){ const r=a.reg;a.reg=b.reg;b.reg=r; UI.render(); } return; }
+    if(m.t==='shuffle'&&G.phase==='setup'&&!G.ready[gs]){ placeSide(gs); UI.render(); return; }
+    if(m.t==='ready'&&G.phase==='setup'){ G.ready[gs]=true; pub(); tryStartOnline(); return; }
+    if(RAQ&&m.id===RAQ.id) RAQ.res(m.v); },
+  onDrop(){ if(G.phase==='setup'){ tryStartOnline(); return; } if(RAQ){ const q=RAQ; q.res(ser(AI(q.side,q.type,q.data))); } },
+  onLeave(){ GV=false; RAQ=null; closeModal(); startScreen(); } });
+let GRAWV=null; const GRAWX=()=>JSON.parse(GRAWV);
 drawBoard();
 startScreen();
 </script>

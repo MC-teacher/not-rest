@@ -166,8 +166,13 @@ summary{cursor:pointer;font-weight:700;min-height:32px}
 </details>
 </div>
 
+<script src="netplay.js"></script>
 <script>
 {
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const isAI=w=>ON()?(w==='c'&&NP.ai(1)):w==='c';
+const seatW=w=>w==='p'?0:1;
+let GV=false,GSEL=-1;let MYACT=true;
 const Z={T:"상",M:"중",B:"하"},ZK=["T","M","B"];
 /* 판정 타일 */
 const PIT={2:"dp",3:"k",4:"k",5:"k",6:"fly",7:"fly",8:"ground",9:"ground",10:"bb",11:"hit",12:"hr"};
@@ -222,10 +227,10 @@ const batSide=()=>S.half===0?away():S.home;
 const defSide=()=>other(batSide());
 const roleOf=w=>w===batSide()?"bat":"pit";
 const tot=w=>S.line[w].reduce((a,b)=>a+(b||0),0);
-const nm=w=>w==="p"?"나":"컴퓨터";
+const nm=w=>{if(ON()){const n=NP.name(GV?(w==="p"?1:0):seatW(w));return n;}return w==="p"?"나":"컴퓨터";};
 
 function newGame(home){
-  S={home,inning:1,half:0,outs:0,bases:[0,0,0],line:{p:[],c:[]},phase:"",
+  S={pick:{p:null,c:null},home,inning:1,half:0,outs:0,bases:[0,0,0],line:{p:[],c:[]},phase:"",
      sets:{bat:makePools("bat"),pit:makePools("pit")},hand:{p:[],c:[]},disc:{p:[],c:[]},
      sel:-1,played:null,dice:null,mods:[],res:null,log:[],over:null,msg:"",tone:"",pending:null};
   undo=[];startHalf();render();
@@ -234,7 +239,7 @@ function startHalf(){
   S.outs=0;S.bases=[0,0,0];if(S.inning<=3)S.bases[S.inning-1]=1;S.disc={p:[],c:[]};
   for(const w of["p","c"]){const k=roleOf(w);S.hand[w]=ZK.flatMap(z=>S.sets[k][z].splice(0,2))}
   S.line[batSide()][S.inning-1]=S.line[batSide()][S.inning-1]||0;
-  S.sel=-1;S.phase="select";S.tone="";
+  S.sel=-1;S.pick={p:null,c:null};S.phase="select";S.tone="";
   S.msg=`${S.inning}라운드 ${S.half?"말":"초"} · ${S.inning}루에 주자를 두고 시작 — ${batSide()==="p"?"내가 공격! 타자 카드를":"내가 수비! 투수 카드를"} 1장 고르세요.`;
 }
 /* 컴퓨터 선택 */
@@ -251,7 +256,24 @@ function aiPick(){
     else{v=(p+.05)**2;if(c.ab==="bolt"&&runners)v*=1.4;if(c.ab==="hr68"||c.ab==="three"||c.ab==="plus2")v*=1.2;if(c.ab==="adv58"&&runners)v*=1.3}
     return v}));
 }
+function pickOn(w,i){
+  if(S.phase!=="select"||S.pick[w]!=null||i<0||i>=S.hand[w].length)return;
+  S.pick[w]=i;S.sel=-1;
+  const o=other(w);if(S.pick[o]==null&&isAI(o))S.pick[o]=aiPick();
+  if(S.pick.p==null||S.pick.c==null){S.msg=`${nm(w)} 카드 선택 완료 — 상대를 기다리는 중`;render();return;}
+  resolvePick(S.pick.p,S.pick.c);
+}
+function resolvePick(pi,ci){
+  const mine=S.hand.p.splice(pi,1)[0],theirs=S.hand.c.splice(ci,1)[0];S.pick={p:null,c:null};
+  const bat=roleOf("p")==="bat",batter=bat?mine:theirs,pitcher=bat?theirs:mine;
+  const contact=pitcher.cells.some(i=>batter.cells.includes(i));
+  S.played={mine,theirs,batter,pitcher,contact,boltOff:batter.ab==="bolt"&&pitcher.ab==="cancel"};
+  S.phase="reveal";S.sel=-1;S.dice=null;S.mods=[];
+  S.msg=(contact?"공이 배트에 걸렸다 — 타격 성공! 타자 판정 타일.":"헛스윙! 투수 판정 타일.")+(batter.ab==="bolt"?(S.played.boltOff?" ⚡ 즉시 효과는 투수가 취소!":" ⚡ 즉시 발동 효과 대기 중."):"");
+  S.tone=contact===bat?"good":"bad";render();
+}
 function submit(){
+  if(ON()){if(GV){if(GSEL>=0){NP.sendMove({t:'pick',i:GSEL});GSEL=-1;render();}return;}if(S.sel>=0)pickOn('p',S.sel);return;}
   if(S.phase!=="select"||S.sel<0)return;
   undo.push(JSON.stringify(S));
   const ci=aiPick(),mine=S.hand.p.splice(S.sel,1)[0],theirs=S.hand.c.splice(ci,1)[0];
@@ -262,7 +284,7 @@ function submit(){
   S.msg=(contact?"공이 배트에 걸렸다 — 타격 성공! 타자 판정 타일.":"헛스윙! 투수 판정 타일.")+(batter.ab==="bolt"?(S.played.boltOff?" ⚡ 즉시 효과는 투수가 취소!":" ⚡ 즉시 발동 효과 대기 중."):"");
   S.tone=contact===bat?"good":"bad";render();
 }
-function doUndo(){if(!undo.length||S.phase!=="reveal")return;S=JSON.parse(undo.pop());S.msg="무르기 완료. 카드를 다시 고르세요.";S.tone="";render()}
+function doUndo(){if(ON()||!undo.length||S.phase!=="reveal")return;S=JSON.parse(undo.pop());S.msg="무르기 완료. 카드를 다시 고르세요.";S.tone="";render()}
 
 /* 주자 이동 */
 function adv(n,bb){let runs=0;const nb=[0,0,0];
@@ -273,6 +295,7 @@ function leadIdx(){for(let i=2;i>=0;i--)if(S.bases[i])return i;return -1}
 function leadAdv(){const i=leadIdx();if(i<0)return 0;S.bases[i]=0;if(i===2)return 1;if(S.bases[i+1]){/* 앞 칸이 막히면 밀어냄 */}S.bases[i+1]=1;return 0}
 
 function roll(){
+  if(GV){NP.sendMove({t:'roll'});return;}
   if(S.phase!=="reveal")return;undo=[];anim=true;
   const P=S.played,{batter,pitcher,contact}=P,side=batSide();
   S.mods=[];let runs=0;const D={pd:null,bd:null,extra:[],note:[]};
@@ -291,8 +314,8 @@ function roll(){
     let pd=d6(),bd=d6();
     if(!contact&&ab==="fix3"){pd=3;D.pFix=1;S.mods.push("투수 주사위 3 고정")}
     if(contact&&ab==="fix4"){bd=4;D.bFix=1;S.mods.push("타자 주사위 4 고정")}
-    if(!contact&&ab==="reroll"){const keep=S.hand&&defSide()==="c"?pd<=3:null;if(defSide()==="c"){if(pd>=4){D.pOld=pd;pd=d6();S.mods.push("투수 재굴림")}}else{S.pending={who:"pit",pd,bd,runs};}}
-    if(contact&&ab==="reroll"){if(side==="c"){if(bd<=3){D.bOld=bd;bd=d6();S.mods.push("타자 재굴림")}}else{S.pending={who:"bat",pd,bd,runs}}}
+    if(!contact&&ab==="reroll"){const keep=S.hand&&defSide()==="c"?pd<=3:null;if(isAI(defSide())){if(pd>=4){D.pOld=pd;pd=d6();S.mods.push("투수 재굴림")}}else{S.pending={who:"pit",pd,bd,runs};}}
+    if(contact&&ab==="reroll"){if(isAI(side)){if(bd<=3){D.bOld=bd;bd=d6();S.mods.push("타자 재굴림")}}else{S.pending={who:"bat",pd,bd,runs}}}
     if(S.pending){S.dice={pd,bd,extra:[],bolt:D.bolt};S.phase="reroll";S.msg=`주사위 ${pd}+${bd}. 내 주사위(${S.pending.who==="pit"?pd:bd})를 다시 굴릴까요?`;S.tone="";render();return}
     finishDice(pd,bd,D,runs);return;
   }
@@ -316,6 +339,7 @@ function finishDice(pd,bd,D,runs){
   applyRes(res,sum,D,runs);
 }
 function rerollChoice(yes){
+  if(GV){NP.sendMove({t:'rr',yes});return;}
   if(S.phase!=="reroll")return;const p=S.pending;S.pending=null;anim=true;
   const D={bolt:S.dice.bolt};let {pd,bd}=p;
   if(yes){if(p.who==="pit"){D.pOld=pd;pd=d6()}else{D.bOld=bd;bd=d6()}S.mods.push("내 주사위 재굴림")}else S.mods.push("재굴림 안 함");
@@ -341,7 +365,7 @@ function applyRes(res,sum,D,runs){
   if(ab==="steal"){const t=other(actor);if(S.hand[t].length){const c=S.hand[t].splice(rnd(S.hand[t].length),1)[0];S.disc[t].push(c);S.mods.push(`${nm(t)} 손패 1장(${Z[c.z]}) 버림`)}}
   let wantBack=false;
   if(ab==="back"){const pool=S.disc[actor].filter(c=>c!==batter&&c!==pitcher);
-    if(pool.length){if(actor==="c"){const c=pool[rnd(pool.length)];S.disc.c.splice(S.disc.c.indexOf(c),1);S.hand.c.push(c);S.mods.push(`컴퓨터가 버림칸에서 ${Z[c.z]} 카드 회수`)}else wantBack=true}}
+    if(pool.length){if(isAI(actor)){const c=pool[rnd(pool.length)];S.disc.c.splice(S.disc.c.indexOf(c),1);S.hand.c.push(c);S.mods.push(`컴퓨터가 버림칸에서 ${Z[c.z]} 카드 회수`)}else{wantBack=true;S.backSide=actor}}}
   S.res=res;
   const ds=S.dice&&S.dice.sum!=null?`${S.dice.sum} → `:"";
   S.msg=`${ds}${RN[res]}${runs?` · ${runs}점!`:""}${S.outs>=3?" · 3아웃":""}`;
@@ -353,9 +377,10 @@ function applyRes(res,sum,D,runs){
   if(wantBack){S.phase="back";S.msg+=" — 카드 회수: 버림칸에서 1장을 고르세요.";render();return}
   S.phase="result";afterPA();render();
 }
-function pickBack(i){if(S.phase!=="back")return;const pool=S.disc.p.filter(c=>c!==S.played.batter&&c!==S.played.pitcher);const c=pool[i];S.disc.p.splice(S.disc.p.indexOf(c),1);S.hand.p.push(c);S.mods.push(`버림칸에서 ${c.name}(${Z[c.z]}) 회수`);S.msg=`${c.name}(${Z[c.z]}) 카드를 손패로 가져왔습니다.`;S.phase="result";afterPA();render()}
+function pickBack(i){if(GV){NP.sendMove({t:'back',i});return;}if(S.phase!=="back")return;const w=S.backSide||'p';const pool=S.disc[w].filter(c=>c!==S.played.batter&&c!==S.played.pitcher);const c=pool[i];if(!c)return;S.disc[w].splice(S.disc[w].indexOf(c),1);S.hand[w].push(c);S.mods.push(`버림칸에서 ${c.name}(${Z[c.z]}) 회수`);S.msg=`${c.name}(${Z[c.z]}) 카드를 손패로 가져왔습니다.`;S.phase="result";afterPA();render()}
 function afterPA(){if(S.outs<3&&(!S.hand.p.length||!S.hand.c.length)){S.cardsOut=true;S.msg+=" · 손패 소진으로 반 이닝 종료"}}
 function next(){
+  if(GV){NP.sendMove({t:'next'});return;}
   if(S.phase!=="result")return;
   S.played=null;S.dice=null;S.res=null;S.mods=[];
   if(S.outs>=3||S.cardsOut){S.cardsOut=false;
@@ -367,7 +392,7 @@ function next(){
 }
 function end(why){
   const p=tot("p"),c=tot("c");S.phase="over";const win=p>c||(p===c&&S.home==="p");
-  S.over=[win?"승리!":"패배",`${why?why+" · ":""}나 ${p} : ${c} 컴퓨터`];render();
+  S.over=[win?"승리!":"패배",`${why?why+" · ":""}나 ${p} : ${c} 컴퓨터`];S.why=why;render();
 }
 
 /* ---------- 화면 ---------- */
@@ -381,6 +406,14 @@ const backs=h=>`<div class="backs">${h.slice().sort((a,b)=>ZK.indexOf(a.z)-ZK.in
 function dieHTML(v,cls,lab){const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
   return `<div><div class="die${cls}">${[...Array(9)].map((_,i)=>P[v].includes(i)?"<i></i>":"<span></span>").join("")}</div><div class="dlab">${lab}</div></div>`}
 function render(){
+  MYACT=!ON()||NP.myTurn();
+  if(GV&&S){const real=S;S=swapV(real);try{render0();}finally{S=real;}NP.changed();return;}
+  render0();if(window.NP)NP.changed();
+}
+function swapV(R){const X=JSON.parse(JSON.stringify(R));const sw=o=>{if(o){const t=o.p;o.p=o.c;o.c=t;}};
+  sw(X.hand);sw(X.disc);sw(X.line);sw(X.pick);X.home=X.home==='p'?'c':'p';if(X.backSide)X.backSide=X.backSide==='p'?'c':'p';
+  if(X.played){const t=X.played.mine;X.played.mine=X.played.theirs;X.played.theirs=t;}X.sel=GSEL;return X;}
+function render0(){
   const inn=Math.max(3,S.inning),A=away(),H=S.home;
   const row=w=>`<tr><td>${nm(w)} <small>${w===H?"홈":"원정"}</small></td>${[...Array(inn)].map((_,i)=>{const v=S.line[w][i];const now=S.phase!=="over"&&S.inning-1===i&&batSide()===w;return `<td class="${now?"now":""}">${v===undefined?"":v}</td>`}).join("")}<td class="r">${tot(w)}</td></tr>`;
   $("sb").innerHTML=`<table><tr><th>팀</th>${[...Array(inn)].map((_,i)=>`<th>${i+1}</th>`).join("")}<th>R</th></tr>${row(A)}${row(H)}</table>`;
@@ -401,17 +434,19 @@ function render(){
   $("zone").innerHTML=z;
   $("verdict").textContent=P?(P.contact?"타격 성공!":"헛스윙!"):"VS";
   const bat=roleOf("p")==="bat";
-  $("subBtn").disabled=!(S.phase==="select"&&S.sel>=0);
-  $("undoBtn").disabled=!(undo.length&&S.phase==="reveal");
-  $("rollBtn").disabled=S.phase!=="reveal";
-  $("nextBtn").disabled=S.phase!=="result";
+  const myAct=MYACT;
+  $("subBtn").disabled=!(S.phase==="select"&&S.sel>=0&&S.pick.p==null&&myAct);
+  $("undoBtn").disabled=ON()||!(undo.length&&S.phase==="reveal");
+  $("rollBtn").disabled=S.phase!=="reveal"||!myAct;
+  $("nextBtn").disabled=S.phase!=="result"||!myAct;
   $("nextBtn").textContent=(S.outs>=3||S.cardsOut)?"역할 교대 ▶":"다음 타석 ▶";
-  $("msg").textContent=S.msg;$("msg").className="msg "+(S.tone||"");
+  let msg=S.msg;if(ON()){if(S.phase==="select")msg=S.pick.p!=null?"카드를 냈어요. 상대를 기다리는 중…":`${S.inning}라운드 ${S.half?"말":"초"} — ${roleOf("p")==="bat"?"공격! 타자 카드를":"수비! 투수 카드를"} 1장 고르세요.${S.pick.c!=null?" (상대는 이미 냈어요)":""}`;else if(S.phase==="reroll")msg=myAct?`주사위 ${S.dice.pd}+${S.dice.bd}. 내 주사위를 다시 굴릴까요?`:"상대가 재굴림을 고르는 중…";else if(S.phase==="back"&&!myAct)msg="상대가 버림칸에서 카드를 회수하는 중…";else if(!myAct&&(S.phase==="reveal"||S.phase==="result"))msg+=" — 공격 팀이 진행해요";}
+  $("msg").textContent=msg;$("msg").className="msg "+(S.tone||"");
   let m="";
-  if(S.phase==="reroll")m=`<div><h2>재굴림</h2><div class="bar" style="margin:0"><button class="btn main" data-rr="1">다시 굴리기</button><button class="btn" data-rr="0">그대로 두기</button></div></div>`;
-  if(S.phase==="back"){const pool=S.disc.p.filter(c=>c!==P.batter&&c!==P.pitcher);m=`<div><h2>버림칸에서 1장 회수</h2><div class="hand">${pool.map((c,i)=>cardHTML(c,"bk",i,false)).join("")}</div></div>`}
+  if(S.phase==="reroll"&&myAct)m=`<div><h2>재굴림</h2><div class="bar" style="margin:0"><button class="btn main" data-rr="1">다시 굴리기</button><button class="btn" data-rr="0">그대로 두기</button></div></div>`;
+  if(S.phase==="back"&&myAct){const pool=S.disc[S.backSide||'p'].filter(c=>c!==P.batter&&c!==P.pitcher);m=`<div><h2>버림칸에서 1장 회수</h2><div class="hand">${pool.map((c,i)=>cardHTML(c,"bk",i,false)).join("")}</div></div>`}
   if(S.phase!=="over")m+=`<div><h2>내 손패 — ${bat?"타자":"투수"} 카드</h2>
-   <p class="hint">컴퓨터 손패 뒷면: ${backs(S.hand.c).replace(/<\/?div[^>]*>/g,"")} — ${bat?"투수 공(⚾)이 들어올 칸을 배트로 덮으면 타격 성공":"타자 배트(🏏)를 피해 던지면 헛스윙"}. 내 손패 뒷면도 컴퓨터에게 보입니다.</p>
+   <p class="hint">${nm("c")} 손패 뒷면: ${backs(S.hand.c).replace(/<\/?div[^>]*>/g,"")} — ${bat?"투수 공(⚾)이 들어올 칸을 배트로 덮으면 타격 성공":"타자 배트(🏏)를 피해 던지면 헛스윙"}. 내 손패 뒷면도 상대에게 보입니다.</p>
    <div class="hand">${S.hand.p.map((c,i)=>S.phase==="select"?cardHTML(c,"b",i,i===S.sel):cardHTML(c)).join("")}</div></div>`;
   $("mine").innerHTML=m;
   const D=S.dice;let dh="";
@@ -428,15 +463,30 @@ function render(){
   const tb=(T,cls,title,key)=>`<div class="${cls}${P&&P.contact!==(key==="bat")?" dim":""}"><h3>${title}</h3><table class="tbl">${Object.keys(T).map(k=>`<tr class="${D&&D.table===key&&+k===D.sum?"hl":""}"><td>${k}</td><td><b>${RN[T[k]]}</b> <small>${RD[T[k]]}</small></td></tr>`).join("")}</table></div>`;
   $("tbls").innerHTML=tb(PIT,"pt","PITCHER 투수 (헛스윙)","pit")+tb(BAT,"bt2","BATTER 타자 (타격 성공)","bat");
   $("log").innerHTML=S.log.map(l=>`<li>${l}</li>`).join("")||"<li>아직 기록이 없습니다.</li>";
+  if(S.over&&ON()){const p=tot('p'),c=tot('c'),win=p>c||(p===c&&S.home==='p');S.over=[win?'승리!':'패배',`${S.why?S.why+' · ':''}${nm('p')} ${p} : ${c} ${nm('c')}`];}
   $("overBox").innerHTML=S.over?`<div class="over"><h2>${S.over[0]}</h2><p>${S.over[1]}</p><button class="btn main" id="again">다시 하기</button></div>`:"";
-  if(S.over)$("again").onclick=()=>newGame(S.home);
+  if(S.over)$("again").onclick=()=>{if(ON()){if(NP.isHost)NP.showLobby();return;}newGame(S.home)};
 }
 $("mine").addEventListener("click",e=>{
   const rr=e.target.closest("[data-rr]");if(rr)return rerollChoice(rr.dataset.rr==="1");
   const bk=e.target.closest("[data-bk]");if(bk)return pickBack(+bk.dataset.bk);
-  const b=e.target.closest("[data-b]");if(!b||S.phase!=="select")return;const i=+b.dataset.b;S.sel=S.sel===i?-1:i;render()});
+  const b=e.target.closest("[data-b]");if(!b||S.phase!=="select")return;const i=+b.dataset.b;if(GV){GSEL=GSEL===i?-1:i;render();return;}if(ON()&&S.pick.p!=null)return;S.sel=S.sel===i?-1:i;render()});
 $("subBtn").onclick=submit;$("undoBtn").onclick=doUndo;$("rollBtn").onclick=roll;$("nextBtn").onclick=next;
-$("ngAway").onclick=()=>newGame("c");$("ngHome").onclick=()=>newGame("p");
+$("ngAway").onclick=()=>{if(ON()){if(NP.isHost)NP.showLobby();return;}newGame("c")};$("ngHome").onclick=()=>{if(ON()){if(NP.isHost)NP.showLobby();return;}newGame("p")};
+NP.setup({key:'SWR',title:'스윙 앤 롤',min:2,max:2,def:2,
+  start(){GV=false;newGame("c");},
+  getState(){return Object.assign({},S,{sel:-1});},
+  setState(x){S=x;GV=NP.isGuest;if(S.phase!=="select")GSEL=-1;else if(GV&&S.pick.c!=null)GSEL=-1;render();},
+  actor(){if(!S||S.over)return null;const h=w=>!isAI(w);
+    switch(S.phase){case"select":return ['p','c'].filter(w=>S.pick[w]==null&&h(w)).map(seatW);
+      case"reveal":case"result":return isAI(batSide())?0:seatW(batSide());
+      case"reroll":return seatW(S.pending.who==="pit"?defSide():batSide());
+      case"back":return seatW(S.backSide||'p');}return null;},
+  over(){return !!(S&&S.over);},
+  onMove(seat,m){if(seat!==1||!NP.remote(1))return;const a=NP.cfg.actor();const ok=Array.isArray(a)?a.includes(1):a===1;if(!ok)return;
+    if(m.t==='pick')pickOn('c',m.i);else if(m.t==='roll')roll();else if(m.t==='rr')rerollChoice(m.yes);else if(m.t==='back')pickBack(m.i);else if(m.t==='next')next();},
+  onDrop(){if(S&&S.phase==="select"&&S.pick.c==null&&S.pick.p!=null){S.pick.c=aiPick();resolvePick(S.pick.p,S.pick.c);}else render();},
+  onLeave(){GV=false;newGame("c");}});
 newGame("c");
 }
 </script>

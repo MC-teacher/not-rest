@@ -169,7 +169,10 @@ th:first-child,td:first-child{text-align:left}
 <div id="modal" class="hidden"><div class="box" id="modalBox"></div></div>
 <div id="toast"></div>
 
+<script src="netplay.js"></script>
 <script>
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const MINE=()=>{const P=G.players[G.cur];return !P.ai&&(!ON()||G.cur===NP.me);};
 /* ---------- 기본 맵 (사진에서 옮김, 행:반칸좌표+종류) ----------
    G 빈칸 · E 에너지칸 · F 식량칸 · S 정착촌칸(+ 항구) · C 성 · K 대성당 · L 호수 */
 const DEFAULT_MAP=`0:-9L~ -7L+~ -3L~ -1L~ 1L 3L~
@@ -296,9 +299,9 @@ function soloPreset(){
   startGame();
 }
 
-function startGame(){
-  const aiFlags=[...document.querySelectorAll('#names input[type=checkbox]')].map(i=>i.checked);
-  const names=[...document.querySelectorAll('#names input[type=text]')].map((i,idx)=>i.value.trim()||COLORS[idx].n);
+function startGame(ov){
+  const aiFlags=ov?ov.ai:[...document.querySelectorAll('#names input[type=checkbox]')].map(i=>i.checked);
+  const names=ov?ov.names:[...document.querySelectorAll('#names input[type=text]')].map((i,idx)=>i.value.trim()||COLORS[idx].n);
   const cells=parseMap(mapText);
   Object.values(cells).forEach(c=>{c.tile=null;c.neutral=false;if(nPlayers===2&&c.t==='L')c.neutral=true});
   const players=names.map((nm,i)=>{
@@ -326,7 +329,7 @@ function startGame(){
   });
   const cath={};Object.values(cells).forEach(c=>{if(c.t==='K')cath[key(c.r,c.h)]=[]});
   const deck=shuffle(MISSIONS.flatMap((m,i)=>Array(m.n).fill(i)));
-  G={cells,players,sgroups,sgOf,castle:{},cath,deck,cur:0,sel:null,log:[],over:false,mask:document.getElementById('mask').checked&&aiFlags.filter(a=>!a).length>1,diff:+document.getElementById('diff').value,speed:+document.getElementById('speed').value,twoP:nPlayers===2};
+  G={cells,players,sgroups,sgOf,castle:{},cath,deck,cur:0,sel:null,log:[],over:false,mask:!ov&&document.getElementById('mask').checked&&aiFlags.filter(a=>!a).length>1,diff:+document.getElementById('diff').value,speed:+document.getElementById('speed').value,twoP:nPlayers===2};
   addLog(`게임 시작! ${players.map(p=>p.name).join(' → ')} 순서 (각자 타일 ${players[0].supply.length+1}개)`);
   document.getElementById('setup').classList.add('hidden');
   document.getElementById('game').classList.remove('hidden');
@@ -351,7 +354,7 @@ function legal(t){
 function startTurn(){
   G.sel=null;
   render();
-  if(G.players[G.cur].ai){setTimeout(aiTurn,G.speed);return}
+  if(G.players[G.cur].ai){if(ON()&&!NP.isHost)return;setTimeout(aiTurn,G.speed);return}
   if(G.mask){
     const P=G.players[G.cur];
     modal(`<h2 style="margin-top:0">${esc(P.name)} 차례</h2><p class="meta">기기를 ${esc(P.name)}에게 넘겨 주세요.</p><button class="primary" onclick="closeModal()">시작</button>`);
@@ -361,14 +364,14 @@ function startTurn(){
 function clickCell(k){
   if(!G||G.over) return;
   const P=G.players[G.cur];
-  if(P.ai) return;
+  if(!MINE()) return;
   if(!legal(P.hand).some(c=>key(c.r,c.h)===k)) return;
   G.sel=k; render();
 }
 function cancelSel(){G.sel=null;render()}
 
 function confirmPlace(){
-  if(!G.sel) return;
+  if(!G.sel||!MINE()) return;
   const k=G.sel,c=G.cells[k],pi=G.cur,P=G.players[pi],t=P.hand;
   gains=[];
   const steps={s2:[],s3:[],s4:''};
@@ -434,6 +437,7 @@ function castleEval(ck,pi){
 }
 
 function discardHand(){
+  if(!MINE()) return;
   const P=G.players[G.cur];
   if(legal(P.hand).length) return;
   const t=P.hand;
@@ -547,14 +551,15 @@ function endGame(){
     else note='동점 · 에든버러·스털링 성 주인 없음 → 공동 우승';
   }
   addLog('🏁 게임 종료');
-  render();
-  modal(`<h2 style="margin-top:0">🏁 게임 종료</h2>
+  G.endHTML=`<h2 style="margin-top:0">🏁 게임 종료</h2>
   <p style="font-size:18px">🏆 ${winners.map(w=>`<b style="color:${G.players[w].color}">${esc(G.players[w].name)}</b>`).join(', ')} 승리!</p>
   ${note?`<p class="meta">${note}</p>`:''}
   <table><tr><th>플레이어</th><th>진행</th><th>미완성 정착촌</th><th>성</th><th>미션</th><th>합계</th></tr>
   ${rows.map((r,i)=>`<tr><td><span class="pill" style="background:${G.players[i].color}"></span>${esc(G.players[i].name)}</td><td>${r.base}</td><td>${r.unf}</td><td>${r.cas}</td><td>${r.mis}</td><td><b>${r.total}</b></td></tr>`).join('')}</table>
   ${rows.map((r,i)=>r.misList.length?`<div style="margin-top:10px"><b>${esc(G.players[i].name)}의 미션</b>${r.misList.map(x=>`<div class="mission" style="border-left:6px solid ${x.m.col}"><span class="${x.ok?'ok':'no'}">${x.ok?'✔':'✘'}</span> ${x.m.t} (${x.m.p}점) <span class="meta">— ${x.m.d}</span></div>`).join('')}</div>`:'').join('')}
-  <div class="row" style="margin-top:14px"><button class="primary" onclick="location.reload()">새 게임</button><button class="ghost" onclick="closeModal()">판 보기</button></div>`);
+  <div class="row" style="margin-top:14px"><button class="primary" onclick="if(window.NP&&NP.online){closeModal();if(NP.isHost)NP.showLobby();}else location.reload()">새 게임</button><button class="ghost" onclick="closeModal()">판 보기</button></div>`;
+  render();
+  modal(G.endHTML);
 }
 
 /* ---------- 그리기 ---------- */
@@ -616,21 +621,22 @@ function buildMapSVG(cells,opts){
 function render(){
   const P=G.players[G.cur];
   const L=G.over?[]:legal(P.hand);
-  const legalSet=new Set(P.ai?[]:L.map(c=>key(c.r,c.h)));
+  const mine=MINE();
+  const legalSet=new Set(!mine?[]:L.map(c=>key(c.r,c.h)));
   const wrap=document.getElementById('mapwrap'),sl=wrap.scrollLeft,st=wrap.scrollTop;
   wrap.innerHTML=buildMapSVG(G.cells,{legal:legalSet,sel:G.sel});
   wrap.scrollLeft=sl;wrap.scrollTop=st;
   wrap.querySelectorAll('g[data-k]').forEach(g=>g.addEventListener('click',()=>clickCell(g.dataset.k)));
   document.getElementById('turnLabel').innerHTML=G.over?'🏁 게임 종료':`<span class="pill" style="background:${P.color}"></span>${esc(P.name)} 차례`;
   const hb=document.getElementById('handBox');
-  if(!G.over&&P.hand&&P.ai){
-    hb.classList.remove('hidden');hb.innerHTML=`<span>🤖 ${esc(P.name)} 생각 중…</span>`;
+  if(!G.over&&P.hand&&!mine){
+    hb.classList.remove('hidden');hb.innerHTML=P.ai?`<span>🤖 ${esc(P.name)} 생각 중…</span>`:`<span>👤 ${esc(P.name)} 차례예요…</span>`;
   } else if(!G.over&&P.hand){
     hb.classList.remove('hidden');
     hb.innerHTML=`<span class="meta">손 타일</span><svg viewBox="-33 -34 68 70" width="56" height="56">${tileSVG(P.hand,P.color,0,0,28)}</svg><span>${P.hand.k==='S'?'정착촌 · 영향력 '+P.hand.inf:kindName[P.hand.k]}</span><span class="meta">· 남은 보급 ${P.supply.length}</span>`;
   } else hb.classList.add('hidden');
-  document.getElementById('discardBtn').classList.toggle('hidden',G.over||L.length>0||P.ai);
-  document.getElementById('confirmBar').classList.toggle('hidden',!G.sel||P.ai);
+  document.getElementById('discardBtn').classList.toggle('hidden',G.over||L.length>0||!mine);
+  document.getElementById('confirmBar').classList.toggle('hidden',!G.sel||!mine);
   document.getElementById('scores').innerHTML=G.players.map((p,i)=>`<div class="score-row ${i===G.cur&&!G.over?'cur':''}">
     <div><span class="pill" style="background:${p.color}"></span>${esc(p.name)}<div class="meta">성 ${castlesOf(i)} · 대성당 ${cathOf(i)} · 미션 ${p.missions.length}장 · 남은 타일 ${p.supply.length+(p.hand?1:0)}</div></div>
     <div class="score-num">${p.score}</div></div>`).join('')+(G.over?'':`<div class="meta" style="margin-top:6px">※ 성(개당 5점)·미션·미완성 정착촌 점수는 게임 끝에 더해집니다. 미션 카드 더미 ${G.deck.length}장</div>`);
@@ -644,6 +650,7 @@ function render(){
     <div class="st"><span>3 건설</span><span>${L2.s3.length?L2.s3.map(esc).join('<br>'):'인접한 성·대성당 없음'}</span></div>
     <div class="st"><span>4 뽑기</span><span>${esc(L2.s4)}</span></div>`:'<b>지난 차례</b><div class="meta">아직 없음</div>';
   document.getElementById('log').innerHTML=G.log.map(l=>`<div>${l}</div>`).join('');
+  if(window.NP)NP.changed();
 }
 
 function zoom(d){Z=Math.min(3,Math.max(1,Z+d*0.4));render()}
@@ -667,7 +674,7 @@ function showRules(){
   <p class="meta">2~4단계는 ‘여기에 놓기’를 누르면 자동으로 처리되고, 오른쪽 ‘지난 차례’ 카드에 단계별 결과가 나옵니다.</p></div>
   <button class="primary" onclick="closeModal()">닫기</button>`);
 }
-function viewer(){if(!G.players[G.cur].ai)return G.cur;const h=G.players.findIndex(p=>!p.ai);return h<0?G.cur:h}
+function viewer(){if(ON())return NP.me;if(!G.players[G.cur].ai)return G.cur;const h=G.players.findIndex(p=>!p.ai);return h<0?G.cur:h}
 function showAside(){
   const P=G.players[viewer()];
   modal(`<h3 style="margin-top:0">${esc(P.name)}의 빼 둔 타일 2개</h3><p class="meta">이번 게임에는 쓰지 않는 타일입니다.</p>
@@ -715,6 +722,17 @@ function resetEditor(){ED=parseMap(DEFAULT_MAP);mapText=DEFAULT_MAP;store('scot-
 function closeEditor(){document.getElementById('editor').classList.add('hidden');document.getElementById('setup').classList.remove('hidden');renderSetup()}
 function copyCode(){const v=document.getElementById('edCode').value;try{navigator.clipboard.writeText(v).then(()=>toast('맵 코드를 복사했어요'),()=>toast('복사가 막혀 있어요 — 칸을 길게 눌러 직접 복사하세요'))}catch(e){toast('복사가 막혀 있어요')}}
 function importCode(){const c=parseMap(document.getElementById('edCode').value);if(Object.keys(c).length<10){toast('코드를 읽지 못했어요');return}ED=c;renderEditor();toast('불러왔어요 — 저장을 눌러 적용하세요')}
+
+NP.setup({key:'SCOT',title:'스코틀랜드 타일 게임',min:2,max:4,def:2,
+  start(seats){ nPlayers=seats.length; startGame({names:seats.map(x=>x.name),ai:seats.map(x=>!x.human)}); },
+  getState(){ return G; },
+  setState(x){ const wasOver=G&&G.over; G=x; document.getElementById('setup').classList.add('hidden'); document.getElementById('game').classList.remove('hidden'); render(); if(G.over&&!wasOver&&G.endHTML) modal(G.endHTML); },
+  actor(){ if(!G||G.over) return null; return G.cur; },
+  over(){ return !!(G&&G.over); },
+  afterRemote(){ if(G.over){ if(G.endHTML) modal(G.endHTML); return; } if(G.players[G.cur].ai) setTimeout(aiTurn,G.speed); },
+  onDrop(i){ G.players[i].ai=true; G.players[i].name='🤖 '+G.players[i].name; render(); if(G.cur===i&&!G.over) setTimeout(aiTurn,G.speed); },
+  resume(){ if(G&&!G.over&&G.players[G.cur].ai) setTimeout(aiTurn,G.speed); },
+  onLeave(){ location.reload(); } });
 </script>
 </body>
 </html>

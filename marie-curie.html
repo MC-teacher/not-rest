@@ -99,6 +99,7 @@ details.logbox summary{cursor:pointer;font-weight:700}
 <body>
 <div class="wrap" id="app"></div>
 <div id="modalRoot"></div>
+<script src="netplay.js"></script>
 <script>
 "use strict";
 // ======================= 데이터 =======================
@@ -170,6 +171,7 @@ const COLORS=['#7b3f8c','#2f6fa8','#b5502f','#2f7d5b'];
 const AINAMES=['피에르','앙리','이렌'];
 
 // ======================= 상태/유틸 =======================
+const NET=window.NP;const ON=()=>!!(NET&&NET.online&&NET.seats);let ME=0;
 let s=null, undoStack=[], busy=false, ui={sel:{P:0,U:0,R:0},speed:550,showLog:true};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function rnd(){s.rng=(s.rng+0x6D2B79F5)>>>0;let t=s.rng;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}
@@ -215,7 +217,7 @@ function modal(html,setup){return new Promise(res=>{const root=document.getEleme
  root.innerHTML=`<div class="ov"><div class="mo">${html}</div></div>`;setup(root.querySelector('.mo'),v=>{root.innerHTML='';res(v);});});}
 async function choose(pi,title,opts,aiScore){
  const valid=opts.filter(o=>!o.disabled);if(!valid.length)return null;
- if(P(pi).ai){let best=valid[0],bs=-1e9;for(const o of valid){const sc=aiScore(o.value);if(sc>bs){bs=sc;best=o;}}return best.value;}
+ if(P(pi).ai||(ON()&&(pi!==ME||pi!==s.current))){let best=valid[0],bs=-1e9;for(const o of valid){const sc=aiScore(o.value);if(sc>bs){bs=sc;best=o;}}return best.value;}
  render();
  return modal(`<h2>${title}</h2><div class="small">${nameOf(pi)}님의 선택</div><div class="opts">${opts.map((o,i)=>`<button data-i="${i}" ${o.disabled?'disabled':''}>${o.label}</button>`).join('')}</div>`,
   (el,done)=>el.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>done(opts[+b.dataset.i].value)));
@@ -338,6 +340,7 @@ async function endTurn(){const pi=s.current;const p=P(pi);checkObj(pi);
  const next=(pi+1)%s.players.length;
  if(s.endTriggered&&next===s.first){s.over=true;s.phase='over';log('게임 종료!');render();showResults();return;}
  s.current=next;s.turnNo++;
+ if(ON()&&!NET.isHost){s.needStart=true;return;}
  if(P(next).ai)await sleep(ui.speed);
  await startTurn();}
 function discardModal(p,ex){return modal(`<h2>보관 한도 초과</h2><p>플라스크에 ${storeCap(p)}개까지만 보관할 수 있어요. <b>${ex}개</b>를 버려야 합니다.</p><div id="dsel" class="row"></div><div class="opts"><button class="pri" id="dok" disabled>버리기</button></div>`,(el,done)=>{
@@ -375,17 +378,17 @@ async function aiTurn(pi){const p=P(pi);await sleep(ui.speed);
 
 // ======================= 사람 행동 =======================
 function snapshot(){undoStack.push(JSON.stringify(s));if(undoStack.length>300)undoStack.shift();}
-async function act(fn){if(busy||s.over&&fn!==null)return;busy=true;snapshot();
+async function act(fn){if(busy||s.over&&fn!==null)return;if(ON()&&s.current!==ME)return;busy=true;snapshot();
  try{await fn();if(!s.over)checkObj(s.current);}catch(e){console.error(e);log('오류: '+e.message);}
  busy=false;save();render();}
 function undo(){if(busy||!undoStack.length)return;s=JSON.parse(undoStack.pop());ui.sel={P:0,U:0,R:0};
  log('↶ 무르기','me');document.getElementById('modalRoot').innerHTML='';save();render();}
-function save(){try{localStorage.setItem('curie-save',JSON.stringify({s,u:undoStack.slice(-40)}));}catch(e){}}
+function save(){if(ON())return;try{localStorage.setItem('curie-save',JSON.stringify({s,u:undoStack.slice(-40)}));}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('curie-save'));if(d&&d.s&&d.s.players){s=d.s;undoStack=d.u||[];return true;}}catch(e){}return false;}
 
 const H={
- sel(c,d){const p=P(0);const sum=ui.sel.P+ui.sel.U+ui.sel.R;if(d>0&&(sum>=takeCap(p)||ui.sel[c]>=s.bottom[c]))return;if(d<0&&ui.sel[c]<=0)return;ui.sel[c]+=d;render();},
- take(){act(async()=>{const p=P(0);const t={...ui.sel};for(const c in t){s.bottom[c]-=t[c];p.cubes[c]+=t[c];}
+ sel(c,d){const p=P(ME);const sum=ui.sel.P+ui.sel.U+ui.sel.R;if(d>0&&(sum>=takeCap(p)||ui.sel[c]>=s.bottom[c]))return;if(d<0&&ui.sel[c]<=0)return;ui.sel[c]+=d;render();},
+ take(){act(async()=>{const p=P(ME);const t={...ui.sel};for(const c in t){s.bottom[c]-=t[c];p.cubes[c]+=t[c];}
   log(`${nameOf(0)}: 큐브 ${stripHTML(cubesHTML(t))||'0개'} 가져옴`,'me');ui.sel={P:0,U:0,R:0};s.phase='exp';});},
  thesis(){act(async()=>{await drawThesis(0);s.phase='exp';});},
  buy(i){act(async()=>{s.bought=true;await takeCard(0,i,false);});},
@@ -395,29 +398,29 @@ const H={
 };
 
 // ======================= 화면 =======================
-function render(){const app=document.getElementById('app');if(!s){app.innerHTML='';return;}
- const cur=s.current,me=P(0);
+function render(){const app=document.getElementById('app');if(!s){app.innerHTML='';return;}if(NET)setTimeout(()=>NET.changed(),0);
+ const cur=s.current,me=P(ME);
  const tl=TL.map((t,i)=>`<div class="sp ${i<s.timeline?'past':''} ${i===s.timeline?'cur':''}"><b>${t.y}</b>${t.d}</div>`).join('');
  const phaseName={workshop:'작업장 (큐브 던지기)',research:'연구 단계',exp:'실험 단계',over:'게임 종료'}[s.phase];
  const ws=WS[s.workshop.side].map((sp,i)=>`<div class="s ${i===s.workshop.pos?'on':''}">${i===0?'◯ ':''}${cubesHTML(sp)}${sp.tl?' ⏳':''}</div>`).join('')+'<div class="s">↻ 뒤집기</div>';
- const myTurn=!s.over&&!busy&&cur===0;
+ const myTurn=!s.over&&!busy&&cur===ME;
  const market=s.market.map((k,i)=>{if(!k)return `<div class="card">빈 칸</div>`;const c=CAT[k];const n=me.cards[k];
   const can=myTurn&&s.phase==='exp'&&!s.bought&&canPay(me,c.cost)&&n<c.max;
   return `<div class="card c-${k}"><div class="hd"><span>${c.ic} ${c.n}</span><span>${costHTML(c.cost)}</span></div>
   <div class="small">최대 ${c.max}장 · 내 보유 ${n}장</div><ol>${c.b.map((b,j)=>`<li class="${j===n?'now':''}">${fxHTML(b)}</li>`).join('')}</ol>
-  ${s.phase==='exp'&&cur===0&&!s.over?`<button ${can?'':'disabled'} onclick="H.buy(${i})">구매</button>`:''}</div>`;}).join('');
+  ${s.phase==='exp'&&cur===ME&&!s.over?`<button ${can?'':'disabled'} onclick="H.buy(${i})">구매</button>`:''}</div>`;}).join('');
  const topB=s.expPiles.b.length?expDesc('b',s.expPiles.b[s.expPiles.b.length-1]):'없음';
  const topF=s.expPiles.f.length?expDesc('f',s.expPiles.f[s.expPiles.f.length-1]):'없음';
  let action='';
  if(s.over){action=`<h3>게임이 끝났습니다</h3><div class="btns"><button class="pri" onclick="showResults()">결과 보기</button><button onclick="setupScreen()">새 게임</button></div>`;}
- else if(cur!==0||busy&&cur!==0){action=`<h3>🤖 ${nameOf(cur)} 진행 중… <span class="badge">${phaseName}</span></h3><div class="small">컴퓨터가 생각하고 있어요.</div>`;}
+ else if(cur!==ME||busy&&cur!==ME){action=`<h3>${P(cur).ai?'🤖':'👤'} ${nameOf(cur)} 진행 중… <span class="badge">${phaseName}</span></h3><div class="small">${P(cur).ai?'컴퓨터가 생각하고 있어요.':'상대가 두고 있어요.'}</div>`;}
  else if(s.phase==='research'){const cap=takeCap(me);const sum=ui.sel.P+ui.sel.U+ui.sel.R;
   action=`<h3>② 연구 단계 — 큐브 가져오기 또는 논문 쓰기</h3>
   <div class="small">타워 바닥에서 최대 <b>${cap}개</b>까지 가져올 수 있어요 (턴 끝 보관 한도 ${storeCap(me)}개).</div>
   <div class="row">${['P','U','R'].map(c=>`<span class="sel">${cube(c,1)} ${ui.sel[c]}/${s.bottom[c]} <button onclick="H.sel('${c}',-1)">−</button><button onclick="H.sel('${c}',1)">+</button></span>`).join('')}</div>
   <div class="btns"><button class="pri" ${busy?'disabled':''} onclick="H.take()">선택한 큐브 ${sum}개 가져오기</button>
   <button ${canThesis(me)&&!busy?'':'disabled'} onclick="H.thesis()">📜 논문 ${ROMAN[me.theses.length]||''} 쓰기 (큐브 대신)</button></div>`;}
- else if(s.phase==='exp'){const tb=TRANS.filter(t=>!t.mc||s.mc===0).map(t=>`<button ${canPay(me,t.c)&&!busy?'':'disabled'} onclick="H.trans('${t.id}')">${costHTML(t.c)} → ${fxHTML(t.f)}${t.mc?' (마리 퀴리)':''}</button>`).join('');
+ else if(s.phase==='exp'){const tb=TRANS.filter(t=>!t.mc||s.mc===ME).map(t=>`<button ${canPay(me,t.c)&&!busy?'':'disabled'} onclick="H.trans('${t.id}')">${costHTML(t.c)} → ${fxHTML(t.f)}${t.mc?' (마리 퀴리)':''}</button>`).join('');
   const ex=nCubes(me)-storeCap(me);
   action=`<h3>③ 실험 단계 <span class="small">(순서 자유 · 모두 선택)</span></h3>
   <div class="small">• 카드 구매(턴당 1장): ${s.bought?'완료':'아래 시장에서 «구매»'} · 실험 검증: 내 보드의 «검증» 버튼 · 변환:</div>
@@ -503,7 +506,7 @@ function showHelp(){modal(`<div class="help"><h2>규칙 요약</h2>
 <p class="small">※ 규칙서에 없는 타임라인 칸 설명·작업장 타일 수치는 보드 그림을 바탕으로 재구성했습니다.</p></div>
 <div class="opts"><button class="pri" data-x>닫기</button></div>`,(el,done)=>el.querySelector('[data-x]').onclick=()=>done());}
 
-function setupScreen(){if(busy)return;modal(`<h2>새 게임</h2>
+function setupScreen(){if(busy)return;if(ON()){if(NET.isHost)NET.showLobby();return;}modal(`<h2>새 게임</h2>
  <p>이름 <input id="nm" value="${(s&&s.players&&s.players[0].name)||'나'}" style="padding:6px;border-radius:6px;border:1px solid #ccc;width:140px"></p>
  <p>컴퓨터 상대 수</p><div class="opts"><button data-n="1">컴퓨터 1명 (2인)</button><button data-n="2">컴퓨터 2명 (3인)</button><button data-n="3">컴퓨터 3명 (4인)</button></div>
  <p class="small">컴퓨터 속도</p><div class="row"><label><input type="radio" name="sp" value="900"> 느리게</label><label><input type="radio" name="sp" value="550" checked> 보통</label><label><input type="radio" name="sp" value="150"> 빠르게</label></div>
@@ -513,6 +516,19 @@ function setupScreen(){if(busy)return;modal(`<h2>새 게임</h2>
   ui.speed=+el.querySelector('input[name=sp]:checked').value;done();if(!n)return;
   newGame(n,nm);busy=true;render();(async()=>{try{await startTurn();}finally{busy=false;save();render();}})();});});}
 
+// ======================= 온라인 =======================
+async function hostKick(){ if(!s||s.over) return; if(busy){ setTimeout(hostKick,300); return; } if(s.needStart){ s.needStart=false; busy=true; render(); try{ await startTurn(); }finally{ busy=false; render(); } } else if(P(s.current).ai){ busy=true; try{ await sleep(ui.speed); if(s.phase==='workshop') await startTurn(); else { await aiTurn(s.current); await endTurn(); } }finally{ busy=false; render(); } } }
+NET.setup({key:'CURIE',title:'마리 퀴리의 발자취',min:2,max:4,def:2,
+  start(seats){ ME=0; document.getElementById('modalRoot').innerHTML=''; newGame(seats.length-1,seats[0].name); s.players.forEach((p,i)=>{p.name=seats[i].name;p.ai=!seats[i].human;});
+    log(`온라인 게임 — 시작 플레이어: ${nameOf(s.first)}`); busy=true; render(); (async()=>{try{await startTurn();}finally{busy=false;render();}})(); },
+  getState(){ return s; },
+  setState(x){ if(JSON.stringify(x)!==JSON.stringify(s)) undoStack=[]; s=x; ME=NET.me; if(!busy) document.getElementById('modalRoot').innerHTML=''; render(); if(s.over&&!ui.shownOver){ui.shownOver=true;showResults();} },
+  actor(){ if(!s||s.over) return null; return s.current; },
+  over(){ return !!(s&&s.over); },
+  afterRemote(){ undoStack=[]; hostKick(); },
+  onDrop(i){ P(i).ai=true; P(i).name+=' (컴퓨터)'; if(s.current===i) hostKick(); else render(); },
+  resume(){ ME=0; render(); hostKick(); },
+  onLeave(){ ME=0; s=null; render(); setupScreen(); } });
 // ======================= 시작 =======================
 if(load()){
  if(s.over){render();}

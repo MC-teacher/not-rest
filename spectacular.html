@@ -58,6 +58,7 @@ table.sc tr.tot td{font-weight:800;border-top:2px solid #cfc5a5}
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><clipPath id="hexclip"><polygon points="50,0 25,43.301 -25,43.301 -50,0 -25,-43.301 25,-43.301"/></clipPath></defs></svg>
 <div id="app"></div>
+<script src="netplay.js"></script>
 <script>
 "use strict";
 // ---------- 상수 ----------
@@ -86,6 +87,8 @@ for(const h of HEXES)for(let i=0;i<6;i++)if(VHEX[VK[h.k][i]].length===3)INTERIOR
 
 // ---------- 상태 ----------
 let S=null,HIST=[];
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);let ME=0,GV=false,GRAW=null,mySeq=0;
+const OP=()=>1-ME;const CNm=()=>ON()?S.players[OP()].name:'컴퓨터';
 let UI={sel:null,rot:{},view:0,reroll:new Set(),modal:null};
 function rnd(){let t=(S.rng=(S.rng+0x6D2B79F5)|0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -135,10 +138,10 @@ function fillBoard(b,round){
   }
 }
 function log(s){S.log.unshift(s);if(S.log.length>60)S.log.pop();}
-function save(){try{localStorage.setItem('spectacular_vs_cpu',JSON.stringify(S));}catch(e){}}
+function save(){if(ON())return;try{localStorage.setItem('spectacular_vs_cpu',JSON.stringify(S));}catch(e){}}
 function load(){try{const s=localStorage.getItem('spectacular_vs_cpu');if(s){S=JSON.parse(s);return true;}}catch(e){}return false;}
 function pushHist(){HIST.push(JSON.stringify(S));if(HIST.length>400)HIST.shift();}
-function undo(){if(!HIST.length)return;S=JSON.parse(HIST.pop());UI.sel=null;UI.reroll=new Set();save();render();}
+function undo(){if(!HIST.length)return;if(ON()&&S.ready&&S.ready[ME])return;if(ON()){const o=JSON.parse(HIST.pop());S.players[ME]=o.players[ME];S.boards[S.front[ME]]=o.boards[o.front[ME]];}else S=JSON.parse(HIST.pop());if(GV){mySeq++;NP.sendMove({t:'mine',seq:mySeq,P:S.players[ME],B:S.boards[S.front[ME]],ready:false,rng:S.rng,log:[]});}UI.sel=null;UI.reroll=new Set();save();render();}
 
 // ---------- 규칙 / 점수 ----------
 function analyze(park){
@@ -263,9 +266,11 @@ function aiWorkersEnd(i){
 }
 
 // ---------- 사람 행동 ----------
-const me=()=>S.players[0];
-function act(fn){pushHist();fn();save();render();}
-function pickSupply(slot){const P=me(),B=S.boards[S.front[0]];if(S.phase!=='play'||P.prep.N)return;
+const me=()=>S.players[ME];
+function act(fn){if(ON()&&S.ready&&S.ready[ME])return;pushHist();fn();save();
+  if(GV){mySeq++;NP.sendMove({t:'mine',seq:mySeq,P:S.players[ME],B:S.boards[S.front[ME]],ready:S.ready?S.ready[ME]:false,rng:S.rng,log:S.log.slice(0,8)});}
+  render();}
+function pickSupply(slot){const P=me(),B=S.boards[S.front[ME]];if(S.phase!=='play'||P.prep.N)return;
   act(()=>{const it=B.items.find(x=>x.slot===slot);B.items=B.items.filter(x=>x!==it);P.prep.N={item:it,done:false};autoSel();});}
 function pickDisplay(type,id){const P=me();
   if(S.phase==='setup'){
@@ -303,8 +308,25 @@ function adjustPark(dv){const P=me();const k=UI.sel.k;const d=P.park[k].d;const 
   const nv=wrap(d.v,dv);const p2=Object.assign({},P.park);p2[k]={t:P.park[k].t,d:null};if(!dieOK(p2,k,d.c,nv)){flash('그 값으로는 이 칸 규칙(번식 1·2, 별 6, 전망대 옆 6)을 어겨요.');return;}
   act(()=>{P.workers[use]=false;P.park[k]={t:P.park[k].t,d:{...d,v:nv}};log(`일꾼(${use==='x'?'만능':COL[use].n}) 사용: 공원 주사위 ${d.v} → ${nv}`);});}
 function doReroll(){const P=me();if(!UI.reroll.size)return;act(()=>{P.display.dice.forEach(d=>{if(UI.reroll.has(d.id))d.v=roll();});P.rerolled=true;log(`개인 주사위 ${UI.reroll.size}개를 다시 굴렸어요.`);UI.reroll=new Set();});}
-function startGame(){act(()=>{aiSetup(1);S.phase='play';UI.sel=null;log('1라운드 시작!');});}
+function startGame(){if(ON()){HIST=[];act(()=>{S.ready[ME]=true;log(`${me().name} 준비 완료`);});netAdvance();return;}act(()=>{aiSetup(1);S.phase='play';UI.sel=null;log('1라운드 시작!');});}
+function netAdvance(){ if(!ON()||!NP.isHost) return; if(NP.ai(1)&&!S.ready[1]){ aiNetStep(); } if(!(S.ready[0]&&S.ready[1])) { render(); return; }
+  S.ready=[false,false]; HIST=[];
+  if(S.phase==='setup'){ S.phase='play'; UI.sel=null; log('1라운드 시작!'); }
+  else if(S.phase==='play'){ for(const P of S.players) P.prep={N:null,W:null};
+    for(const Q of S.players){if(Q.display.tiles.length===2&&Q.stack.length)Q.display.tiles.push(Q.stack.pop());}
+    S.front=[S.front[1],S.front[0]];
+    if(S.round===1&&S.boards.every(b=>!b.items.length)){S.phase='roundEnd';log('1라운드 종료 — 일꾼 사용 후 입구 점수를 계산해요.');}
+    else if(S.round===2&&S.players.every(Q=>!Q.display.tiles.length&&!Q.display.dice.length)){S.phase='roundEnd';log('2라운드 종료 — 일꾼 사용 후 최종 점수를 계산해요.');}
+    else S.turn++; UI.sel=null; }
+  else if(S.phase==='roundEnd'){
+    if(S.round===1){for(const Q of S.players){Q.entrance=entranceScore(Q.park);Q.entDone=true;}
+      log(`입구 점수 — ${S.players[0].name} ${S.players[0].entrance}점, ${S.players[1].name} ${S.players[1].entrance}점`);
+      S.boards.forEach(b=>fillBoard(b,2));S.round=2;S.turn=1;S.phase='play';log('2라운드 시작! 공급판이 다시 채워졌어요 (주사위 8개 + 타일 4개).');}
+    else{S.phase='over';const t=S.players.map(totals);log(`게임 종료 — ${S.players[0].name} ${t[0].total}점, ${S.players[1].name} ${t[1].total}점`);} }
+  render(); netAdvance(); }
+function aiNetStep(){ if(S.phase==='setup') aiSetup(1); else if(S.phase==='play') aiTurn(1); else if(S.phase==='roundEnd') aiWorkersEnd(1); S.ready[1]=true; }
 function endTurn(){const P=me();if(!(bothPicked()&&P.prep.N.done&&P.prep.W.done))return;
+  if(ON()){act(()=>{S.ready[ME]=true;UI.sel=null;});netAdvance();return;}
   act(()=>{
     aiTurn(1);
     P.prep={N:null,W:null};
@@ -315,7 +337,7 @@ function endTurn(){const P=me();if(!(bothPicked()&&P.prep.N.done&&P.prep.W.done)
     else S.turn++;
     UI.sel=null;
   });}
-function finishRound(){act(()=>{
+function finishRound(){if(ON()){act(()=>{S.ready[ME]=true;});netAdvance();return;}act(()=>{
   if(S.round===1){for(const Q of S.players){Q.entrance=entranceScore(Q.park);Q.entDone=true;}
     log(`입구 점수 — 나 ${S.players[0].entrance}점, 컴퓨터 ${S.players[1].entrance}점`);
     S.boards.forEach(b=>fillBoard(b,2));S.round=2;S.turn=1;S.phase='play';log('2라운드 시작! 공급판이 다시 채워졌어요 (주사위 8개 + 타일 4개).');}
@@ -371,6 +393,7 @@ function scoreTable(){
 function message(){
   const P=me();
   if(flashMsg)return '⚠️ '+flashMsg;
+  if(ON()&&S.ready&&S.ready[ME]&&S.phase!=='over')return `준비 완료! ${CNm()}을(를) 기다리는 중…`;
   if(S.phase==='setup')return '<b>게임 준비</b> — (선택) 공원의 시작 타일 ①②③ 중 하나를 누르고 개인 진열 타일을 누르면 1번 교체돼요. (선택) 진열 주사위를 골라 1번 다시 굴릴 수 있어요. 준비되면 <b>게임 시작</b>!';
   if(S.phase==='play'){
     if(!P.prep.N&&!P.prep.W)return '공급판에서 <b>1개</b>, 개인 진열에서 <b>1개</b>를 고르세요 (타일 또는 주사위).';
@@ -378,23 +401,25 @@ function message(){
     if(!P.prep.W)return '이제 <b>개인 진열</b>에서 1개를 고르세요.';
     if(!(P.prep.N.done&&P.prep.W.done)){const it=P.prep[UI.sel?.w||'N'].item;
       return it.type==='t'?'노란 칸에 타일을 놓으세요. 전망대 조각이 있으면 먼저 <b>⟳ 회전</b>으로 방향을 정하세요.':'노란 칸에 주사위를 놓으세요 (같은 색 타일, 번식❤은 1·2만, 별은 6만, 6은 완성된 전망대 옆만). 일꾼으로 ±1 가능.';}
-    return '둘 다 처리했어요. <b>턴 종료</b>를 누르면 컴퓨터가 두고 공급판이 교환돼요.';}
+    if(ON()&&S.ready[ME])return `턴을 마쳤어요. ${CNm()}을(를) 기다리는 중…`;
+    return ON()?'둘 다 처리했어요. <b>턴 종료</b>를 누르세요. 두 사람 모두 마치면 공급판이 교환돼요.':'둘 다 처리했어요. <b>턴 종료</b>를 누르면 컴퓨터가 두고 공급판이 교환돼요.';}
   if(S.phase==='roundEnd')return `<b>${S.round}라운드 정산</b> — 남은 일꾼 토큰으로 공원 주사위 값을 바꿀 수 있어요 (공원의 주사위를 누르세요). 끝나면 아래 버튼을 누르세요.`;
   if(S.phase==='over'){const t=S.players.map(totals);let w;if(t[0].total!==t[1].total)w=t[0].total>t[1].total?0:1;else{const a=t[0].A.breedTie,b=t[1].A.breedTie;w=a===b?-1:(a>b?0:1);}
+    if(ON())return w===-1?'🤝 무승부!':w===ME?'🎉 승리했어요!':`${CNm()}이(가) 이겼어요.`;
     return w===0?'🎉 승리했어요!':w===1?'🤖 컴퓨터가 이겼어요. 무르기로 다시 도전해 보세요!':'🤝 무승부!';}
   return '';
 }
-function render(){
-  const P=me(),C=S.players[1];let h='';
-  h+=`<header><h1>🐾 스펙터큘러 <span style="font-size:13px;color:var(--muted)">vs 컴퓨터</span></h1>
+function render(){if(window.NP)setTimeout(()=>NP.changed(),0);
+  const P=me(),C=S.players[OP()];let h='';const cn=CNm();
+  h+=`<header><h1>🐾 스펙터큘러 <span style="font-size:13px;color:var(--muted)">vs ${cn}</span></h1>
    <span class="chip">${S.phase==='setup'?'준비':S.phase==='over'?'종료':`R${S.round} · 턴 ${S.turn}/${S.round===1?8:7}`}</span>
    <button class="undo" data-a="undo" ${HIST.length?'':'disabled'}>↶ 무르기</button>
    <a class="small" href="index.html" style="text-decoration:none;border:1px solid #bfb595;border-radius:10px;padding:4px 9px;font-size:13px;color:inherit;background:#fff">🏠</a><button class="small" data-a="rules">규칙</button><button class="small" data-a="new">새 게임</button></header>`;
   h+=`<div class="msg">${message()}</div>`;
-  h+=`<div class="tabs"><button data-a="view" data-v="0" class="${UI.view===0?'on':''}">내 공원 (${totals(P).total})</button><button data-a="view" data-v="1" class="${UI.view===1?'on':''}">컴퓨터 공원 (${totals(C).total})</button></div>`;
+  h+=`<div class="tabs"><button data-a="view" data-v="0" class="${UI.view===0?'on':''}">내 공원 (${totals(P).total})</button><button data-a="view" data-v="1" class="${UI.view===1?'on':''}">${cn} 공원 (${totals(C).total})</button></div>`;
   if(UI.view===0){
     if(S.phase==='play'||S.phase==='setup'){
-      const B=S.boards[S.front[0]];const can=S.phase==='play'&&!P.prep.N;
+      const B=S.boards[S.front[ME]];const can=S.phase==='play'&&!P.prep.N;
       h+=`<div class="card"><h3>내 앞의 공급판 #${B.no} <span class="hint">${S.phase==='play'&&!P.prep.N?'1개 고르기':''}</span></h3><div class="row">`;
       h+=B.items.map(it=>`<span class="item ${can?'':'dis'}" data-a="sup" data-s="${it.slot}">${it.type==='t'?miniTile(it.o):dieHTML(it.o)}</span>`).join('')||'<span class="hint">비어 있음</span>';
       h+=`</div></div>`;}
@@ -425,11 +450,11 @@ function render(){
       h+=`</div></div>`;}
     h+=`<div class="card"><h3>내 일꾼 토큰</h3>${workersHTML(P)}<div class="hint" style="margin-top:4px">같은 색 주사위를 ±1 (6↔1 순환). 만능은 아무 색. 준비 영역의 주사위 또는 라운드 끝 공원 주사위에 사용.</div></div>`;
   }else{
-    h+=`<div class="card park"><h3>컴퓨터 공원 · 별 동물 ${C.star.e} ${C.star.n}(${COL[C.star.c].n})</h3>${parkSVG(C,false)}</div>`;
+    h+=`<div class="card park"><h3>${cn} 공원 · 별 동물 ${C.star.e} ${C.star.n}(${COL[C.star.c].n})</h3>${parkSVG(C,false)}</div>`;
     if(S.aiLast)h+=`<div class="msg">🤖 지난 턴: ${S.aiLast}</div>`;
-    h+=`<div class="card"><h3>컴퓨터 개인 진열 <span class="hint">개인 더미 ${C.stack.length}장</span></h3><div class="row">${C.display.tiles.map(t=>miniTile(t,{w:50})).join('')}</div><div class="row" style="margin-top:6px">${C.display.dice.map(d=>dieHTML(d,true)).join('')}</div></div>`;
-    h+=`<div class="card"><h3>컴퓨터 앞 공급판 #${S.boards[S.front[1]].no}</h3><div class="row">${S.boards[S.front[1]].items.map(it=>it.type==='t'?miniTile(it.o,{w:50}):dieHTML(it.o,true)).join('')||'<span class="hint">비어 있음</span>'}</div></div>`;
-    h+=`<div class="card"><h3>컴퓨터 일꾼 토큰</h3>${workersHTML(C)}</div>`;
+    h+=`<div class="card"><h3>${cn} 개인 진열 <span class="hint">개인 더미 ${C.stack.length}장</span></h3><div class="row">${C.display.tiles.map(t=>miniTile(t,{w:50})).join('')}</div><div class="row" style="margin-top:6px">${C.display.dice.map(d=>dieHTML(d,true)).join('')}</div></div>`;
+    h+=`<div class="card"><h3>${cn} 앞 공급판 #${S.boards[S.front[OP()]].no}</h3><div class="row">${S.boards[S.front[OP()]].items.map(it=>it.type==='t'?miniTile(it.o,{w:50}):dieHTML(it.o,true)).join('')||'<span class="hint">비어 있음</span>'}</div></div>`;
+    h+=`<div class="card"><h3>${cn} 일꾼 토큰</h3>${workersHTML(C)}</div>`;
   }
   // 큰 버튼
   h+=`<div class="big">`;
@@ -464,7 +489,7 @@ document.addEventListener('click',e=>{
   switch(a){
     case'undo':undo();break;
     case'rules':UI.modal='rules';render();break;
-    case'new':UI.modal='new';render();break;
+    case'new':if(ON()){if(NP.isHost)NP.showLobby();break;}UI.modal='new';render();break;
     case'newok':UI.modal=null;newGame();render();break;
     case'close':UI.modal=null;render();break;
     case'view':UI.view=+el.dataset.v;render();break;
@@ -482,6 +507,22 @@ document.addEventListener('click',e=>{
     case'finish':finishRound();break;
   }
 });
+NP.setup({key:'SPEC',title:'스펙터큘러',min:2,max:2,def:2,
+  start(seats){ ME=0;GV=false;mySeq=0;newGame();S.players[0].name=seats[0].name;S.players[1].name=seats[1].name;S.ready=[false,false];S.ack=[0,0];HIST=[];render();netAdvance(); },
+  getState(){ return GV?GRAW:S; },
+  setState(x){ GRAW=x; GV=true; ME=NP.me;
+    const keepP=S&&S.players&&S.ready&&x.ack&&x.ack[ME]<mySeq?S.players[ME]:null, keepB=keepP?S.boards[S.front[ME]]:null;
+    const prevPhase=S&&S.phase,prevTurn=S&&S.turn;
+    S=JSON.parse(JSON.stringify(x)); if(keepP&&S.phase===prevPhase&&S.turn===prevTurn){ S.players[ME]=keepP; S.boards[S.front[ME]]=keepB; }
+    if(prevPhase!==S.phase||prevTurn!==S.turn){HIST=[];UI.sel=null;UI.reroll=new Set();}
+    render(); },
+  actor(){ if(!S||S.phase==='over'||!S.ready) return null; return [0,1].filter(i=>!S.ready[i]); },
+  over(){ return !!S&&S.phase==='over'; },
+  onMove(seat,m){ if(seat!==1||m.t!=='mine'||!NP.remote(1)||S.ready[1]) return;
+    S.players[1]=m.P; S.boards[S.front[1]]=m.B; S.ready[1]=!!m.ready; S.ack[1]=m.seq; if(m.log&&m.log.length){ const nw=m.log.filter(l=>!S.log.includes(l)); S.log.unshift(...nw.map(l=>'('+S.players[1].name+') '+l)); S.log=S.log.slice(0,60);} render(); netAdvance(); },
+  onDrop(){ netAdvance(); },
+  resume(){ ME=0; render(); netAdvance(); },
+  onLeave(){ ME=0;GV=false;newGame();render(); } });
 if(!load())newGame();
 render();
 </script>

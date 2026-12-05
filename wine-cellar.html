@@ -156,6 +156,7 @@ tr.tot td{font-weight:800;color:var(--gold);font-size:18px}
  <div class="row"><button class="btn pri" data-close>닫기</button></div>
 </div></div>
 
+<script src="netplay.js"></script>
 <script>
 {
 const T={w:{n:'화이트',c:'#c49a22'},s:{n:'스파클링',c:'#2f8a3c'},r:{n:'레드',c:'#8e1f2f'},o:{n:'로제',c:'#d9488f'}};
@@ -170,7 +171,10 @@ const flag=c=>`<i class="flag f-${c}" title="${CO[c]}"></i>`;
 function rnd(){let t=(S.seed=(S.seed+0x6D2B79F5)|0);t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const log=m=>{S.log.unshift(m);S.log=S.log.slice(0,8)};
-const opName=()=>S.mode==='ai'?'컴퓨터':'에노';
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);let GV=false,MYACT=true;
+const PN=w=>NP.name(GV?(w==='me'?1:0):(w==='me'?0:1));
+const opName=()=>S.mode==='pvp'?PN('op'):S.mode==='ai'?'컴퓨터':'에노';
+const meName=()=>S.mode==='pvp'?PN('me'):'나';
 const nm=id=>`${id}번 ${C[id].n}`;
 
 function bonusOf(cellar,ci){if(ci==null)return{a:0,b:0,k:0};const c=CL[ci];let a=0,b=0,k=0;for(const id of cellar){const d=C[id];if(d.t===c.t1)a+=c.v1;if(d.t===c.t2)b+=c.v2;if(d.c===c.co)k+=3}return{a,b,k}}
@@ -194,18 +198,37 @@ function takeOp(r){const bp=S.diff==='easy'&&rnd()<.4?{w:rnd()<.5?'top':'bot'}:b
 function enoPick(){const c=CL[S.op.client],[x,y]=S.rewards;if(y==null)return x;for(const f of[d=>d.t===c.t1,d=>d.t===c.t2,d=>d.c===c.co]){const a=f(C[x]),b=f(C[y]);if(a!==b)return a?x:y;if(a&&b)break}return Math.max(x,y)}
 
 function newGame(mode,diff){
- S={mode,diff,seed:(Math.random()*2**31)|0,round:1,phase:'client',log:[],me:{cellar:[],client:null},op:{cellar:[],client:null},enoKept:null,lastBid:null,first:null,next:[]};
+ S={bids:{me:null,op:null},picker:null,mode,diff,seed:(Math.random()*2**31)|0,round:1,phase:'client',log:[],me:{cellar:[],client:null},op:{cellar:[],client:null},enoKept:null,lastBid:null,first:null,next:[]};
  const deck=shuffle(Array.from({length:18},(_,i)=>i+1));
  S.hand=deck.slice(0,8).sort((a,b)=>a-b);S.opp=deck.slice(8,16);if(mode==='ai')S.opp.sort((a,b)=>a-b);S.rewards=deck.slice(16);
  const cs=shuffle(CL.map((_,i)=>i));S.offer=cs.slice(0,2);
  if(mode==='ai'){const o=cs.slice(2,4);S.op.client=o[aiClient(o)]}
- hist=[];sel=null;selBid=null;log(mode==='ai'?'새 게임: 컴퓨터와 대결합니다.':'새 게임: 에노와 대결합니다.');render();
+ if(mode==='pvp'){S.offer2=cs.slice(2,4);S.opp.sort((a,b)=>a-b);}
+ hist=[];sel=null;selBid=null;log(mode==='pvp'?'새 게임: 온라인 대결!':mode==='ai'?'새 게임: 컴퓨터와 대결합니다.':'새 게임: 에노와 대결합니다.');render();
 }
 function snap(){hist.push(JSON.stringify(S));if(hist.length>300)hist.shift()}
-function undo(){if(!hist.length)return;S=JSON.parse(hist.pop());sel=null;selBid=null;render()}
+function undo(){if(ON()||!hist.length)return;S=JSON.parse(hist.pop());sel=null;selBid=null;render()}
 
-function chooseClient(i){snap();S.me.client=S.offer[i];if(S.mode==='eno')S.op.client=S.offer[1-i];S.phase='bid';log(`고객 ${CL[S.me.client].n}을(를) 골랐습니다.`);render()}
+function pvpClient(w,i){if(S.phase!=='client'||S[w].client!=null)return;S[w].client=(w==='me'?S.offer:S.offer2)[i];log(`${w==='me'?PN('me'):PN('op')} 고객 선택 완료`);
+ if(S.me.client!=null&&S.op.client!=null)S.phase='bid';render();}
+function pvpBid(w,c){const H=w==='me'?S.hand:S.opp;if(S.phase!=='bid'||S.bids[w]!=null||!H.includes(c))return;S.bids[w]=c;
+ if(S.bids.me==null||S.bids.op==null){render();return;}
+ const a=S.bids.me,b=S.bids.op;S.bids={me:null,op:null};S.hand=S.hand.filter(x=>x!==a);S.opp=S.opp.filter(x=>x!==b);
+ S.lastBid={me:a,op:[b]};S.next=[a,b];S.first=a>b?'me':'op';S.picker=S.first;
+ log(`라운드 ${S.round}: ${PN('me')} ${a} vs ${PN('op')} ${b} → ${PN(S.first)}이(가) 먼저 고릅니다.`);S.phase='pick';render();}
+function pvpPlace(w,id,where){if(S.phase!=='pick'||S.picker!==w||!S.rewards.includes(id))return;const P=S[w];
+ where==='top'?P.cellar.unshift(id):P.cellar.push(id);S.rewards=S.rewards.filter(x=>x!==id);
+ log(`${PN(w)}: ${nm(id)}을(를) 저장고${P.cellar.length===1?'':where==='top'?' 맨 위':' 맨 아래'}에 놓았습니다.`);
+ if(S.rewards.length&&w===S.first){S.picker=w==='me'?'op':'me';render();return;}
+ S.rewards=S.next;S.next=[];S.picker=null;S.round++;
+ if(S.round>8){S.phase='over';S.round=8;log('게임 종료! 점수를 확인하세요.')}else S.phase='bid';render();}
+function aiOp(){// 끊긴 상대 대신 두기
+ if(S.phase==='client'&&S.op.client==null)pvpClient('op',aiClient(S.offer2));
+ else if(S.phase==='bid'&&S.bids.op==null){const h=S.hand;S.hand=S.hand;pvpBid('op',aiBid());}
+ else if(S.phase==='pick'&&S.picker==='op'){const r=S.rewards.length>1?aiPickFirst():S.rewards[0];const bp=bestPlace(r,S.op.cellar);pvpPlace('op',r,bp.w);}}
+function chooseClient(i){if(S.mode==='pvp'){if(GV)return NP.sendMove({t:'client',i});return pvpClient('me',i);}snap();S.me.client=S.offer[i];if(S.mode==='eno')S.op.client=S.offer[1-i];S.phase='bid';log(`고객 ${CL[S.me.client].n}을(를) 골랐습니다.`);render()}
 function bid(c){
+ if(S.mode==='pvp'){selBid=null;if(GV)return NP.sendMove({t:'bid',c});return pvpBid('me',c);}
  snap();selBid=null;sel=null;
  if(S.mode==='ai'){
   const o=aiBid();S.opp=S.opp.filter(x=>x!==o);S.hand=S.hand.filter(x=>x!==c);
@@ -222,7 +245,9 @@ function bid(c){
  S.phase='pick';render();
 }
 function place(w){
- const id=sel;if(id==null)return;snap();
+ const id=sel;if(id==null)return;
+ if(S.mode==='pvp'){sel=null;if(GV)return NP.sendMove({t:'place',id,w});return pvpPlace('me',id,w);}
+ snap();
  w==='top'?S.me.cellar.unshift(id):S.me.cellar.push(id);S.rewards=S.rewards.filter(x=>x!==id);sel=null;
  log(`${nm(id)}을(를) 내 저장고${S.me.cellar.length===1?'':w==='top'?' 맨 위':' 맨 아래'}에 놓았습니다.`);
  if(S.first==='me'&&S.rewards.length){const r=S.rewards[0];if(S.mode==='ai'){const ww=takeOp(r);log(`컴퓨터가 남은 ${nm(r)}을(를) ${ww==='top'?'맨 위':'맨 아래'}에 놓았습니다.`)}else{S.rewards=[];log(`남은 ${nm(r)}은(는) 상자로 돌아갔습니다.`)}}
@@ -236,45 +261,58 @@ function chip(ci){if(ci==null)return'';const c=CL[ci];return`<div class="chip"><
 function clientCard(ci,btn){const c=CL[ci];const inner=`<h3>${c.n}</h3><ul><li>${ico(c.t1)}${T[c.t1].n} 와인<em>+${c.v1}/병</em></li><li>${ico(c.t2)}${T[c.t2].n} 와인<em>+${c.v2}/병</em></li><li>${flag(c.co)}${CO[c.co]} 와인<em>+3/병</em></li></ul>`;return btn!=null?`<button class="client" data-client="${btn}">${inner}</button>`:`<div class="client">${inner}</div>`}
 const scoreLine=(sc)=>`<div class="score">지금 기준 <b>${sc.tot}</b>점 = 저장고 ${sc.cel} + 고객 ${sc.a+sc.b+sc.k}</div>`;
 
-function render(){
- if(S.phase==='pick'&&S.rewards.length===1)sel=S.rewards[0];
+function swapV(R){const X=JSON.parse(JSON.stringify(R));let t=X.me;X.me=X.op;X.op=t;t=X.hand;X.hand=X.opp;X.opp=t;t=X.offer;X.offer=X.offer2;X.offer2=t;
+ t=X.bids.me;X.bids.me=X.bids.op;X.bids.op=t;const sw=w=>w==='me'?'op':w==='op'?'me':w;X.first=sw(X.first);X.picker=sw(X.picker);
+ if(X.lastBid)X.lastBid={me:X.lastBid.op[0],op:[X.lastBid.me]};return X;}
+let aiT=null;
+function render(){MYACT=!ON()||NP.myTurn();
+ if(ON()&&NP.isHost&&S&&S.mode==='pvp'&&NP.ai(1)&&!aiT)aiT=setTimeout(()=>{aiT=null;aiOp();},450);
+ if(GV&&S){const real=S;S=swapV(real);try{render0();}finally{S=real;}NP.changed();return;}
+ render0();if(window.NP)NP.changed();}
+function render0(){
+ if(S.phase==='pick'&&S.rewards.length===1&&(S.mode!=='pvp'||S.picker==='me'))sel=S.rewards[0];
  $('#rnd').textContent=S.phase==='over'?'게임 종료':S.phase==='client'?'준비':`라운드 ${S.round}/8`;
- $('#undo').disabled=!hist.length;
+ $('#undo').disabled=ON()||!hist.length;
+ const PV=S.mode==='pvp';
  const op=opName(),L=S.lastBid;
  // status
  let msg='';
- if(S.phase==='client')msg='고객 카드 2장 중 함께할 고객 1장을 고르세요.';
+ if(PV&&S.phase==='client')msg=S.me.client==null?'고객 카드 2장 중 함께할 고객 1장을 고르세요.':`고객을 골랐어요. ${opName()}을(를) 기다리는 중…`;
+ else if(PV&&S.phase==='bid'&&S.bids.me!=null)msg=`${S.bids.me}번으로 입찰했어요. ${opName()}의 입찰을 기다리는 중…`;
+ else if(PV&&S.phase==='pick'&&S.picker!=='me')msg=`${opName()}이(가) 보상 와인을 고르는 중…`;
+ else if(S.phase==='client')msg='고객 카드 2장 중 함께할 고객 1장을 고르세요.';
  else if(S.phase==='bid')msg='손패에서 입찰할 카드를 고르세요. 번호가 높을수록 보상 와인을 먼저 고릅니다.';
  else if(S.phase==='pick')msg=S.rewards.length>1?'내가 먼저! 보상 와인 1장을 고른 뒤 저장고 맨 위나 맨 아래에 놓으세요.':'남은 보상 와인을 저장고 맨 위나 맨 아래에 놓으세요.';
  else msg='8병이 모두 쌓였습니다.';
  let vs='';
- if(L&&S.phase!=='client'){vs=`<div class="vs">${S.phase==='bid'?'지난 라운드':'이번 입찰'} · 나 <b>${L.me}</b> vs ${op} <b>${L.op.join(' / ')}</b></div>`}
+ if(L&&S.phase!=='client'){vs=`<div class="vs">${S.phase==='bid'?'지난 라운드':'이번 입찰'} · ${meName()} <b>${L.me}</b> vs ${op} <b>${L.op.join(' / ')}</b></div>`}
  $('#stat').innerHTML=`<div class="msg">${msg}</div>${vs}${S.mode==='eno'&&S.enoKept!=null&&S.phase!=='over'?`<div class="vs">에노 앞에 남은 카드: <span class="tag">${S.enoKept}</span> · 덮인 카드 ${S.opp.length}장</div>`:''}`;
  // rewards / client choice / results
  let r='';
- if(S.phase==='client'){r=`<h2>고객 고르기</h2><div class="clients">${S.offer.map((ci,i)=>clientCard(ci,i)).join('')}</div>${S.mode==='eno'?'<p class="note">고르지 않은 고객은 에노의 고객이 됩니다.</p>':''}`}
+ if(S.phase==='client'&&PV&&S.me.client!=null){r=`<h2>고객 고르기</h2><div class="clients">${clientCard(S.me.client,null)}</div><p class="note">${opName()}의 선택을 기다리는 중…</p>`}
+ else if(S.phase==='client'){r=`<h2>고객 고르기</h2><div class="clients">${S.offer.map((ci,i)=>clientCard(ci,i)).join('')}</div>${S.mode==='eno'?'<p class="note">고르지 않은 고객은 에노의 고객이 됩니다.</p>':''}`}
  else if(S.phase==='over'){
   const a=scoreOf(S.me.cellar,S.me.client);
-  if(S.mode==='ai'){const b=scoreOf(S.op.cellar,S.op.client);const res=a.tot>b.tot?'승리했습니다!':a.tot<b.tot?'컴퓨터가 이겼습니다.':'무승부입니다.';
-   r=`<h2>결과</h2><div class="big">${res}</div><table><tr><th></th><th>나</th><th>컴퓨터</th></tr><tr><td>저장고</td><td>${a.cel}</td><td>${b.cel}</td></tr><tr><td>고객 유형 1</td><td>${a.a}</td><td>${b.a}</td></tr><tr><td>고객 유형 2</td><td>${a.b}</td><td>${b.b}</td></tr><tr><td>원산지 국가</td><td>${a.k}</td><td>${b.k}</td></tr><tr class="tot"><td>합계</td><td>${a.tot}</td><td>${b.tot}</td></tr></table>`}
+  if(S.mode==='ai'||PV){const b=scoreOf(S.op.cellar,S.op.client);const res=a.tot>b.tot?'승리했습니다!':a.tot<b.tot?`${opName()}이(가) 이겼습니다.`:'무승부입니다.';
+   r=`<h2>결과</h2><div class="big">${res}</div><table><tr><th></th><th>${PV?meName():'나'}</th><th>${opName()}</th></tr><tr><td>저장고</td><td>${a.cel}</td><td>${b.cel}</td></tr><tr><td>고객 유형 1</td><td>${a.a}</td><td>${b.a}</td></tr><tr><td>고객 유형 2</td><td>${a.b}</td><td>${b.b}</td></tr><tr><td>원산지 국가</td><td>${a.k}</td><td>${b.k}</td></tr><tr class="tot"><td>합계</td><td>${a.tot}</td><td>${b.tot}</td></tr></table>`}
   else{const t=a.tot,rank=t>=73?'마스터 소믈리에':t>=67?'유능한 소믈리에':t>=60?'와인 덕후':'아직 발효중';
    r=`<h2>결과</h2><div class="big">${t}점 · ${rank}</div><table><tr><td>저장고</td><td>${a.cel}</td></tr><tr><td>고객 유형 1</td><td>${a.a}</td></tr><tr><td>고객 유형 2</td><td>${a.b}</td></tr><tr><td>원산지 국가</td><td>${a.k}</td></tr><tr class="tot"><td>합계</td><td>${t}</td></tr></table><p class="note">73+ 마스터 소믈리에 · 67–72 유능한 소믈리에 · 60–66 와인 덕후 · 0–59 아직 발효중</p>`}
   r+=`<div class="row"><button class="btn pri" id="again">다시 하기</button><button class="btn" id="undo2">마지막 수 무르기</button></div>`}
- else{r=`<h2>보상 와인 <small>${S.phase==='pick'?'탭해서 고르기':'이번 라운드에 받을 와인'}</small></h2><div class="rws">${S.rewards.map(id=>`<button class="rw ${sel===id?'sel':''}" data-rw="${id}" ${S.phase!=='pick'?'disabled':''}>${card(id)}</button>`).join('')||'<div class="empty">보상 와인 없음</div>'}</div>`}
+ else{r=`<h2>보상 와인 <small>${S.phase==='pick'?'탭해서 고르기':'이번 라운드에 받을 와인'}</small></h2><div class="rws">${S.rewards.map(id=>`<button class="rw ${sel===id?'sel':''}" data-rw="${id}" ${S.phase!=='pick'||(PV&&S.picker!=='me')?'disabled':''}>${card(id)}</button>`).join('')||'<div class="empty">보상 와인 없음</div>'}</div>`}
  r+=`<ul class="log">${S.log.map(x=>`<li>${x}</li>`).join('')}</ul>`;
  $('#rew').innerHTML=r;
  // hand
- const bidOK=S.phase==='bid';
+ const bidOK=S.phase==='bid'&&!(PV&&S.bids.me!=null);
  $('#hand').innerHTML=`<h2>내 손패 <small>${S.hand.length}장 · 입찰용</small></h2>${S.hand.length?`<div class="hand">${S.hand.map(id=>{const d=C[id];return`<button class="mini ${selBid===id?'sel':''}" style="--tc:${T[d.t].c}" data-bid="${id}" ${bidOK?'':'disabled'} aria-label="${nm(id)}"><b>${id}</b><span class="ic"><svg><use href="#i-${d.t}"/></svg>${flag(d.c)}</span><small>${d.m.join('')}</small></button>`}).join('')}</div>`:'<div class="empty">손패를 모두 썼습니다.</div>'}${bidOK?`<div class="row"><button class="btn pri" id="dobid" ${selBid==null?'disabled':''}>${selBid==null?'카드를 고르세요':selBid+'번으로 입찰'}</button></div>`:''}`;
  // my cellar
  const me=S.me,sc=scoreOf(me.cellar,me.client);let slots=['',''];
- if(S.phase==='pick'&&sel!=null){
+ if(S.phase==='pick'&&sel!=null&&(!PV||S.picker==='me')){
   if(!me.cellar.length)slots[0]=`<button class="slot" data-place="top">${sel}번을 저장고에 넣기 → ${scoreOf([sel],me.client).tot}점</button>`;
   else{slots[0]=`<button class="slot" data-place="top">↑ ${sel}번 맨 위에 놓기 → ${scoreOf([sel,...me.cellar],me.client).tot}점</button>`;slots[1]=`<button class="slot" data-place="bot">↓ ${sel}번 맨 아래에 놓기 → ${scoreOf([...me.cellar,sel],me.client).tot}점</button>`}}
  $('#cell').innerHTML=`<h2>내 저장고 <small>${me.cellar.length}/8병 · 위에서부터 개봉</small></h2>${chip(me.client)}${me.client!=null?scoreLine(sc):''}${slots[0]}${me.cellar.length?me.cellar.map((id,i)=>card(id,i)).join(''):(slots[0]?'':'<div class="empty">아직 비어 있습니다. 위에서 n번째 병은 n번째 숫자를 점수로 얻습니다.</div>')}${slots[1]}`;
  // opponent
- if(S.mode==='ai'){const o=S.op,os=scoreOf(o.cellar,o.client);
-  $('#opp').innerHTML=`<h2>컴퓨터 <small>${o.cellar.length}/8병 · 남은 손패 ${S.opp.length}장</small></h2>${chip(o.client)}${scoreLine(os)}<div class="vs" style="margin:0 0 6px">손패: <span class="revealed">${[...S.opp].sort((a,b)=>a-b).map(x=>`<span class="tag">${x}</span>`).join('')||'없음'}</span></div>${o.cellar.length?o.cellar.map((id,i)=>card(id,i,'sm')).join(''):'<div class="empty">컴퓨터 저장고가 비어 있습니다.</div>'}<p class="note">1–18번 카드만 쓰므로 상대 손패는 실제 게임에서도 추론할 수 있어 공개합니다.</p>`}
+ if(S.mode==='ai'||PV){const o=S.op,os=scoreOf(o.cellar,o.client);
+  $('#opp').innerHTML=`<h2>${opName()} <small>${o.cellar.length}/8병 · 남은 손패 ${S.opp.length}장</small></h2>${chip(o.client)}${scoreLine(os)}<div class="vs" style="margin:0 0 6px">손패: <span class="revealed">${[...S.opp].sort((a,b)=>a-b).map(x=>`<span class="tag">${x}</span>`).join('')||'없음'}</span></div>${o.cellar.length?o.cellar.map((id,i)=>card(id,i,'sm')).join(''):`<div class="empty">${opName()} 저장고가 비어 있습니다.</div>`}<p class="note">1–18번 카드만 쓰므로 상대 손패는 실제 게임에서도 추론할 수 있어 공개합니다.</p>`}
  else{$('#opp').innerHTML=`<h2>에노 <small>덮인 카드 ${S.opp.length}장</small></h2>${S.op.client!=null?chip(S.op.client):'<div class="empty">고객을 고르면 남은 1장이 에노의 고객이 됩니다.</div>'}<p class="note">에노는 저장고를 만들지 않습니다. 내 입찰이 에노보다 낮으면 에노가 고객 취향(유형1 → 유형2 → 국가 → 높은 번호)대로 와인 1장을 가로채 버립니다.</p>`}
 }
 
@@ -283,10 +321,10 @@ document.addEventListener('click',e=>{
  if(t.dataset.client!=null)return chooseClient(+t.dataset.client);
  if(t.dataset.bid){selBid=+t.dataset.bid===selBid?null:+t.dataset.bid;return render()}
  if(t.id==='dobid'&&selBid!=null)return bid(selBid);
- if(t.dataset.rw&&S.phase==='pick'){sel=+t.dataset.rw;render();const s=document.querySelector('.slot');if(s&&innerWidth<980)s.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(t.dataset.rw&&S.phase==='pick'&&!t.disabled){sel=+t.dataset.rw;render();const s=document.querySelector('.slot');if(s&&innerWidth<980)s.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(t.dataset.place)return place(t.dataset.place);
  if(t.id==='undo'||t.id==='undo2')return undo();
- if(t.id==='newb'||t.id==='again')return $('#newov').classList.add('on');
+ if(t.id==='newb'||t.id==='again'){if(ON()){if(NP.isHost)NP.showLobby();return;}return $('#newov').classList.add('on');}
  if(t.id==='rulesb')return $('#rulesov').classList.add('on');
  if(t.id==='start'){const m=document.querySelector('input[name=mode]:checked').value,d=document.querySelector('input[name=diff]:checked').value;try{localStorage.setItem('wc-set',JSON.stringify({m,d}))}catch(_){}$('#newov').classList.remove('on');return newGame(m,d)}
  if(t.hasAttribute('data-close'))t.closest('.ov').classList.remove('on');
@@ -295,6 +333,19 @@ document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}if(e.key==='Escape')document.querySelectorAll('.ov.on').forEach(o=>o.classList.remove('on'))});
 let set={m:'ai',d:'normal'};try{set=JSON.parse(localStorage.getItem('wc-set'))||set}catch(_){}
 for(const[n,v]of[['mode',set.m],['diff',set.d]]){const i=document.querySelector(`input[name=${n}][value="${v}"]`);if(i)i.checked=true}
+NP.setup({key:'WC',title:'와인 저장고',min:2,max:2,def:2,
+ start(seats){GV=false;newGame(seats[1].human?'pvp':'ai','normal');},
+ getState(){return S;},
+ setState(x){S=x;GV=NP.isGuest;sel=null;selBid=null;hist=[];render();},
+ actor(){if(!S||S.phase==='over')return null;if(S.mode!=='pvp')return 0;
+  if(S.phase==='client')return ['me','op'].filter(w=>S[w].client==null).map(w=>w==='me'?0:1);
+  if(S.phase==='bid')return ['me','op'].filter(w=>S.bids[w]==null).map(w=>w==='me'?0:1);
+  if(S.phase==='pick')return S.picker==='me'?0:1;return null;},
+ over(){return !!S&&S.phase==='over';},
+ onMove(seat,m){if(seat!==1||S.mode!=='pvp'||!NP.remote(1))return;
+  if(m.t==='client')pvpClient('op',m.i);else if(m.t==='bid')pvpBid('op',m.c);else if(m.t==='place')pvpPlace('op',m.id,m.w);},
+ onDrop(){if(S.mode==='pvp')aiOp();},
+ onLeave(){GV=false;newGame(set.m,set.d);}});
 newGame(set.m,set.d);
 }
 </script>
