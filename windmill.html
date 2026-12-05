@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>윈드밀 밸리 — 보드게임 놀이터</title>
+<style>
+:root{--ink:#2a2a22;--paper:#fbf6e8;--muted:#6f6a58;--green:#3f8f3a;--blue:#2f6fae;--wood:#8a5a2b;
+ --W:#f4f1e6;--Y:#f3c623;--R:#d83a3a;--V:#a874d6;--K:#2c2a55}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#7cbf5a linear-gradient(#9fd47d,#5c9e43) fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:rgba(40,60,25,.78);color:#fff;position:sticky;top:0;z-index:40}
+header h1{margin:0;font-size:19px}
+header a{color:#fff;text-decoration:none;opacity:.85;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 13px;font-size:14px}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:700}
+header .sp{flex:1}
+.hbtn{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px}
+.hbtn:disabled{opacity:.4}
+.page{max-width:1400px;margin:0 auto;padding:10px}
+.panel{background:var(--paper);border:2px solid #b59a64;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:9px 11px;margin-bottom:10px}
+.panel h3{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel h3 small{font-weight:400;color:var(--muted);font-size:12px}
+#grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+@media (max-width:980px){#grid{grid-template-columns:1fr}}
+#mapSvg{width:100%;height:auto;display:block;background:#6fae4e;border-radius:12px}
+.field{stroke:#3b6b2a;stroke-width:1.5}
+.node{cursor:default}
+.node.can circle.base{stroke:#ffe24a;stroke-width:4;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:2px 8px;font-size:12.5px;background:#fff;border:1px solid #d8c99c}
+.b{display:inline-block;width:15px;height:15px;border-radius:50% 50% 45% 45%;border:1.5px solid rgba(0,0,0,.45);vertical-align:-3px}
+.b.W{background:var(--W)}.b.Y{background:var(--Y)}.b.R{background:var(--R)}.b.V{background:var(--V)}.b.K{background:var(--K)}.b.A{background:conic-gradient(var(--W) 0 20%,var(--Y) 0 40%,var(--R) 0 60%,var(--V) 0 80%,var(--K) 0)}
+.tile{display:inline-flex;flex-direction:column;gap:2px;min-width:88px;max-width:120px;border-radius:10px;padding:5px 6px;font-size:11.5px;line-height:1.25;border:2px solid #5a3a1a;color:#fff;cursor:default;vertical-align:top}
+.tile.C{background:#6b4423}.tile.U{background:#b38452}.tile.X{background:#7d8a99}
+.tile b{font-size:12px}
+.tile.can{box-shadow:0 0 0 3px #ffe24a;cursor:pointer}
+.card{flex:none;display:inline-flex;flex-direction:column;width:150px;border-radius:10px;border:3px solid #999;background:#fff;font-size:11.5px;line-height:1.3;overflow:hidden;vertical-align:top}
+.card.r{border-color:#c8352b}.card.y{border-color:#d7a90f}.card.b{border-color:#2b6fc4}.card.s{border-color:#3f8f3a}
+.card .h{background:#e9f3e1;padding:4px 6px}.card .c{background:#f6efe0;padding:4px 6px;border-top:1px dashed #bbb}
+.card.can{box-shadow:0 0 0 3px #ffe24a;cursor:pointer}
+.wheels{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wheels svg{width:210px;height:210px}
+.farm{display:grid;grid-template-columns:auto repeat(7,minmax(24px,42px)) auto;justify-content:start;gap:3px;align-items:center;font-size:11px}
+.patch{aspect-ratio:1;border-radius:50%;background:#7a5a3a;display:grid;place-items:center;color:#fff;font-size:10px;border:2px solid #5a3e22;min-width:26px}
+.patch.planted{border-color:#fff}
+.patch.W{background:var(--W);color:#333}.patch.Y{background:var(--Y);color:#333}.patch.R{background:var(--R)}.patch.V{background:var(--V)}.patch.K{background:var(--K)}
+.rowbtn{border:none;border-radius:6px;padding:2px 5px;font-size:11px;background:#eee}
+.rowbtn.can{background:#ffe24a;font-weight:700}
+.stor{display:flex;gap:3px;flex-wrap:wrap}
+.slot{width:28px;height:28px;border-radius:50%;border:2px dashed #b9a57a;display:grid;place-items:center;font-size:10px;color:#a08a5a}
+.stat{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.stat span{background:#fff;border:1px solid #d8c99c;border-radius:8px;padding:2px 8px}
+#ask{position:sticky;bottom:0;z-index:30}
+#askBox{background:#fffbe9;border:3px solid #e0a21a;border-radius:14px;padding:9px 11px;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+@media (max-width:700px){#askBox{padding-right:96px}}
+#askBox .t{font-weight:800;font-size:15px}
+#askBox .d{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:1.5px solid #9bb08a;background:#fff;border-radius:9px;padding:7px 11px;font-size:14px;text-align:left}
+.opts button:hover{background:#eef8e6}
+.opts button:disabled{opacity:.4;cursor:not-allowed}
+.opts button.main{background:#3f8f3a;color:#fff;border-color:#3f8f3a}
+.btn{border:none;border-radius:9px;padding:7px 12px;font-weight:700;background:var(--blue);color:#fff}
+.btn.gray{background:#7c7a70}
+.pl{border:2px solid #d8c99c;border-radius:12px;padding:6px 8px;margin-bottom:6px;background:#fffdf6}
+.pl.cur{border-color:#e0a21a;box-shadow:0 0 0 2px #ffe08a}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,0,0,.3);vertical-align:-1px}
+#log{max-height:220px;overflow:auto;font-size:12.5px;line-height:1.5}
+#log div{border-bottom:1px dotted #d8c99c}
+.hint{color:var(--muted);font-size:12.5px;line-height:1.45}
+.modal{position:fixed;inset:0;background:rgba(10,20,10,.55);display:grid;place-items:center;z-index:60;padding:12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border-radius:16px;max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px}
+.mbox h2{margin:0 0 8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid #a9b8a2;background:#fff;border-radius:9px;padding:6px 12px}
+.seg button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.doc{background:var(--paper);border-radius:14px;padding:16px 20px;line-height:1.75;font-size:15px;border:2px solid #b59a64}
+.doc h2{border-bottom:2px solid #d8c99c;padding-bottom:4px;margin-top:24px;font-size:19px}
+.doc h2:first-child{margin-top:0}
+.doc h3{margin:14px 0 4px;font-size:16px;color:#3f6f2a}
+.doc table{border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.doc td,.doc th{border:1px solid #d8c99c;padding:4px 7px;vertical-align:top}
+.doc th{background:#efe6c9}
+.box{background:#fffdf6;border:1px solid #d8c99c;border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:#fff3e0;border-color:#e7a64d}
+table.sc{border-collapse:collapse;width:100%;font-size:14px}
+table.sc td,table.sc th{border-bottom:1px solid #d8c99c;padding:4px 6px;text-align:center}
+table.sc td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<header>
+ <a href="index.html">← 놀이터</a><h1>🌷 윈드밀 밸리</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <span class="sp"></span>
+ <button class="hbtn" id="undoBtn">↶ 무르기</button><button class="hbtn" id="newBtn">새 게임</button>
+</header>
+
+<div class="page" id="pgGame">
+ <div id="grid">
+  <div>
+   <section class="panel"><h3>🗺️ 튤립 골짜기 <small id="mapInfo"></small></h3><svg id="mapSvg" viewBox="-400 -400 800 800"></svg>
+    <div class="hint" style="margin-top:4px">가운데가 시장(3구역)이에요. 동그라미 숫자 = 풍차 건설 비용(길더). 풍차를 지으면 맞닿은 들판 보상을 모두 받아요.</div></section>
+   <section class="panel" id="boardPanel"></section>
+  </div>
+  <div>
+   <section class="panel" id="mePanel"></section>
+   <section class="panel" id="othersPanel"></section>
+   <section class="panel"><h3>기록</h3><div id="log"></div></section>
+  </div>
+ </div>
+ <div id="ask"></div>
+</div>
+<div class="page" id="pgRules" hidden><div class="doc" id="rulesDoc"></div></div>
+<div class="page" id="pgCards" hidden><div class="doc" id="cardsDoc"></div></div>
+
+<div class="modal" id="setup">
+ <div class="mbox">
+  <h2>🌷 윈드밀 밸리</h2>
+  <div class="hint">19세기 네덜란드. 풍차를 짓고 바퀴를 개량하고, 튤립 구근을 사서 심어 점수를 모으세요. 물레(행동 바퀴)를 몇 칸 돌릴지가 핵심이에요.</div>
+  <p><b>인원</b></p><div class="seg" id="optN"><button data-v="2" class="on">2인 (컴퓨터 1)</button><button data-v="3">3인 (컴퓨터 2)</button><button data-v="4">4인 (컴퓨터 3)</button></div>
+  <p><b>컴퓨터 속도</b></p><div class="seg" id="optS"><button data-v="900">느리게</button><button data-v="500" class="on">보통</button><button data-v="150">빠르게</button></div>
+  <p><b>게임 길이</b></p><div class="seg" id="optE"><button data-v="0" class="on">기본 (끝난 뒤 한 바퀴 더)</button><button data-v="1">숙련자 (한 바퀴 없음)</button></div>
+  <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="startBtn">게임 시작</button><button class="btn gray" id="setupRules">규칙 보기</button></div>
+  <div class="hint" style="margin-top:8px">친구와 하려면 오른쪽 아래 <b>👥 온라인</b>에서 방을 만들거나 코드로 참가하세요.</div>
+ </div>
+</div>
+<div class="modal" id="over" hidden><div class="mbox"><h2 id="overT"></h2><div id="overB"></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="overNew">새 게임</button><button class="btn gray" id="overClose">판 보기</button></div></div></div>
+
+<script src="netplay.js"></script>
+<script>
+// ======================================================================
+// 데이터
+// ======================================================================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AUTO=/[?&]auto=1/.test(location.search);
+const COLS=['W','Y','R','V','K'], CN={W:'흰색',Y:'노랑',R:'빨강',V:'보라',K:'검정'};
+const PCOL=['#2b74c8','#e07a1a','#c8352b','#8d4fc0'], PNM=['파랑','주황','빨강','보라'];
+const GROUP_COL=['W','Y','R','V','K'], GROUP_SIZE=[1,1,2,2,3], GROUP_VP=[1,1,2,2,3];
+// 농장판 (4줄 × 7칸). 칸 보상
+const PATCH=[ // [줄][칸]
+ [null,'g1','plant1',null,'vp1','plant1','vp2'],
+ [null,'tool','score',  'vp1',null,'g2','vp2'],
+ [null,'g1','farm',  null,'tool','g2','vp3'],
+ [null,'enh','g1',   'enh',null,'vp1','vp2']];
+const ROW_VP=[[8,4],[9,5],[7,3],[6,3]];          // [같은 색, 섞임]
+const COL_VP=[[1,5],[2,5],[3,4],[4,4],[5,3],[6,2],[7,1]]; // [모두 다른 색 +, 같은 색 있으면 -]
+const HELPER_VP=[0,3,6];
+const STOR_COST=[0,0,0,0,0,1,2];
+// 시장 3구역의 보상 (하나 골라 그 구역의 다른 말 수만큼 더)
+const MARKET=[['b:W','b:R','tool'],['b:K','b:V','g2'],['b:Y','b:V','plant1']];
+// 달력: 공통 보상 / 고유 보상(하나씩, 먼저 가져간 사람만)
+const CAL=[null,
+ {c:['b:A'],u:[['g3'],['g1',4]]},
+ {c:['plant1'],u:[['b:A'],['b:WY',4]]},
+ {c:['b:A','b:A'],u:[['plant1'],['g2',4]]},
+ {c:['plant2'],u:[['vp5'],['vp3'],['vp1']]}];
+const FLOOD_COST=[0,0,1,2], FLOOD_VP=[0,0,1,3];
+const WATER_MAX=8;
+const waterSec=w=>w>=5?2:w>=2?1:0;
+// 외국 무역 카드: 4구역 보상, 구근 자리 i는 구역 i와 i+1 사이
+const TRADE=[['farm','vp3','b:A b:A','enh'],['g3','plant2','tool','vp2'],['mkt1','vp2','g2','b:A tool'],['build','g3','vp3','plant1']];
+// 행동 바퀴 기본
+const BASE_L=[{t:'build'},{t:'market',mv:2,cost:2},{t:'plant',n:2},{t:'trade'},{t:'enh'},{t:'farm'}];
+const BASE_S={t:'water',s:2};
+// 바퀴 개량 타일 (C=일반 무료, U=희귀 1길더, X=고유 2길더)
+const TILES_DEF=[
+ ['C',{t:'plant',n:3},2],['C',{t:'water',s:2,both:1},2],['C',{t:'build',payNoConn:1},2],['C',{t:'trade',dup:1},2],
+ ['C',{t:'trade',extra:1},2],['C',{t:'enh',g:2},2],['C',{t:'enh',twice:1},2],['C',{t:'water',s:2,g:2},2],
+ ['C',{t:'build',g:1},2],['C',{t:'market',mv:1,cost:0},2],['C',{t:'market',mv:2,cost:1},2],['C',{t:'farm',g:1},2],
+ ['U',{t:'market',mv:1,cost:0,other:1},1],['U',{t:'gain',r:'g2',other:1},1],['U',{t:'remove',other:1},1],['U',{t:'enh',other:1},1],
+ ['U',{t:'gain',r:'b:A',other:1},1],['U',{t:'water',s:1,other:1},1],['U',{t:'farm',g:3},1],['U',{t:'market',mv:2,cost:1,other:1},1],
+ ['U',{t:'gain',r:'g4',other:1},1],['U',{t:'plant',n:3,exch:1},1],['U',{t:'build',g:3},1],['U',{t:'farm',other:1},1],
+ ['X',{t:'gain',r:'g2 vp3',other:1},2],['X',{t:'water',s:2,both:1,other:1},2],['X',{t:'build',noConn:1,g:1},2],
+ ['X',{t:'gain',r:'b:A g1 vp1',other:1},2],['X',{t:'plant',n:4},2],['X',{t:'trade',all:1},2]];
+const TILES=[]; TILES_DEF.forEach(([tier,a,cnt],k)=>{ for(let i=0;i<cnt;i++) TILES.push({id:TILES.length,tier,a,kind:k}); });
+const TIER_N={C:'일반',U:'희귀',X:'고유'}, TIER_COST={C:0,U:1,X:2};
+// 농장 개량 카드: 도우미(능력) / 계약(끝 점수)
+const FARM=[
+ ['farm','water1','adj','g',4,'r'],['enh','vp2','adj','b:W',4,'r'],['trade','vp2','adj','tool',5,'r'],['build','tool','adj','b:Y',4,'r'],
+ ['market','enhAct','adj','plant',3,'r'],['water','b:A','adj','mkt',5,'r'],['enh','look3','tier','C',3,'y'],['enh','water1','tier','X',4,'y'],
+ ['farm','plant1','cards',null,2,'y'],['plant2+','tool','tools',null,3,'y'],['water2+','plant1','wm',null,2,'y'],['enh','tool','tier','U',3,'y'],
+ ['flood','vp2','adj','farm',5,'r'],['water','b:YR','adj','b:R',4,'r'],['water','str1','adj','water',3,'r'],['build','vp2','adj','enh',5,'r'],
+ ['trade','tool','large',null,3,'y'],['farm','mkt1r','small',null,15,'y'],['water','b:WV','fullrow',null,4,'b'],['market','tool','fullcol',null,3,'b'],
+ ['market','mkt1r','bulb','R',2,'b'],['plant','vp2','colorrow','V',12,'b'],['trade','water1','colorrow','Y',10,'b'],['farm','b:A','bulb','W',2,'b'],
+ ['market','water1','colorrow','K',14,'b'],['build','mkt1r','bulb','K',2,'b'],['build','water1','colorrow','W',10,'b'],['trade','plant1','bulb','V',2,'b'],
+ ['plant','water1','colorrow','R',10,'b'],['plant','b:A','bulb','Y',2,'b']].map((f,i)=>({id:i,on:f[0],gain:f[1],ck:f[2],cv:f[3],cp:f[4],grp:f[5]}));
+// 시작 농장 개량(능력) / 여왕의 소원
+const STARTS=[
+ {id:0,ab:'market',abT:'시장 방문 때 한 구역에서 받을 횟수를 여러 보상에 나눠 받을 수 있고, 중립 말 옮기기·다른 말 위에 올리기가 무료예요.',w:'tools6',wT:'도구 6개를 모으기'},
+ {id:1,ab:'enh',abT:'바퀴 개량 행동을 할 때 원하는 색 구근 1개를 받아요.',w:'contract3',wT:'빨강·노랑·파랑 테두리 계약을 하나씩 갖기'},
+ {id:2,ab:'trade',abT:'외국 무역 때 인접하지 않아도 원하는 두 구역 보상을 고르고, 구근은 내 창고 대신 공급처에서 가져와 놓아요.',w:'cols2',wT:'농장 왼쪽 두 세로줄(8칸)을 모두 심기'},
+ {id:3,ab:'farm',abT:'농장 개량 행동을 할 때 덱에서 3장을 더 보고 그중에서 고를 수 있어요.',w:'connect4',wT:'서로 이어진 내 풍차 4개 만들기'},
+ {id:4,ab:'plant',abT:'튤립 심기 행동 때 승점 1점을 내고 1개를 더 심을 수 있어요.',w:'enh6',wT:'바퀴 개량 6개(희귀 2개·고유 2개 이상 포함) 갖기'},
+ {id:5,ab:'build',abT:'풍차 건설 행동을 할 때 승점 1점과 1길더를 받아요.',w:'plant12',wT:'튤립 12개 심기'}];
+const WISH_VP=[10,6,3];
+
+// ---------------- 지도 (풍차 자리 36곳 + 들판) ----------------
+const MAP=(()=>{
+ const nodes=[], R=[0,120,215,310], N=[0,6,12,18];
+ for(let r=1;r<=3;r++) for(let i=0;i<N[r];i++){ const a=(i+0.5)/N[r]*Math.PI*2 + (r===2?0.13:r===3?0.05:0); nodes.push({id:nodes.length,r,x:Math.round(Math.cos(a)*R[r]),y:Math.round(Math.sin(a)*R[r])}); }
+ const COST={1:[1,1,1,1,1,1],2:[2,3,2,2,3,2,2,3,2,2,3,2],3:[3,4,2,3,4,3,4,2,3,3,4,2,3,4,3,4,2,3]};
+ const cnt={1:0,2:0,3:0}; nodes.forEach(n=>{ n.cost=COST[n.r][cnt[n.r]++]; });
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ nodes.forEach(n=>{ n.adj=nodes.filter(m=>m!==n&&d(m,n)<(n.r===m.r?(n.r===1?130:n.r===2?120:115):125)).map(m=>m.id); n.mk=n.r===1; });
+ // 들판: 띠마다 각도별
+ const FR=[]; const add=(rad,cnt,off)=>{ for(let i=0;i<cnt;i++){ const a=(i+off)/cnt*Math.PI*2; FR.push({x:Math.round(Math.cos(a)*rad),y:Math.round(Math.sin(a)*rad)}); } };
+ add(168,12,0.62); add(262,18,0.45); add(355,12,0.25);
+ const REW=['b:W','g1','tool','b:Y','plant2','b:R','g2','mkt1','b:V','enh','b:K','farm',
+  'b:Y','g1','water2','b:W','tool','g3','b:R','plant2','b:V','g2','enh','b:K','tool','b:W','farm','g1','b:Y','mkt1',
+  'g3','b:R','plant2','water2','b:V','tool','g2','b:K','b:W','g1','b:Y','g2'];
+ FR.forEach((f,i)=>{ f.id=i; f.rw=REW[i%REW.length]; f.adj=nodes.filter(n=>d(n,f)<(i<12?100:i<30?95:80)).map(n=>n.id); });
+ nodes.forEach(n=>{ n.fields=FR.filter(f=>f.adj.includes(n.id)).map(f=>f.id); });
+ return {nodes,fields:FR};
+})();
+const RW_TYPE=r=>r.startsWith('b:')?r:r.startsWith('g')?'g':r.startsWith('plant')?'plant':r.startsWith('mkt')?'mkt':r.startsWith('water')?'water':r;
+
+// ---------------- 보상 표시 ----------------
+function bul(c){ return `<span class="b ${c}"></span>`; }
+function rwHTML(r){
+ return r.split(' ').map(x=>{ if(x.startsWith('b:')){ const c=x.slice(2); return c==='WY'?`${bul('W')}/${bul('Y')}`:c==='YR'?`${bul('Y')}/${bul('R')}`:c==='WV'?`${bul('W')}/${bul('V')}`:bul(c); }
+  const m=x.match(/^(g|vp)(\d)$/); if(m) return m[1]==='g'?`🪙${m[2]}`:`⭐${m[2]}`;
+  return {tool:'🔨',plant1:'🌱×1',plant2:'🌱×2',farm:'🧑‍🌾농장개량',enh:'⚙️바퀴개량',mkt1:'🛒시장1칸',water2:'💧물빼기2',build:'🏗️풍차',score:'📜계약 즉시',water1:'💧물빼기1',mkt1r:'🛒시장 보상1',enhAct:'⚙️바퀴개량',look3:'👀타일 3장 더',str1:'💧+1',vp2:'⭐2'}[x]||x; }).join(' ');
+}
+function rwText(r){ return rwHTML(r).replace(/<span class="b (\w)"><\/span>/g,(m,c)=>c==='A'?'아무색구근':CN[c]+'구근').replace(/<[^>]+>/g,''); }
+function actHTML(a){ if(!a) return ''; let s;
+ switch(a.t){
+  case 'build': s='🏗️ 풍차 건설'+(a.payNoConn?' (1길더로 연결 무시)':'')+(a.noConn?' (연결 무시)':'')+(a.g?` +🪙${a.g}`:''); break;
+  case 'market': s=`🛒 시장 ${a.mv}칸`+(a.cost?` (🪙${a.cost} 지불)`:''); break;
+  case 'plant': s=`🌱 심기 ${a.n}개`+(a.exch?' (구근 1개 교환)':''); break;
+  case 'trade': s='⛵ 외국 무역'+(a.dup?' (같은 색 가능)':'')+(a.extra?' (1길더: 보상 +1)':'')+(a.all?' (1길더: 모든 보상)':''); break;
+  case 'enh': s='⚙️ 바퀴 개량'+(a.twice?' ×2':'')+(a.g?` +🪙${a.g}`:''); break;
+  case 'farm': s='🧑‍🌾 농장 개량'+(a.g?` +🪙${a.g}`:''); break;
+  case 'water': s=`💧 물빼기 ${a.s}`+(a.both?' (길더+승점 둘 다)':'')+(a.g?` +🪙${a.g}`:''); break;
+  case 'gain': s='🎁 '+rwHTML(a.r); break;
+  case 'remove': s='🏚️ 농장판 풍차 1개 제거'; break;
+ }
+ return s+(a.other?' <b>+ 다른 바퀴 행동</b>':''); }
+const actText=a=>actHTML(a).replace(/<[^>]+>/g,'').replace(/<span[^>]*><\/span>/g,'구근');
+function helperText(f){ const on={farm:'농장 개량 행동 때',enh:'바퀴 개량 행동 때',trade:'외국 무역 행동 때',build:'풍차 건설 행동 때',market:'시장 방문 때',water:'물빼기 행동 때','water2+':'세기 2 이상 물빼기 때','plant2+':'2개 이상 심을 때',plant:'튤립 심기 행동 때',flood:'수문을 올릴 때'}[f.on];
+ const g={water1:'세기 1 물빼기를 추가로',vp2:'승점 2점',tool:'도구 1개','b:A':'원하는 색 구근 1개','b:YR':'노랑 또는 빨강 구근 1개','b:WV':'흰색 또는 보라 구근 1개',plant1:'구근 1개를 추가로 심기',enhAct:'바퀴 개량 행동 추가',look3:'타일 3장을 더 보고 고르기',mkt1r:'내 시장 말 구역의 보상 1개',str1:'세기 +1'}[f.gain];
+ return `${on} ${g}`; }
+function contractText(f){ const T={g:'길더',tool:'도구',plant:'심기',mkt:'시장 방문',farm:'농장 개량',water:'물빼기',enh:'바퀴 개량'};
+ switch(f.ck){
+  case 'adj': return `${f.cv.startsWith('b:')?CN[f.cv[2]]+' 구근':T[f.cv]} 보상 들판에 맞닿은 내 풍차 1개당 ${f.cp}점`;
+  case 'tier': return `${TIER_N[f.cv]} 바퀴 개량 1개당 ${f.cp}점`;
+  case 'cards': return `농장 개량 카드 1장당 ${f.cp}점`;
+  case 'tools': return `도구 2개당 ${f.cp}점`;
+  case 'wm': return `지도 위 내 풍차 1개당 ${f.cp}점`;
+  case 'large': return `큰 바퀴의 개량 1개당 ${f.cp}점`;
+  case 'small': return `작은 바퀴 6칸을 모두 개량하면 ${f.cp}점`;
+  case 'fullrow': return `완성한 가로줄 1개당 ${f.cp}점`;
+  case 'fullcol': return `완성한 세로줄 1개당 ${f.cp}점`;
+  case 'bulb': return `심은 ${CN[f.cv]} 구근 1개당 ${f.cp}점`;
+  case 'colorrow': return `${CN[f.cv]}으로만 완성한 가로줄 1개당 ${f.cp}점`; } }
+
+// ======================================================================
+// 상태와 기본 함수
+// ======================================================================
+let S=null, OPT={n:2,speed:500,expert:0};
+let RUNGEN=0, PEND=null, ANS=[], AIDX=0, BAR=0, T0=null, REPLAY=false, LOCALTN=-1;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const P=i=>S.players[i];
+let rng=()=>{ S.seed=(S.seed+0x6D2B79F5)|0; let t=S.seed; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
+const ri=n=>Math.floor(rng()*n);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=ri(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function log(m,pi){ S.log.push((pi!=null?`<b style="color:${PCOL[pi]}">${esc(P(pi).name)}</b> `:'')+m); if(S.log.length>250) S.log.splice(0,S.log.length-250); }
+const nm=pi=>P(pi).name;
+
+function newGame(seats){
+ const n=seats.length;
+ S={n,seed:(Date.now()^Math.floor(Math.random()*1e9))|0,expert:OPT.expert,players:[],wm:{},neutral:[],tiles:{C:[],U:[],X:[]},tileDisc:{C:[],U:[],X:[]},offerT:[],offerF:[],farmDeck:[],farmDisc:[],
+   trade:{stack:[],bulbs:[null,null,null,null]},flood:1,water:0,wish:null,wishTaken:[],calTaken:{},cur:0,first:0,tn:0,turnsLeft:null,over:false,result:null,log:[],turn:null};
+ for(let i=0;i<n;i++) S.players.push({i,name:seats[i].name,ai:!seats[i].ai?false:true,human:!seats[i].ai,g:4+i,vp:5,tools:1,stor:[],patch:[[],[],[],[]].map(()=>Array(7).fill(null)),
+   groups:GROUP_SIZE.slice(),helpers:[],contracts:[],enh:{L:Array(6).fill(null),S:Array(6).fill(null)},lp:0,sp:0,steps:0,cal:0,mk:null,wished:false,start:null,removed:0});
+ TILES.forEach(t=>S.tiles[t.tier].push(t.id)); ['C','U','X'].forEach(k=>shuffle(S.tiles[k]));
+ S.offerT=[S.tiles.C.pop(),S.tiles.C.pop(),S.tiles.U.pop(),S.tiles.X.pop()];
+ S.farmDeck=shuffle(FARM.map(f=>f.id)); S.offerF=[S.farmDeck.pop(),S.farmDeck.pop(),S.farmDeck.pop()];
+ S.trade.stack=shuffle([0,1,2,3]);
+ S.first=ri(n);
+ // 차례 순서에 따라 길더 4/5/6/7, 시작 구근
+ for(let k=0;k<n;k++){ const p=P((S.first+k)%n); p.g=4+k; p.stor=[['W','Y','R','V'][k]]; }
+ S.startOffer=shuffle(STARTS.map(s=>s.id)).slice(0,n+1);
+ S.phase='setup'; S.cur=S.first; S.tn=1;
+ log(`🌷 새 게임! ${n}인 · 첫 차례: ${esc(nm(S.first))}`);
+}
+// 시장 말: 다른 플레이어 말이 없는 구역을 자동 선택 (역순)
+function setupMarket(){
+ const n=S.n; for(let k=n-1;k>=0;k--){ const p=P((S.first+k)%n); const occ=a=>S.players.some(q=>q.mk===a); let a=[0,1,2].find(x=>!occ(x)); if(a===undefined) a=k%3; p.mk=a; }
+ const fa=P(S.first).mk;
+ if(n===2) S.neutral=[0,1,2]; else if(n===3) S.neutral=[0,1,2].filter(a=>a!==fa); else S.neutral=[(fa+2)%3];
+}
+const inArea=a=>S.players.filter(p=>p.mk===a).length+S.neutral.filter(x=>x===a).length;
+function tileAct(id){ return TILES[id].a; }
+function spaceAct(p,w,i){ const e=p.enh[w][i]; if(e!=null) return tileAct(e); return w==='L'?BASE_L[i]:BASE_S; }
+function addVP(pi,n,why){ if(!n) return; P(pi).vp+=n; }
+function addG(pi,n){ const p=P(pi); p.g=Math.max(0,Math.min(9,p.g+n)); }
+function patchCount(p){ return p.patch.flat().filter(Boolean).length; }
+function wmOnBoard(pi){ return Object.values(S.wm).filter(o=>o===pi).length; }
+function wmLeft(p){ return p.groups.reduce((a,b)=>a+b,0); }
+
+// 시장에서 연결된 풍차 자리
+function connectedSet(){ const seen=new Set(), q=[]; MAP.nodes.forEach(n=>{ if(n.mk&&S.wm[n.id]!=null&&!S.wmNC?.[n.id]){ seen.add(n.id); q.push(n.id); } });
+ while(q.length){ const id=q.shift(); for(const m of MAP.nodes[id].adj) if(S.wm[m]!=null&&!seen.has(m)&&!(S.wmNC&&S.wmNC[m])){ seen.add(m); q.push(m); } } return seen; }
+function buildable(pi,a,ignoreConn){ const p=P(pi); if(!wmLeft(p)) return []; const con=connectedSet();
+ return MAP.nodes.filter(n=>S.wm[n.id]==null&&n.cost<=p.g-(ignoreConn&&a&&a.payNoConn?1:0)&&(ignoreConn||n.mk||n.adj.some(m=>con.has(m)))).map(n=>n.id); }
+// 새 풍차에서 시장까지 가장 짧은 길 (다른 사람 풍차를 적게 지나는 쪽)
+function pathOwners(pi,id){ const con=connectedSet(); const start=MAP.nodes[id]; if(start.mk) return [];
+ let best=null; const q=[[id,[]]], seen=new Map([[id,0]]);
+ while(q.length){ const [x,path]=q.shift(); const n=MAP.nodes[x];
+  for(const m of n.adj){ if(!con.has(m)) continue; const np=[...path,m]; if(seen.has(m)&&seen.get(m)<np.length) continue; seen.set(m,np.length);
+   if(MAP.nodes[m].mk){ const others=np.filter(z=>S.wm[z]!==pi).length; if(!best||np.length<best.len||(np.length===best.len&&others<best.o)) best={len:np.length,o:others,path:np}; }
+   else q.push([m,np]); } }
+ return best?best.path.filter(z=>S.wm[z]!==pi).map(z=>S.wm[z]):[]; }
+
+// ======================================================================
+// 질문 (사람/컴퓨터) — 무르기는 턴 시작부터 답을 다시 재생
+// ======================================================================
+class Abort{}
+function ask(pi,req){
+ if(AIDX<ANS.length) return Promise.resolve(ANS[AIDX++]);
+ REPLAY=false;
+ const p=P(pi);
+ if(p.ai||req.forceAI){ const v=req.ai?req.ai():(req.opts.filter(o=>!o.dis).sort((a,b)=>(b.v||0)-(a.v||0))[0]||{}).val; ANS.push(v); AIDX++; return Promise.resolve(v); }
+ const gen=RUNGEN;
+ return new Promise((res,rej)=>{ PEND={pi,req,res:v=>{ if(gen!==RUNGEN) return; PEND=null; ANS.push(v); AIDX++; res(v); render(); },rej}; render(); });
+}
+function reveal(){ if(!REPLAY) BAR=ANS.length; }
+const sleep=ms=>new Promise((res,rej)=>{ if(REPLAY||AUTO) return res(); const g=RUNGEN; setTimeout(()=>g===RUNGEN?res():rej(new Abort()),ms); });
+async function yesNo(pi,title,desc,ai){ return ask(pi,{title,desc,opts:[{label:'예',val:1,v:ai?1:0},{label:'아니요',val:0,v:ai?0:1}]}); }
+async function pickColor(pi,title,allowed,aiPref){ allowed=allowed||COLS; return ask(pi,{title,opts:allowed.map(c=>({label:`${bul(c)} ${CN[c]}`,val:c,v:aiPref?aiPref(c):aiBulbValue(pi,c)}))}); }
+
+// ======================================================================
+// 보상·행동
+// ======================================================================
+async function gainBulb(pi,c){
+ const p=P(pi);
+ if(c==='A') c=await pickColor(pi,'원하는 색 구근 1개를 고르세요');
+ else if(c==='WY'||c==='YR'||c==='WV') c=await pickColor(pi,'구근 색을 고르세요',c.split(''));
+ const k=p.stor.length;
+ const canPay=k<7&&p.g>=STOR_COST[k];
+ if(k<7&&STOR_COST[k]===0){ p.stor.push(c); return; }
+ const opts=[];
+ if(canPay) opts.push({label:`창고 ${k+1}번 칸에 놓기 (🪙${STOR_COST[k]} 지불)`,val:'pay',v:aiBulbValue(pi,c)-STOR_COST[k]*0.8});
+ p.stor.forEach((x,i)=>opts.push({label:`${bul(x)} ${CN[x]} 구근을 버리고 바꾸기`,val:'x'+i,v:aiBulbValue(pi,c)-aiBulbValue(pi,x)-0.1}));
+ opts.push({label:'받지 않기',val:'no',v:0});
+ const v=await ask(pi,{title:`${bul(c)} ${CN[c]} 구근을 어디에 둘까요?`,desc:'창고는 7칸이고, 6번째·7번째 칸은 놓을 때 1·2길더를 내요.',opts});
+ if(v==='pay'){ addG(pi,-STOR_COST[k]); p.stor.push(c); }
+ else if(v&&v[0]==='x'){ p.stor[+v.slice(1)]=c; }
+}
+async function gainReward(pi,r,ctx){
+ for(const x of r.split(' ')){
+  const m=x.match(/^(g|vp)(\d)$/);
+  if(m){ if(m[1]==='g') addG(pi,+m[2]); else addVP(pi,+m[2]); continue; }
+  if(x.startsWith('b:')){ await gainBulb(pi,x.slice(2)); continue; }
+  switch(x){
+   case 'tool': P(pi).tools++; break;
+   case 'plant1': await actPlant(pi,{n:1},true); break;
+   case 'plant2': await actPlant(pi,{n:2},true); break;
+   case 'farm': await actFarm(pi,{}); break;
+   case 'enh': await actEnh(pi,{}); break;
+   case 'mkt1': await actMarket(pi,{mv:1,cost:0}); break;
+   case 'water2': await actWater(pi,{s:2}); break;
+   case 'water1': await actWater(pi,{s:1}); break;
+   case 'build': await actBuild(pi,{}); break;
+   case 'score': await scoreContractNow(pi); break;
+  }
+ }
+}
+async function scoreContractNow(pi){ const p=P(pi); if(!p.contracts.length) return;
+ const v=await ask(pi,{title:'📜 계약 1장을 지금 바로 계산해요',desc:'게임 끝에도 다시 계산돼요.',opts:p.contracts.map(id=>({label:contractText(FARM[id])+` (지금 ${contractScore(p,FARM[id])}점)`,val:id,v:contractScore(p,FARM[id])}))});
+ const s=contractScore(p,FARM[v]); addVP(pi,s); log(`📜 계약을 미리 계산해 ${s}점`,pi); }
+function hasHelper(p,on){ return p.helpers.filter(id=>id!=null&&FARM[id].on===on).map(id=>FARM[id]); }
+async function helpers(pi,on,extra){
+ const p=P(pi);
+ for(const f of hasHelper(p,on)){
+  if(on==='plant2+'&&!(extra>=2)) continue;
+  if(on==='water2+'&&!(extra>=2)) continue;
+  const use=await yesNo(pi,`🧑‍🌾 도우미: ${helperText(f)}`,'사용할까요?',true);
+  if(!use) continue;
+  log(`도우미 사용: ${helperText(f)}`,pi);
+  switch(f.gain){
+   case 'vp2': addVP(pi,2); break; case 'tool': p.tools++; break;
+   case 'b:A': case 'b:YR': case 'b:WV': await gainBulb(pi,f.gain.slice(2)); break;
+   case 'water1': await actWater(pi,{s:1},true); break;
+   case 'plant1': await actPlant(pi,{n:1},true); break;
+   case 'enhAct': await actEnh(pi,{}); break;
+   case 'mkt1r': await marketReward(pi,p.mk,1); break;
+  }
+ }
+}
+async function marketReward(pi,area,times){
+ for(let k=0;k<times;k++){
+  const v=await ask(pi,{title:`🛒 시장 ${area+1}구역 보상 고르기${times>1?` (${k+1}/${times})`:''}`,opts:MARKET[area].map(r=>({label:rwHTML(r),val:r,v:aiRewardValue(pi,r)}))});
+  await gainReward(pi,v);
+ }
+}
+
+// --- 풍차 건설
+async function actBuild(pi,a){
+ const p=P(pi);
+ let ignore=!!a.noConn;
+ if(a.payNoConn&&p.g>=1){ const con=buildable(pi,null,false); const all=buildable(pi,a,true);
+  if(all.length>con.length){ const v=await yesNo(pi,'1길더를 내고 시장과 연결되지 않은 자리에도 지을까요?','',all.length>0&&con.length===0); if(v){ ignore=true; addG(pi,-1); } } }
+ const sp=buildable(pi,null,ignore);
+ if(!sp.length){ log('지을 수 있는 풍차 자리가 없어요',pi); return false; }
+ const id=await ask(pi,{kind:'node',title:'🏗️ 풍차를 지을 자리를 고르세요',desc:'지도에서 노란 테두리 자리를 누르거나 아래에서 고르세요.',nodes:sp,opts:sp.map(i=>({label:`${i+1}번 자리 (🪙${MAP.nodes[i].cost}) — ${MAP.nodes[i].fields.map(f=>rwHTML(MAP.fields[f].rw)).join(' · ')||'들판 없음'}`,val:i,v:aiNodeValue(pi,i)}))});
+ const gi=await ask(pi,{title:'어느 풍차 무리에서 가져올까요?',desc:'무리를 모두 비우면 게임 끝에 그 색 튤립 1개당 점수를 받아요.',opts:GROUP_COL.map((c,g)=>({label:`${bul(c)} ${CN[c]} 무리 (남은 ${p.groups[g]}개, 끝에 ${CN[c]} 튤립당 ${GROUP_VP[g]}점)`,val:g,dis:!p.groups[g],v:p.groups[g]===1?3+GROUP_VP[g]:GROUP_VP[g]-p.groups[g]*0.3}))});
+ addG(pi,-MAP.nodes[id].cost); p.groups[gi]--;
+ const owners=pathOwners(pi,id);
+ S.wm[id]=pi; if(ignore&&!MAP.nodes[id].mk&&!MAP.nodes[id].adj.some(m=>connectedSet().has(m))){ S.wmNC=S.wmNC||{}; S.wmNC[id]=1; }
+ log(`🏗️ ${id+1}번 자리에 풍차를 지었어요 (🪙${MAP.nodes[id].cost})`,pi);
+ owners.forEach(o=>{ addVP(o,1); log(`길을 지나가서 ⭐1`,o); });
+ if(a.g) addG(pi,a.g);
+ if(p.start===5){ addVP(pi,1); addG(pi,1); }
+ for(const f of MAP.nodes[id].fields) await gainReward(pi,MAP.fields[f].rw);
+ await helpers(pi,'build');
+ return true;
+}
+// --- 시장
+async function actMarket(pi,a){
+ const p=P(pi); if(p.g<(a.cost||0)) return false;
+ addG(pi,-(a.cost||0));
+ const free=p.start===0;
+ if(S.neutral.length&&(free||p.g>=1)){
+  const visit=[]; for(let k=1;k<=a.mv;k++) visit.push((p.mk+k)%3);
+  const opts=[{label:'옮기지 않기',val:'no',v:0.5}];
+  S.neutral.forEach((x,ni)=>visit.forEach(t=>{ if(t!==x&&inArea(t)<3) opts.push({label:`중립 말: ${x+1}구역 → ${t+1}구역${free?'':' (🪙1)'}`,val:ni+':'+t,v:1}); }));
+  if(opts.length>1){ const v=await ask(pi,{title:'중립 말을 옮길까요?',desc:'이번에 들를 구역으로 옮기면 그 구역에서 보상을 한 번 더 받아요.',opts}); if(v!=='no'){ const [ni,t]=v.split(':').map(Number); if(!free) addG(pi,-1); S.neutral[ni]=t; } }
+ }
+ for(let k=0;k<a.mv;k++){
+  let t=(p.mk+1)%3, tries=0;
+  while(inArea(t)>=3&&tries<3){ // 꽉 찼으면 다음 구역 또는 1길더 내고 올라타기
+   const others=S.players.filter(q=>q!==p&&q.mk===t);
+   if(others.length&&(free||p.g>=1)){ const v=await yesNo(pi,`${t+1}구역이 꽉 찼어요. ${free?'':'1길더를 내고 '}다른 사람 말 위에 올라갈까요?`,'아니면 다음 구역으로 넘어가요.',true); if(v){ if(!free){ addG(pi,-1); addG(others[0].i,1); } break; } }
+   t=(t+1)%3; tries++; }
+  p.mk=t; const extra=inArea(t)-1;
+  const times=Math.min(3,1+extra);
+  log(`🛒 시장 ${t+1}구역 (보상 ×${times})`,pi);
+  if(free&&times>1) await marketReward(pi,t,times);
+  else { const v=await ask(pi,{title:`🛒 ${t+1}구역 보상 고르기 (×${times})`,desc:'다른 말이 있는 만큼 같은 보상을 더 받아요 (최대 3번).',opts:MARKET[t].map(r=>({label:rwHTML(r)+(times>1?` ×${times}`:''),val:r,v:aiRewardValue(pi,r)*times}))});
+   for(let j=0;j<times;j++) await gainReward(pi,v); }
+ }
+ await helpers(pi,'market');
+ return true;
+}
+// --- 심기
+function plantRows(p){ return [0,1,2,3].filter(r=>p.patch[r].some(x=>!x)); }
+async function plantOne(pi,exch){
+ const p=P(pi); if(!p.stor.length) return false; const rows=plantRows(p); if(!rows.length) return false;
+ const si=await ask(pi,{title:'🌱 심을 구근을 고르세요',opts:p.stor.map((c,i)=>({label:`${bul(c)} ${CN[c]}`,val:i,v:aiPlantBulbV(p,c)})).concat([{label:'그만 심기',val:-1,v:-5}])});
+ if(si<0) return false;
+ const c=p.stor[si];
+ const r=await ask(pi,{kind:'row',title:`${bul(c)} ${CN[c]} 구근을 어느 가로줄에 심을까요?`,desc:'그 줄의 가장 왼쪽 빈칸에 심고, 칸 보상을 받아요.',rows,opts:rows.map(r=>{ const k=p.patch[r].indexOf(null); return {label:`${r+1}번째 줄 ${k+1}칸 ${PATCH[r][k]?'('+rwHTML(PATCH[r][k])+')':''}`,val:r,v:aiRowValue(p,r,c)}; })});
+ const k=p.patch[r].indexOf(null);
+ p.stor.splice(si,1); p.patch[r][k]=c;
+ log(`🌱 ${CN[c]} 구근을 ${r+1}번째 줄에 심었어요`,pi);
+ if(PATCH[r][k]) await gainReward(pi,PATCH[r][k]);
+ return true;
+}
+async function actPlant(pi,a,isReward){
+ const p=P(pi); let n=a.n, done=0;
+ if(a.exch&&p.stor.length){ const v=await ask(pi,{title:'심기 전에 창고 구근 1개를 공급처 구근과 바꿀까요?',opts:[{label:'바꾸지 않기',val:-1,v:0.3}].concat(p.stor.map((c,i)=>({label:`${bul(c)} ${CN[c]} 바꾸기`,val:i,v:0})))});
+  if(v>=0){ const c=await pickColor(pi,'새 구근 색'); p.stor[v]=c; } }
+ for(let k=0;k<n;k++){ if(!await plantOne(pi)) break; done++; }
+ if(!isReward&&p.start===4&&p.vp>=1&&p.stor.length&&plantRows(p).length){ if(await yesNo(pi,'시작 능력: 승점 1점을 내고 1개 더 심을까요?','',p.stor.length>0)){ addVP(pi,-1); if(await plantOne(pi)) done++; } }
+ if(!isReward){ await helpers(pi,'plant'); await helpers(pi,'plant2+',done); }
+ return done>0;
+}
+// --- 외국 무역
+async function actTrade(pi,a){
+ const p=P(pi), T=S.trade, card=TRADE[T.stack[0]];
+ const onCard=T.bulbs.filter(Boolean);
+ const startC=p.start===2;
+ const opts=[];
+ const slots=[0,1,2,3].filter(i=>!T.bulbs[i]);
+ const cols=startC?COLS:[...new Set(p.stor)];
+ cols.forEach(c=>{ if(!a.dup&&onCard.includes(c)) return; slots.forEach(i=>opts.push({label:`${bul(c)} ${CN[c]} 구근을 ${i+1}번 자리에 → ${rwHTML(card[i])} + ${rwHTML(card[(i+1)%4])}`,val:`p:${c}:${i}`,v:aiRewardValue(pi,card[i])+aiRewardValue(pi,card[(i+1)%4])-(startC?0:aiBulbValue(pi,c))})); });
+ if(onCard.length) opts.push({label:`카드 위 구근 ${onCard.map(bul).join('')} 모두 가져오기`,val:'take',v:onCard.length*1.2-0.5});
+ if(!opts.length) return false;
+ const v=await ask(pi,{title:'⛵ 외국 무역',desc:'구근을 놓아 양옆 두 구역 보상을 받거나, 카드 위 구근을 모두 가져와요.',opts});
+ if(v==='take'){ log(`⛵ 무역 카드의 구근 ${onCard.length}개를 가져왔어요`,pi); T.bulbs=[null,null,null,null]; for(const c of onCard){ if(await yesNo(pi,`${bul(c)} ${CN[c]} 구근을 창고에 넣을까요?`,'',p.stor.length<5)) await gainBulb(pi,c); } }
+ else {
+  const [,c,i]=v.split(':'); const si=+i;
+  if(!startC){ p.stor.splice(p.stor.indexOf(c),1); }
+  T.bulbs[si]=c;
+  let rewards=[card[si],card[(si+1)%4]];
+  if(startC){ const pick=await ask(pi,{title:'시작 능력: 원하는 두 구역 보상을 고르세요',opts:[0,1,2,3].flatMap(x=>[0,1,2,3].filter(y=>y>x).map(y=>({label:`${rwHTML(card[x])} + ${rwHTML(card[y])}`,val:x+','+y,v:aiRewardValue(pi,card[x])+aiRewardValue(pi,card[y])})))}); rewards=pick.split(',').map(z=>card[+z]); }
+  if(a.all&&p.g>=1&&await yesNo(pi,'1길더를 내고 카드의 모든 보상을 받을까요?','',true)){ addG(pi,-1); rewards=card.slice(); }
+  else if(a.extra&&p.g>=1&&await yesNo(pi,'1길더를 내고 보상 1개를 더 받을까요?','',true)){ addG(pi,-1); const rest=[0,1,2,3].map(x=>card[x]).filter((r,x)=>!rewards.includes(r)); if(rest.length){ const e=await ask(pi,{title:'추가 보상',opts:rest.map(r=>({label:rwHTML(r),val:r,v:aiRewardValue(pi,r)}))}); rewards.push(e); } }
+  log(`⛵ ${CN[c]} 구근으로 무역: ${rewards.map(rwText).join(', ')}`,pi);
+  for(const r of rewards) await gainReward(pi,r);
+  if(T.bulbs.every(Boolean)){ T.bulbs=[null,null,null,null]; T.stack.push(T.stack.shift()); reveal(); log('무역 카드가 가득 차서 다음 카드로 넘어갔어요'); }
+ }
+ await helpers(pi,'trade');
+ return true;
+}
+// --- 바퀴 개량
+function refillTiles(){ ['C','C','U','X'].forEach((k,i)=>{ if(S.offerT[i]==null){ if(!S.tiles[k].length&&S.tileDisc[k].length){ S.tiles[k]=shuffle(S.tileDisc[k]); S.tileDisc[k]=[]; } S.offerT[i]=S.tiles[k].length?S.tiles[k].pop():(S.tiles.C.length?S.tiles.C.pop():null); } }); }
+async function actEnh(pi,a){
+ const p=P(pi);
+ for(let rep=0;rep<(a.twice?2:1);rep++){
+  if(p.g>=1&&await ask(pi,{title:'⚙️ 바퀴 개량: 진열된 타일 4장을 1길더로 모두 바꿀까요?',opts:[{label:'그대로 고르기',val:0,v:1},{label:'🪙1 내고 새로 4장',val:1,v:0}]})){
+   addG(pi,-1); S.offerT.forEach((t,i)=>{ if(t!=null) S.tileDisc[TILES[t].tier].push(t); S.offerT[i]=null; }); refillTiles(); reveal(); log('바퀴 개량 타일 진열을 새로 바꿨어요',pi); }
+  let pool=S.offerT.map((t,i)=>({t,i})).filter(o=>o.t!=null);
+  let extra=[];
+  if(hasHelper(p,'enh').some(f=>f.gain==='look3')&&await yesNo(pi,'도우미: 타일 3장을 더 볼까요?','',true)){ ['C','U','X'].forEach(k=>{ if(S.tiles[k].length) extra.push(S.tiles[k].pop()); }); reveal(); }
+  const opts=pool.map(o=>({label:`<span class="tile ${TILES[o.t].tier}"><b>${TIER_N[TILES[o.t].tier]} ${TIER_COST[TILES[o.t].tier]?'🪙'+TIER_COST[TILES[o.t].tier]:'무료'}</b>${actHTML(tileAct(o.t))}</span>`,val:'o'+o.i,dis:p.g<TIER_COST[TILES[o.t].tier]-(o.i<2?0:0),v:aiTileValue(p,o.t)-TIER_COST[TILES[o.t].tier]*0.7}))
+   .concat(extra.map(t=>({label:`<span class="tile ${TILES[t].tier}"><b>(더 본 타일) ${TIER_N[TILES[t].tier]} 🪙${TIER_COST[TILES[t].tier]}</b>${actHTML(tileAct(t))}</span>`,val:'e'+t,dis:p.g<TIER_COST[TILES[t].tier],v:aiTileValue(p,t)-TIER_COST[TILES[t].tier]*0.7})))
+   .concat([{label:'개량하지 않기',val:'no',v:-0.5}]);
+  const v=await ask(pi,{title:'⚙️ 바퀴에 붙일 개량 타일을 고르세요',opts});
+  let tid=null;
+  if(v[0]==='o'){ const i=+v.slice(1); tid=S.offerT[i]; S.offerT[i]=null; }
+  else if(v[0]==='e'){ tid=+v.slice(1); }
+  extra.filter(t=>t!==tid).forEach(t=>S.tiles[TILES[t].tier].push(t));
+  if(tid==null){ refillTiles(); continue; }
+  addG(pi,-TIER_COST[TILES[tid].tier]);
+  const act=S.turn&&S.turn.pi===pi?S.turn:null;
+  const spaces=[]; ['L','S'].forEach(w=>{ for(let i=0;i<6;i++){ if(act&&((w==='L'&&i===p.lp)||(w==='S'&&i===p.sp))) continue; spaces.push(w+i); } });
+  const sp=await ask(pi,{kind:'wheel',title:'개량 타일을 붙일 바퀴 칸을 고르세요',desc:'지금 쓰는 칸(노란색)에는 붙일 수 없어요. 원래 있던 개량은 버려져요.',spaces,opts:spaces.map(s=>({label:`${s[0]==='L'?'큰':'작은'} 바퀴 ${+s.slice(1)+1}칸: ${actHTML(spaceAct(p,s[0],+s.slice(1)))}`,val:s,v:aiSpaceValue(p,s,tid)}))});
+  const w=sp[0], i=+sp.slice(1);
+  p.enh[w][i]=tid;
+  log(`⚙️ ${w==='L'?'큰':'작은'} 바퀴에 ${TIER_N[TILES[tid].tier]} 개량을 붙였어요: ${actText(tileAct(tid))}`,pi);
+  refillTiles(); reveal();
+  if(a.g) addG(pi,a.g);
+  if(p.start===1) await gainBulb(pi,'A');
+ }
+ await helpers(pi,'enh');
+ return true;
+}
+// --- 농장 개량
+function refillFarm(){ for(let i=0;i<3;i++) if(S.offerF[i]==null){ if(!S.farmDeck.length&&S.farmDisc.length){ S.farmDeck=shuffle(S.farmDisc); S.farmDisc=[]; } S.offerF[i]=S.farmDeck.length?S.farmDeck.pop():null; } }
+async function actFarm(pi,a){
+ const p=P(pi);
+ if(p.g>=1&&await ask(pi,{title:'🧑‍🌾 농장 개량: 진열된 카드 3장을 1길더로 모두 바꿀까요?',opts:[{label:'그대로 고르기',val:0,v:1},{label:'🪙1 내고 새로 3장',val:1,v:0}]})){
+  addG(pi,-1); S.offerF.forEach((f,i)=>{ if(f!=null) S.farmDisc.push(f); S.offerF[i]=null; }); refillFarm(); reveal(); }
+ let extra=[];
+ if(p.start===3&&await yesNo(pi,'시작 능력: 덱에서 3장을 더 볼까요?','',true)){ for(let k=0;k<3&&S.farmDeck.length;k++) extra.push(S.farmDeck.pop()); reveal(); }
+ const pool=S.offerF.map((f,i)=>({f,i})).filter(o=>o.f!=null);
+ const opts=pool.map(o=>({label:cardHTML(o.f),val:'o'+o.i,v:aiCardValue(p,o.f)})).concat(extra.map(f=>({label:'(더 본 카드) '+cardHTML(f),val:'e'+f,v:aiCardValue(p,f)}))).concat([{label:'가져오지 않기',val:'no',v:0}]);
+ const v=await ask(pi,{title:'🧑‍🌾 농장 개량 카드를 고르세요',desc:'도우미(위쪽 능력)나 계약(아래쪽 끝 점수) 중 하나로 써요.',opts});
+ let fid=null; if(v[0]==='o'){ const i=+v.slice(1); fid=S.offerF[i]; S.offerF[i]=null; } else if(v[0]==='e') fid=+v.slice(1);
+ extra.filter(f=>f!==fid).forEach(f=>S.farmDeck.push(f));
+ if(fid!=null){
+  const hFull=p.helpers.length>=2, cFull=p.contracts.length>=3;
+  const opts2=[{label:`도우미로 쓰기${hFull?' (기존 도우미와 교체)':` (⭐${HELPER_VP[p.helpers.length+1]})`}: ${helperText(FARM[fid])}`,val:'h',v:hFull?0.5:2+HELPER_VP[p.helpers.length+1]*0.6},
+   {label:`계약으로 쓰기${cFull?' (기존 계약과 교체)':''}: ${contractText(FARM[fid])}`,val:'c',v:cFull?0.3:contractEst(p,FARM[fid])}];
+  const how=await ask(pi,{title:'어떻게 쓸까요?',opts:opts2});
+  if(how==='h'){ if(hFull){ const r=await ask(pi,{title:'바꿀 도우미',opts:p.helpers.map((h,k)=>({label:helperText(FARM[h]),val:k,v:-k}))}); S.farmDisc.push(p.helpers[r]); p.helpers[r]=fid; } else { p.helpers.push(fid); addVP(pi,HELPER_VP[p.helpers.length]); } log(`🧑‍🌾 도우미 고용: ${helperText(FARM[fid])}`,pi); }
+  else { if(cFull){ const r=await ask(pi,{title:'바꿀 계약',opts:p.contracts.map((h,k)=>({label:contractText(FARM[h]),val:k,v:-contractEst(p,FARM[h])}))}); S.farmDisc.push(p.contracts[r]); p.contracts[r]=fid; } else p.contracts.push(fid); log(`📜 계약: ${contractText(FARM[fid])}`,pi); }
+ }
+ refillFarm(); reveal();
+ if(a.g) addG(pi,a.g);
+ await helpers(pi,'farm');
+ return true;
+}
+// --- 물빼기
+async function actWater(pi,a,noHelper){
+ const p=P(pi); let s=a.s;
+ if(!noHelper&&hasHelper(p,'water').some(f=>f.gain==='str1')&&await yesNo(pi,'도우미: 물빼기 세기를 +1 할까요?','',true)) s++;
+ const sec=waterSec(S.water);
+ let gG=0,gV=0;
+ if(sec===0) gG=s;
+ else { const per=sec===2?2:1;
+  if(a.both){ gG=s*per; gV=s*per; }
+  else { const k=await ask(pi,{title:`💧 물빼기 세기 ${s} — 보상 나누기`,desc:`물 높이 ${S.water} (${sec===2?'높음: 세기당 2':'중간: 세기당 1'}). 세기마다 길더 또는 승점을 골라요.`,opts:[...Array(s+1).keys()].map(gv=>({label:`🪙${(s-gv)*per} + ⭐${gv*per}`,val:gv,v:aiWaterSplit(p,s,per,gv)}))}); gG=(s-k)*per; gV=k*per; } }
+ addG(pi,gG); addVP(pi,gV); if(a.g) addG(pi,a.g);
+ S.water=Math.max(0,S.water-s);
+ log(`💧 물빼기 ${s}: 🪙${gG+(a.g||0)} ⭐${gV} (물 높이 → ${S.water})`,pi);
+ if(!noHelper){ await helpers(pi,'water'); await helpers(pi,'water2+',s); }
+ return true;
+}
+
+// 행동 실행 가능 여부
+function canDo(pi,a){ const p=P(pi);
+ switch(a.t){
+  case 'build': return buildable(pi,a,!!a.noConn).length>0||(a.payNoConn&&p.g>=1&&buildable(pi,a,true).length>0);
+  case 'market': return p.g>=(a.cost||0);
+  case 'plant': return p.stor.length>0&&plantRows(p).length>0;
+  case 'trade': return p.stor.length>0||S.trade.bulbs.some(Boolean)||p.start===2;
+  case 'enh': return true; case 'farm': return true; case 'water': return true; case 'gain': return true;
+  case 'remove': return wmLeft(p)>0; }
+ return false; }
+async function doAction(pi,a){
+ const p=P(pi);
+ switch(a.t){
+  case 'build': return actBuild(pi,a);
+  case 'market': return actMarket(pi,a);
+  case 'plant': return actPlant(pi,a);
+  case 'trade': return actTrade(pi,a);
+  case 'enh': return actEnh(pi,a);
+  case 'farm': return actFarm(pi,a);
+  case 'water': return actWater(pi,a);
+  case 'gain': await gainReward(pi,a.r); return true;
+  case 'remove': { const g=await ask(pi,{title:'농장판에서 없앨 풍차 무리',opts:GROUP_COL.map((c,g)=>({label:`${bul(c)} ${CN[c]} 무리 (남은 ${p.groups[g]})`,val:g,dis:!p.groups[g],v:p.groups[g]===1?5:1}))}); p.groups[g]--; log(`🏚️ ${CN[GROUP_COL[g]]} 무리에서 풍차 1개를 없앴어요`,pi); return true; }
+ }
+}
+
+// ======================================================================
+// 한 턴
+// ======================================================================
+async function playTurn(pi){
+ const p=P(pi);
+ S.turn={pi};
+ // 1. 수문
+ if(S.water>=WATER_MAX&&S.flood>1){ S.flood=1; log('물 높이가 최대라 수문을 1로 내렸어요',pi); }
+ const fopts=[1,2,3].map(sp=>{ const up=sp>S.flood; let cost=0,vp=0; if(up) for(let k=S.flood+1;k<=sp;k++){ cost+=FLOOD_COST[k]; vp+=FLOOD_VP[k]; }
+  const rise=sp===3?2:sp===2?1:0; const dis=(up&&p.g<cost)||S.water+rise>WATER_MAX||(S.water>=WATER_MAX&&sp>1);
+  return {label:`속도 ${sp}${sp===S.flood?' (그대로)':up?` ↑ 🪙${cost} → ⭐${vp}`:' ↓ (무료)'} · 물 +${rise}`,val:sp,dis,v:0}; });
+ // 바퀴 미리보기로 컴퓨터 판단
+ fopts.forEach(o=>{ if(!o.dis) o.v=aiSpeedValue(pi,o.val); });
+ const sp=await ask(pi,{kind:'flood',title:'① 수문: 이번 턴 물레 속도를 고르세요',desc:'속도만큼 두 바퀴가 돌아가요. 올리면 길더를 내고 승점을 받고, 속도 2·3이면 물 높이가 1·2 올라가요.',opts:fopts});
+ if(sp>S.flood){ let cost=0,vp=0; for(let k=S.flood+1;k<=sp;k++){ cost+=FLOOD_COST[k]; vp+=FLOOD_VP[k]; } addG(pi,-cost); addVP(pi,vp); log(`수문을 ${sp}로 올렸어요 (🪙${cost} → ⭐${vp})`,pi); await helpers(pi,'flood'); }
+ else if(sp<S.flood) log(`수문을 ${sp}로 내렸어요`,pi);
+ S.flood=sp;
+ // 2. 물 높이
+ S.water=Math.min(WATER_MAX,S.water+(sp===3?2:sp===2?1:0));
+ // 3. 바퀴 돌리기 (도구로 ±)
+ let steps=sp;
+ if(p.tools>0){ const opts=[]; for(let d=-p.tools;d<=p.tools;d++){ const st=sp+d; if(st<1||st>4) continue; opts.push({label:d===0?`그대로 ${sp}칸`:`🔨${Math.abs(d)}개 써서 ${st}칸 (${d>0?'+':''}${d})`,val:d,v:aiStepValue(pi,st)-Math.abs(d)*0.9}); }
+  if(opts.length>1){ const d=await ask(pi,{kind:'tools',title:'② 도구를 써서 바퀴 칸 수를 바꿀까요?',desc:'도구 1개마다 ±1칸 (최소 1칸, 최대 4칸).',opts}); if(d){ p.tools-=Math.abs(d); steps=sp+d; } } }
+ const before=Math.floor(p.steps/6);
+ p.steps+=steps; p.lp=(p.lp+steps)%6; p.sp=(p.sp+steps)%6;
+ log(`물레 ${steps}칸 회전`,pi);
+ if(Math.floor(p.steps/6)>before&&p.cal<4){ p.cal++; await calendarReward(pi); }
+ // 4. 행동
+ const A=spaceAct(p,'L',p.lp), B=spaceAct(p,'S',p.sp);
+ const both=!!(A.other||B.other);
+ const ca=canDo(pi,A), cb=canDo(pi,B);
+ if(!ca&&!cb){ addG(pi,2); log('할 수 있는 행동이 없어 🪙2',pi); }
+ else if(both){
+  const order=await ask(pi,{title:'③ 두 행동을 모두 할 수 있어요. 무엇부터 할까요?',opts:[{label:`큰 바퀴 먼저: ${actHTML(A)}`,val:'AB',dis:!ca,v:1},{label:`작은 바퀴 먼저: ${actHTML(B)}`,val:'BA',dis:!cb,v:0}]});
+  const seq=order==='AB'?[A,B]:[B,A];
+  for(const a of seq){ if(!canDo(pi,a)) continue; if(a!==seq[0]&&!await yesNo(pi,`이어서 ${actText(a)}도 할까요?`,'',true)) continue; await doAction(pi,a); await checkWish(pi); }
+ } else {
+  const v=await ask(pi,{kind:'action',title:'③ 행동 하나를 고르세요',opts:[{label:`큰 바퀴: ${actHTML(A)}`,val:'A',dis:!ca,v:ca?aiActValue(pi,A):-9},{label:`작은 바퀴: ${actHTML(B)}`,val:'B',dis:!cb,v:cb?aiActValue(pi,B):-9}]});
+  await doAction(pi,v==='A'?A:B);
+ }
+ await checkWish(pi);
+ S.turn=null;
+}
+async function calendarReward(pi){
+ const p=P(pi), c=CAL[p.cal];
+ log(`📅 달력 ${['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][p.cal]}로 전진!`,pi);
+ for(const r of c.c) await gainReward(pi,r);
+ const key=p.cal; S.calTaken[key]=S.calTaken[key]||[];
+ const opts=c.u.map(([r,minN],k)=>({label:rwHTML(r),val:k,dis:S.calTaken[key].includes(k)||(minN&&S.n<minN),v:aiRewardValue(pi,r)})).concat([{label:'받지 않기',val:-1,v:-1}]);
+ if(opts.some(o=>!o.dis&&o.val>=0)){ const v=await ask(pi,{title:'📅 달력 고유 보상 1개를 고르세요',desc:'먼저 가져간 사람만 받을 수 있어요.',opts}); if(v>=0){ S.calTaken[key].push(v); await gainReward(pi,c.u[v][0]); } }
+ if(p.cal>=4&&S.turnsLeft==null){ const n=S.n; S.turnsLeft=((S.first-pi-1+n)%n)+(S.expert?0:n); log(`🏁 ${esc(nm(pi))}이(가) 달력 끝에 도착! ${S.expert?'이번 라운드까지':'이번 라운드를 마치고 한 바퀴 더'} 진행해요.`); }
+}
+async function checkWish(pi){
+ const p=P(pi); if(p.wished||S.wish==null||S.wishTaken.length>=3) return;
+ if(wishMet(p,STARTS[S.wish].w)){ const vp=WISH_VP[S.wishTaken.length]; S.wishTaken.push(pi); p.wished=true; addVP(pi,vp); log(`👑 여왕의 소원을 이뤄 ⭐${vp}`,pi); }
+}
+function wishMet(p,w){
+ switch(w){
+  case 'tools6': return p.tools>=6;
+  case 'contract3': return ['r','y','b'].every(g=>p.contracts.some(c=>FARM[c].grp===g));
+  case 'cols2': return [0,1,2,3].every(r=>p.patch[r][0]&&p.patch[r][1]);
+  case 'connect4': { const mine=Object.keys(S.wm).filter(k=>S.wm[k]===p.i).map(Number); const seen=new Set(); let best=0;
+   for(const s of mine){ if(seen.has(s)) continue; let c=0; const q=[s]; seen.add(s); while(q.length){ const x=q.pop(); c++; for(const m of MAP.nodes[x].adj) if(S.wm[m]===p.i&&!seen.has(m)){ seen.add(m); q.push(m); } } best=Math.max(best,c); } return best>=4; }
+  case 'enh6': { const t=[...p.enh.L,...p.enh.S].filter(x=>x!=null).map(x=>TILES[x].tier); return t.length>=6&&t.filter(x=>x==='U').length>=2&&t.filter(x=>x==='X').length>=2; }
+  case 'plant12': return patchCount(p)>=12; }
+ return false; }
+
+// ======================================================================
+// 점수
+// ======================================================================
+function contractScore(p,f){
+ const mine=Object.keys(S.wm).filter(k=>S.wm[k]===p.i).map(Number);
+ const tiers=[...p.enh.L,...p.enh.S].filter(x=>x!=null).map(x=>TILES[x].tier);
+ const full=p.patch.filter(r=>r.every(Boolean));
+ switch(f.ck){
+  case 'adj': return f.cp*mine.filter(id=>MAP.nodes[id].fields.some(fi=>RW_TYPE(MAP.fields[fi].rw).split(' ').some(t=>t===f.cv||MAP.fields[fi].rw.split(' ').some(x=>x===f.cv||RW_TYPE(x)===f.cv)))).length;
+  case 'tier': return f.cp*tiers.filter(t=>t===f.cv).length;
+  case 'cards': return f.cp*(p.helpers.length+p.contracts.length+1);
+  case 'tools': return f.cp*Math.floor(p.tools/2);
+  case 'wm': return f.cp*mine.length;
+  case 'large': return f.cp*p.enh.L.filter(x=>x!=null).length;
+  case 'small': return p.enh.S.every(x=>x!=null)?f.cp:0;
+  case 'fullrow': return f.cp*full.length;
+  case 'fullcol': return f.cp*[0,1,2,3,4,5,6].filter(c=>p.patch.every(r=>r[c])).length;
+  case 'bulb': return f.cp*p.patch.flat().filter(x=>x===f.cv).length;
+  case 'colorrow': return f.cp*full.filter(r=>r.every(x=>x===f.cv)).length; }
+ return 0; }
+function finalScore(p){
+ const contracts=p.contracts.reduce((a,c)=>a+contractScore(p,FARM[c]),0);
+ let groups=0; p.groups.forEach((g,k)=>{ if(g===0) groups+=GROUP_VP[k]*p.patch.flat().filter(x=>x===GROUP_COL[k]).length; });
+ let rows=0; p.patch.forEach((r,k)=>{ if(r.every(Boolean)) rows+=r.every(x=>x===r[0])?ROW_VP[k][0]:ROW_VP[k][1]; });
+ let cols=0; for(let c=0;c<7;c++){ const col=p.patch.map(r=>r[c]).filter(Boolean); const dup=new Set(col).size<col.length; if(dup) cols-=COL_VP[c][1]; else if(col.length===4) cols+=COL_VP[c][0]; }
+ return {base:p.vp,contracts,groups,rows,cols,total:p.vp+contracts+groups+rows+cols};
+}
+function endGame(){
+ S.over=true;
+ S.result=S.players.map(p=>({pi:p.i,...finalScore(p),pat:patchCount(p),stor:p.stor.length,wm:wmOnBoard(p.i)})).sort((a,b)=>b.total-a.total||b.pat-a.pat||b.stor-a.stor||b.wm-a.wm);
+ log(`🏁 게임 끝! ${S.result.map(r=>`${esc(nm(r.pi))} ${r.total}점`).join(' · ')}`);
+}
+
+// ======================================================================
+// 컴퓨터 판단 (간단한 휴리스틱)
+// ======================================================================
+const late=()=>Math.max(...S.players.map(p=>p.cal))>=3;
+function aiBulbValue(pi,c){ const p=P(pi); const g=GROUP_COL.indexOf(c); let v=1.6+(p.groups[g]===0?GROUP_VP[g]:p.groups[g]<=1?GROUP_VP[g]*0.5:0);
+ p.patch.forEach(r=>{ const f=r.filter(Boolean); if(f.length&&f.every(x=>x===c)&&r.some(x=>!x)) v+=1; }); return v; }
+function aiRewardValue(pi,r){ const p=P(pi); let v=0; for(const x of r.split(' ')){ const m=x.match(/^(g|vp)(\d)$/); if(m){ v+=m[1]==='g'?(p.g>=8?0.2:0.75)*m[2]:+m[2]; continue; }
+  if(x.startsWith('b:')) v+=p.stor.length>=7?0.3:x==='b:A'?2.2:aiBulbValue(pi,x[2]);
+  else v+={tool:1.3,plant1:p.stor.length?2.6:0.3,plant2:p.stor.length?4.5:0.5,farm:late()?2:3.5,enh:late()?1.2:3.2,mkt1:2.2,water2:2+waterSec(S.water),water1:1.2,build:wmLeft(p)?3:0,score:2}[x]||0; } return v; }
+function aiNodeValue(pi,id){ const n=MAP.nodes[id]; let v=n.fields.reduce((a,f)=>a+aiRewardValue(pi,MAP.fields[f].rw),0)-n.cost*0.8;
+ const p=P(pi); p.contracts.forEach(c=>{ const f=FARM[c]; if(f.ck==='adj'&&n.fields.some(fi=>MAP.fields[fi].rw.split(' ').some(x=>x===f.cv||RW_TYPE(x)===f.cv))) v+=f.cp; }); return v; }
+function aiPlantBulbV(p,c){ let v=0; p.patch.forEach(r=>{ const f=r.filter(Boolean); if(r.some(x=>!x)&&f.length&&f.every(x=>x===c)) v+=2; }); const g=GROUP_COL.indexOf(c); return v+GROUP_VP[g]; }
+function aiRowValue(p,r,c){ const row=p.patch[r], f=row.filter(Boolean), k=row.indexOf(null); let v=0;
+ if(!f.length) v+=1.5; else if(f.every(x=>x===c)) v+=3+f.length*0.3; else v-=1;
+ const col=p.patch.map(x=>x[k]).filter(Boolean); if(col.includes(c)) v-=COL_VP[k][1]*0.8;
+ if(PATCH[r][k]) v+=aiRewardValue(p.i,PATCH[r][k])*0.8; return v; }
+function aiTileValue(p,t){ const a=tileAct(t); let v={C:2,U:3,X:4}[TILES[t].tier]; if(a.other) v+=1.5; if(a.t==='plant'&&p.stor.length) v+=1; return v; }
+function aiSpaceValue(p,s,tid){ const w=s[0], i=+s.slice(1); let v=p.enh[w][i]==null?2:-aiTileValue(p,p.enh[w][i]); if(w==='S') v+=0.8; return v+Math.random()*0.3; }
+function aiCardValue(p,f){ const F=FARM[f]; return Math.max(contractEst(p,F),p.helpers.length<2?2+HELPER_VP[p.helpers.length+1]*0.6:0.5); }
+function contractEst(p,f){ const now=contractScore(p,f); const grow={adj:4,tier:3,cards:3,tools:2,wm:4,large:3,small:4,fullrow:4,fullcol:3,bulb:4,colorrow:5}[f.ck]||2; return now*0.5+grow*(late()?0.4:1)+(p.contracts.length>=3?-3:0); }
+function aiWaterSplit(p,s,per,gv){ const needG=p.g<4; return needG?-(gv):gv*1.0-(p.g>=8?0:0.3*(s-gv)); }
+function aiActValue(pi,a){ const p=P(pi); let v;
+ switch(a.t){
+  case 'build': { const sp=buildable(pi,null,!!a.noConn); v=sp.length?Math.max(...sp.map(i=>aiNodeValue(pi,i)))+3:0; v+=(a.g||0)*0.7; break; }
+  case 'market': v=a.mv*2.6-(a.cost||0)*0.8+(p.stor.length>=6?-3:0); break;
+  case 'plant': v=Math.min(a.n,p.stor.length,plantRows(p).length*7)*2.6; break;
+  case 'trade': v=p.stor.length?3.5:S.trade.bulbs.some(Boolean)?2:0; break;
+  case 'enh': v=late()?1.5:4; v*=a.twice?1.7:1; v+=(a.g||0)*0.7; break;
+  case 'farm': v=(late()?2:4)+(a.g||0)*0.7; break;
+  case 'water': v=a.s*(waterSec(S.water)===2?2:waterSec(S.water)===1?1.1:0.75)*(a.both?1.8:1)+(a.g||0)*0.7; break;
+  case 'gain': v=aiRewardValue(pi,a.r); break;
+  case 'remove': v=2; break; }
+ if(a.other) v+=1; return v||0; }
+function previewValue(pi,steps){ const p=P(pi); const lp=(p.lp+steps)%6, sp=(p.sp+steps)%6; const A=spaceAct(p,'L',lp), B=spaceAct(p,'S',sp);
+ const va=canDo(pi,A)?aiActValue(pi,A):-1, vb=canDo(pi,B)?aiActValue(pi,B):-1;
+ let v=(A.other||B.other)?Math.max(0,va)+Math.max(0,vb):Math.max(va,vb,1.5);
+ if(Math.floor((p.steps+steps)/6)>Math.floor(p.steps/6)&&p.cal<4) v+=5; return v; }
+function aiSpeedValue(pi,sp){ const p=P(pi); let best=-1e9; for(let d=-p.tools;d<=p.tools;d++){ const st=sp+d; if(st<1||st>4) continue; best=Math.max(best,previewValue(pi,st)-Math.abs(d)*0.9); }
+ let cost=0,vp=0; if(sp>S.flood) for(let k=S.flood+1;k<=sp;k++){ cost+=FLOOD_COST[k]; vp+=FLOOD_VP[k]; }
+ return best+vp-cost*0.75+(sp-1)*0.4+Math.random()*0.2; }
+function aiStepValue(pi,st){ return previewValue(pi,st); }
+
+// ======================================================================
+// 진행 (턴 → 다음 차례, 컴퓨터, 온라인)
+// ======================================================================
+async function setupPhase(){
+ // 시작 농장 개량 선택 (역순)
+ const n=S.n; const offer=S.startOffer.slice();
+ for(let k=n-1;k>=0;k--){ const pi=(S.first+k)%n; const p=P(pi);
+  if(p.ai||ON()&&!(isLocal(pi))){ const id=offer.splice(ri(offer.length),1)[0]; p.start=id; continue; }
+  const id=await askSetup(pi,offer); offer.splice(offer.indexOf(id),1); p.start=id; }
+ S.wish=offer[0];
+ S.players.forEach(p=>log(`시작 능력: ${STARTS[p.start].abT}`,p.i));
+ log(`👑 여왕의 소원: ${STARTS[S.wish].wT} (10 · 6 · 3점)`);
+ setupMarket(); S.phase='play';
+}
+function askSetup(pi,offer){ return new Promise(res=>{ PEND={pi,req:{title:'시작 농장 개량 카드를 고르세요',desc:'고른 카드의 능력을 게임 내내 써요. 남은 카드 한 장은 여왕의 소원이 돼요.',opts:offer.map(id=>({label:`<b>${STARTS[id].abT}</b>`,val:id}))},res:v=>{PEND=null;res(v);render();},rej:()=>{}}; render(); }); }
+const isLocal=pi=>!ON()||pi===NP.me;
+async function runTurn(pi){
+ const gen=++RUNGEN; T0=JSON.stringify(S); ANS=[]; AIDX=0; BAR=0; REPLAY=false; LOCALTN=S.tn;
+ await execTurn(pi,gen);
+}
+async function execTurn(pi,gen){
+ try{ await playTurn(pi); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return;
+ if(!P(pi).ai){ PEND={pi,req:{kind:'end',title:'턴을 마칠까요?',desc:'↶ 무르기로 이번 턴 행동을 되돌릴 수 있어요 (숨겨진 카드·타일이 공개된 뒤는 제외).',opts:[{label:'턴 끝내기 ▶',val:1,cls:'main'}]},res:()=>{ PEND=null; finishTurn(pi); },rej:()=>{}}; render(); return; }
+ finishTurn(pi);
+}
+function undo(){
+ if(!T0||ANS.length<=BAR||P(S.cur).ai||!isLocal(S.cur)) return;
+ ANS.pop(); RUNGEN++; const gen=RUNGEN; S=JSON.parse(T0); AIDX=0; REPLAY=ANS.length>0; PEND=null;
+ execTurn(S.cur,gen); render();
+}
+function finishTurn(pi){
+ PEND=null; T0=null; ANS=[]; BAR=0;
+ if(S.turnsLeft!=null){ S.turnsLeft--; if(S.turnsLeft<0){ endGame(); render(); showResult(); flowNext(); return; } }
+ S.cur=(S.cur+1)%S.n; S.tn++;
+ render(); flowNext();
+}
+function flowNext(){
+ render(); if(!S||S.over){ if(S&&S.over) showResult(); return; }
+ if(ON()&&NP.isGuest) return;
+ const p=P(S.cur);
+ if(p.ai){ aiRun(S.cur); return; }
+ if(isLocal(S.cur)) runTurn(S.cur);
+}
+async function aiRun(pi){
+ const gen=++RUNGEN; T0=null; ANS=[]; AIDX=0; BAR=0; REPLAY=false;
+ await sleep(OPT.speed).catch(()=>{});
+ if(gen!==RUNGEN) return;
+ try{ await playTurn(pi); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return;
+ await sleep(OPT.speed/2).catch(()=>{});
+ if(gen!==RUNGEN) return;
+ finishTurn(pi);
+}
+async function startGame(seats){
+ RUNGEN++; PEND=null; $('over').hidden=true;
+ newGame(seats);
+ render();
+ await setupPhase();
+ render();
+ flowNext();
+}
+
+// ======================================================================
+// 화면
+// ======================================================================
+let VIEW=0;
+function viewer(){ return ON()?NP.me:Math.max(0,S.players.findIndex(p=>!p.ai)); }
+function render(){
+ if(!S){ return; }
+ VIEW=viewer();
+ renderMap(); renderBoard(); renderMe(); renderOthers(); renderAsk();
+ $('log').innerHTML=S.log.slice().reverse().map(s=>`<div>${s}</div>`).join('');
+ $('undoBtn').disabled=!(T0&&ANS.length>BAR&&isLocal(S.cur)&&!P(S.cur).ai);
+ if(window.NP) setTimeout(()=>NP.changed(),0);
+}
+function fieldColor(rw){ if(rw.startsWith('b:')) return {W:'#f6f3ea',Y:'#f3d24a',R:'#e05252',V:'#b48ae0',K:'#3c3a6a'}[rw[2]]; return {g1:'#cfe3a8',g2:'#c6df98',g3:'#bcd889',tool:'#a8c98a',plant2:'#8b6a3e',mkt1:'#d9c58f',water2:'#8fc4e8',enh:'#b9a27a',farm:'#a6d08c'}[rw]||'#9ccd7a'; }
+function renderMap(){
+ const pend=PEND&&isLocal(PEND.pi)&&PEND.req.kind==='node'?new Set(PEND.req.nodes):null;
+ let h='';
+ // 길
+ MAP.nodes.forEach(n=>n.adj.forEach(m=>{ if(m>n.id){ const o=MAP.nodes[m]; h+=`<line x1="${n.x}" y1="${n.y}" x2="${o.x}" y2="${o.y}" stroke="#e8d9a6" stroke-width="5"/>`; } }));
+ MAP.nodes.filter(n=>n.mk).forEach(n=>{ h+=`<line x1="0" y1="0" x2="${n.x}" y2="${n.y}" stroke="#e8d9a6" stroke-width="5"/>`; });
+ // 들판
+ MAP.fields.forEach(f=>{ const c=fieldColor(f.rw); const dark=f.rw==='b:K';
+  h+=`<g><circle class="field" cx="${f.x}" cy="${f.y}" r="${f.id<12?30:f.id<30?27:26}" fill="${c}"/><text x="${f.x}" y="${f.y+5}" text-anchor="middle" font-size="14" fill="${dark?'#fff':'#222'}">${fieldIcon(f.rw)}</text></g>`; });
+ // 시장
+ h+=`<circle cx="0" cy="0" r="72" fill="#e9c98a" stroke="#8a5a2b" stroke-width="3"/>`;
+ for(let a=0;a<3;a++){ const ang=(a/3)*Math.PI*2-Math.PI/2; const x=Math.cos(ang)*40, y=Math.sin(ang)*40;
+  h+=`<line x1="0" y1="0" x2="${Math.cos(ang+Math.PI/3)*72}" y2="${Math.sin(ang+Math.PI/3)*72}" stroke="#8a5a2b" stroke-width="2"/>`;
+  h+=`<text x="${x}" y="${y-10}" text-anchor="middle" font-size="12" font-weight="700">${a+1}</text>`;
+  const ms=[...S.players.filter(p=>p.mk===a).map(p=>PCOL[p.i]),...S.neutral.filter(z=>z===a).map(()=>'#6b4a2a')];
+  ms.forEach((c,k)=>{ h+=`<circle cx="${x-14+k*14}" cy="${y+8}" r="7" fill="${c}" stroke="#fff" stroke-width="1.5"/>`; }); }
+ // 풍차 자리
+ MAP.nodes.forEach(n=>{ const o=S.wm[n.id]; const can=pend&&pend.has(n.id);
+  h+=`<g class="node ${can?'can':''}" data-node="${n.id}"><circle class="base" cx="${n.x}" cy="${n.y}" r="15" fill="${o!=null?PCOL[o]:'#fffbe9'}" stroke="#6b4a2a" stroke-width="2"/>`+
+   (o!=null?`<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="15">🌬️</text>`:`<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#6b4a2a">${n.cost}</text>`)+`</g>`; });
+ $('mapSvg').innerHTML=h;
+ $('mapSvg').querySelectorAll('.node.can').forEach(g=>g.onclick=()=>answer(+g.dataset.node));
+ $('mapInfo').textContent=`지어진 풍차 ${Object.keys(S.wm).length}/36`;
+}
+function fieldIcon(rw){ if(rw.startsWith('b:')) return '🌷'; return {g1:'🪙1',g2:'🪙2',g3:'🪙3',tool:'🔨',plant2:'🌱2',mkt1:'🛒',water2:'💧2',enh:'⚙️',farm:'🧑‍🌾'}[rw]||'?'; }
+function cardHTML(f){ const F=FARM[f]; return `<span class="card ${F.grp}"><span class="h">🧑‍🌾 <b>도우미</b>: ${helperText(F)}</span><span class="c">📜 <b>계약</b>: ${contractText(F)}</span></span>`; }
+function renderBoard(){
+ const T=S.trade, card=TRADE[T.stack[0]];
+ let h=`<h3>📋 공용 보드 <small>수문 속도 ${S.flood} · 물 높이 ${S.water}/${WATER_MAX}</small></h3>`;
+ h+=`<div class="row"><span class="chip">💧 물 높이: ${[...Array(WATER_MAX+1).keys()].map(k=>`<b style="padding:0 2px;${k===S.water?'background:#2f6fae;color:#fff;border-radius:4px':''}">${k}</b>`).join('')}</span><span class="chip">0~1 낮음(세기당🪙1) · 2~4 중간(🪙1 또는⭐1) · 5~8 높음(🪙2 또는⭐2)</span></div>`;
+ h+=`<div class="row" style="margin-top:6px"><span class="chip">🚪 수문: ${[1,2,3].map(k=>`<b style="padding:0 4px;${k===S.flood?'background:#3f8f3a;color:#fff;border-radius:4px':''}">${k}</b>`).join('')} · 1→2 🪙1⭐1 · 2→3 🪙2⭐3</span></div>`;
+ h+=`<p style="margin:8px 0 3px"><b>📅 달력</b> <span class="hint">큰 바퀴가 한 바퀴 돌 때마다 한 칸 · Ⅳ에 닿으면 게임 끝 신호</span></p><div class="row">`;
+ for(let k=1;k<=4;k++){ const c=CAL[k]; h+=`<span class="chip" style="flex-direction:column;align-items:flex-start;border-radius:10px"><b>${['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][k]} ${S.players.filter(p=>p.cal===k).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</b>공통: ${c.c.map(rwHTML).join(' ')}<br>고유: ${c.u.map(([r,mn],j)=>`<span style="${(S.calTaken[k]||[]).includes(j)||(mn&&S.n<mn)?'text-decoration:line-through;opacity:.45':''}">${rwHTML(r)}</span>`).join(' · ')}</span>`; }
+ h+=`</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>⚙️ 바퀴 개량 타일</b> <span class="hint">일반 무료 · 희귀 🪙1 · 고유 🪙2 · 새로 바꾸기 🪙1</span></p><div class="row">${S.offerT.map(t=>t==null?'':`<span class="tile ${TILES[t].tier}"><b>${TIER_N[TILES[t].tier]}</b>${actHTML(tileAct(t))}</span>`).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>🧑‍🌾 농장 개량 카드</b> <span class="hint">새로 바꾸기 🪙1 · 덱 ${S.farmDeck.length}장</span></p><div class="row">${S.offerF.map(f=>f==null?'':cardHTML(f)).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>⛵ 외국 무역 카드</b> <span class="hint">구근 자리 i → 양옆 두 구역 보상</span></p><div class="row">${[0,1,2,3].map(i=>`<span class="chip">구역 ${i+1}: ${rwHTML(card[i])}</span>`).join('')}</div><div class="row" style="margin-top:4px">${[0,1,2,3].map(i=>`<span class="chip">자리 ${i+1} (구역 ${i+1}·${(i+1)%4+1}): ${T.bulbs[i]?bul(T.bulbs[i]):'빈자리'}</span>`).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>🛒 시장 구역 보상</b></p><div class="row">${MARKET.map((m,a)=>`<span class="chip">${a+1}구역: ${m.map(rwHTML).join(' / ')}</span>`).join('')}</div>`;
+ if(S.wish!=null) h+=`<p style="margin:8px 0 3px"><b>👑 여왕의 소원</b>: ${STARTS[S.wish].wT} <span class="hint">(${WISH_VP.map((v,k)=>k<S.wishTaken.length?`<s>${v}</s>`:v).join(' · ')}점)</span></p>`;
+ $('boardPanel').innerHTML=h;
+}
+function wheelSVG(p,pick){
+ const draw=(w,cx,cy,R,act)=>{ let s=''; for(let i=0;i<6;i++){ const a0=(i-0.5)/6*Math.PI*2-Math.PI/2, a1=(i+0.5)/6*Math.PI*2-Math.PI/2;
+   // 활성 칸이 아래(큰 바퀴)/위(작은 바퀴)에 오도록 회전
+   const rot=w==='L'?Math.PI:0; const idx=((i+act)%6); const A0=a0+rot, A1=a1+rot;
+   const x0=cx+Math.cos(A0)*R, y0=cy+Math.sin(A0)*R, x1=cx+Math.cos(A1)*R, y1=cy+Math.sin(A1)*R;
+   const e=p.enh[w][idx]; const can=pick&&pick.has(w+idx);
+   const fill=i===0?'#ffe68a':e!=null?{C:'#9b6a3a',U:'#d1a66e',X:'#a4b0bf'}[TILES[e].tier]:'#c9a06a';
+   s+=`<path d="M${cx},${cy} L${x0},${y0} A${R},${R} 0 0,1 ${x1},${y1} Z" fill="${fill}" stroke="${can?'#ffe24a':'#5a3a1a'}" stroke-width="${can?4:1.5}" ${can?`data-sp="${w}${idx}" style="cursor:pointer"`:''}/>`;
+   const am=(A0+A1)/2; s+=`<text x="${cx+Math.cos(am)*R*0.62}" y="${cy+Math.sin(am)*R*0.62+4}" text-anchor="middle" font-size="${R>80?11:10}" pointer-events="none">${shortAct(spaceAct(p,w,idx))}</text>`; }
+  return s; };
+ return `<svg viewBox="0 0 210 210"><g>${draw('L',105,72,70,p.lp)}${draw('S',105,168,42,p.sp)}</g><text x="4" y="14" font-size="10" fill="#555">큰 바퀴(노랑=이번 칸)</text></svg>`;
+}
+function shortAct(a){ const m={build:'🏗️',market:'🛒'+a.mv,plant:'🌱'+a.n,trade:'⛵',enh:'⚙️',farm:'🧑‍🌾',water:'💧'+a.s,gain:'🎁',remove:'🏚️'}[a.t]; return m+(a.other?'+':''); }
+function farmHTML(p,pickRows){
+ let h=`<div class="farm"><span></span>${COL_VP.map((c,k)=>`<span class="hint" style="text-align:center">+${c[0]}/−${c[1]}</span>`).join('')}<span></span>`;
+ for(let r=0;r<4;r++){
+  const can=pickRows&&pickRows.has(r);
+  h+=`<button class="rowbtn ${can?'can':''}" ${can?`data-row="${r}"`:''}>${r+1}줄</button>`;
+  for(let c=0;c<7;c++){ const x=p.patch[r][c]; h+=`<span class="patch ${x||''} ${x?'planted':''}" title="${PATCH[r][c]?rwText(PATCH[r][c]):''}">${x?'':PATCH[r][c]?shortRw(PATCH[r][c]):''}</span>`; }
+  h+=`<span class="hint">${ROW_VP[r][0]}/${ROW_VP[r][1]}</span>`;
+ }
+ return h+`</div><div class="hint">가로줄: 한 색으로 채우면 큰 점수/섞이면 작은 점수 · 세로줄: 4색이 모두 다르면 +, 같은 색이 있으면 −</div>`;
+}
+function shortRw(r){ return {g1:'🪙1',g2:'🪙2',vp1:'⭐1',vp2:'⭐2',vp3:'⭐3',tool:'🔨',plant1:'🌱',farm:'🧑‍🌾',enh:'⚙️',score:'📜'}[r]||'?'; }
+function playerSummary(p){ const sc=finalScore(p);
+ return `<div class="stat"><span>⭐ ${p.vp}</span><span>🪙 ${p.g}/9</span><span>🔨 ${p.tools}</span><span>📅 ${['시작','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][p.cal]}</span><span>🌬️ 남은 풍차 ${wmLeft(p)}</span><span title="현재 기준 예상 점수">예상 ${sc.total}점</span>${p.wished?'<span>👑</span>':''}</div>`; }
+function renderMe(){
+ const p=P(VIEW);
+ const pk=PEND&&isLocal(PEND.pi)&&PEND.pi===VIEW?PEND.req:null;
+ const pickW=pk&&pk.kind==='wheel'?new Set(pk.spaces):null, pickR=pk&&pk.kind==='row'?new Set(pk.rows):null;
+ let h=`<h3><span class="dot" style="background:${PCOL[p.i]}"></span> ${esc(p.name)} ${S.cur===p.i&&!S.over?'— 내 차례':''}</h3>${playerSummary(p)}`;
+ h+=`<div class="wheels">${wheelSVG(p,pickW)}<div style="flex:1;min-width:180px"><div class="hint">이번 칸: 큰 바퀴 <b>${actHTML(spaceAct(p,'L',p.lp))}</b><br>작은 바퀴 <b>${actHTML(spaceAct(p,'S',p.sp))}</b></div>
+  <p style="margin:6px 0 2px"><b>창고</b> <span class="hint">(6·7번 칸은 🪙1·2)</span></p><div class="stor">${[...Array(7).keys()].map(k=>p.stor[k]?`<span class="b ${p.stor[k]}" style="width:26px;height:26px"></span>`:`<span class="slot">${STOR_COST[k]?'🪙'+STOR_COST[k]:''}</span>`).join('')}</div>
+  <p style="margin:6px 0 2px"><b>풍차 무리</b></p><div class="row">${GROUP_COL.map((c,g)=>`<span class="chip">${bul(c)} ${p.groups[g]}/${GROUP_SIZE[g]}${p.groups[g]===0?' ✅':''}</span>`).join('')}</div></div></div>`;
+ h+=`<p style="margin:6px 0 3px"><b>🌷 농장</b></p>${farmHTML(p,pickR)}`;
+ h+=`<p style="margin:6px 0 3px"><b>능력·도우미·계약</b></p><div class="row">${p.start!=null?`<span class="card s"><span class="h">🌟 <b>시작 능력</b>: ${STARTS[p.start].abT}</span></span>`:''}${p.helpers.map(f=>`<span class="card ${FARM[f].grp}"><span class="h">🧑‍🌾 ${helperText(FARM[f])}</span></span>`).join('')}${p.contracts.map(f=>`<span class="card ${FARM[f].grp}"><span class="c">📜 ${contractText(FARM[f])} <b>(지금 ${contractScore(p,FARM[f])}점)</b></span></span>`).join('')}</div>`;
+ $('mePanel').innerHTML=h;
+ $('mePanel').querySelectorAll('[data-sp]').forEach(e=>e.onclick=()=>answer(e.dataset.sp));
+ $('mePanel').querySelectorAll('[data-row]').forEach(e=>e.onclick=()=>answer(+e.dataset.row));
+}
+function renderOthers(){
+ $('othersPanel').innerHTML='<h3>다른 플레이어</h3>'+S.players.filter(p=>p.i!==VIEW).map(p=>`<details class="pl ${S.cur===p.i&&!S.over?'cur':''}"><summary><span class="dot" style="background:${PCOL[p.i]}"></span> <b>${esc(p.name)}</b> ${p.ai?'🤖':''} ⭐${p.vp} 🪙${p.g} 🔨${p.tools} 📅${['시작','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][p.cal]} · 심은 튤립 ${patchCount(p)}</summary>
+  <div class="wheels">${wheelSVG(p,null)}<div style="flex:1">${playerSummary(p)}<div class="stor" style="margin-top:4px">${p.stor.map(c=>bul(c)).join('')||'<span class="hint">창고 비어 있음</span>'}</div>
+  <div class="row" style="margin-top:4px">${p.start!=null?`<span class="chip">🌟 ${STARTS[p.start].abT.slice(0,26)}…</span>`:''}${p.helpers.map(f=>`<span class="chip">🧑‍🌾 ${helperText(FARM[f])}</span>`).join('')}${p.contracts.map(f=>`<span class="chip">📜 ${contractText(FARM[f])}</span>`).join('')}</div></div></div>${farmHTML(p,null)}</details>`).join('');
+}
+function answer(v){ if(PEND&&isLocal(PEND.pi)) PEND.res(v); }
+function renderAsk(){
+ const box=$('ask');
+ if(S.over){ box.innerHTML=`<div id="askBox"><div class="t">게임이 끝났어요.</div><div class="opts"><button class="main" id="bRes">결과 보기</button></div></div>`; $('bRes').onclick=showResult; return; }
+ if(!PEND||!isLocal(PEND.pi)){ const p=P(S.cur); box.innerHTML=`<div id="askBox"><div class="t">${esc(p.name)}의 차례 ${p.ai?'— 🤖 생각 중…':ON()?'— 두는 중…':''}</div></div>`; return; }
+ const r=PEND.req;
+ box.innerHTML=`<div id="askBox"><div class="t">${r.title}</div>${r.desc?`<div class="d">${r.desc}</div>`:''}<div class="opts">${r.opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}" ${o.dis?'disabled':''}>${o.label}</button>`).join('')}</div></div>`;
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>answer(r.opts[+b.dataset.i].val));
+}
+function showResult(){
+ if(!S||!S.result) return;
+ const r=S.result, w=r[0];
+ $('overT').textContent=`🏆 ${nm(w.pi)} 승리!`;
+ $('overB').innerHTML=`<table class="sc"><tr><th>플레이어</th><th>합계</th><th>게임 중</th><th>계약</th><th>풍차 무리</th><th>가로줄</th><th>세로줄</th></tr>${r.map((x,k)=>`<tr><td>${k+1}. <span class="dot" style="background:${PCOL[x.pi]}"></span> ${esc(nm(x.pi))}</td><td><b>${x.total}</b></td><td>${x.base}</td><td>${x.contracts}</td><td>${x.groups}</td><td>${x.rows}</td><td>${x.cols}</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">동점이면 심은 튤립 → 창고 구근 → 지도 위 풍차 수가 많은 사람이 이겨요.</div>`;
+ $('over').hidden=false;
+}
+$('overClose').onclick=()=>$('over').hidden=true;
+$('overNew').onclick=()=>{ $('over').hidden=true; if(ON()){ if(NP.isHost) NP.showLobby(); return; } $('setup').hidden=false; };
+$('undoBtn').onclick=undo;
+$('newBtn').onclick=()=>{ if(ON()){ if(NP.isHost) NP.showLobby(); return; } $('setup').hidden=false; };
+function seg(id,key){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); OPT[key]=+b.dataset.v; }); }
+seg('optN','n'); seg('optS','speed'); seg('optE','expert');
+$('startBtn').onclick=()=>{ $('setup').hidden=true; const seats=[{name:'나',ai:false}]; for(let k=1;k<OPT.n;k++) seats.push({name:'컴퓨터 '+k,ai:true}); startGame(seats); };
+$('setupRules').onclick=()=>{ $('setup').hidden=true; showTab('rules'); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('pgGame').hidden=t!=='game'; $('pgRules').hidden=t!=='rules'; $('pgCards').hidden=t!=='cards'; if(t==='game'&&!S&&!ON()) $('setup').hidden=false; window.scrollTo(0,0); }
+
+// ======================================================================
+// 규칙 / 카드 정보
+// ======================================================================
+function renderDocs(){
+ $('rulesDoc').innerHTML=`
+<h2>게임 소개</h2>
+<p>19세기 말 네덜란드, 간척지 사이사이 튤립 밭이 펼쳐진 꽃길. 여러분은 튤립 농부가 되어 <b>풍차를 짓고, 물레 바퀴를 개량하고, 구근을 사서 심어</b> 승점을 모아요. 2~4인, 컴퓨터 또는 온라인 친구와 함께해요.</p>
+<h2>게임 흐름</h2>
+<p>각자 차례대로 턴을 해요. 누군가 <b>달력 끝(Ⅳ)</b>에 닿으면 그 라운드를 끝까지 하고, <b>한 바퀴 더</b> 한 다음 최종 점수를 계산해요. (숙련자 규칙: 한 바퀴 없이 그 라운드에서 끝)</p>
+<h2>준비</h2>
+<ul><li>첫 플레이어부터 차례대로 길더 4·5·6·7, 구근 흰색·노랑·빨강·보라 1개, 도구 1개, 승점 5점으로 시작해요.</li>
+<li>시작 농장 개량 카드(인원+1장)를 차례 역순으로 1장씩 골라 능력으로 써요. 남은 1장은 <b>여왕의 소원</b>이 돼요.</li>
+<li>시장 3구역에 각자 말을 놓아요(다른 플레이어가 없는 구역). 2인은 중립 말 3개(구역마다 1개), 3인은 첫 플레이어가 없는 두 구역에 1개씩, 4인은 첫 플레이어 구역의 반시계 방향 다음 구역에 1개.</li>
+<li>풍차 9개를 농장판 5무리(흰 1·노랑 1·빨강 2·보라 2·검정 3)에 나눠 놓아요.</li></ul>
+<h2>한 턴</h2>
+<h3>① 수문 조절</h3><p>물레 속도(1~3)를 정해요. <b>내리기</b>는 무료. <b>올리기</b>는 1→2 = 🪙1 내고 ⭐1, 2→3 = 🪙2 내고 ⭐3 (한 번에 두 칸 올리면 🪙3 · ⭐4). 한 턴에 올리기와 내리기를 같이 할 수는 없어요.</p>
+<h3>② 물 높이</h3><p>속도 2면 물 높이 +1, 속도 3이면 +2 (최대 8). 최대를 넘게 하는 속도는 고를 수 없고, 턴 시작에 물이 최대면 속도를 1로 내려야 해요.</p>
+<h3>③ 바퀴 돌리기</h3><p>두 바퀴가 속도만큼 함께 돌아요. <b>도구</b> 1개마다 ±1칸 바꿀 수 있어요 (최소 1, 최대 4칸). 큰 바퀴가 한 바퀴를 다 돌 때마다 <b>달력</b>이 한 칸 전진하고, 그 칸의 공통 보상과 아직 아무도 안 가져간 고유 보상 1개를 받아요.</p>
+<h3>④ 행동</h3><p>두 바퀴가 맞물린 자리(이 사이트에서는 노란 칸)의 행동 중 <b>하나</b>를 해요. 어느 한쪽에 <b>“+ 다른 바퀴 행동”</b> 표시가 있으면 둘 다 할 수 있어요. 할 수 있는 행동이 없으면 🪙2를 받아요.</p>
+<h2>행동</h2>
+<table><tr><th>행동</th><th>내용</th></tr>
+<tr><td>💧 물빼기</td><td>물 높이 구간에 따라 세기마다 보상: 낮음(0~1) 🪙1 · 중간(2~4) 🪙1 또는 ⭐1 · 높음(5~8) 🪙2 또는 ⭐2. 그다음 물 높이를 세기만큼 내려요.</td></tr>
+<tr><td>⚙️ 바퀴 개량</td><td>진열된 타일 1장을 가져와(일반 무료 · 희귀 🪙1 · 고유 🪙2) 바퀴 칸에 붙여요. 이번 턴에 쓰는 칸에는 못 붙이고, 원래 개량은 버려져요. 먼저 🪙1로 진열을 새로 바꿀 수 있어요.</td></tr>
+<tr><td>🧑‍🌾 농장 개량</td><td>카드 3장 중 1장을 <b>도우미</b>(능력, 두 번째·세 번째 자리에서 ⭐3·⭐6) 또는 <b>계약</b>(끝 점수, 3장까지)으로 가져와요. 🪙1로 진열을 새로 바꿀 수 있어요.</td></tr>
+<tr><td>🏗️ 풍차 건설</td><td>시장과 풍차로 이어진 빈자리에 비용(🪙1~4)을 내고 지어요. 시장까지 가는 가장 짧은 길에 있는 다른 사람 풍차의 주인은 ⭐1씩. 맞닿은 들판 보상을 모두 받아요.</td></tr>
+<tr><td>🛒 시장 방문</td><td>비용을 내고 내 말을 시계 방향으로 칸 수만큼 옮겨요. 도착할 때마다 그 구역 보상 1종을 골라, 그 구역에 있는 다른 말 수만큼 더 받아요(최대 3번). 이동 전에 🪙1로 중립 말을 이번에 들를 구역으로 옮길 수 있어요. 구역이 꽉 차면 다음 구역으로 넘어가거나 🪙1을 그 주인에게 주고 위에 올라가요.</td></tr>
+<tr><td>🌱 심기</td><td>창고 구근을 원하는 가로줄의 가장 왼쪽 빈칸에 심고 칸 보상을 받아요.</td></tr>
+<tr><td>⛵ 외국 무역</td><td>카드에 없는 색 구근을 빈자리에 놓고 양옆 두 구역 보상을 받거나, 카드 위 구근을 모두 가져와요. 4자리가 차면 카드를 맨 밑으로 보내요.</td></tr></table>
+<h2>창고와 길더</h2><p>창고는 7칸, 6·7번째 칸에 놓을 때는 🪙1·2를 내요. 가득 찼거나 내기 싫으면 기존 구근 하나와 바꿀 수 있어요. 길더는 최대 9.</p>
+<h2>여왕의 소원</h2><p>조건을 먼저 이룬 순서대로 ⭐10 · ⭐6 · ⭐3 (각자 한 번만).</p>
+<h2>최종 점수</h2>
+<ol><li>게임 중 모은 승점</li><li><b>계약</b> 카드 점수</li><li><b>비운 풍차 무리</b>: 그 색 심은 튤립 1개당 흰·노랑 1점, 빨강·보라 2점, 검정 3점</li>
+<li><b>가로줄</b>(7칸 완성): 한 색이면 큰 점수, 섞이면 작은 점수 · <b>세로줄</b>: 4칸이 모두 다른 색으로 차면 +점수, 같은 색이 하나라도 있으면(덜 찼어도) −점수</li></ol>
+<p>동점이면 심은 튤립 → 창고 구근 → 지도 위 풍차가 많은 사람.</p>
+<h2>이 사이트에서</h2>
+<div class="box"><b>↶ 무르기</b>: 내 턴 안의 선택을 하나씩 되돌려요. 단, 새 카드·타일이 공개되면(진열 보충·새로 바꾸기·무역 카드 넘기기) 그 이전으로는 무를 수 없어요.<br>
+<b>온라인</b>: 오른쪽 아래 👥 온라인에서 방을 만들어 4자리 코드를 알려 주세요. 빈자리는 컴퓨터가 맡아요.</div>
+<div class="box warn">⚠️ 규칙서 그림만으로는 알 수 없는 부분(지도 모양·풍차 자리 비용·들판 보상, 농장판 칸 보상 일부, 시장·외국 무역 카드 보상, 바퀴 개량 타일의 등급 나눔, 여왕의 소원 일부)은 사진과 규칙서를 바탕으로 비슷하게 다시 만든 값이에요. 1인 솔로(정원사 카드) 규칙은 넣지 않았어요.</div>`;
+
+ let c=`<h2>⚙️ 바퀴 개량 타일 (${TILES.length}장)</h2><div class="box warn">등급(일반·희귀·고유) 나눔과 장수는 추정값이에요.</div>`;
+ ['C','U','X'].forEach(t=>{ c+=`<h3>${TIER_N[t]} (${TIER_COST[t]?'🪙'+TIER_COST[t]:'무료'})</h3><div class="row">${TILES_DEF.filter(d=>d[0]===t).map(d=>`<span class="tile ${t}"><b>×${d[2]}</b>${actHTML(d[1])}</span>`).join('')}</div>`; });
+ c+=`<h3>기본 바퀴</h3><p>큰 바퀴 6칸: ${BASE_L.map(actHTML).join(' · ')}<br>작은 바퀴 6칸: 모두 ${actHTML(BASE_S)}</p>`;
+ c+=`<h2>🧑‍🌾 농장 개량 카드 (30장)</h2><div class="row">${FARM.map(f=>cardHTML(f.id)).join('')}</div>`;
+ c+=`<h2>🌟 시작 농장 개량 / 👑 여왕의 소원 (6장)</h2><table><tr><th>능력 면</th><th>여왕의 소원 면</th></tr>${STARTS.map(s=>`<tr><td>${s.abT}</td><td>${s.wT}</td></tr>`).join('')}</table>`;
+ c+=`<h2>⛵ 외국 무역 카드 (4장)</h2><table><tr><th>카드</th><th>구역 1</th><th>구역 2</th><th>구역 3</th><th>구역 4</th></tr>${TRADE.map((t,k)=>`<tr><td>${k+1}</td>${t.map(r=>`<td>${rwHTML(r)}</td>`).join('')}</tr>`).join('')}</table>`;
+ c+=`<h2>🛒 시장</h2><table>${MARKET.map((m,a)=>`<tr><td>${a+1}구역</td><td>${m.map(rwHTML).join(' / ')}</td></tr>`).join('')}</table>`;
+ c+=`<h2>📅 달력</h2><table><tr><th>칸</th><th>공통 보상</th><th>고유 보상</th></tr>${[1,2,3,4].map(k=>`<tr><td>${['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][k]}</td><td>${CAL[k].c.map(rwHTML).join(' ')}</td><td>${CAL[k].u.map(([r,mn])=>rwHTML(r)+(mn?` (${mn}인)`:'')).join(' · ')}</td></tr>`).join('')}</table>`;
+ c+=`<h2>🌷 농장판</h2><p>가로줄 4줄 × 7칸. 칸 보상:</p><table><tr><th></th>${[1,2,3,4,5,6,7].map(k=>`<th>${k}칸<br><small>+${COL_VP[k-1][0]}/−${COL_VP[k-1][1]}</small></th>`).join('')}<th>한 색/섞임</th></tr>${PATCH.map((r,k)=>`<tr><td>${k+1}줄</td>${r.map(x=>`<td>${x?rwHTML(x):''}</td>`).join('')}<td>${ROW_VP[k][0]} / ${ROW_VP[k][1]}</td></tr>`).join('')}</table>`;
+ $('cardsDoc').innerHTML=c;
+}
+renderDocs();
+
+// ======================================================================
+// 온라인
+// ======================================================================
+function netStart(seats){ RUNGEN++; PEND=null; OPT.n=seats.length; $('setup').hidden=true;
+ newGame(seats.map((s,i)=>({name:s.name,ai:!s.human})));
+ // 온라인: 시작 카드 고르기는 방장만 직접, 나머지 사람은 무작위
+ (async()=>{ await setupPhase(); render(); flowNext(); })(); }
+NP.setup({key:'WMV',title:'윈드밀 밸리',min:2,max:4,def:2,
+ start(seats){ netStart(seats); },
+ getState(){ return S; },
+ setState(x){
+  if(S&&LOCALTN===x.tn&&x.cur===NP.me&&!x.over&&(PEND||T0)) return; // 내 턴 진행 중: 메아리 무시
+  S=x; $('setup').hidden=true; render();
+  if(S.over){ if(!$('over').dataset.shown){ $('over').dataset.shown='1'; showResult(); } return; }
+  $('over').dataset.shown='';
+  if(S.phase==='play'&&S.cur===NP.me&&LOCALTN!==S.tn&&!P(S.cur).ai) runTurn(S.cur);
+ },
+ actor(){ if(!S||S.over) return null; if(S.phase==='setup') return 0; return S.cur; },
+ over(){ return !!(S&&S.over); },
+ afterRemote(){ if(S.cur!==NP.me||P(S.cur).ai) flowNext(); else if(LOCALTN!==S.tn) flowNext(); },
+ onDrop(i){ P(i).ai=true; P(i).name+=' (컴퓨터)'; if(S.cur===i) flowNext(); else render(); },
+ resume(){ flowNext(); },
+ onLeave(){ RUNGEN++; PEND=null; S=null; $('setup').hidden=false; }});
+window.__wv={get S(){return S;},answer,get PEND(){return PEND;}};
+if(AUTO){ const q=new URLSearchParams(location.search); const n=+(q.get('n')||3); OPT.speed=0; $('setup').hidden=true;
+ const seats=[]; for(let k=0;k<n;k++) seats.push({name:'컴퓨터 '+k,ai:true}); startGame(seats); }
+</script>
+</body>
+</html>

@@ -217,19 +217,20 @@ const NP={
   acted(){},
   _snap(){ return JSON.stringify(this.cfg.getState()); },
   _doPub(){
-    const st=this._snap(); if(st===this._lastSt) return; this._lastSt=st; this._v++;
-    Net.setState(this.room,JSON.stringify({gid:this.gid,v:this._v,seats:this.seats,state:JSON.parse(st)}));
+    const st=this._snap(), ak=JSON.stringify(this._acks||{}); if(st===this._lastSt&&ak===this._lastAk) return; this._lastSt=st; this._lastAk=ak; this._v++;
+    Net.setState(this.room,JSON.stringify({gid:this.gid,v:this._v,seats:this.seats,acks:this._acks||{},state:JSON.parse(st)}));
   },
   _sendMine(){
-    const st=this._snap(); if(st===this._lastSent) return; this._lastSent=st;
-    Net.sendAction(this.room,JSON.stringify({gid:this.gid,seat:this.me,base:this._v,state:JSON.parse(st)}));
+    const st=this._snap(); if(st===this._lastSent) return; this._lastSent=st; this._sid=(this._sid||0)+1;
+    Net.sendAction(this.room,JSON.stringify({gid:this.gid,seat:this.me,base:this._v,sid:this._sid,state:JSON.parse(st)}));
   },
   onAction(str){
     let m; try{ m=JSON.parse(str); }catch(e){ return; }
     if(!this.seats||m.gid!==this.gid) return;
     if(m.move!==undefined){ if(this.cfg.onMove) this.cfg.onMove(m.seat,m.move); return; }
     const a=this.cfg.actor(); const ok=Array.isArray(a)?a.includes(m.seat):a===m.seat;
-    if(!ok||!this.remote(m.seat)) return;
+    this._acks=this._acks||{}; if(m.sid) this._acks[m.seat]=m.sid;   // 받았다는 표시 (거절해도 보내서 참가자가 다시 맞추게)
+    if(!ok||!this.remote(m.seat)){ this.changed(true); return; }
     this._inApply=true; try{ this.cfg.setState(m.state); }finally{ this._inApply=false; }
     this.changed(true);
     if(this.cfg.afterRemote) this.cfg.afterRemote(m.seat);
@@ -238,11 +239,11 @@ const NP={
   sendMove(move){ if(this.isGuest) Net.sendAction(this.room,JSON.stringify({gid:this.gid,seat:this.me,move})); },
   onState(str){
     const m=JSON.parse(str);
-    const first=!this.seats||this.gid!==m.gid;
+    const first=!this.seats||this.gid!==m.gid; if(first) this._sid=0;
     this.seats=m.seats; this.gid=m.gid; this._v=m.v;
     this.me=m.seats.findIndex(s=>s.uid===Net.uid);
     const inc=JSON.stringify(m.state);
-    if(!first){ const local=this._snap(); if(local!==inc&&(this._pub||local===this._lastSent)&&local!==this._lastIn){ this.refreshBar(); return; } }
+    if(!first){ const local=this._snap(); const waiting=this._pub||(m.acks?(this._sid||0)>(m.acks[this.me]||0):local===this._lastSent); if(local!==inc&&waiting&&local!==this._lastIn){ this.refreshBar(); return; } }
     this._lastIn=inc; this._lastSent=null;
     this._inApply=true; try{ this.cfg.setState(m.state); }finally{ this._inApply=false; }
     this._lastIn=this._snap();
