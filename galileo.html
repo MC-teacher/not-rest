@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>갈릴레오 갈릴레이 — 보드게임 놀이터</title>
+<style>
+:root{--ink:#2a2418;--paper:#f7f0e1;--mute:#76694f;--R:#d8352b;--Y:#efc21c;--B:#2f7ad0;--O:#ec8a22;--G:#4fa34a;--Pu:#9b55c8;--night:#1d2342}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#1d2342 radial-gradient(ellipse at top,#36407a,#141830) fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:rgba(10,12,30,.85);color:#fff;position:sticky;top:0;z-index:40}
+header h1{margin:0;font-size:19px}
+header a{color:#fff;text-decoration:none;opacity:.85;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 13px;font-size:14px}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:700}
+header .sp{flex:1}
+.hbtn{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px}
+.hbtn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:700px){header{position:static}}
+.page{max-width:1400px;margin:0 auto;padding:10px}
+.panel{background:var(--paper);border:2px solid #c4a86c;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);padding:9px 11px;margin-bottom:10px}
+.panel h3{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel h3 small{font-weight:400;color:var(--mute);font-size:12px}
+#grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
+@media (max-width:980px){#grid{grid-template-columns:1fr}#grid>div:last-child{order:-1}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:12.5px;background:#fff;border:1px solid #d9c79c}
+.die{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font-weight:800;color:#fff;font-size:13px;border:1.5px solid rgba(0,0,0,.35);vertical-align:middle}
+.die.R{background:var(--R)}.die.Y{background:var(--Y);color:#333}.die.B{background:var(--B)}
+.cd{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 4px;border-radius:5px;font-weight:800;font-size:12px;color:#fff}
+.cd.R{background:var(--R)}.cd.Y{background:var(--Y);color:#333}.cd.B{background:var(--B)}.cd.O{background:var(--O)}.cd.G{background:var(--G)}.cd.P{background:var(--Pu)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.card{background:#fffaf0;border:2px solid #b99a5c;border-radius:10px;padding:5px 6px;font-size:12px;line-height:1.35}
+.card .mj{background:var(--night);color:#fff;border-radius:7px;padding:4px 6px;margin-bottom:4px}
+.card .mj b{font-size:13px}
+.card .cs{border-top:1px dashed #d2bf93;padding:2px 0}
+.card .lib{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:3px}
+.card .lib span{background:#efe3c6;border-radius:4px;text-align:center;font-size:11px;padding:1px}
+.tier{display:inline-block;font-size:10px;background:#c4a86c;color:#fff;border-radius:4px;padding:0 4px;margin-right:3px}
+.tok{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.3);vertical-align:-2px}
+.sky{display:flex;flex-direction:column-reverse;gap:3px}
+.sp{display:grid;grid-template-columns:110px 1fr;gap:4px;align-items:center;font-size:12.5px}
+.sp .fx{background:#2b2f55;color:#fff;border-radius:7px;padding:4px 6px;min-height:30px;display:flex;align-items:center}
+.sp .mv{background:#efe3c6;border-radius:7px;padding:4px 6px;min-height:30px;display:flex;align-items:center}
+.sp .mv.up{background:#f6c75a}
+.sp.here .fx,.sp.here .mv{box-shadow:0 0 0 3px #ffde6a}
+.sp.x .fx{background:#7a5d3a;opacity:.7}
+.libg{display:grid;gap:2px;font-size:11px;overflow-x:auto}
+.libg span{background:#efe3c6;border-radius:4px;padding:2px 3px;text-align:center;white-space:nowrap}
+.libg span.done{background:#d8cdb4;color:#9a8f76;text-decoration:line-through}
+.libg span.bk{background:#3fb6b0;color:#fff;font-weight:700}
+.cellar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cellar div{background:#4a2a1a;color:#fff;border-radius:8px 8px 4px 4px;text-align:center;padding:4px 2px;font-size:12px}
+.cellar div b{font-size:16px}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.scale>div{background:#efe3c6;border-radius:9px;padding:5px;font-size:11.5px}
+.scale .st{display:flex;justify-content:space-between;gap:3px;border-top:1px dotted #c4a86c;padding:2px 0}
+.trib{display:flex;gap:2px;flex-wrap:wrap;font-size:11px}
+.trib span{min-width:30px;text-align:center;background:#5a3a24;color:#fff;border-radius:5px;padding:2px}
+.pl{border:2px solid #d9c79c;border-radius:12px;padding:6px 8px;margin-bottom:6px;background:#fffdf7}
+.pl.cur{border-color:#e0a21a;box-shadow:0 0 0 2px #ffe08a}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,0,0,.3);vertical-align:-1px}
+#log{max-height:240px;overflow:auto;font-size:12.5px;line-height:1.5}
+#log div{border-bottom:1px dotted #d9c79c}
+.hint{color:var(--mute);font-size:12.5px;line-height:1.45}
+#ask{position:sticky;bottom:0;z-index:30}
+#askBox{background:#fffbe9;border:3px solid #e0a21a;border-radius:14px;padding:9px 11px;box-shadow:0 -4px 16px rgba(0,0,0,.3)}
+#askBox .t{font-weight:800;font-size:15px}
+#askBox .d{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:1.5px solid #b5a37a;background:#fff;border-radius:9px;padding:7px 11px;font-size:14px;text-align:left}
+.opts button:hover{background:#fff3d6}
+.opts button:disabled{opacity:.4;cursor:not-allowed}
+.opts button.main{background:#2b2f55;color:#fff;border-color:#2b2f55}
+@media (max-width:700px){#askBox{padding-right:92px}}
+.btn{border:none;border-radius:9px;padding:8px 14px;font-weight:700;background:#2b2f55;color:#fff}
+.btn.gray{background:#7c7a70}
+.modal{position:fixed;inset:0;background:rgba(10,10,30,.6);display:grid;place-items:center;z-index:60;padding:12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border-radius:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px}
+dialog{border:none;border-radius:16px;max-width:560px;width:calc(100% - 24px);background:var(--paper);padding:16px 18px}
+dialog::backdrop{background:rgba(10,10,30,.6)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid #b5a37a;background:#fff;border-radius:9px;padding:6px 12px}
+.seg button.on{background:#2b2f55;color:#fff;border-color:#2b2f55}
+.doc{background:var(--paper);border-radius:14px;padding:16px 20px;line-height:1.75;font-size:15px;border:2px solid #c4a86c}
+.doc h2{border-bottom:2px solid #d9c79c;padding-bottom:4px;margin-top:24px;font-size:19px}
+.doc h2:first-child{margin-top:0}
+.doc h3{margin:14px 0 4px;font-size:16px;color:#2b2f55}
+.doc table{border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.doc td,.doc th{border:1px solid #d9c79c;padding:4px 7px;vertical-align:top}
+.doc th{background:#efe3c6}
+.box{background:#fffdf7;border:1px solid #d9c79c;border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:#fff3e0;border-color:#e7a64d}
+table.sc{border-collapse:collapse;width:100%;font-size:14px}
+table.sc td,table.sc th{border-bottom:1px solid #d9c79c;padding:4px 6px;text-align:center}
+table.sc td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<header>
+ <a href="index.html">← 놀이터</a><h1>🔭 갈릴레오 갈릴레이</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <span class="sp"></span>
+ <button class="hbtn" id="undoBtn">↶ 무르기</button><button class="hbtn" id="newBtn">새 게임</button>
+</header>
+<div class="page" id="pgGame">
+ <div id="grid">
+  <div>
+   <section class="panel" id="boardPanel"></section>
+   <section class="panel" id="uniPanel"></section>
+  </div>
+  <div>
+   <section class="panel" id="mePanel"></section>
+   <section class="panel" id="othersPanel"></section>
+   <section class="panel"><h3>기록</h3><div id="log"></div></section>
+  </div>
+ </div>
+ <div id="ask"></div>
+</div>
+<div class="page" id="pgRules" hidden><div class="doc" id="rulesDoc"></div></div>
+<div class="page" id="pgCards" hidden><div class="doc" id="cardsDoc"></div></div>
+
+<dialog id="setup">
+ <h2 style="margin-top:0">🔭 갈릴레오 갈릴레이</h2>
+ <div class="hint">16~17세기 천문학자가 되어 망원경으로 천체를 관측하고, 서재에 기록하고, 대학에서 강의하세요. 다만 종교재판소를 조심해야 해요!</div>
+ <p><b>컴퓨터 상대 수</b></p><div class="seg" id="optN"><button data-v="1" class="on">1명</button><button data-v="2">2명</button><button data-v="3">3명</button></div>
+ <p><b>컴퓨터 속도</b></p><div class="seg" id="optS"><button data-v="900">느리게</button><button data-v="450" class="on">보통</button><button data-v="120">빠르게</button></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="startBtn">게임 시작</button><button class="btn gray" id="setupRules">규칙 보기</button></div>
+ <div class="hint" style="margin-top:8px">친구와 하려면 오른쪽 아래 <b>👥 온라인</b>에서 방을 만들거나 코드로 참가하세요 (2~4인).</div>
+</dialog>
+<div class="modal" id="over" hidden><div class="mbox"><h2 id="overT"></h2><div id="overB"></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="overNew">새 게임</button><button class="btn gray" id="overClose">판 보기</button></div></div></div>
+
+<script src="netplay.js"></script>
+<script>
+{
+// ======================================================================
+// 데이터
+// ======================================================================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AUTO=/[?&]auto=1/.test(location.search);
+const DC=['R','Y','B'], DCN={R:'빨강',Y:'노랑',B:'파랑'};
+const MIX={O:['R','Y'],G:['Y','B'],P:['R','B']}, MIXN={O:'주황(빨강+노랑)',G:'초록(노랑+파랑)',P:'보라(빨강+파랑)'};
+const PCOL=['#2b74c8','#e07a1a','#c8352b','#8d4fc0'];
+// 보상 기호
+const RW={die:'🎲 주사위 얻기',quad:'📐 사분의',persuade:'🙏 설득',inq:'👺 종교재판관',farewell:'👋 재판관 작별',lecture:'🏛️ 강의',writeF:'📕 끝까지 쓰기',write2:'📘 2칸 쓰기',write3:'📘 3칸 쓰기',write4:'📘 4칸 쓰기',
+ R1:'🟥 빨강 모두 +1',Y1:'🟨 노랑 모두 +1',B1:'🟦 파랑 모두 +1',R2:'🟥 빨강 모두 +2',Y2:'🟨 노랑 모두 +2',B2:'🟦 파랑 모두 +2',one1:'🎲 하나 +1',one2:'🎲 하나 +2',one3:'🎲 하나 +3',card:'🃏 카드 1장',comet:'☄️ 혜성 발견',upgrade:'⚙️ 업그레이드',recolor:'🎨 주사위 색 바꾸기'};
+const rwT=r=>r?r.split(' ').map(x=>{ const m=x.match(/^vp(\d+)$/); return m?`⭐${m[1]}`:(RW[x]||x); }).join(' + '):'—';
+const rwS=r=>r?r.split(' ').map(x=>{ const m=x.match(/^vp(\d+)$/); if(m) return '⭐'+m[1]; return {die:'🎲+',quad:'📐',persuade:'🙏',inq:'👺',farewell:'👋',lecture:'🏛️',writeF:'📕',write2:'📘2',write3:'📘3',write4:'📘4',R1:'🟥+1',Y1:'🟨+1',B1:'🟦+1',one1:'🎲+1',one2:'🎲+2',one3:'🎲+3',R2:'🟥+2',Y2:'🟨+2',B2:'🟦+2',recolor:'🎨',upgrade:'⚙️',card:'🃏',comet:'☄️'}[x]||x; }).join(''):'·';
+// 행동 타일 6장: [기본, 업그레이드] 각각 두 선택지
+const TILES=[
+ [['R1','writeF'],['R2','lecture writeF']],
+ [['R1','die'],['R2','quad die vp1']],
+ [['Y1','quad quad'],['Y2','quad quad quad vp1']],
+ [['Y1','writeF'],['Y2','writeF vp1 quad']],
+ [['B1','one2'],['B2','quad one3']],
+ [['B1','quad persuade'],['B2','quad persuade persuade']]];
+// 별하늘 칸 (아래부터): 0·1 막힘, 2 관측, 3 주사위/강의, 4 혜성, 5 관측/주사위, 6 업그레이드
+const FIX=[null,null,['observe'],['die','lecture'],['comet'],['observe','die'],['upgrade']];
+const FIXN={observe:'🔭 관측',die:'🎲 주사위 얻기',lecture:'🏛️ 강의',comet:'☄️ 혜성 발견',upgrade:'⚙️ 업그레이드'};
+// 무료 행동 (사분의 비용)
+const FREE=[[1,['recolor','one1']],[2,['die','write3']],[3,['persuade persuade']],[4,['comet']]];
+// 별자리 토큰을 치울 때 받는 보상 (왼쪽부터 7칸)
+const CREW=['quad','card','lecture','card','persuade','card','write4'];
+const LIB0=['lecture','quad','persuade','die']; // 서재 첫 칸 (판에 인쇄)
+// 혜성의 책 쪽 보상
+const BOOK=['quad','die','persuade','vp2','lecture','quad','vp3','die','write2','persuade','vp2','quad'];
+// 감옥(셀러) 칸 값: 심문 / 게임 끝
+const CEL_I=[-4,-2,-1,1], CEL_E=[-8,-4,-2,1];
+const REP=[-10,-7,-5,-3,-2,-1,0,1,2,3,4,6,8,10], REP0=3;
+// 대학 척도 타일 (아래 칸부터 보상) — 칸 곱수 1·2·3·4
+const SCALES=[['quad','die','persuade','vp3'],['R1','quad','write3','vp4 inq'],['one2','persuade','quad quad','vp4 inq'],['die','Y1','quad persuade','vp3'],['B1','quad','die','vp2 persuade'],['quad','one2','write3','vp5 inq']];
+// 과목 (점수 세는 것) / 목표 (벽감 쪽)
+const SUBJ=[
+ {id:'major',n:'주요 천체',d:'서재의 주요 천체 카드 수',goal:'주요 천체 4번 관측',need:4},
+ {id:'lib',n:'서재',d:'가장 뒤처진 책 토큰이 간 칸 수',goal:'책 토큰 4개 모두 3칸 이상',need:3},
+ {id:'inq',n:'종교재판관',d:'게임 끝에 감옥에 있는 재판관 수',goal:'감옥에 재판관 6명 (한 번이라도)',need:6},
+ {id:'upg',n:'업그레이드',d:'업그레이드한 행동 타일 수',goal:'행동 타일 5장 업그레이드',need:5},
+ {id:'comet',n:'혜성',d:'판에서 꺼낸 혜성 토큰 수',goal:'혜성 토큰 5개 꺼내기',need:5},
+ {id:'cons',n:'별자리',d:'판에서 꺼낸 별자리 토큰 수',goal:'별자리 토큰 6개 꺼내기',need:6}];
+const FIXED_OBJ=[{id:'trio',goal:'주요 천체 2 · 별자리 2 · 혜성 2'},{id:'top2',goal:'대학 척도 꼭대기에 토큰 2개'}];
+const DECK_N={2:[9,5,4],3:[10,6,5],4:[12,7,6]};
+// ---------------- 발견 카드 33장 (규칙서에 없는 값은 추정) ----------------
+const CARDS=(()=>{
+ const majors=[
+  ['달 Luna','O'],['금성 Venus','O'],['수성 Mercurius','G'],['화성 Mars','O'],['오리온자리 유성우 Orionides','P'],['사자자리 유성우 Leonides','G'],['쌍둥이자리 유성우 Geminides','P'],
+  ['베가 Vega','G'],['레굴루스 Regulus','O'],['데네볼라 Denebola','P'],['카스토르 Castor','G'],['폴룩스 Pollux','O'],['알데바란 Aldebaran','O'],['카펠라 Capella','G'],['시리우스 Sirius','P'],
+  ['토성 Saturnus','O'],['목성 Juppiter','O'],['플레이아데스 Pleiades','G'],['오리온 성운 Orion Nebula','P'],['베텔게우스 Betelgeuse','O'],['북극성 Polaris','G'],['안타레스 Antares','O'],['스피카 Spica','G'],['데네브 Deneb','P'],['알타이르 Altair','G'],
+  ['목성 대적점 Juppiter Macula','O'],['은하수 Orbis Lacteus','P'],['안드로메다 은하 Andromeda','P'],['삼렬 성운 Trifid Nebula','P'],['토성의 고리 Annuli Saturni','G'],['게 성운 Crab Nebula','O'],['고리 성운 Ring Nebula','G'],['헤르쿨레스 성단 M13','P']];
+ const cons=['오리온 Orion','작은곰 Ursa Minor','염소 Capricornus','황소 Taurus','거문고 Lyra','쌍둥이 Gemini','물고기 Pisces','사자 Leo','마차부 Auriga','카시오페이아 Cassiopeia','백조 Cygnus','독수리 Aquila','전갈 Scorpius','궁수 Sagittarius','처녀 Virgo','양 Aries','게 Cancer','용 Draco','페가수스 Pegasus','페르세우스 Perseus','목동 Bootes','헤르쿨레스 Hercules','천칭 Libra','물병 Aquarius','북쪽왕관 Corona Borealis','큰개 Canis Major','큰곰 Ursa Major','안드로메다 Andromeda'];
+ let seed=20240613; const r=()=>{ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }; const ri=n=>Math.floor(r()*n);
+ const libPool=['quad','die','persuade','vp2','R1','Y1','B1','one2','inq vp3','lecture','quad quad','vp1','farewell','write2',null];
+ const out=[];
+ majors.forEach(([name,mc],i)=>{
+  const tier=i<15?1:i<25?2:3;
+  const cost=tier===1?6+ri(4):tier===2?10+ri(5):15+ri(6);
+  const inq=r()<(tier===1?0.35:0.5);
+  const vp=(tier===1?cost-2:tier===2?cost-3:cost-5)+(inq?1:0);
+  const nc=tier===1?(r()<0.5?2:1):(r()<0.6?2:1);
+  const cs=[]; for(let k=0;k<nc;k++){ const c=DC[ri(3)]; const cc=(tier===1?3:tier===2?4:5)+ri(3); cs.push({n:cons[(i*2+k*7)%cons.length],c,cost:cc,vp:Math.max(1,cc-2),rw:r()<0.35?['quad','persuade','die'][ri(3)]:null}); }
+  const lib=[0,1,2,3].map(()=>libPool[ri(libPool.length)]);
+  out.push({id:i,name,tier,mc,cost,vp,inq,cs,lib});
+ });
+ out[0].cost=8; out[0].vp=7; out[0].inq=true; // 달: 규칙서 예시 (주황 8, 7점, 재판관)
+ return out;
+})();
+
+// ======================================================================
+// 상태
+// ======================================================================
+let S=null, OPT={nai:1,speed:450};
+let RUNGEN=0, PEND=null, ANS=[], AIDX=0, BAR=0, T0=null, REPLAY=false, LOCALTN=-1;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const P=i=>S.players[i];
+const nm=i=>P(i).name;
+function rng(){ S.seed=(S.seed+0x6D2B79F5)|0; let t=S.seed; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }
+const ri=n=>Math.floor(rng()*n);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=ri(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function log(m,pi){ S.log.push((pi!=null?`<b style="color:${PCOL[pi]}">${esc(nm(pi))}</b> `:'')+m); if(S.log.length>300) S.log.splice(0,S.log.length-300); }
+const dieH=d=>`<span class="die ${d.c}">${d.v}</span>`;
+
+function newGame(seats){
+ const n=seats.length;
+ S={n,seed:(Date.now()^Math.floor(Math.random()*1e9))|0,players:[],deck:[],board:[],box3:[],comets:[],book:Array(BOOK.length).fill(null),uni:[],obj:[],first:0,cur:0,tn:1,last:null,over:false,result:null,log:[],turn:null,supply:{R:10,Y:10,B:10}};
+ const dn=DECK_N[Math.max(2,n)];
+ const t=k=>shuffle(CARDS.filter(c=>c.tier===k).map(c=>c.id));
+ const t1=t(1),t2=t(2),t3=t(3);
+ S.deck=[...t1.slice(0,dn[0]),...t2.slice(0,dn[1]),...t3.slice(0,dn[2])]; // 맨 위가 앞
+ S.box3=t3.slice(dn[2]);
+ for(let i=0;i<6;i++) S.board.push({id:S.deck.shift(),cons:[]});
+ const sc=shuffle([0,1,2,3,4,5]).slice(0,4), sj=shuffle([0,1,2,3,4,5]);
+ for(let k=0;k<4;k++) S.uni.push({tile:sc[k],subj:sj[k]});
+ S.obj=[{fixed:0,got:[]},{fixed:1,got:[]},{subj:sj[4],got:[]},{subj:sj[5],got:[]}];
+ for(let i=0;i<n;i++){ const tl=shuffle([0,1,2,3,4,5]);
+  S.players.push({i,name:seats[i].name,ai:!!seats[i].ai,vp:0,dice:[{c:'R',v:1},{c:'Y',v:1},{c:'B',v:1}],tiles:tl.map(k=>({k,up:false})),scope:1,books:[0,0,0,0],lib:[],majors:0,
+   comets:7,cons:7,quad:0,cel:[0,0,0,0],maxInq:0,rep:REP0,uni:[0,0,0,0],obs:{major:0,cons:0},done:[]}); }
+ DC.forEach(c=>S.supply[c]-=n);
+ S.first=ri(n); S.cur=S.first;
+ log(`🔭 새 게임! ${n}인 · 첫 차례: ${esc(nm(S.first))}`);
+}
+const lim=c=>({R:10,Y:10,B:10})[c];
+function dieCount(p,c){ return p.dice.filter(d=>d.c===c).length; }
+
+// ======================================================================
+// 질문 · 무르기 (턴 처음부터 답을 다시 재생)
+// ======================================================================
+class Abort{}
+function ask(pi,req){
+ if(AIDX<ANS.length) return Promise.resolve(ANS[AIDX++]);
+ REPLAY=false;
+ const p=P(pi);
+ if(p.ai){ const v=req.ai?req.ai():(req.opts.filter(o=>!o.dis).sort((a,b)=>(b.v||0)-(a.v||0))[0]||{}).val; ANS.push(v); AIDX++; return Promise.resolve(v); }
+ const gen=RUNGEN;
+ return new Promise((res,rej)=>{ PEND={pi,req,res:v=>{ if(gen!==RUNGEN) return; PEND=null; ANS.push(v); AIDX++; res(v); render(); },rej}; render(); });
+}
+function reveal(){ if(!REPLAY) BAR=ANS.length; }
+const sleep=ms=>new Promise((res,rej)=>{ if(REPLAY||AUTO) return res(); const g=RUNGEN; setTimeout(()=>g===RUNGEN?res():rej(new Abort()),ms); });
+const yesNo=(pi,title,desc,ai)=>ask(pi,{title,desc,opts:[{label:'예',val:1,v:ai?1:0},{label:'아니요',val:0,v:ai?0:1}]});
+
+// ======================================================================
+// 보상 처리
+// ======================================================================
+async function gain(pi,r,why){
+ if(!r) return;
+ for(const x of r.split(' ')){
+  const p=P(pi); const m=x.match(/^vp(\d+)$/);
+  if(m){ p.vp+=+m[1]; continue; }
+  switch(x){
+   case 'quad': p.quad++; break;
+   case 'die': await gainDie(pi); break;
+   case 'persuade': await persuade(pi); break;
+   case 'inq': p.cel[0]++; p.maxInq=Math.max(p.maxInq,p.cel.reduce((a,b)=>a+b,0)); log('👺 종교재판관이 감옥에 들어왔어요',pi); break;
+   case 'farewell': await farewell(pi,true); break;
+   case 'lecture': await lecture(pi); break;
+   case 'writeF': await write(pi,'F'); break;
+   case 'write2': await write(pi,2); break; case 'write3': await write(pi,3); break; case 'write4': await write(pi,4); break;
+   case 'R1': case 'Y1': case 'B1': case 'R2': case 'Y2': case 'B2': p.dice.forEach(d=>{ if(d.c===x[0]) d.v=Math.min(6,d.v+(+x[1])); }); break;
+   case 'one1': case 'one2': case 'one3': await bumpOne(pi,+x[3]); break;
+   case 'card': gainCardDown(pi); break;
+   case 'comet': spotComet(pi); break;
+   case 'upgrade': await upgrade(pi); break;
+   case 'recolor': await recolor(pi); break;
+  }
+ }
+}
+async function gainDie(pi){
+ const p=P(pi);
+ const ok=DC.filter(c=>dieCount(p,c)<3&&S.supply[c]>0);
+ if(!ok.length) return;
+ const c=await ask(pi,{title:'🎲 얻을 주사위 색을 고르세요',desc:'값 1로 시작해요. 최대 4개, 같은 색은 3개까지.',opts:ok.map(c=>({label:`<span class="die ${c}">1</span> ${DCN[c]}`,val:c,v:aiDieColor(p,c)}))});
+ if(p.dice.length>=4){
+  const i=await ask(pi,{title:'주사위가 4개예요. 하나를 버리고 바꿀까요?',opts:[{label:'안 받기',val:-1,v:0}].concat(p.dice.map((d,i)=>({label:`${dieH(d)} 버리기`,val:i,v:d.v<=1&&d.c!==c?0.5:-d.v})))});
+  if(i<0) return; S.supply[p.dice[i].c]++; p.dice.splice(i,1);
+ }
+ p.dice.push({c,v:1}); S.supply[c]--;
+}
+async function bumpOne(pi,n){ const p=P(pi); if(!p.dice.some(d=>d.v<6)) return;
+ const i=await ask(pi,{title:`🎲 주사위 하나를 +${n}`,opts:p.dice.map((d,i)=>({label:`${dieH(d)} → ${Math.min(6,d.v+n)}`,val:i,dis:d.v>=6,v:aiBumpV(p,i,n)}))});
+ p.dice[i].v=Math.min(6,p.dice[i].v+n); }
+async function recolor(pi){ const p=P(pi); const opts=[]; p.dice.forEach((d,i)=>DC.forEach(c=>{ if(c!==d.c&&dieCount(p,c)<3&&S.supply[c]>0) opts.push({label:`${dieH(d)} → ${DCN[c]}`,val:i+c,v:0}); }));
+ if(!opts.length) return; const v=await ask(pi,{title:'🎨 주사위 색 바꾸기 (값은 그대로)',opts}); const d=p.dice[+v[0]]; S.supply[d.c]++; d.c=v[1]; S.supply[d.c]--; }
+async function persuade(pi){
+ const p=P(pi); const opts=[0,1,2].filter(k=>p.cel[k]>0).map(k=>({label:`${k+1}번 칸 → ${k+2}번 칸 (${CEL_I[k]} → ${CEL_I[k+1]>0?'+':''}${CEL_I[k+1]})`,val:k,v:3-k}));
+ if(!opts.length){ return; }
+ const k=await ask(pi,{title:'🙏 설득: 재판관 하나를 오른쪽으로',opts});
+ p.cel[k]--; p.cel[k+1]++; if(S.turn&&S.turn.pi===pi) S.turn.persuaded=true; }
+async function farewell(pi,optional){ const p=P(pi); if(!p.cel[3]) return;
+ if(optional&&!await yesNo(pi,'👋 재판관 작별을 할까요?','완전히 설득된 재판관 1명을 내보내고 주사위 1개와 사분의 1개를 받아요. (게임 끝에 그 재판관의 +1점은 없어져요)',true)) return;
+ p.cel[3]--; log('👋 재판관 작별',pi); await gainDie(pi); p.quad++; }
+async function lecture(pi){
+ const p=P(pi); const opts=S.uni.map((u,k)=>({label:`${SUBJ[u.subj].n} 척도 (${p.uni[k]}→${p.uni[k]+1}칸: ${rwT(SCALES[u.tile][p.uni[k]])})`,val:k,dis:p.uni[k]>=4,v:aiLectureV(p,k)}));
+ if(opts.every(o=>o.dis)) return;
+ const k=await ask(pi,{title:'🏛️ 강의: 올라갈 척도를 고르세요',desc:'게임 끝에 (과목 달성 수 × 칸 곱수) 점수를 받아요.',opts});
+ p.uni[k]++; log(`🏛️ ${SUBJ[S.uni[k].subj].n} 척도 ${p.uni[k]}칸`,pi); await gain(pi,SCALES[S.uni[k].tile][p.uni[k]-1]); }
+function libLen(p){ return 1+p.lib.length; }
+function libCell(p,row,j){ if(j<1||j>libLen(p)) return null; return j===1?LIB0[row]:CARDS[p.lib[j-2]].lib[row]; } // j: 1부터
+async function stepBook(pi,row){ const p=P(pi); p.books[row]++; const r=libCell(p,row,p.books[row]); if(r) await gain(pi,r); }
+async function write(pi,n){
+ const p=P(pi);
+ if(n==='F'){ const opts=[0,1,2,3].map(r=>({label:`${r+1}번 줄: ${p.books[r]}→${libLen(p)}칸 (${libRewards(p,r,libLen(p)).map(rwS).join(' ')||'보상 없음'})`,val:r,dis:p.books[r]>=libLen(p),v:aiWriteV(p,r,libLen(p))}));
+  if(opts.every(o=>o.dis)) return;
+  const r=await ask(pi,{title:'📕 끝까지 쓰기: 책 토큰 하나를 그 줄 끝까지',opts});
+  log(`📕 서재 ${r+1}번 줄을 끝까지 썼어요`,pi);
+  while(p.books[r]<libLen(p)) await stepBook(pi,r); return; }
+ for(let k=0;k<n;k++){ const opts=[0,1,2,3].map(r=>({label:`${r+1}번 줄 → ${rwS(libCell(p,r,p.books[r]+1))}`,val:r,dis:p.books[r]>=libLen(p),v:aiWriteV(p,r,p.books[r]+1)}));
+  if(opts.every(o=>o.dis)) return;
+  opts.push({label:'그만 쓰기',val:-1,v:-0.2});
+  const r=await ask(pi,{title:`📘 쓰기 (${k+1}/${n}칸)`,desc:'책 토큰은 오른쪽으로만. 지나간 칸의 보상을 받아요.',opts});
+  if(r<0) return; await stepBook(pi,r); }
+ log(`📘 서재에 ${n}칸까지 썼어요`,pi);
+}
+function libRewards(p,r,to){ const a=[]; for(let j=p.books[r]+1;j<=to;j++) a.push(libCell(p,r,j)); return a.filter(Boolean); }
+function drawDeck(){ if(!S.deck.length) return null; const id=S.deck.shift(); reveal(); if(!S.deck.length&&S.endAt==null) triggerEnd(); return id; }
+function gainCardDown(pi){ const id=drawDeck(); if(id==null) return; P(pi).lib.push(id); log(`🃏 덱에서 카드 1장을 서재에 (${esc(CARDS[id].name)})`,pi); }
+function spotComet(pi){ const p=P(pi); if(!p.comets) return; p.comets--; S.comets.push({o:pi,v:1,used:-1}); log('☄️ 혜성을 발견했어요',pi); }
+async function upgrade(pi){ const p=P(pi); const opts=p.tiles.map((t,k)=>({label:`${tileH(t)} → ${tileH({k:t.k,up:true})}`,val:k,dis:t.up,v:aiUpgV(p,k)}));
+ if(opts.every(o=>o.dis)) return; const k=await ask(pi,{title:'⚙️ 업그레이드할 행동 타일',opts}); p.tiles[k].up=true; log('⚙️ 행동 타일 업그레이드',pi); }
+function triggerEnd(){ S.endAt=S.tn; const n=S.n; S.turnsLeft=((S.first-S.cur-1+n)%n)+n; log(`🏁 발견 카드 덱이 바닥났어요! 이번 라운드를 마치고 한 라운드 더 해요.`); }
+const tileH=t=>`<b>${t.up?'⭐':''}</b>${TILES[t.k][t.up?1:0].map(rwS).join(' / ')}`;
+
+// ======================================================================
+// 관측
+// ======================================================================
+function myComets(pi){ return S.comets.map((c,k)=>({...c,k})).filter(c=>c.o===pi&&c.v<=2&&c.used!==S.tn); }
+function payOptions(pi,colors,cost){
+ const p=P(pi); const ds=p.dice.map((d,i)=>({...d,i})).filter(d=>colors.includes(d.c)); const cm=myComets(pi);
+ const out=[];
+ for(let m=1;m<(1<<ds.length);m++){ const use=ds.filter((d,j)=>m>>j&1); if(!colors.every(c=>use.some(d=>d.c===c))) continue; const sd=use.reduce((a,d)=>a+d.v,0);
+  for(let q=0;q<(1<<cm.length);q++){ const uc=cm.filter((c,j)=>q>>j&1); const sc=uc.reduce((a,c)=>a+c.v,0); const tot=sd+sc; if(tot<cost) continue;
+   if(uc.length&&uc.some(c=>tot-c.v>=cost)) continue; // 쓴 혜성은 모두 필요해야 해요
+   if(use.some(d=>tot-d.v>=cost&&use.filter(x=>x.c===d.c).length>1)) continue; // 필요 없는 주사위는 빼기 (색마다 1개는 남김)
+   out.push({dice:use.map(d=>d.i),comets:uc.map(c=>c.k),waste:tot-cost,dv:sd}); } }
+ out.sort((a,b)=>a.waste-b.waste||a.dv-b.dv||a.comets.length-b.comets.length);
+ const seen=new Set(); return out.filter(o=>{ const k=o.dice.join()+'|'+o.comets.join(); if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,6);
+}
+function payLabel(pi,o){ const p=P(pi); return o.dice.map(i=>dieH(p.dice[i])).join('')+(o.comets.length?' + '+o.comets.map(k=>`☄️${S.comets[k].v}`).join(''):'')+(o.waste?` <span class="hint">(${o.waste} 버림)</span>`:''); }
+async function pay(pi,o){ const p=P(pi);
+ o.comets.forEach(k=>{ const c=S.comets[k]; c.used=S.tn; if(c.v===1){ c.v=2; } else { c.v=3; c.book=true; } });
+ o.dice.slice().sort((a,b)=>b-a).forEach(i=>{ S.supply[p.dice[i].c]++; p.dice.splice(i,1); }); }
+function obsTargets(pi){
+ const p=P(pi), t=[];
+ S.board.forEach((b,bi)=>{ if(b.id==null) return; const c=CARDS[b.id];
+  const po=payOptions(pi,MIX[c.mc],c.cost); if(po.length) t.push({kind:'major',bi,po,v:c.vp+(c.inq?-2:0)+2});
+  c.cs.forEach((cs,ci)=>{ if(b.cons.some(x=>x.ci===ci)||!p.cons) return; const po2=payOptions(pi,[cs.c],cs.cost); if(po2.length) t.push({kind:'cons',bi,ci,po:po2,v:cs.vp+(cs.rw?1:0)+aiConsRw(p)}); }); });
+ return t;
+}
+async function observe(pi){
+ const p=P(pi);
+ let first=true, consDone=0;
+ while(true){
+  const ts=obsTargets(pi).filter(t=>first||(t.kind==='cons'&&consDone<2));
+  if(!ts.length){ if(first) log('관측할 수 있는 천체가 없어요',pi); return first?false:true; }
+  const opts=ts.map((t,k)=>{ const c=CARDS[S.board[t.bi].id]; return {label:t.kind==='major'?`🪐 ${esc(c.name)} <span class="cd ${c.mc}">${c.cost}</span> → ⭐${c.vp}${c.inq?' 👺':''}`:`✨ ${esc(c.cs[t.ci].n)} <span class="cd ${c.cs[t.ci].c}">${c.cs[t.ci].cost}</span> → ⭐${c.cs[t.ci].vp}${c.cs[t.ci].rw?' + '+rwS(c.cs[t.ci].rw):''} + ${rwS(CREW[7-p.cons])}`,val:k,v:t.v}; });
+  if(!first) opts.push({label:'관측 그만하기',val:-1,v:2.5});
+  const k=await ask(pi,{title:first?'🔭 관측: 주요 천체 하나 또는 별자리 최대 2개':'✨ 별자리 하나 더 관측할까요?',desc:'주요 천체는 두 색 주사위(각 1개 이상), 별자리는 한 색 주사위로 내요. 혜성 토큰으로 비용을 줄일 수 있어요.',opts});
+  if(k<0) return true;
+  const t=ts[k]; const c=CARDS[S.board[t.bi].id];
+  const pi2=await ask(pi,{title:'어떻게 낼까요?',desc:'남는 값은 버려져요.',opts:t.po.map((o,j)=>({label:payLabel(pi,o),val:j,v:-o.waste-o.comets.length*0.5-j*0.01}))});
+  await pay(pi,t.po[pi2]);
+  if(t.kind==='major'){
+   p.vp+=c.vp; p.majors++; p.obs.major++; if(c.inq) await gain(pi,'inq');
+   p.lib.push(c.id); log(`🪐 ${esc(c.name)} 관측! ⭐${c.vp}`,pi);
+   S.board[t.bi].cons.forEach(x=>{}); // 별자리 토큰은 상자로
+   const nid=drawDeck(); S.board[t.bi]={id:nid,cons:[]};
+   if(nid==null&&S.endAt!=null&&S.box3.length){ S.board[t.bi]={id:S.box3.shift(),cons:[]}; reveal(); }
+   return true;
+  }
+  const cs=c.cs[t.ci]; const slot=7-p.cons; p.cons--; p.obs.cons++; S.board[t.bi].cons.push({ci:t.ci,o:pi});
+  p.vp+=cs.vp; log(`✨ ${esc(cs.n)} 관측! ⭐${cs.vp}`,pi);
+  if(cs.rw) await gain(pi,cs.rw);
+  await gain(pi,CREW[slot]);
+  first=false; consDone++;
+  if(consDone>=2) return true;
+ }
+}
+
+// ======================================================================
+// 한 턴
+// ======================================================================
+function nextPos(pos){ return pos>=6?2:pos+1; }
+function fixedOptsAt(pos){ return FIX[pos]||[]; }
+async function doFixed(pi,pos){
+ const f=fixedOptsAt(pos); let a=f[0];
+ if(f.length>1) a=await ask(pi,{title:'고정 행동: 둘 중 하나',opts:f.map(x=>({label:FIXN[x],val:x,v:aiFixedV(P(pi),x)}))});
+ if(a==='observe') return observe(pi);
+ if(a==='die'){ await gainDie(pi); log('🎲 주사위를 얻었어요',pi); return true; }
+ if(a==='lecture'){ await lecture(pi); return true; }
+ if(a==='comet'){ spotComet(pi); return true; }
+ if(a==='upgrade'){ await upgrade(pi); return true; }
+}
+async function doTile(pi,slot){
+ const p=P(pi), t=p.tiles[slot]; const two=TILES[t.k][t.up?1:0];
+ const o=await ask(pi,{title:'이동 행동 (타일): 둘 중 하나',opts:two.map((r,j)=>({label:rwT(r),val:j,v:aiRwV(p,r)}))});
+ log(`🧩 타일 행동: ${rwT(two[o])}`,pi);
+ await gain(pi,two[o]);
+}
+async function playTurn(pi){
+ const p=P(pi);
+ S.turn={pi,fixed:false,moving:false,persuaded:false,slot:null};
+ // 1. 망원경 이동
+ const mo=[]; let q=p.scope; for(let s=1;s<=3;s++){ q=nextPos(q); mo.push({label:`${s}칸 → ${spaceName(p,q)}`,val:s,v:aiSpaceV(p,q)}); }
+ const st=await ask(pi,{title:'① 망원경을 1~3칸 움직이세요',desc:'가리킨 칸의 고정 행동(어두운 칸)과 이동 행동(타일)을 할 수 있어요.',opts:mo});
+ for(let s=0;s<st;s++) p.scope=nextPos(p.scope);
+ log(`🔭 망원경 ${st}칸 → ${spaceName(p,p.scope)}`,pi);
+ // 2. 행동
+ while(true){
+  const opts=[];
+  if(!S.turn.fixed) opts.push({label:`고정 행동: ${fixedOptsAt(p.scope).map(x=>FIXN[x]).join(' / ')}`,val:'fixed',v:p.ai?(S.turn.moving||p.scope===6?5:2):0});
+  if(!S.turn.moving){ if(p.scope<=5) opts.push({label:`이동 행동 (타일): ${tileH(p.tiles[p.scope])}`,val:'tile',v:p.ai?4:0}); else opts.push({label:'타일 대신 📐 사분의 1개',val:'tileq',v:p.ai?6:0}); }
+  FREE.forEach(([cost,ch])=>{ if(p.quad>=cost) opts.push({label:`무료 행동 (📐${cost}): ${ch.map(rwT).join(' / ')}`,val:'free'+cost,v:p.ai?aiFreeV(p,cost):0}); });
+  opts.push({label:'행동 끝내기 ▶',val:'end',cls:'main',v:p.ai?1:0});
+  const a=await ask(pi,{title:'② 행동을 고르세요',desc:'순서는 자유예요. 사분의 토큰으로 무료 행동을 몇 번이든 할 수 있어요.',opts});
+  if(a==='end') break;
+  if(a==='fixed'){ S.turn.fixed=true; await doFixed(pi,p.scope); }
+  else if(a==='tile'){ S.turn.moving=true; S.turn.slot=p.scope; await doTile(pi,p.scope); }
+  else if(a==='tileq'){ S.turn.moving=true; p.quad++; }
+  else { const cost=+a.slice(4); const ch=FREE.find(f=>f[0]===cost)[1]; p.quad-=cost;
+   let r=ch[0]; if(ch.length>1) r=await ask(pi,{title:`무료 행동 (📐${cost})`,opts:ch.map(x=>({label:rwT(x),val:x,v:aiRwV(p,x)}))});
+   log(`📐${cost} 무료 행동: ${rwT(r)}`,pi); await gain(pi,r); }
+ }
+ // 3. 정리
+ if(S.turn.slot!=null){ const s=S.turn.slot; const t=p.tiles.splice(s,1)[0]; p.tiles.unshift(t); }
+ const bk=S.comets.filter(c=>c.o===pi&&c.book&&!c.placed);
+ for(const c of bk){ c.placed=true; const free=S.book.map((x,k)=>x==null?k:-1).filter(k=>k>=0);
+  if(!free.length){ log('☄️ 혜성의 책이 가득 차 부록에 놓았어요',pi); continue; }
+  const k=await ask(pi,{title:'☄️ 혜성의 책: 혜성을 놓을 쪽',opts:free.map(k=>({label:`${k+1}쪽: ${rwT(BOOK[k])}`,val:k,v:aiRwV(p,BOOK[k])}))});
+  S.book[k]=pi; log(`☄️ 혜성의 책 ${k+1}쪽: ${rwT(BOOK[k])}`,pi); await gain(pi,BOOK[k]); }
+ if(S.turn.persuaded){ const sum=p.cel.reduce((a,n,k)=>a+n*CEL_I[k],0); const before=p.rep;
+  let nr=p.rep+sum; if(nr<0){ if(p.rep===0) { p.vp-=2; log('⚖️ 심문: 평판이 바닥이라 ⭐−2',pi); } nr=0; } else if(nr>REP.length-1){ if(p.rep===REP.length-1){ p.vp+=2; log('⚖️ 심문: 평판이 최고라 ⭐+2',pi); } nr=REP.length-1; }
+  p.rep=nr; log(`⚖️ 심문 ${sum>=0?'+':''}${sum}: 평판 ${REP[before]} → ${REP[p.rep]}`,pi); }
+ await checkObjectives(pi);
+ S.turn=null;
+}
+function spaceName(p,pos){ return pos<2?'막힌 칸':fixedOptsAt(pos).map(x=>FIXN[x]).join('/')+(pos<=5?' + '+tileH(p.tiles[pos]):' + 📐'); }
+function objDone(p,o){
+ if(o.fixed===0) return p.obs.major>=2&&p.obs.cons>=2&&7-p.comets>=2;
+ if(o.fixed===1) return p.uni.filter(x=>x>=4).length>=2;
+ return subjCount(p,SUBJ[o.subj].id,true)>=SUBJ[o.subj].need;
+}
+function subjCount(p,id,goal){
+ switch(id){ case 'major': return p.majors; case 'lib': return Math.min(...p.books); case 'inq': return goal?p.maxInq:p.cel.reduce((a,b)=>a+b,0);
+  case 'upg': return p.tiles.filter(t=>t.up).length; case 'comet': return 7-p.comets; case 'cons': return 7-p.cons; } }
+async function checkObjectives(pi){
+ const p=P(pi);
+ for(const [k,o] of S.obj.entries()){ if(o.got.includes(pi)||!objDone(p,o)) continue;
+  const vp=o.got.length?3:7; o.got.push(pi); p.vp+=vp; log(`🎓 목표 달성: ${objName(o)} ⭐${vp}`,pi);
+  if(p.cel[3]) await farewell(pi,true); }
+}
+const objName=o=>o.fixed!=null?FIXED_OBJ[o.fixed].goal:SUBJ[o.subj].goal;
+
+// ======================================================================
+// 점수
+// ======================================================================
+function finalScore(p){
+ const uni=S.uni.reduce((a,u,k)=>a+subjCount(p,SUBJ[u.subj].id,false)*p.uni[k],0);
+ const inq=p.cel.reduce((a,n,k)=>a+n*CEL_E[k],0);
+ const rep=REP[p.rep];
+ return {base:p.vp,uni,inq,rep,total:p.vp+uni+inq+rep};
+}
+function endGame(){
+ S.over=true;
+ S.result=S.players.map(p=>({pi:p.i,...finalScore(p),dice:p.dice.reduce((a,d)=>a+d.v,0),quad:p.quad})).sort((a,b)=>b.total-a.total||b.dice-a.dice||b.quad-a.quad);
+ log(`🏁 게임 끝! ${S.result.map(r=>`${esc(nm(r.pi))} ${r.total}점`).join(' · ')}`);
+}
+
+// ======================================================================
+// 컴퓨터 판단
+// ======================================================================
+const late=()=>S.deck.length<4;
+function aiDieColor(p,c){ let v=3-dieCount(p,c); S.board.forEach(b=>{ if(b.id==null) return; const cd=CARDS[b.id]; if(MIX[cd.mc].includes(c)) v+=0.3; cd.cs.forEach(x=>{ if(x.c===c) v+=0.2; }); }); return v; }
+function aiBumpV(p,i,n){ const d=p.dice[i]; return Math.min(6,d.v+n)-d.v+(d.v>=4?-1:0)+Math.random()*0.1; }
+function aiLectureV(p,k){ if(p.uni[k]>=4) return -9; const s=subjCount(p,SUBJ[S.uni[k].subj].id,false); return s*0.8+aiRwV(p,SCALES[S.uni[k].tile][p.uni[k]])+(p.uni[k]===3?2:0); }
+function aiWriteV(p,r,to){ let v=0; for(let j=p.books[r]+1;j<=to;j++) v+=aiRwV(p,libCell(p,r,j)); return v-(p.books[r]===Math.min(...p.books)?-0.5:0); }
+function aiUpgV(p,k){ const t=p.tiles[k]; return t.up?-9:[3,3,2,3,3,3][t.k]+Math.random(); }
+function aiConsRw(p){ return aiRwV(p,CREW[7-p.cons]||'')*0.7; }
+function aiFixedV(p,x){ if(x==='observe') return Math.max(0,...obsTargets(p.i).map(t=>t.v)); if(x==='die') return p.dice.length<4?3:0.5; if(x==='lecture') return 3; if(x==='comet') return p.comets?2.5:0; if(x==='upgrade') return 3; return 0; }
+function aiRwV(p,r){ if(!r) return 0; let v=0; for(const x of r.split(' ')){ const m=x.match(/^vp(\d+)$/); if(m){ v+=+m[1]; continue; }
+  v+={quad:1.2,die:p.dice.length<4?2.6:0.6,persuade:p.cel[0]+p.cel[1]+p.cel[2]?1.8:0,inq:-2.5,farewell:p.cel[3]?2:0,lecture:2.5,writeF:3,write2:2,write3:2.6,write4:3.2,
+   R1:dieCount(p,'R')*0.9,Y1:dieCount(p,'Y')*0.9,B1:dieCount(p,'B')*0.9,R2:dieCount(p,'R')*1.7,Y2:dieCount(p,'Y')*1.7,B2:dieCount(p,'B')*1.7,one1:0.8,one2:1.6,one3:2.3,card:2,comet:p.comets?2:0,upgrade:3,recolor:0.3}[x]||0; }
+ return v; }
+function aiSpaceV(p,pos){ if(pos<2) return -9; const f=fixedOptsAt(pos); let v=Math.max(...f.map(x=>aiFixedV(p,x)));
+ v+=pos<=5?Math.max(...TILES[p.tiles[pos].k][p.tiles[pos].up?1:0].map(r=>aiRwV(p,r))):1.2;
+ // 다음 턴에 관측할 수 있게 주사위를 키우는 타일도 가치
+ return v+Math.random()*0.3; }
+function aiFreeV(p,cost){ if(cost===3&&(p.cel[0]+p.cel[1])>0) return 3; if(cost===2&&p.dice.length<4&&p.quad>=3) return 1.5; if(cost===4&&p.comets&&p.quad>=5) return 1.2; return -1; }
+
+// ======================================================================
+// 진행
+// ======================================================================
+const isLocal=pi=>!ON()||pi===NP.me;
+async function runTurn(pi){ const gen=++RUNGEN; T0=JSON.stringify(S); ANS=[]; AIDX=0; BAR=0; REPLAY=false; LOCALTN=S.tn; await execTurn(pi,gen); }
+async function execTurn(pi,gen){
+ try{ await playTurn(pi); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return;
+ finishTurn(pi);
+}
+function undo(){
+ if(!T0||ANS.length<=BAR||P(S.cur).ai||!isLocal(S.cur)) return;
+ ANS.pop(); RUNGEN++; const gen=RUNGEN; S=JSON.parse(T0); AIDX=0; REPLAY=ANS.length>0; PEND=null;
+ execTurn(S.cur,gen); render();
+}
+function finishTurn(pi){
+ PEND=null; T0=null; ANS=[]; BAR=0;
+ if(S.turnsLeft!=null){ S.turnsLeft--; if(S.turnsLeft<0){ endGame(); render(); showResult(); return; } }
+ S.cur=(S.cur+1)%S.n; S.tn++;
+ render(); flowNext();
+}
+function flowNext(){
+ render(); if(!S||S.over){ if(S&&S.over) showResult(); return; }
+ if(ON()&&NP.isGuest) return;
+ const p=P(S.cur);
+ if(p.ai){ aiRun(S.cur); return; }
+ if(isLocal(S.cur)) runTurn(S.cur);
+}
+async function aiRun(pi){
+ const gen=++RUNGEN; T0=null; ANS=[]; AIDX=0; BAR=0; REPLAY=false;
+ await sleep(OPT.speed).catch(()=>{}); if(gen!==RUNGEN) return;
+ try{ await playTurn(pi); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return;
+ await sleep(OPT.speed/2).catch(()=>{}); if(gen!==RUNGEN) return;
+ finishTurn(pi);
+}
+function startGame(seats){ RUNGEN++; PEND=null; $('over').hidden=true; if($('setup').open) $('setup').close(); newGame(seats); render(); flowNext(); }
+
+// ======================================================================
+// 화면
+// ======================================================================
+function viewer(){ return ON()?NP.me:Math.max(0,S.players.findIndex(p=>!p.ai)); }
+function render(){
+ if(!S) return;
+ renderBoard(); renderUni(); renderMe(); renderOthers(); renderAsk();
+ $('log').innerHTML=S.log.slice().reverse().map(s=>`<div>${s}</div>`).join('');
+ $('undoBtn').disabled=!(T0&&ANS.length>BAR&&isLocal(S.cur)&&!P(S.cur).ai);
+ if(window.NP) setTimeout(()=>NP.changed(),0);
+}
+function cardHTML(id,cons){ const c=CARDS[id]; cons=cons||[];
+ return `<div class="card"><div class="mj"><span class="tier">${['','Ⅰ','Ⅱ','Ⅲ'][c.tier]}</span><b>${esc(c.name)}</b><br><span class="cd ${c.mc}">${c.cost}</span> ${MIXN[c.mc].split('(')[0]} → ⭐${c.vp}${c.inq?' 👺':''}</div>
+  ${c.cs.map((x,ci)=>{ const tk=cons.find(t=>t.ci===ci); return `<div class="cs">✨ ${esc(x.n)} <span class="cd ${x.c}">${x.cost}</span> ⭐${x.vp}${x.rw?' + '+rwS(x.rw):''} ${tk?`<span class="tok" style="background:${PCOL[tk.o]}" title="${esc(nm(tk.o))}"></span>`:''}</div>`; }).join('')}
+  <div class="lib">${c.lib.map(r=>`<span>${rwS(r)}</span>`).join('')}</div></div>`; }
+function renderBoard(){
+ let h=`<h3>🌌 밤하늘 <small>덱 ${S.deck.length}장 남음 ${S.turnsLeft!=null?'· 🏁 마지막 라운드 진행 중':''}</small></h3><div class="cards">${S.board.map(b=>b.id==null?'<div class="card hint">빈자리</div>':cardHTML(b.id,b.cons)).join('')}</div>`;
+ const cm=S.comets.filter(c=>!c.book);
+ h+=`<p style="margin:8px 0 3px"><b>☄️ 판 위 혜성</b></p><div class="row">${cm.length?cm.map(c=>`<span class="chip"><span class="dot" style="background:${PCOL[c.o]}"></span>${c.v}</span>`).join(''):'<span class="hint">없음</span>'}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>📖 혜성의 책</b></p><div class="row">${BOOK.map((r,k)=>`<span class="chip" style="${S.book[k]!=null?`background:${PCOL[S.book[k]]};color:#fff`:''}">${k+1}: ${rwS(r)}</span>`).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>⭐ 점수</b></p><div class="row">${S.players.map(p=>`<span class="chip"><span class="dot" style="background:${PCOL[p.i]}"></span>${esc(p.name)} ${p.vp}점</span>`).join('')}</div>`;
+ $('boardPanel').innerHTML=h;
+}
+function renderUni(){
+ let h=`<h3>🏛️ 대학 <small>목표: 처음 ⭐7, 그다음 ⭐3</small></h3><div class="row">${S.obj.map(o=>`<span class="chip">🎯 ${objName(o)} ${o.got.map(i=>`<span class="dot" style="background:${PCOL[i]}"></span>`).join('')}</span>`).join('')}</div>`;
+ h+=`<div class="scale" style="margin-top:6px">${S.uni.map((u,k)=>`<div><b>${SUBJ[u.subj].n}</b><div class="hint" style="font-size:11px">${SUBJ[u.subj].d}</div>${[3,2,1,0].map(r=>`<div class="st"><span>×${r+1} ${S.players.filter(p=>p.uni[k]===r+1).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span><span>${rwS(SCALES[u.tile][r])}</span></div>`).join('')}<div class="st"><span>계단 ${S.players.filter(p=>p.uni[k]===0).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span></div></div>`).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>⚖️ 재판소 (평판)</b></p><div class="trib">${REP.map((v,k)=>`<span>${v>0?'+':''}${v}<br>${S.players.filter(p=>p.rep===k).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span>`).join('')}</div>`;
+ $('uniPanel').innerHTML=h;
+}
+function boardHTML(p,full){
+ let h=`<div class="row">${p.dice.map(dieH).join('')||'<span class="hint">주사위 없음</span>'}<span class="chip">📐 ${p.quad}</span><span class="chip">☄️ 남은 혜성 ${p.comets}</span><span class="chip">✨ 남은 별자리 ${p.cons}</span><span class="chip">🪐 주요 천체 ${p.majors}</span><span class="chip">⚖️ 평판 ${REP[p.rep]}</span><span class="chip">예상 ${finalScore(p).total}점</span></div>`;
+ if(!full) return h;
+ h+=`<p style="margin:6px 0 3px"><b>🔭 별하늘</b> <span class="hint">노란 테두리 = 망원경. 위로만 움직이고, 꼭대기 다음은 관측 칸</span></p><div class="sky">${[0,1,2,3,4,5,6].map(pos=>`<div class="sp ${pos===p.scope?'here':''} ${pos<2?'x':''}"><span class="fx">${pos<2?'✖ 막힘':fixedOptsAt(pos).map(x=>FIXN[x]).join(' / ')}</span><span class="mv ${pos<=5&&p.tiles[pos].up?'up':''}">${pos<=5?tileH(p.tiles[pos]):'타일 없음 → 📐 1개'}</span></div>`).join('')}</div>`;
+ const L=libLen(p);
+ h+=`<p style="margin:6px 0 3px"><b>📚 서재</b> <span class="hint">파란 칸 = 책 토큰 위치</span></p><div class="libg" style="grid-template-columns:repeat(${L+1},minmax(34px,auto))">`;
+ for(let r=0;r<4;r++){ h+=`<span class="${p.books[r]===0?'bk':''}">📖</span>`; for(let j=1;j<=L;j++){ const cl=j<p.books[r]?'done':j===p.books[r]?'bk':''; h+=`<span class="${cl}">${rwS(libCell(p,r,j))}</span>`; } }
+ h+=`</div>`;
+ h+=`<p style="margin:6px 0 3px"><b>✨ 별자리 토큰 보상</b> (왼쪽부터)</p><div class="row">${CREW.map((r,k)=>`<span class="chip" style="${k<7-p.cons?'opacity:.35':''}">${rwS(r)}</span>`).join('')}</div>`;
+ h+=`<p style="margin:6px 0 3px"><b>👺 감옥</b> <span class="hint">위: 심문 값 · 아래: 게임 끝 값</span></p><div class="cellar">${p.cel.map((n,k)=>`<div>${CEL_I[k]>0?'+':''}${CEL_I[k]}<br><b>${'👺'.repeat(n)||'·'}</b><br><small>${CEL_E[k]>0?'+':''}${CEL_E[k]}</small></div>`).join('')}</div>`;
+ return h;
+}
+function renderMe(){ const p=P(viewer()); $('mePanel').innerHTML=`<h3><span class="dot" style="background:${PCOL[p.i]}"></span> ${esc(p.name)} ${S.cur===p.i&&!S.over?'— 내 차례':''} <small>⭐ ${p.vp}점</small></h3>${boardHTML(p,true)}`; }
+function renderOthers(){ $('othersPanel').innerHTML='<h3>다른 천문학자</h3>'+S.players.filter(p=>p.i!==viewer()).map(p=>`<details class="pl ${S.cur===p.i&&!S.over?'cur':''}"><summary><span class="dot" style="background:${PCOL[p.i]}"></span> <b>${esc(p.name)}</b> ${p.ai?'🤖':''} ⭐${p.vp}</summary>${boardHTML(p,true)}</details>`).join(''); }
+function answer(v){ if(PEND&&isLocal(PEND.pi)) PEND.res(v); }
+function renderAsk(){
+ const box=$('ask');
+ if(S.over){ box.innerHTML=`<div id="askBox"><div class="t">게임이 끝났어요.</div><div class="opts"><button class="main" id="bRes">결과 보기</button></div></div>`; $('bRes').onclick=showResult; return; }
+ if(!PEND||!isLocal(PEND.pi)){ const p=P(S.cur); box.innerHTML=`<div id="askBox"><div class="t">${esc(p.name)}의 차례 ${p.ai?'— 🤖 생각 중…':ON()?'— 두는 중…':''}</div></div>`; return; }
+ const r=PEND.req;
+ box.innerHTML=`<div id="askBox"><div class="t">${r.title}</div>${r.desc?`<div class="d">${r.desc}</div>`:''}<div class="opts">${r.opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}" ${o.dis?'disabled':''}>${o.label}</button>`).join('')}</div></div>`;
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>answer(r.opts[+b.dataset.i].val));
+}
+function showResult(){
+ if(!S||!S.result) return; const r=S.result;
+ $('overT').textContent=`🏆 ${nm(r[0].pi)} 승리!`;
+ $('overB').innerHTML=`<table class="sc"><tr><th>천문학자</th><th>합계</th><th>게임 중</th><th>대학</th><th>재판관</th><th>평판</th></tr>${r.map((x,k)=>`<tr><td>${k+1}. <span class="dot" style="background:${PCOL[x.pi]}"></span> ${esc(nm(x.pi))}</td><td><b>${x.total}</b></td><td>${x.base}</td><td>${x.uni}</td><td>${x.inq}</td><td>${x.rep}</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">동점이면 남은 주사위 눈의 합 → 사분의 토큰이 많은 사람이 이겨요.</div>`;
+ $('over').hidden=false;
+}
+$('overClose').onclick=()=>$('over').hidden=true;
+const newUI=()=>{ $('over').hidden=true; if(ON()){ if(NP.isHost) NP.showLobby(); return; } $('setup').showModal(); };
+$('overNew').onclick=newUI; $('newBtn').onclick=newUI; $('undoBtn').onclick=undo;
+function seg(id,key){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); OPT[key]=+b.dataset.v; }); }
+seg('optN','nai'); seg('optS','speed');
+$('startBtn').onclick=()=>{ const seats=[{name:'나'}]; for(let k=1;k<=OPT.nai;k++) seats.push({name:'컴퓨터 '+k,ai:true}); startGame(seats); };
+$('setupRules').onclick=()=>{ $('setup').close(); showTab('rules'); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('pgGame').hidden=t!=='game'; $('pgRules').hidden=t!=='rules'; $('pgCards').hidden=t!=='cards'; if(t==='game'&&!S&&!ON()&&!$('setup').open) $('setup').showModal(); window.scrollTo(0,0); }
+
+// ======================================================================
+// 규칙 · 카드 정보
+// ======================================================================
+function renderDocs(){
+ $('rulesDoc').innerHTML=`
+<h2>게임 소개</h2><p>16~17세기, 망원경이 처음 등장한 시대. 천문학자가 되어 <b>천체를 관측</b>하고, <b>서재에 기록</b>하고, <b>대학에서 강의</b>해 가장 유명한 천문학자가 되세요. 단, 교회의 <b>종교재판소</b>가 지켜보고 있어요! 2~4인.</p>
+<h2>준비</h2><ul><li>발견 카드: 인원에 따라 Ⅰ·Ⅱ·Ⅲ단계 카드를 무작위로 골라(2인 9·5·4, 3인 10·6·5, 4인 12·7·6) Ⅲ을 아래, Ⅰ을 위로 쌓고 맨 위 6장을 판에 펼쳐요.</li>
+<li>대학 척도 타일 4장 위에 과목 타일을 아치 면으로, 남은 과목 2장은 벽감 면(목표)으로 놓아요.</li>
+<li>각자 빨강·노랑·파랑 주사위 1개씩(값 1), 행동 타일 6장을 무작위 순서로, 책 토큰 4개, 혜성 7개, 별자리 토큰 7개를 받아요. 평판은 −3에서 시작.</li></ul>
+<h2>한 턴</h2>
+<h3>① 이동</h3><p>망원경을 1~3칸 위로 움직여요. 맨 위 <b>업그레이드</b> 칸 다음은 맨 아래 막히지 않은 <b>관측</b> 칸이에요. (막힌 두 칸은 처음에만)</p>
+<h3>② 행동</h3><p>가리킨 칸의 <b>고정 행동</b>(어두운 칸)과 <b>이동 행동</b>(밝은 행동 타일)을 원하는 순서로 해요. 사분의 토큰으로 <b>무료 행동</b>을 몇 번이든 할 수 있어요. 하나의 행동은 보상까지 끝까지 처리한 뒤 다음으로 넘어가요.</p>
+<table><tr><th>고정 행동</th><th>내용</th></tr>
+<tr><td>🔭 관측</td><td>주요 천체 1개 <b>또는</b> 별자리 최대 2개. 주요 천체는 두 색(주황=빨강+노랑, 초록=노랑+파랑, 보라=빨강+파랑) 주사위를 각각 1개 이상, 별자리는 한 색 주사위로 비용 이상을 내요. 남은 값은 버려져요.<br>주요 천체: 점수를 받고(👺 표시면 재판관도), 카드를 서재에 넣고 판에 새 카드를 채워요.<br>별자리: 가장 왼쪽 별자리 토큰을 그 별자리에 놓고 점수·보상과 토큰 자리 보상을 받아요.</td></tr>
+<tr><td>🎲 주사위 / 🏛️ 강의</td><td>둘 중 하나. 주사위는 값 1로 (최대 4개, 같은 색 3개). 강의는 대학 척도 하나를 한 칸 올라가 그 칸 보상을 받아요.</td></tr>
+<tr><td>☄️ 혜성 발견</td><td>가장 왼쪽 혜성 토큰(값 1)을 판에 놓아요. 관측 때 혜성 값만큼 비용을 줄여요 (턴마다 한 번, 꼭 필요한 혜성만). 처음 쓰면 값 2로 뒤집고, 두 번째 쓰면 <b>혜성의 책</b>으로 가요.</td></tr>
+<tr><td>🔭/🎲</td><td>관측 또는 주사위 얻기</td></tr>
+<tr><td>⚙️ 업그레이드</td><td>행동 타일 하나를 금색 면으로 뒤집어요. 이 칸에는 타일이 없어서 대신 📐 1개를 받아요.</td></tr></table>
+<h3>무료 행동 (사분의 토큰)</h3><ul><li>📐1: 주사위 하나 색 바꾸기 <b>또는</b> 주사위 하나 +1</li><li>📐2: 주사위 얻기 <b>또는</b> 3칸 쓰기</li><li>📐3: 설득 2번</li><li>📐4: 혜성 발견</li></ul>
+<h3>③ 정리</h3><ol><li>이번에 쓴 행동 타일을 빼고 나머지를 앞으로 밀어 쓴 타일을 맨 앞(아래)에 놓아요.</li><li>혜성의 책에 올 혜성을 빈 쪽에 놓고 보상을 받아요.</li><li>이번 턴에 재판관을 설득해 움직였다면 <b>심문</b>: 감옥의 재판관 값(−4/−2/−1/+1)을 더한 만큼 평판이 움직여요. 끝에서 더 가야 하면 대신 ±2점.</li><li>대학 목표 확인: 처음 달성 ⭐7, 그다음 ⭐3. 달성하면 재판관 작별을 할 수 있어요.</li></ol>
+<h2>서재와 쓰기</h2><p>카드를 얻을 때마다 서재 오른쪽에 붙여 4줄 보상 칸이 늘어나요. <b>끝까지 쓰기</b>(📕)는 책 토큰 하나를 그 줄 끝까지, <b>N칸 쓰기</b>(📘)는 여러 토큰을 합쳐 N칸 옮겨요. 지나간 칸의 보상을 왼쪽부터 모두 받아요(👺도 받아야 해요, 👋 작별은 선택).</p>
+<h2>종교재판소</h2><ul><li>👺 얻기: 감옥 맨 왼쪽 칸에. 🙏 설득: 재판관 하나를 한 칸 오른쪽으로. 👋 작별: 맨 오른쪽 재판관을 내보내고 주사위 + 📐.</li><li>게임 끝: 감옥 칸마다 −8 / −4 / −2 / +1점, 그리고 평판 값만큼.</li></ul>
+<h2>게임 끝</h2><p>마지막 발견 카드가 판에 놓이면(덱이 비면) 이번 라운드를 마치고 한 라운드를 더 해요. 그다음 <b>대학</b>(척도마다 과목 달성 수 × 내 토큰 칸 곱수) → <b>재판관</b> → <b>평판</b> 순으로 점수를 더해요. 동점이면 남은 주사위 눈의 합, 그다음 사분의 토큰.</p>
+<h2>이 사이트에서</h2>
+<div class="box"><b>↶ 무르기</b>: 내 턴 안의 선택을 하나씩 되돌려요. 덱에서 새 카드가 공개되면(빈자리 채우기·카드 얻기) 그 이전으로는 무를 수 없어요.<br><b>온라인</b>: 오른쪽 아래 👥에서 방을 만들고 4자리 코드를 알려 주세요. 빈자리는 컴퓨터가 맡아요.<br>기본 게임(사분의 면 캐릭터)만 넣었어요. 고급 캐릭터 능력과 1인 티코 브라헤 규칙은 빠졌어요.</div>
+<div class="box warn">⚠️ 규칙서에는 33장의 발견 카드 내용, 대학 척도 타일 보상, 혜성의 책 쪽 보상, 재판소 평판 칸 값이 모두 실리지 않았어요. 그래서 <b>카드 이름 일부와 비용·점수·서재 보상, 척도·혜성의 책 보상, 평판 칸 값</b>은 규칙서 예시(달: 주황 8 → 7점 등)를 바탕으로 비슷하게 만든 값이에요. 실제 카드 사진을 보내 주시면 맞춰 고칠게요.</div>`;
+ let c=`<h2>🃏 발견 카드 33장 <small class="hint">(값은 추정)</small></h2><p class="hint">맨 아래 네 칸 = 서재에 붙였을 때 1~4번 줄 보상</p>`;
+ [1,2,3].forEach(t=>{ c+=`<h3>${['','Ⅰ','Ⅱ','Ⅲ'][t]}단계 (${CARDS.filter(x=>x.tier===t).length}장)</h3><div class="cards">${CARDS.filter(x=>x.tier===t).map(x=>cardHTML(x.id)).join('')}</div>`; });
+ c+=`<h2>🧩 행동 타일 (기본 / 업그레이드)</h2><table><tr><th>기본</th><th>⭐ 업그레이드</th></tr>${TILES.map(t=>`<tr><td>${t[0].map(rwT).join(' <b>또는</b> ')}</td><td>${t[1].map(rwT).join(' <b>또는</b> ')}</td></tr>`).join('')}</table>`;
+ c+=`<h2>🏛️ 대학 척도 타일 6장 <small class="hint">(보상 추정)</small></h2><table><tr><th>타일</th><th>×1</th><th>×2</th><th>×3</th><th>×4</th></tr>${SCALES.map((s,k)=>`<tr><td>${k+1}</td>${s.map(r=>`<td>${rwT(r)}</td>`).join('')}</tr>`).join('')}</table>`;
+ c+=`<h2>📜 과목 타일 6장</h2><table><tr><th>아치 면 (과목 점수)</th><th>벽감 면 (목표)</th></tr>${SUBJ.map(s=>`<tr><td>${s.n}: ${s.d}</td><td>${s.goal}</td></tr>`).join('')}</table><p>고정 목표: ${FIXED_OBJ.map(o=>o.goal).join(' / ')}</p>`;
+ c+=`<h2>개인판</h2><p>별자리 토큰 자리 보상: ${CREW.map(rwT).join(' → ')}<br>서재 첫 칸: ${LIB0.map(rwT).join(' / ')}<br>감옥: 심문 ${CEL_I.join(' / ')} · 게임 끝 ${CEL_E.join(' / ')}</p>`;
+ c+=`<h2>📖 혜성의 책 <small class="hint">(추정)</small></h2><p>${BOOK.map((r,k)=>`${k+1}쪽 ${rwT(r)}`).join(' · ')}</p><h2>⚖️ 평판 칸 <small class="hint">(추정)</small></h2><p>${REP.join(' / ')} (시작 −3)</p>`;
+ $('cardsDoc').innerHTML=c;
+}
+renderDocs();
+
+// ======================================================================
+// 온라인 (자기 턴은 자기 기기에서, 방장은 컴퓨터 턴)
+// ======================================================================
+if(window.NP) NP.setup({key:'GALI',title:'갈릴레오 갈릴레이',min:2,max:4,def:2,
+ start(seats){ startGame(seats.map(s=>({name:s.name,ai:!s.human}))); },
+ getState(){ return S; },
+ setState(x){
+  if(S&&LOCALTN===x.tn&&x.cur===NP.me&&!x.over&&(PEND||T0)) return;
+  S=x; if($('setup').open) $('setup').close(); render();
+  if(S.over){ if(!$('over').dataset.shown){ $('over').dataset.shown='1'; showResult(); } return; }
+  $('over').dataset.shown='';
+  if(S.cur===NP.me&&LOCALTN!==S.tn&&!P(S.cur).ai) runTurn(S.cur);
+ },
+ actor(){ if(!S||S.over) return null; return S.cur; },
+ over(){ return !!(S&&S.over); },
+ afterRemote(){ if(S.cur!==NP.me||P(S.cur).ai) flowNext(); else if(LOCALTN!==S.tn) flowNext(); },
+ onDrop(i){ P(i).ai=true; P(i).name+=' (컴퓨터)'; if(S.cur===i) flowNext(); else render(); },
+ resume(){ flowNext(); },
+ onLeave(){ RUNGEN++; PEND=null; S=null; $('setup').showModal(); }});
+window.__gg={get S(){return S;},answer,get PEND(){return PEND;}};
+if(AUTO){ const q=new URLSearchParams(location.search); const n=+(q.get('n')||3); OPT.speed=0; const seats=[]; for(let k=0;k<n;k++) seats.push({name:'컴퓨터 '+k,ai:true}); startGame(seats); }
+else $('setup').showModal();
+}
+</script>
+</body>
+</html>

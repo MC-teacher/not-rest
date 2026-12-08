@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블랙 프라이데이 — 보드게임 놀이터</title>
+<style>
+:root{--ink:#1f2a1c;--paper:#f6f8ef;--mute:#66705f;--P:#9b4fc4;--Y:#f2c21b;--G:#3e9a44;--B:#2f7fd0;--W:#f4f4f0;--K:#2a2a2a;--gold:#e0a91c;--green:#2f6b2a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#2f6b2a linear-gradient(160deg,#4f9a3c,#1f4f1d) fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:rgba(15,40,12,.8);color:#fff;position:sticky;top:0;z-index:40}
+header h1{margin:0;font-size:19px}
+header a{color:#fff;text-decoration:none;opacity:.85;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 13px;font-size:14px}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:700}
+header .sp{flex:1}
+.hbtn{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px}
+.hbtn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:700px){header{position:static}}
+.page{max-width:1400px;margin:0 auto;padding:10px}
+.panel{background:var(--paper);border:2px solid #a9c08f;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:9px 11px;margin-bottom:10px}
+.panel h3{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel h3 small{font-weight:400;color:var(--mute);font-size:12px}
+#grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px}
+@media (max-width:980px){#grid{grid-template-columns:1fr}#grid>div:last-child{order:-1}}
+.sh{display:inline-block;width:16px;height:14px;border-radius:4px 4px 3px 3px;border:1.5px solid rgba(0,0,0,.45);vertical-align:-2px;position:relative}
+.sh.P{background:var(--P)}.sh.Y{background:var(--Y)}.sh.G{background:var(--G)}.sh.B{background:var(--B)}.sh.W{background:var(--W)}.sh.K{background:var(--K)}
+.sh.big{width:24px;height:20px}
+.ptab{display:grid;grid-template-columns:repeat(7,1fr) 30px;gap:2px;font-size:12px}
+.pc{position:relative;min-height:30px;border-radius:4px;padding:2px 3px;background:#fffdf3;border:1px solid #d6dcc4}
+.pc.dk{background:#cfe0b4}
+.pc .v{color:#444;font-weight:700}
+.pc .tk{position:absolute;right:2px;bottom:2px;display:flex;gap:1px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.tok{width:12px;height:12px;border-radius:50%;border:1.5px solid rgba(0,0,0,.5)}
+.tok.P{background:var(--P)}.tok.Y{background:var(--Y)}.tok.G{background:var(--G)}.tok.B{background:var(--B)}.tok.W{background:var(--W)}
+.lvm{font-size:11px;display:grid;place-items:center;border-radius:4px;color:#333}
+.lvm.on{background:#2a2a2a;color:#fff;font-weight:700}
+.lvm.done{opacity:.35}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:13px;background:#fff;border:1px solid #c9d4b4}
+.slots{display:flex;gap:4px;flex-wrap:wrap}
+.slot{width:28px;height:24px;border-radius:6px;border:2px dashed #b8c4a2;display:grid;place-items:center}
+.mk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mkc{background:#fff;border:1px solid #c9d4b4;border-radius:10px;padding:5px;text-align:center;font-size:13px}
+.mkc b{font-size:17px}
+.gtrack{display:flex;flex-wrap:wrap;gap:2px;font-size:11px}
+.gtrack span{min-width:24px;text-align:center;border-radius:5px;padding:2px 1px;background:#fff7dc;border:1px solid #e6d59a}
+.gtrack span.on{background:var(--gold);color:#fff;font-weight:800}
+.lvtile{display:inline-flex;flex-direction:column;gap:2px;background:#2f8a2c;color:#fff;border-radius:10px;padding:6px 10px;font-size:13px;min-width:120px}
+.lvtile b{font-size:18px;text-align:center}
+.lvtile span{background:#fff;color:#222;border-radius:6px;padding:1px 6px;text-align:center}
+.bonus{display:inline-flex;flex-direction:column;align-items:center;background:#3fa13a;color:#fff;border-radius:10px;padding:5px 8px;font-size:12px;min-width:84px}
+.bonus b{font-size:16px}
+.bonus.used{opacity:.35}
+.pl{border:2px solid #c9d4b4;border-radius:12px;padding:6px 8px;margin-bottom:6px;background:#fffef8}
+.pl.cur{border-color:#e0a21a;box-shadow:0 0 0 2px #ffe08a}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,0,0,.3);vertical-align:-1px}
+#log{max-height:240px;overflow:auto;font-size:12.5px;line-height:1.5}
+#log div{border-bottom:1px dotted #c9d4b4}
+.hint{color:var(--mute);font-size:12.5px;line-height:1.45}
+#composer{position:sticky;bottom:0;z-index:30;margin-bottom:10px}
+@media (max-width:980px){#composer{position:static}}
+.cbox{background:#fffbe6;border:3px solid #e0a21a;border-radius:14px;padding:9px 11px;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+.cbox .t{font-weight:800;font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid #a9b8a2;background:#fff;border-radius:9px;padding:6px 11px}
+.seg button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.qty{display:flex;gap:6px;flex-wrap:wrap}
+.qty div{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid #c9d4b4;border-radius:9px;padding:3px 6px;font-size:13px}
+.qty button{width:26px;height:26px;border-radius:7px;border:1px solid #9bb08a;background:#f2f7ea;padding:0}
+.qty button:disabled{opacity:.35}
+.btn{border:none;border-radius:9px;padding:8px 14px;font-weight:700;background:#2f6b2a;color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.gray{background:#7c7a70}
+.err{color:#b3261e;font-size:13px;margin-top:4px}
+.modal{position:fixed;inset:0;background:rgba(10,20,10,.55);display:grid;place-items:center;z-index:60;padding:12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border-radius:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px}
+dialog{border:none;border-radius:16px;max-width:560px;width:calc(100% - 24px);background:var(--paper);padding:16px 18px}
+dialog::backdrop{background:rgba(10,20,10,.55)}
+.doc{background:var(--paper);border-radius:14px;padding:16px 20px;line-height:1.75;font-size:15px;border:2px solid #a9c08f}
+.doc h2{border-bottom:2px solid #c9d4b4;padding-bottom:4px;margin-top:24px;font-size:19px}
+.doc h2:first-child{margin-top:0}
+.doc h3{margin:14px 0 4px;font-size:16px;color:#2f6b2a}
+.doc table{border-collapse:collapse;font-size:13.5px;margin:6px 0}
+.doc td,.doc th{border:1px solid #c9d4b4;padding:4px 7px;vertical-align:top;text-align:center}
+.doc th{background:#e4eed4}
+.box{background:#fffef8;border:1px solid #c9d4b4;border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:#fff3e0;border-color:#e7a64d}
+table.sc{border-collapse:collapse;width:100%;font-size:14px}
+table.sc td,table.sc th{border-bottom:1px solid #c9d4b4;padding:4px 6px;text-align:center}
+table.sc td:first-child{text-align:left}
+.ov{display:grid;grid-template-columns:repeat(3,34px);gap:2px;font-size:12px}
+.ov div{height:26px;border:1px solid #c9d4b4;border-radius:4px;display:grid;place-items:center;background:#fff}
+.ov div.c{background:#ddd}
+</style>
+</head>
+<body>
+<header>
+ <a href="index.html">← 놀이터</a><h1>📉 블랙 프라이데이</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <span class="sp"></span>
+ <button class="hbtn" id="undoBtn">↶ 무르기</button><button class="hbtn" id="newBtn">새 게임</button>
+</header>
+
+<div class="page" id="pgGame">
+ <div id="grid">
+  <div>
+   <section class="panel" id="pricePanel"></section>
+   <section class="panel" id="goldPanel"></section>
+  </div>
+  <div>
+   <section class="panel" id="marketPanel"></section>
+   <div id="composer"></div>
+   <section class="panel" id="mePanel"></section>
+   <section class="panel" id="othersPanel"></section>
+   <section class="panel"><h3>기록</h3><div id="log"></div></section>
+  </div>
+ </div>
+ </div>
+<div class="page" id="pgRules" hidden><div class="doc" id="rulesDoc"></div></div>
+<div class="page" id="pgCards" hidden><div class="doc" id="cardsDoc"></div></div>
+
+<dialog id="setup">
+ <h2 style="margin-top:0">📉 블랙 프라이데이</h2>
+ <div class="hint">대폭락 직전의 증권가! 주식을 사고팔아 가격을 움직이고, 번 돈으로 금괴를 사 모으세요. 끝에 현금과 금괴(1개 $100)를 합쳐 가장 부자인 사람이 이겨요.</div>
+ <p><b>컴퓨터 상대 수</b></p><div class="seg" id="optN"><button data-v="1" class="on">1명</button><button data-v="2">2명</button><button data-v="3">3명</button><button data-v="4">4명</button></div>
+ <p><b>M.I.B.S.(자동 중개인)</b> <span class="hint">2인 게임에서는 반드시 함께해요</span></p><div class="seg" id="optM"><button data-v="1" class="on">함께</button><button data-v="0">없이</button></div>
+ <p><b>컴퓨터 속도</b></p><div class="seg" id="optS"><button data-v="900">느리게</button><button data-v="450" class="on">보통</button><button data-v="120">빠르게</button></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="startBtn">게임 시작</button><button class="btn gray" id="setupRules">규칙 보기</button></div>
+ <div class="hint" style="margin-top:8px">친구와 하려면 오른쪽 아래 <b>👥 온라인</b>에서 방을 만들거나 코드로 참가하세요. (M.I.B.S. 설정은 방장 것을 따라요)</div>
+</dialog>
+<div class="modal" id="over" hidden><div class="mbox"><h2 id="overT"></h2><div id="overB"></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="overNew">새 게임</button><button class="btn gray" id="overClose">판 보기</button></div></div></div>
+
+<script src="netplay.js"></script>
+<script>
+{
+// ======================================================================
+// 데이터
+// ======================================================================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AUTO=/[?&]auto=1/.test(location.search);
+const C=['P','Y','G','B','W'], CN={P:'보라',Y:'노랑',G:'초록',B:'파랑',W:'흰색',K:'검정'};
+const PCOL=['#2b74c8','#e07a1a','#c8352b','#8d4fc0','#2e9a6a','#6b6b6b'];
+// 주가표: 아래(0)부터 위로 13줄 × 7칸
+const PT=[[4,5,6,8,10,12,15],[6,8,10,12,15,20,25],[10,12,15,20,25,30,35],[15,20,25,30,35,40,45],[25,30,35,40,45,50,60],
+ [35,40,45,50,60,65,75],[45,50,60,65,75,85,90],[60,70,75,80,90,100,110],[75,85,95,100,110,120,130],[95,105,115,125,135,145,150],
+ [115,125,135,145,160,170,185],[135,150,160,170,180,200,215],[155,175,190,200,210,225,240]];
+const ROWS=PT.length, COLS=7;
+const LV_ROW={1:1,2:2,3:3,4:5,5:6,6:7,7:9,8:10,9:11}; // 레벨 검은 주식이 있는 줄
+const rowLevel=r=>{ let l=0; for(const k in LV_ROW) if(r>=LV_ROW[k]) l=Math.max(l,+k); return l; };
+// 레벨 타일: [사고팔기 한도, 금 한도, 가격 변동 때 뽑는 수]
+const LV=[[1,1,5],[1,1,6],[2,2,6],[2,2,7],[3,3,7],[3,3,8],[4,4,9],[4,4,10],[5,5,11],[5,5,12]];
+const GOLD=[]; for(let v=20;v<=30;v++) GOLD.push(v); for(let v=35;v<=100;v+=5) GOLD.push(v);
+const BONUS={2:'추가 조작 (0개 사기·팔기)',3:'+ 주식 1개 더 팔기',4:'+ 금괴 1개 더 사기',5:'+ 주식 1개 더 사기'};
+// 가격 변동 표: 뽑힌 수(검은 주식 뺀 값) → [위아래 칸, 좌우 칸]
+function ovMove(n){ if(n===0) return [0,-1]; const a=Math.abs(n), s=Math.sign(n); const dy=s*Math.ceil(a/2); const dx=a%2===0?s:0; return [dy,dx]; }
+
+// ======================================================================
+// 상태
+// ======================================================================
+let S=null, OPT={nai:1,mibs:1,speed:450}, ME=0, UNDO={}, RUN=0, COMP=null;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const GUEST=()=>ON()&&NP.isGuest;
+function rng(){ S.seed=(S.seed+0x6D2B79F5)|0; let t=S.seed; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }
+const P=i=>S.players[i];
+const nm=i=>P(i).name;
+function log(m,pi){ S.log.push((pi!=null?`<b style="color:${P(pi).col}">${esc(nm(pi))}</b> `:'')+m); if(S.log.length>300) S.log.splice(0,S.log.length-300); }
+const sh=c=>`<span class="sh ${c}"></span>`;
+const price=c=>PT[S.pos[c][0]][S.pos[c][1]];
+const gp=()=>GOLD[S.gi];
+const lim=()=>LV[S.level];
+const tsize=()=>S.five?6:5;
+const saleTrig=()=>S.five?4:5;
+const bagTotal=()=>Object.values(S.bag).reduce((a,b)=>a+b,0);
+function bagDraw(){ const t=bagTotal(); if(!t) return null; let r=Math.floor(rng()*t); for(const k of [...C,'K']){ if(r<S.bag[k]){ S.bag[k]--; return k; } r-=S.bag[k]; } return null; }
+const sharesOf=p=>C.reduce((a,c)=>a+p.sh[c],0);
+
+function newGame(seats,mibs){
+ // seats: [{name, ai, seat}] 사람·컴퓨터 / mibs: M.I.B.S. 포함 여부
+ const nP=seats.length+(mibs?1:0), five=nP>=5;
+ S={seed:(Date.now()^Math.floor(Math.random()*1e9))|0,five,players:[],pos:{},market:{},bag:{K:0},ptrack:[],gtrack:[],sale:[[],[],[]],saleK:[2,2,2],saleIdx:0,centerOnly:false,
+  bankK:0,tableK:9,level:0,gi:0,gb:0,cur:0,turn:1,pc:0,over:false,result:null,log:[],last:null};
+ C.forEach(c=>{ S.pos[c]=[0,3]; S.market[c]=0; S.bag[c]=five?25:24; });
+ // 판매 트랙 3줄: 색마다 2개씩
+ for(let t=0;t<3;t++) C.forEach(c=>{ S.sale[t].push(c,c); S.bag[c]-=2; });
+ // 시장
+ C.forEach(c=>{ const k=five?5:4; S.market[c]+=k; S.bag[c]-=k; });
+ for(let i=0;i<20;i++){ const c=bagDraw(); S.market[c]++; }
+ const cnt=C.map(c=>S.market[c]), mn=Math.min(...cnt), mx=Math.max(...cnt);
+ if(mn!==mx) C.forEach(c=>{ if(S.market[c]===mn) S.pos[c]=[0,4]; else if(S.market[c]===mx) S.pos[c]=[0,2]; });
+ // 순서: M.I.B.S.가 있으면 언제나 먼저
+ let order=seats.slice(); for(let i=order.length-1;i>0;i--){ const j=Math.floor(rng()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+ if(mibs) order.unshift({name:'M.I.B.S.',mibs:true,ai:true,seat:-1});
+ order.forEach((o,k)=>{ const p={name:o.name,ai:!!o.ai,mibs:!!o.mibs,seat:o.seat,cash:100,sh:{P:0,Y:0,G:0,B:0,W:0},gold:0,bonus:k===0?null:k+1,bonusUsed:false,col:o.mibs?'#555':PCOL[o.seat%PCOL.length]};
+  for(let j=0;j<5;j++){ const c=bagDraw(); p.sh[c]++; }
+  S.players.push(p); });
+ log(`📉 새 게임! ${S.players.length}명${mibs?' (M.I.B.S. 포함)':''} · 첫 차례: ${esc(nm(0))}`);
+}
+
+// ======================================================================
+// 규칙 동작
+// ======================================================================
+function stepUp(c){ const [r,k]=S.pos[c]; if(r<ROWS-1) S.pos[c]=[r+1,k]; else if(k<COLS-1) S.pos[c]=[r,k+1]; }
+function stepDown(c){ const [r,k]=S.pos[c]; if(r>0) S.pos[c]=[r-1,k]; else if(k>0) S.pos[c]=[r,k-1]; }
+function stepRight(c){ const [r,k]=S.pos[c]; if(k<COLS-1) S.pos[c]=[r,k+1]; else stepUp(c); }
+function stepLeft(c){ const [r,k]=S.pos[c]; if(k>0) S.pos[c]=[r,k-1]; else stepDown(c); }
+function takeMarket(c){ S.market[c]--; if(S.market[c]===0){ stepRight(c); log(`${CN[c]} 주식이 시장에서 다 떨어져 가격 ↑ ($${price(c)})`); } }
+function placeTrack(tr,c){ const arr=tr==='buy'?S.ptrack:S.gtrack; takeMarket(c); arr.push(c);
+ if(arr.filter(x=>x===c).length===3){ stepRight(c); log(`${tr==='buy'?'주식 구매':'금 구매'} 트랙에 ${CN[c]} 3번째 — 가격 ↑ ($${price(c)})`); } }
+function removeSale(c){ const t=S.sale[S.saleIdx]; t.splice(t.indexOf(c),1); S.market[c]++; stepLeft(c); }
+// 트리거 검사 → 가격 변동
+async function checkTrigger(kind){
+ if(kind==='buy'&&S.ptrack.length>=tsize()) await priceChange('buy');
+ else if(kind==='gold'&&S.gtrack.length>=tsize()) await priceChange('gold');
+ else if(kind==='sale'&&S.sale[S.saleIdx].length<=saleTrig()) await priceChange('sale');
+}
+async function priceChange(kind){
+ if(S.over) return;
+ S.pc++; UNDO={}; // 숨은 정보(주머니)가 드러나므로 무르기 불가
+ const N=lim()[2]; const drawn={P:0,Y:0,G:0,B:0,W:0,K:0};
+ for(let i=0;i<N;i++){ const c=bagDraw(); if(c==null) break; drawn[c]++; }
+ const b=drawn.K;
+ const before=gp(), bars=Math.floor(S.gb/3);
+ S.gi=Math.min(GOLD.length-1,S.gi+b+bars); S.gb=0;
+ log(`🌀 가격 변동! 주머니에서 ${N}개: ${[...C,'K'].filter(c=>drawn[c]).map(c=>sh(c)+'×'+drawn[c]).join(' ')||'없음'}`);
+ if(S.gi!==GOLD.indexOf(before)) log(`🥇 금값 $${before} → $${gp()} (검은 주식 ${b} · 금괴 ${bars*3}개 구매분 ${bars})`);
+ const sub=b>=2?b:0;
+ const moves=[];
+ for(const c of C){ const n=drawn[c]-sub; const [dy,dx]=ovMove(n); const from=price(c);
+  for(let k=0;k<Math.abs(dy);k++) dy>0?stepUp(c):stepDown(c);
+  for(let k=0;k<Math.abs(dx);k++) dx>0?stepRight(c):stepLeft(c);
+  moves.push(`${sh(c)} ${n>=0?'+':''}${n}: $${from}→$${price(c)}`); }
+ log('📊 '+moves.join(' · '));
+ // 정리
+ C.forEach(c=>S.market[c]+=drawn[c]);
+ if(b===1) S.bag.K++; else if(b>=2) S.bankK+=b;
+ if(kind==='buy'){ S.ptrack.forEach(c=>S.bag[c]++); S.ptrack=[]; }
+ if(kind==='gold'){ S.gtrack.forEach(c=>S.bag[c]++); S.gtrack=[]; }
+ let refill=false;
+ if(kind==='sale'){ const i=S.saleIdx; S.sale[i].forEach(c=>S.bag[c]++); S.sale[i]=[]; S.bag.K+=S.saleK[i]; S.saleK[i]=0;
+  if(S.centerOnly||i===2){ S.centerOnly=true; S.saleIdx=1; refill=true; } else S.saleIdx=i+1; }
+ C.forEach(c=>{ if(S.market[c]===0){ stepUp(c); log(`${CN[c]} 주식이 시장에 없어 가격 ↑ ($${price(c)})`); } });
+ // 레벨
+ const top=Math.max(...C.map(c=>S.pos[c][0]));
+ const nl=rowLevel(top);
+ if(nl>S.level){ for(let l=S.level+1;l<=nl;l++){ S.bag.K++; S.tableK--; } log(`⬆️ 레벨 ${S.level} → ${nl}! (사고팔기 ${LV[nl][0]} · 금 ${LV[nl][1]} · 가격 변동 때 ${LV[nl][2]}개)`); S.level=nl; }
+ if(refill){ const t=S.sale[1]; C.forEach(c=>{ for(let k=0;k<2;k++) if(S.market[c]>0){ t.push(c); takeMarket(c); } }); const k=Math.min(2,S.bankK); S.bankK-=k; S.saleK[1]=k; log('가운데 판매 트랙을 다시 채웠어요'); }
+ if(S.gi>=GOLD.length-1) endGame();
+}
+function endGame(){
+ S.over=true; UNDO={};
+ S.players.forEach(p=>{ C.forEach(c=>{ p.cash+=p.sh[c]*price(c); }); p.soldAll=true; });
+ S.result=S.players.map((p,i)=>({i,cash:p.cash,gold:p.gold,total:p.cash+p.gold*100})).sort((a,b)=>b.total-a.total||b.gold-a.gold);
+ log(`🔔 금값이 $100에 닿아 장이 닫혔어요! ${S.result.map(r=>`${esc(nm(r.i))} $${r.total}`).join(' · ')}`);
+}
+
+// ======================================================================
+// 한 턴 실행 (move 검사 후 적용)
+// move: {a:'buy'|'sell'|'gold', q:{P:n..}|n, tc:색, bonus:null|{k:'zero',tr:'buy'|'gold'|'sale',c}|{k:'extra'}}
+// ======================================================================
+function validate(pi,m){
+ const p=P(pi), L=lim();
+ if(!m||!['buy','sell','gold'].includes(m.a)) return '행동을 고르세요';
+ const bz=m.bonus&&m.bonus.k==='zero', bx=m.bonus&&m.bonus.k==='extra';
+ if(m.bonus){ if(!p.bonus||p.bonusUsed) return '보너스 타일이 없어요';
+  if(bx){ const need={sell:3,gold:4,buy:5}[m.a]; if(p.bonus<need) return '이 타일로는 그 행동을 늘릴 수 없어요'; }
+  if(bz){ if(m.bonus.tr==='sale'){ if(!S.sale[S.saleIdx].includes(m.bonus.c)) return '판매 트랙에 그 색이 없어요'; } else if(!(S.market[m.bonus.c]>0)) return '시장에 그 색이 없어요'; } }
+ const ext=bx?1:0;
+ if(m.a==='gold'){ const n=m.q|0; if(n<0||n>L[1]+ext) return `금괴는 ${L[1]+ext}개까지`; if(n*gp()>p.cash) return '돈이 모자라요'; return null; }
+ const q=m.q||{}; const tot=C.reduce((a,c)=>a+(q[c]||0),0);
+ if(tot>L[0]+ext) return `주식은 ${L[0]+ext}개까지`;
+ if(m.a==='buy'){ let cost=0; for(const c of C){ if((q[c]||0)>S.market[c]) return `시장에 ${CN[c]} 주식이 모자라요`; cost+=(q[c]||0)*price(c); } if(cost>p.cash) return '돈이 모자라요'; }
+ if(m.a==='sell'){ for(const c of C) if((q[c]||0)>p.sh[c]) return `${CN[c]} 주식이 모자라요`; }
+ return null;
+}
+// 트랙에 놓거나 뺄 수 있는 색 (규칙의 제한 포함)
+function trackChoices(m,stateAfter){
+ const q=m.q||{}; const used=C.filter(c=>(q[c]||0)>0);
+ if(m.a==='sell'){ const t=S.sale[S.saleIdx]; const ok=used.filter(c=>t.includes(c)); return ok.length?ok:[...new Set(t)].filter(c=>C.includes(c)); }
+ const avail=c=>S.market[c]-(m.a==='buy'?(q[c]||0):0)>0;
+ if(m.a==='buy'){ const ok=used.filter(avail); return ok.length?ok:C.filter(avail); }
+ return C.filter(avail);
+}
+async function applyMove(pi,m){
+ const p=P(pi), L=lim();
+ S.last={pi,a:m.a};
+ if(m.bonus){ p.bonusUsed=true; }
+ if(m.bonus&&m.bonus.k==='zero'){ const b=m.bonus;
+  if(b.tr==='sale'){ removeSale(b.c); log(`🎟️ 보너스: 판매 트랙에서 ${sh(b.c)} 빼기 → 가격 ↓ $${price(b.c)}`,pi); await checkTrigger('sale'); }
+  else { placeTrack(b.tr,b.c); log(`🎟️ 보너스: ${b.tr==='buy'?'주식 구매':'금 구매'} 트랙에 ${sh(b.c)}`,pi); await checkTrigger(b.tr); }
+  if(S.over) return; }
+ if(m.bonus&&m.bonus.k==='extra') log(`🎟️ 보너스 타일 ${p.bonus} 사용: 한도 +1`,pi);
+ const q=m.q||{};
+ if(m.a==='buy'){
+  let cost=0; const parts=[];
+  for(const c of C){ const n=q[c]||0; if(!n) continue; for(let k=0;k<n;k++){ cost+=price(c); p.cash-=price(c); p.sh[c]++; takeMarket(c); } parts.push(`${sh(c)}×${n}`); }
+  const ch=trackChoices({a:'buy',q:{}}); let tc=m.tc; const allowed=C.filter(c=>S.market[c]>0); const pref=C.filter(c=>(q[c]||0)>0&&S.market[c]>0);
+  if(!(pref.length?pref:allowed).includes(tc)) tc=(pref.length?pref:allowed)[0];
+  log(`🛒 주식 사기: ${parts.join(' ')||'0개'}${cost?` (−$${cost})`:''}${tc?` · 구매 트랙에 ${sh(tc)}`:''}`,pi);
+  if(tc) placeTrack('buy',tc);
+  await checkTrigger('buy');
+ } else if(m.a==='sell'){
+  let gain=0; const parts=[];
+  for(const c of C){ const n=q[c]||0; if(!n) continue; gain+=n*price(c); p.cash+=n*price(c); p.sh[c]-=n; S.market[c]+=n; parts.push(`${sh(c)}×${n}`); }
+  const t=S.sale[S.saleIdx]; const pref=C.filter(c=>(q[c]||0)>0&&t.includes(c)); const allowed=C.filter(c=>t.includes(c));
+  let tc=m.tc; if(!(pref.length?pref:allowed).includes(tc)) tc=(pref.length?pref:allowed)[0];
+  if(tc) removeSale(tc);
+  log(`💸 주식 팔기: ${parts.join(' ')||'0개'}${gain?` (+$${gain})`:''}${tc?` · 판매 트랙에서 ${sh(tc)} 빼기 → $${price(tc)}`:''}`,pi);
+  await checkTrigger('sale');
+ } else {
+  const n=m.q|0; const cost=n*gp(); p.cash-=cost; p.gold+=n; S.gb+=n;
+  const allowed=C.filter(c=>S.market[c]>0); let tc=allowed.includes(m.tc)?m.tc:allowed[0];
+  log(`🥇 금 사기: ${n}개${cost?` (−$${cost})`:''}${tc?` · 금 구매 트랙에 ${sh(tc)}`:''}`,pi);
+  if(tc) placeTrack('gold',tc);
+  await checkTrigger('gold');
+ }
+}
+function nextTurn(){ if(S.over) return; S.cur=(S.cur+1)%S.players.length; S.turn++; }
+
+// ======================================================================
+// 컴퓨터 판단
+// ======================================================================
+const cheapOrder=()=>C.slice().sort((a,b)=>price(a)-price(b)||S.market[a]-S.market[b]||C.indexOf(a)-C.indexOf(b));
+function mibsMove(pi){
+ const p=P(pi), L=lim();
+ // 가장 싼 주식 L개 비용
+ const plan={}; let left=L[0], cost=0;
+ for(const c of cheapOrder()){ const k=Math.min(left,S.market[c]); if(k>0){ plan[c]=k; cost+=k*price(c); left-=k; } if(!left) break; }
+ const shareOk=left===0, gcost=L[1]*gp();
+ const canS=shareOk&&p.cash>=cost, canG=p.cash>=gcost;
+ if(canS||canG){
+  if(canS&&(!canG||cost<=gcost)) return {a:'buy',q:plan,tc:mibsPlace(p,C.filter(c=>plan[c]))};
+  return {a:'gold',q:L[1],tc:mibsPlace(p,null)};
+ }
+ if(sharesOf(p)>0){ // 팔기: 가장 비싼 색부터
+  const ord=C.slice().sort((a,b)=>price(b)-price(a)||p.sh[b]-p.sh[a]||C.indexOf(a)-C.indexOf(b));
+  const q={}; let l=L[0]; for(const c of ord){ const k=Math.min(l,p.sh[c]); if(k>0){ q[c]=k; l-=k; } if(!l) break; }
+  return {a:'sell',q,tc:mibsRemove(p,q)};
+ }
+ // 살 수 있는 만큼 가장 싼 것
+ const c0=cheapOrder().find(c=>S.market[c]>0);
+ const nS=c0?Math.floor(p.cash/price(c0)):0, nG=Math.floor(p.cash/gp());
+ if(nS>0||nG>0){
+  if(c0&&nS>0&&price(c0)<=gp()){ const q={}; let l=Math.min(L[0],nS), cash=p.cash; for(const c of cheapOrder()){ while(l>0&&S.market[c]-(q[c]||0)>0&&cash>=price(c)){ q[c]=(q[c]||0)+1; cash-=price(c); l--; } } return {a:'buy',q,tc:mibsPlace(p,C.filter(c=>q[c]))}; }
+  return {a:'gold',q:Math.min(L[1],nG),tc:mibsPlace(p,null)};
+ }
+ const c=C.slice().filter(c=>S.market[c]>0).sort((a,b)=>price(a)-price(b)||S.market[b]-S.market[a]||C.indexOf(a)-C.indexOf(b))[0];
+ return {a:'gold',q:0,tc:c};
+}
+function mibsPlace(p,limitTo){
+ const inM=c=>S.market[c]>0;
+ let cand=(limitTo&&limitTo.length?limitTo:C).filter(inM);
+ const mine=cand.filter(c=>p.sh[c]>0);
+ if(mine.length) return mine.sort((a,b)=>p.sh[b]-p.sh[a]||price(b)-price(a)||S.market[a]-S.market[b]||C.indexOf(a)-C.indexOf(b))[0];
+ if(!cand.length) cand=C.filter(inM);
+ return cand.sort((a,b)=>price(a)-price(b)||S.market[b]-S.market[a]||C.indexOf(a)-C.indexOf(b))[0];
+}
+function mibsRemove(p,q){
+ const t=S.sale[S.saleIdx]; const sold=C.filter(c=>q[c]&&t.includes(c));
+ const after=c=>p.sh[c]-(q[c]||0);
+ if(sold.length) return sold.sort((a,b)=>after(a)-after(b)||price(a)-price(b)||S.market[b]-S.market[a]||C.indexOf(a)-C.indexOf(b))[0];
+ const own=C.filter(c=>t.includes(c)&&after(c)>0);
+ if(own.length) return own.sort((a,b)=>after(a)-after(b)||price(a)-price(b)||S.market[b]-S.market[a]||C.indexOf(a)-C.indexOf(b))[0];
+ return C.filter(c=>t.includes(c)).sort((a,b)=>price(b)-price(a)||S.market[a]-S.market[b]||C.indexOf(a)-C.indexOf(b))[0];
+}
+// 일반 컴퓨터: 다음 가격 변동의 기대 가격을 어림해서 판단
+function expectPrice(){
+ const out={}; C.forEach(c=>out[c]=0); const T=40, N=lim()[2];
+ const bag=Object.assign({},S.bag); const keys=[...C,'K']; const tot=keys.reduce((a,k)=>a+bag[k],0);
+ const save=JSON.stringify(S.pos); let seed=S.seed^0x5bd1e995;
+ const r=()=>{ seed=(seed+0x6D2B79F5)|0; let t=seed; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; };
+ for(let s=0;s<T;s++){ const b=Object.assign({},bag); let tt=tot; const d={P:0,Y:0,G:0,B:0,W:0,K:0};
+  for(let i=0;i<N&&tt>0;i++){ let x=Math.floor(r()*tt); for(const k of keys){ if(x<b[k]){ b[k]--; d[k]++; break; } x-=b[k]; } tt--; }
+  const sub=d.K>=2?d.K:0;
+  for(const c of C){ const p0=S.pos[c].slice(); const [dy,dx]=ovMove(d[c]-sub);
+   for(let k=0;k<Math.abs(dy);k++) dy>0?stepUp(c):stepDown(c); for(let k=0;k<Math.abs(dx);k++) dx>0?stepRight(c):stepLeft(c);
+   out[c]+=price(c)/T; S.pos[c]=p0; } }
+ S.pos=JSON.parse(save); return out;
+}
+function aiMove(pi){
+ const p=P(pi), L=lim(), E=expectPrice(), g=gp();
+ const endNear=S.gi>=GOLD.length-4;
+ const opts=[];
+ // 금
+ const nG=Math.min(L[1],Math.floor(p.cash/g));
+ // 주식 기대 이익
+ const gainOf=c=>E[c]-price(c);
+ // 사기
+ { const q={}; let l=L[0], cash=p.cash, val=0;
+  const ord=C.slice().sort((a,b)=>gainOf(b)/price(b)-gainOf(a)/price(a));
+  for(const c of ord){ if(gainOf(c)<=price(c)*0.08) continue; while(l>0&&S.market[c]-(q[c]||0)>0&&cash>=price(c)){ q[c]=(q[c]||0)+1; cash-=price(c); l--; val+=gainOf(c)*(endNear?0.3:1); } }
+  if(Object.keys(q).length) opts.push({m:{a:'buy',q},v:val}); }
+ if(nG>0) opts.push({m:{a:'gold',q:nG},v:nG*(100-g)*(endNear?1.2:0.55)});
+ // 팔기
+ { const q={}; let l=L[0], val=0;
+  const ord=C.slice().sort((a,b)=>gainOf(a)/price(a)-gainOf(b)/price(b));
+  for(const c of ord){ const bad=gainOf(c)<0; const need=p.cash<g*L[1]&&!endNear;
+   while(l>0&&p.sh[c]-(q[c]||0)>0&&(bad||need||endNear&&gainOf(c)<price(c)*0.05)){ q[c]=(q[c]||0)+1; l--; val+=Math.max(0,-gainOf(c))+(need?price(c)*(100-g)/100*0.35:0)+(endNear?price(c)*0.1:0); } }
+  if(Object.keys(q).length) opts.push({m:{a:'sell',q},v:val}); }
+ opts.push({m:{a:'gold',q:0},v:0.5});
+ opts.sort((a,b)=>b.v-a.v);
+ const m=opts[0].m;
+ // 트랙 색: 사기·금 → 내가 많이 가진 색 / 팔기 → 내가 적게 가진 비싼 색
+ const ch=trackChoices(m);
+ if(m.a==='sell') m.tc=ch.slice().sort((a,b)=>(p.sh[a]-(m.q[a]||0))-(p.sh[b]-(m.q[b]||0))||price(b)-price(a))[0];
+ else m.tc=ch.slice().sort((a,b)=>(p.sh[b]+(m.q&&m.q[b]||0))-(p.sh[a]+(m.q&&m.q[a]||0))||gainOf(b)-gainOf(a))[0];
+ // 보너스: 레벨 3 이상에서 한도를 늘릴 수 있으면 사용
+ if(p.bonus&&!p.bonusUsed&&S.level>=3){
+  if(m.a==='gold'&&p.bonus>=4&&p.cash>=(m.q+1)*g&&m.q===L[1]){ m.q++; m.bonus={k:'extra'}; }
+  else if(m.a==='sell'&&p.bonus>=3&&Object.values(m.q).reduce((a,b)=>a+b,0)===L[0]){ const c=C.find(c=>p.sh[c]-(m.q[c]||0)>0&&gainOf(c)<0); if(c){ m.q[c]=(m.q[c]||0)+1; m.bonus={k:'extra'}; } }
+  else if(p.bonus===2&&S.level>=5){ const c=C.filter(c=>S.market[c]>0).sort((a,b)=>p.sh[b]-p.sh[a])[0]; if(c&&p.sh[c]>0) m.bonus={k:'zero',tr:'gold',c}; }
+ }
+ if(validate(pi,m)) return {a:'gold',q:0,tc:C.find(c=>S.market[c]>0)};
+ return m;
+}
+
+// ======================================================================
+// 진행
+// ======================================================================
+const isHumanP=i=>!P(i).ai;
+const localTurn=()=>S&&!S.over&&isHumanP(S.cur)&&P(S.cur).seat===ME;
+async function doTurn(pi,m){
+ const snap=JSON.stringify(S);
+ if(isHumanP(pi)){ UNDO={}; UNDO[P(pi).seat]=snap; }
+ const pc0=S.pc;
+ await applyMove(pi,m);
+ if(S.pc!==pc0) UNDO={};
+ nextTurn();
+ S.uok=Object.keys(UNDO).map(Number);
+ render(); if(S.over) showResult();
+ flow();
+}
+function flow(){
+ if(!S||S.over||GUEST()) return;
+ const p=P(S.cur);
+ if(p.ai){ const gen=++RUN; setTimeout(async()=>{ if(gen!==RUN||!S||S.over) return; const m=p.mibs?mibsMove(S.cur):aiMove(S.cur); await doTurn(S.cur,m); },AUTO?0:OPT.speed); }
+}
+function submit(m){
+ const err=validate(S.cur,m); if(err){ COMP.err=err; render(); return; }
+ if(GUEST()){ NP.sendMove({t:'move',m}); COMP.sent=S.turn; render(); return; }
+ COMP=null; doTurn(S.cur,m);
+}
+function undo(){
+ if(GUEST()){ if((S.uok||[]).includes(ME)) NP.sendMove({t:'undo'}); return; }
+ const snap=UNDO[ME]; if(!snap) return; doUndo(snap);
+}
+function doUndo(snap){ RUN++; S=JSON.parse(snap); UNDO={}; S.uok=[]; S.log.push('↶ 무르기'); COMP=null; render(); flow(); }
+function startLocal(){
+ $('setup').close(); RUN++; UNDO={}; COMP=null; ME=0;
+ const seats=[{name:'나',ai:false,seat:0}]; for(let k=1;k<=OPT.nai;k++) seats.push({name:'컴퓨터 '+k,ai:true,seat:k});
+ const mibs=seats.length===2?true:seats.length>=5?false:!!OPT.mibs;
+ newGame(seats,mibs); render(); flow();
+}
+
+// ======================================================================
+// 화면
+// ======================================================================
+function render(){
+ if(!S) return;
+ renderPrice(); renderGold(); renderMarket(); renderMe(); renderOthers(); renderComposer();
+ $('log').innerHTML=S.log.slice().reverse().map(s=>`<div>${s}</div>`).join('');
+ $('undoBtn').disabled=!(S.uok||[]).includes(ME)||(GUEST()?false:!UNDO[ME]);
+ if(ON()&&NP.isHost) NP.changed();
+}
+function renderPrice(){
+ let h=`<h3>📈 주가표 <small>레벨 ${S.level} · 가장 비싼 색이 들어간 칸 줄이 레벨을 정해요</small></h3><div class="ptab">`;
+ for(let r=ROWS-1;r>=0;r--){
+  for(let k=0;k<COLS;k++){ const here=C.filter(c=>S.pos[c][0]===r&&S.pos[c][1]===k);
+   h+=`<div class="pc ${(r+k)%2?'dk':''}"><span class="v">${PT[r][k]}</span><span class="tk">${here.map(c=>`<span class="tok ${c}" title="${CN[c]}"></span>`).join('')}</span></div>`; }
+  const lv=Object.keys(LV_ROW).find(l=>LV_ROW[l]===r);
+  h+=`<div class="lvm ${lv&&+lv===S.level?'on':''} ${lv&&+lv<S.level?'done':''}">${lv?(+lv<=S.level?'L'+lv:'⬛'+lv):r===0?(S.level===0?'<b>L0</b>':'L0'):''}</div>`;
+ }
+ h+=`</div><div class="hint" style="margin-top:4px">⬛ = 아직 남은 레벨 검은 주식. 가격 변동 뒤 가장 비싼 색이 그 줄 이상이면 레벨이 올라요.</div>`;
+ $('pricePanel').innerHTML=h;
+}
+function renderGold(){
+ const L=lim();
+ let h=`<h3>🥇 금값 · 레벨</h3><div class="row" style="align-items:flex-start"><span class="lvtile"><b>레벨 ${S.level}</b><span>주식 ${L[0]}개 사기/팔기</span><span>금괴 ${L[1]}개 사기</span><span>🌀 가격 변동 때 ${L[2]}개 뽑기</span></span>
+  <div style="flex:1;min-width:200px"><div class="gtrack">${GOLD.map((v,i)=>`<span class="${i===S.gi?'on':''}">${v}</span>`).join('')}</div>
+  <div class="row" style="margin-top:6px"><span class="chip">현재 금값 <b>$${gp()}</b></span><span class="chip">지난 변동 뒤 산 금괴 ${S.gb}개 (3개마다 금값 ↑)</span><span class="chip">주머니 ${bagTotal()}개</span></div></div></div>`;
+ $('goldPanel').innerHTML=h;
+}
+function slots(arr,n){ let s=''; for(let i=0;i<n;i++) s+=arr[i]?`<span class="slot" style="border-style:solid">${sh(arr[i])}</span>`:'<span class="slot"></span>'; return `<span class="slots">${s}</span>`; }
+function renderMarket(){
+ let h=`<h3>🏦 주식 시장</h3><div class="mk">${C.map(c=>`<div class="mkc">${sh(c)} ${CN[c]}<br><b>$${price(c)}</b><br><span class="hint">시장 ${S.market[c]}개</span></div>`).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>🛒 주식 구매 트랙</b> <span class="hint">${tsize()}칸이 차면 가격 변동 · 같은 색 3번째에 그 색 ↑</span></p>${slots(S.ptrack,tsize())}`;
+ h+=`<p style="margin:8px 0 3px"><b>🥇 금 구매 트랙</b> <span class="hint">${tsize()}칸이 차면 가격 변동 · 같은 색 3번째에 그 색 ↑</span></p>${slots(S.gtrack,tsize())}`;
+ h+=`<p style="margin:8px 0 3px"><b>💸 주식 판매 트랙</b> <span class="hint">${saleTrig()}개만 남으면 가격 변동 · 뺀 색은 바로 ↓</span></p>`;
+ const names=['위','가운데','아래'];
+ for(let t=0;t<3;t++){ const cur=t===S.saleIdx; const done=!cur&&(S.centerOnly?t!==1:t<S.saleIdx);
+  h+=`<div class="row" style="margin:2px 0;${done?'opacity:.35':''}"><span class="chip" style="${cur?'background:#ffe08a;font-weight:700':''}">${names[t]}${cur?' ◀ 지금':''}</span><span>${S.sale[t].map(sh).join('')}${'<span class="sh K"></span>'.repeat(S.saleK[t])}</span></div>`; }
+ $('marketPanel').innerHTML=h;
+}
+function playerBox(i,full){
+ const p=P(i), see=full||p.mibs||S.over;
+ const worth=p.cash+C.reduce((a,c)=>a+p.sh[c]*price(c),0)+p.gold*100;
+ return `<div class="pl ${S.cur===i&&!S.over?'cur':''}"><div class="row"><span class="dot" style="background:${p.col}"></span><b>${esc(p.name)}</b>${p.ai&&!p.mibs?' 🤖':''}${p.mibs?' <span class="hint">(화면 가림막 없음)</span>':''}${S.cur===i&&!S.over?' <span class="chip">차례</span>':''}</div>
+  <div class="row" style="margin-top:4px"><span class="chip">💵 ${see?'$'+p.cash:'?'}</span><span class="chip">🥇 금괴 ${see?p.gold:'?'}</span>${C.map(c=>`<span class="chip">${sh(c)} ${see?p.sh[c]:'?'}</span>`).join('')}
+  ${p.bonus?`<span class="bonus ${p.bonusUsed?'used':''}"><b>${p.bonus}.</b>${p.bonusUsed?'사용함':'보너스'}</span>`:''}${see?`<span class="chip">지금 팔면 <b>$${worth}</b></span>`:''}</div></div>`;
+}
+function myIdx(){ return S.players.findIndex(p=>!p.ai&&p.seat===ME); }
+function renderMe(){ const i=myIdx(); $('mePanel').innerHTML=i<0?'<h3>관전 중</h3>':`<h3>🗂️ 내 가림막 안</h3>${playerBox(i,true)}${P(i).bonus&&!P(i).bonusUsed?`<div class="hint">보너스 타일 ${P(i).bonus}: ${bonusText(P(i).bonus)} — 게임에서 한 번, 행동과 함께 쓸 수 있어요.</div>`:''}`; }
+function bonusText(k){ const a=[]; for(let j=2;j<=k;j++) a.push(BONUS[j]); return a.join(' / '); }
+function renderOthers(){ const me=myIdx(); $('othersPanel').innerHTML='<h3>다른 투자자 <small>순서대로</small></h3>'+S.players.map((p,i)=>i===me?'':playerBox(i,false)).join(''); }
+
+// ---------------- 행동 고르기 ----------------
+function renderComposer(){
+ const box=$('composer');
+ if(S.over){ box.innerHTML=`<div class="cbox"><div class="t">장이 닫혔어요.</div><button class="btn" id="bRes" style="margin-top:6px">결과 보기</button></div>`; $('bRes').onclick=showResult; return; }
+ if(!localTurn()){ box.innerHTML=`<div class="cbox"><div class="t">${esc(nm(S.cur))}의 차례 ${P(S.cur).ai?'— 🤖 생각 중…':'— 고르는 중…'}</div></div>`; return; }
+ if(GUEST()&&COMP&&COMP.sent===S.turn){ box.innerHTML=`<div class="cbox"><div class="t">보냈어요… 방장 화면에서 처리 중</div></div>`; return; }
+ if(!COMP||COMP.turn!==S.turn) COMP={turn:S.turn,a:'buy',q:{},g:0,tc:null,bonus:'none',bc:null,btr:'gold',err:null};
+ const p=P(S.cur), L=lim(), c=COMP;
+ const ext=c.bonus==='extra'?1:0;
+ const tot=C.reduce((a,k)=>a+(c.q[k]||0),0);
+ const m=curMove();
+ const ch=trackChoices(m);
+ if(!ch.includes(c.tc)) c.tc=ch[0]||null;
+ const canExtra=p.bonus&&!p.bonusUsed&&(c.a==='sell'?p.bonus>=3:c.a==='gold'?p.bonus>=4:p.bonus>=5);
+ let h=`<div class="cbox"><div class="t">내 차례 — 행동 하나를 고르세요 <span class="hint">(레벨 ${S.level}: 주식 ${L[0]}개 · 금 ${L[1]}개 · 💵 $${p.cash})</span></div>
+  <div class="seg" style="margin:6px 0">${[['buy','🛒 주식 사기'],['sell','💸 주식 팔기'],['gold','🥇 금 사기']].map(([k,t])=>`<button data-a="${k}" class="${c.a===k?'on':''}">${t}</button>`).join('')}</div>`;
+ if(c.a==='gold'){ h+=`<div class="qty"><div>금괴 $${gp()} × <button data-g="-1" ${c.g<=0?'disabled':''}>−</button><b>${c.g}</b><button data-g="1" ${c.g>=L[1]+ext||(c.g+1)*gp()>p.cash?'disabled':''}>+</button> = $${c.g*gp()}</div></div>`; }
+ else h+=`<div class="qty">${C.map(k=>{ const n=c.q[k]||0; const max=c.a==='buy'?S.market[k]:p.sh[k]; const noMore=tot>=L[0]+ext||n>=max||(c.a==='buy'&&cost()+price(k)>p.cash);
+   return `<div>${sh(k)} $${price(k)} <button data-c="${k}" data-d="-1" ${n<=0?'disabled':''}>−</button><b>${n}</b><button data-c="${k}" data-d="1" ${noMore?'disabled':''}>+</button></div>`; }).join('')}</div>
+   <div class="hint" style="margin-top:3px">${c.a==='buy'?`합계 $${cost()} · 0개를 사도 트랙 조작만 할 수 있어요`:`받을 돈 $${C.reduce((a,k)=>a+(c.q[k]||0)*price(k),0)} · 0개를 팔아도 트랙 조작만 할 수 있어요`}</div>`;
+ const trName=c.a==='buy'?'주식 구매 트랙에 놓을 색':c.a==='gold'?'금 구매 트랙에 놓을 색 (시장에서)':'판매 트랙에서 뺄 색 (그 색 가격 ↓)';
+ h+=`<div style="margin-top:6px"><b style="font-size:13px">${trName}</b> <div class="seg" style="display:inline-flex">${ch.map(k=>`<button data-t="${k}" class="${c.tc===k?'on':''}">${sh(k)} ${CN[k]}</button>`).join('')||'<span class="hint">없음</span>'}</div></div>`;
+ if(p.bonus&&!p.bonusUsed){
+  h+=`<div style="margin-top:6px"><b style="font-size:13px">🎟️ 보너스 타일 ${p.bonus}</b> <div class="seg" style="display:inline-flex"><button data-b="none" class="${c.bonus==='none'?'on':''}">안 씀</button><button data-b="zero" class="${c.bonus==='zero'?'on':''}">추가 조작 먼저</button>${p.bonus>=3?`<button data-b="extra" class="${c.bonus==='extra'?'on':''}" ${canExtra?'':'disabled'}>한도 +1</button>`:''}</div></div>`;
+  if(c.bonus==='zero'){ const pool=c.btr==='sale'?[...new Set(S.sale[S.saleIdx])]:C.filter(k=>S.market[k]>0); if(!pool.includes(c.bc)) c.bc=pool[0];
+   h+=`<div class="seg" style="margin-top:4px">${[['buy','구매 트랙에 놓기'],['gold','금 트랙에 놓기'],['sale','판매 트랙에서 빼기']].map(([k,t])=>`<button data-bt="${k}" class="${c.btr===k?'on':''}">${t}</button>`).join('')}</div>
+    <div class="seg" style="margin-top:4px">${pool.map(k=>`<button data-bc="${k}" class="${c.bc===k?'on':''}">${sh(k)} ${CN[k]}</button>`).join('')}</div><div class="hint">이 조작으로 가격 변동이 먼저 일어날 수 있어요.</div>`; }
+ }
+ h+=`<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" id="bGo">확정 ▶</button><span class="hint">${moveSummary(m)}</span></div>${c.err?`<div class="err">${esc(c.err)}</div>`:''}</div>`;
+ box.innerHTML=h;
+ box.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ c.a=b.dataset.a; c.q={}; c.g=0; c.err=null; if(c.bonus==='extra') c.bonus='none'; render(); });
+ box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ const k=b.dataset.c; c.q[k]=Math.max(0,(c.q[k]||0)+(+b.dataset.d)); c.err=null; render(); });
+ box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ c.g=Math.max(0,c.g+(+b.dataset.g)); c.err=null; render(); });
+ box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{ c.tc=b.dataset.t; render(); });
+ box.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{ c.bonus=b.dataset.b; if(c.bonus!=='extra'){ const L2=lim(); if(c.a==='gold') c.g=Math.min(c.g,L2[1]); else { let t=0; C.forEach(k=>{ const n=c.q[k]||0; const ok=Math.max(0,Math.min(n,L2[0]-t)); c.q[k]=ok; t+=ok; }); } } c.err=null; render(); });
+ box.querySelectorAll('[data-bt]').forEach(b=>b.onclick=()=>{ c.btr=b.dataset.bt; c.bc=null; render(); });
+ box.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{ c.bc=b.dataset.bc; render(); });
+ $('bGo').onclick=()=>submit(curMove());
+}
+function cost(){ return C.reduce((a,k)=>a+(COMP.q[k]||0)*price(k),0); }
+function curMove(){ const c=COMP; const m={a:c.a,q:c.a==='gold'?c.g:Object.fromEntries(C.filter(k=>c.q[k]).map(k=>[k,c.q[k]])),tc:c.tc};
+ if(c.bonus==='extra') m.bonus={k:'extra'}; else if(c.bonus==='zero'&&c.bc) m.bonus={k:'zero',tr:c.btr,c:c.bc}; return m; }
+function moveSummary(m){ if(m.a==='gold') return `금괴 ${m.q}개 사기${m.tc?` · 금 트랙에 ${CN[m.tc]}`:''}`;
+ const parts=C.filter(k=>m.q[k]).map(k=>`${CN[k]} ${m.q[k]}`).join(', ')||'0개';
+ return `${m.a==='buy'?'주식 사기':'주식 팔기'}: ${parts}${m.tc?` · ${m.a==='buy'?'구매 트랙에':'판매 트랙에서'} ${CN[m.tc]}`:''}`; }
+function showResult(){
+ if(!S||!S.result) return;
+ const r=S.result;
+ $('overT').textContent=`🏆 ${nm(r[0].i)} 승리!`;
+ $('overB').innerHTML=`<table class="sc"><tr><th>투자자</th><th>합계</th><th>현금</th><th>금괴</th></tr>${r.map((x,k)=>`<tr><td>${k+1}. <span class="dot" style="background:${P(x.i).col}"></span> ${esc(nm(x.i))}</td><td><b>$${x.total}</b></td><td>$${x.cash}</td><td>${x.gold}개 ($${x.gold*100})</td></tr>`).join('')}</table><div class="hint" style="margin-top:6px">남은 주식은 모두 현재 가격으로 팔았어요. 동점이면 금괴가 많은 사람이 이겨요.</div>`;
+ $('over').hidden=false;
+}
+$('overClose').onclick=()=>$('over').hidden=true;
+const newGameUI=()=>{ $('over').hidden=true; if(ON()){ if(NP.isHost) NP.showLobby(); return; } $('setup').showModal(); };
+$('overNew').onclick=newGameUI; $('newBtn').onclick=newGameUI; $('undoBtn').onclick=undo;
+function seg(id,key){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); OPT[key]=+b.dataset.v; }); }
+seg('optN','nai'); seg('optM','mibs'); seg('optS','speed');
+$('startBtn').onclick=startLocal;
+$('setupRules').onclick=()=>{ $('setup').close(); showTab('rules'); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('pgGame').hidden=t!=='game'; $('pgRules').hidden=t!=='rules'; $('pgCards').hidden=t!=='cards'; if(t==='game'&&!S&&!ON()&&!$('setup').open) $('setup').showModal(); window.scrollTo(0,0); }
+
+// ======================================================================
+// 규칙 · 카드 정보
+// ======================================================================
+function renderDocs(){
+ $('rulesDoc').innerHTML=`
+<h2>게임 소개</h2><p>대폭락 직전의 증권가. 여러분은 투기꾼이 되어 <b>주식을 사고팔아 현금을 불리고</b>, 그 돈으로 <b>금괴</b>를 사 모아요. 금값이 <b>$100</b>에 닿으면 장이 닫히고, 남은 주식을 모두 팔아 <b>현금 + 금괴(1개 $100)</b>가 가장 많은 사람이 이겨요. 2~5인 (2인은 M.I.B.S.와 함께 3인처럼).</p>
+<h2>준비</h2><ul>
+<li>주식 5색(보라·노랑·초록·파랑·흰색) 각 25개(2~4인은 1개씩 상자에), 검은 주식 15개. 검은 주식 9개는 주가표 레벨 칸에, 6개는 판매 트랙 옆(2개씩)에.</li>
+<li>판매 트랙 3줄에 색마다 2개씩. 시장에 색마다 4개(5인 5개) + 주머니에서 20개를 더 뽑아 놓아요.</li>
+<li>주가 말은 모두 $8. 시장에 가장 적은 색은 $10, 가장 많은 색은 $6으로.</li>
+<li>각자 주머니에서 주식 5개와 $100을 받아 가림막 뒤에 둬요. 금값은 $20.</li>
+<li>첫 플레이어를 뺀 사람은 순서 번호의 <b>보너스 타일</b>(2~5)을 받아요. M.I.B.S.가 있으면 M.I.B.S.가 언제나 먼저 해요.</li></ul>
+<h2>내 차례: 행동 하나</h2>
+<h3>🛒 주식 사기</h3><p>레벨 한도만큼 시장의 주식을 현재 가격에 사요. 그리고 <b>산 색 중 하나</b>를 시장에서 1개 더 꺼내 <b>주식 구매 트랙</b>에 놓아요(산 색이 시장에 없으면 다른 색). 0개를 사고 트랙에 아무 색이나 놓기만 해도 돼요.</p>
+<h3>💸 주식 팔기</h3><p>레벨 한도만큼 내 주식을 시장에 팔고 현재 가격을 받아요. 그리고 현재 <b>판매 트랙</b>에서 <b>판 색 중 하나</b>를 빼 시장에 놓아요(없으면 다른 색). <b>뺀 색은 바로 한 칸 ← (가격 ↓)</b>. 0개를 팔고 빼기만 해도 돼요.</p>
+<h3>🥇 금 사기</h3><p>레벨 한도만큼 금괴를 금값에 사요(구매 금괴 표시 +1씩). 그리고 시장에서 <b>아무 색</b> 1개를 <b>금 구매 트랙</b>에 놓아요. 0개를 사고 놓기만 해도 돼요.</p>
+<div class="box"><b>가격 오르는 경우</b>: 시장에서 어떤 색의 마지막 주식을 가져가면 → 한 칸 →. 구매 트랙·금 트랙에 같은 색 <b>3번째</b>를 놓으면 → 한 칸 →.<br>
+<b>주가표 움직임</b>: →인데 오른쪽 끝이면 위로, ←인데 왼쪽 끝이면 아래로. 위로인데 맨 윗줄이면 →. 최고 $240, 최저 $4.</div>
+<h2>🌀 가격 변동</h2><p>행동이 끝났을 때 <b>구매 트랙·금 트랙이 꽉 차거나</b>(2~4인 5칸, 5인 6칸), <b>판매 트랙에 색 주식이 5개만 남으면</b>(5인 4개) 가격 변동이 일어나요.</p>
+<ol><li>레벨 타일의 수만큼 주머니에서 주식을 뽑아요.</li>
+<li><b>금값</b>: 뽑힌 검은 주식 1개마다 1칸 ↑, 지난 변동 뒤 산 금괴 3개마다 1칸 ↑ (구매 금괴 표시는 0으로).</li>
+<li><b>주가</b>: 색마다 뽑힌 수로 말을 옮겨요(아래 표). 검은 주식이 <b>1개</b>면 주머니에 되돌리고 무시, <b>2개 이상</b>이면 모든 색의 수에서 그만큼 빼요(가격이 크게 떨어질 수 있어요).</li>
+<li>뽑힌 색 주식은 시장으로. 변동을 일으킨 트랙의 주식은 주머니로(판매 트랙이면 옆의 검은 주식도). 검은 주식 2개 이상은 은행으로.</li>
+<li>시장에 하나도 없는 색은 한 칸 ↑.</li>
+<li><b>레벨</b>: 가장 비싼 색이 새 레벨 줄에 닿으면 레벨이 올라요(내려가지 않음). 지나친 레벨마다 그 검은 주식을 주머니에 넣어요.</li>
+<li>판매 트랙: 다음 줄로 넘어가요. 세 번째 줄까지 쓰면 그 뒤로는 가운데 줄만 쓰고, 변동 때마다 시장에서 색마다 2개 + 은행 검은 주식 2개로 다시 채워요.</li></ol>
+<table><tr><th>뽑힌 수</th><th>−4</th><th>−3</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+<tr><td>움직임</td>${[-4,-3,-2,-1,0,1,2,3,4,5,6].map(n=>{ const [dy,dx]=ovMove(n); return `<td>${dy?(dy>0?'↑'.repeat(dy):'↓'.repeat(-dy)):''}${dx?(dx>0?'→':'←'):''}</td>`; }).join('')}</tr></table>
+<p class="hint">위아래를 먼저, 그다음 좌우로 한 칸씩 옮겨요. 7개 이상이면 위로 더 올라가요.</p>
+<h2>🎟️ 보너스 타일</h2><p>게임에서 한 번, 행동과 함께 써요. 타일 2는 첫 효과만, 3은 둘째까지, 4는 셋째까지, 5는 넷 다 중에서 하나:</p>
+<ul><li><b>추가 조작</b>: 행동 전에 구매 트랙·금 트랙에 1개 놓기 또는 판매 트랙에서 1개 빼기 (이걸로 가격 변동이 먼저 일어날 수 있어요)</li><li><b>주식 1개 더 팔기</b> (타일 3 이상)</li><li><b>금괴 1개 더 사기</b> (타일 4 이상)</li><li><b>주식 1개 더 사기</b> (타일 5)</li></ul>
+<h2>게임 끝</h2><p>가격 변동 중 금값이 <b>$100</b>에 닿으면 끝나요. 남은 주식을 모두 현재 가격에 팔고, 현금 + 금괴(작은 금괴 $100)가 가장 많은 사람이 이겨요. 동점이면 금괴가 많은 사람.</p>
+<h2>🤖 M.I.B.S. (최소 지능 중개인)</h2><ul>
+<li>가림막이 없어서 돈과 주식이 모두 보여요. 언제나 먼저 시작해요.</li>
+<li>한도만큼 살 돈이 있으면 <b>더 싼 쪽</b>(주식 한도만큼 vs 금괴 한도만큼, 같으면 주식)을 사요. 주식은 가장 싼 색부터(같으면 시장에 적은 색, 그다음 보라·노랑·초록·파랑·흰색 순).</li>
+<li>트랙에 놓을 색: 자기가 가장 많이 가진 색 → 더 비싼 색 → 시장에 더 적은 색 → 색 순서. (주식을 샀으면 산 색 안에서 먼저)</li>
+<li>돈이 모자라면 주식을 한도만큼 팔아요(가장 비싼 색부터). 판매 트랙에서는 자기가 가장 적게 가진 색 → 싼 색 → 시장에 많은 색 순으로 빼요.</li>
+<li>팔 주식도 없으면 살 수 있는 만큼 가장 싼 것을 사고, 그것도 안 되면 금 트랙에 주식 1개만 놓아요.</li></ul>
+<h2>이 사이트에서</h2>
+<div class="box"><b>↶ 무르기</b>: 내가 방금 한 턴을 되돌려요. 단, 가격 변동(주머니에서 뽑기)이 일어났거나 다른 사람이 둔 뒤에는 무를 수 없어요. 행동을 확정하기 전에는 아래 행동 상자에서 얼마든지 바꿀 수 있어요.<br>
+<b>온라인</b>: 오른쪽 아래 👥 온라인에서 방을 만들고 4자리 코드를 알려 주세요. 빈자리는 컴퓨터가 맡고, 사람이 2명뿐이면 M.I.B.S.가 함께해요.</div>
+<div class="box warn">⚠️ 규칙서 그림에서 가려져 보이지 않던 주가표 몇 칸($80·$75·$90·$150·$185·$215·$155)과 레벨 줄 구분, 3개 이상 뽑혔을 때의 움직임 일부는 규칙서 예시를 바탕으로 맞춘 값이에요. 컴퓨터 투자자의 판단은 이 사이트에서 만든 것이에요(M.I.B.S.는 규칙서 그대로).</div>`;
+ let c=`<h2>🟩 레벨 타일 (10단계)</h2><div class="row">${LV.map((l,i)=>`<span class="lvtile"><b>${i}</b><span>주식 ${l[0]} 사기/팔기</span><span>금괴 ${l[1]}</span><span>🌀 ${l[2]}개 뽑기</span></span>`).join('')}</div>
+ <p class="hint">레벨 1~9는 주가표 오른쪽 검은 주식 칸 줄에 닿을 때 열려요: ${Object.entries(LV_ROW).map(([l,r])=>`L${l} = $${PT[r][6]} 줄`).join(' · ')}</p>
+ <h2>🎟️ 보너스 타일 (4장)</h2><div class="row">${[2,3,4,5].map(k=>`<span class="bonus" style="min-width:150px;padding:8px"><b>${k}.</b>${bonusText(k).split(' / ').map(x=>`<span style="display:block">${x}</span>`).join('')}</span>`).join('')}</div>
+ <h2>📈 주가표</h2><table>${PT.slice().reverse().map((row,ri)=>{ const r=ROWS-1-ri; const lv=Object.keys(LV_ROW).find(l=>LV_ROW[l]===r); return `<tr>${row.map(v=>`<td>$${v}</td>`).join('')}<td>${lv?'레벨 '+lv:r===0?'레벨 0':''}</td></tr>`; }).join('')}</table>
+ <h2>🥇 금값 트랙</h2><p>${GOLD.map(v=>'$'+v).join(' → ')}</p>
+ <h2>🧺 주식 구성</h2><table><tr><th></th>${C.map(k=>`<th>${sh(k)} ${CN[k]}</th>`).join('')}<th>${sh('K')} 검정</th></tr><tr><td>개수</td>${C.map(()=>'<td>25 (2~4인 24)</td>').join('')}<td>15</td></tr></table>`;
+ $('cardsDoc').innerHTML=c;
+}
+renderDocs();
+
+// ======================================================================
+// 온라인 (방장이 진행, 참가자는 행동만 보냄)
+// ======================================================================
+if(window.NP) NP.setup({key:'BFRI',title:'블랙 프라이데이',min:2,max:5,def:3,
+ start(seats){ if($('setup').open) $('setup').close(); RUN++; UNDO={}; COMP=null; ME=NP.me;
+  const ss=seats.map((s,i)=>({name:s.name,ai:!s.human,seat:i}));
+  const mibs=ss.length===2?true:ss.length>=5?false:!!OPT.mibs;
+  newGame(ss,mibs); render(); flow(); NP.changed(true); },
+ getState(){ return S; },
+ setState(x){ if(!x) return; S=x; ME=NP.me; if($('setup').open) $('setup').close(); render(); if(S.over&&!$('over').dataset.shown){ $('over').dataset.shown='1'; showResult(); } if(!S.over) $('over').dataset.shown=''; },
+ onMove(seat,mv){ if(!S||S.over) return;
+  if(mv.t==='undo'){ if(UNDO[seat]) doUndo(UNDO[seat]); return; }
+  const p=P(S.cur); if(p.ai||p.seat!==seat) return;
+  if(validate(S.cur,mv.m)){ render(); return; }
+  doTurn(S.cur,mv.m); },
+ actor(){ if(!S||S.over) return null; const p=P(S.cur); return p.ai?null:p.seat; },
+ over(){ return !!(S&&S.over); },
+ onDrop(i){ S.players.forEach(p=>{ if(!p.ai&&p.seat===i){ p.ai=true; p.name+=' (컴퓨터)'; } }); render(); flow(); },
+ resume(){ flow(); },
+ onLeave(){ RUN++; S=null; ME=0; $('setup').showModal(); }});
+window.__bf={get S(){return S;},submit,curMove:()=>COMP&&curMove(),get COMP(){return COMP;},aiMove:i=>aiMove(i)};
+if(AUTO){ const q=new URLSearchParams(location.search); OPT.nai=+(q.get('n')||3)-1; OPT.mibs=+(q.get('m')||1); OPT.speed=0;
+ const seats=[]; for(let k=0;k<=OPT.nai;k++) seats.push({name:'컴퓨터 '+k,ai:true,seat:k}); const mibs=seats.length===2?true:seats.length>=5?false:!!OPT.mibs; newGame(seats,mibs); ME=99; render(); flow(); }
+else $('setup').showModal();
+}
+</script>
+</body>
+</html>
