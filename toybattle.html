@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>토이 배틀 — 보드게임 놀이터</title>
+<style>
+:root{--ink:#222;--paper:#fffaf0;--mute:#6f6a5e;--B:#2f6fd6;--R:#d8352b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#8fd14f linear-gradient(160deg,#a6dd6b,#5a9a34) fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:rgba(30,50,20,.82);color:#fff;position:sticky;top:0;z-index:40}
+header h1{margin:0;font-size:19px}
+header a{color:#fff;text-decoration:none;opacity:.85;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 13px;font-size:14px}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:700}
+header .sp{flex:1}
+.hbtn{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px}
+.hbtn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:700px){header{position:static}}
+.page{max-width:1250px;margin:0 auto;padding:10px}
+.panel{background:var(--paper);border:2px solid #c9b98a;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);padding:9px 11px;margin-bottom:10px}
+.panel h3{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel h3 small{font-weight:400;color:var(--mute);font-size:12px}
+#grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:900px){#grid{grid-template-columns:1fr}}
+#bsvg{width:100%;max-height:78vh;display:block;margin:0 auto}
+.rack{display:flex;gap:6px;flex-wrap:wrap;min-height:66px}
+.tile{width:54px;height:62px;border-radius:10px;border:3px solid #555;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;position:relative;user-select:none}
+.tile .e{font-size:24px;line-height:1}
+.tile .s{font-size:13px}
+.tile.B{border-color:var(--B);background:#e8f0ff}.tile.R{border-color:var(--R);background:#ffeceb}
+.tile.back{background:repeating-linear-gradient(45deg,#ddd,#ddd 6px,#eee 6px,#eee 12px)}
+.tile.lock{opacity:.45}
+.tile.can{box-shadow:0 0 0 3px #ffd94a;cursor:pointer}
+.tile.sel{box-shadow:0 0 0 4px #ff8a00;transform:translateY(-4px)}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:13px;background:#fff;border:1px solid #d9cfae}
+#log{max-height:220px;overflow:auto;font-size:12.5px;line-height:1.5}
+#log div{border-bottom:1px dotted #d9cfae}
+.hint{color:var(--mute);font-size:12.5px;line-height:1.45}
+#ask{position:sticky;bottom:0;z-index:30}
+#askBox{background:#fffbe6;border:3px solid #e0a21a;border-radius:14px;padding:9px 11px;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+#askBox .t{font-weight:800;font-size:15px}
+#askBox .d{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:1.5px solid #b9a77a;background:#fff;border-radius:9px;padding:7px 11px;font-size:14px}
+.opts button:disabled{opacity:.4;cursor:not-allowed}
+.opts button.main{background:#3d7a28;color:#fff;border-color:#3d7a28}
+@media (max-width:700px){#askBox{padding-right:92px}}
+.btn{border:none;border-radius:9px;padding:8px 14px;font-weight:700;background:#3d7a28;color:#fff}
+.btn.gray{background:#7c7a70}
+.modal{position:fixed;inset:0;background:rgba(10,20,10,.55);display:grid;place-items:center;z-index:60;padding:12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border-radius:16px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px}
+dialog{border:none;border-radius:16px;max-width:600px;width:calc(100% - 24px);background:var(--paper);padding:16px 18px;max-height:92vh}
+dialog::backdrop{background:rgba(10,20,10,.55)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid #b9a77a;background:#fff;border-radius:9px;padding:6px 11px;font-size:14px}
+.seg button.on{background:#3d7a28;color:#fff;border-color:#3d7a28}
+.doc{background:var(--paper);border-radius:14px;padding:16px 20px;line-height:1.75;font-size:15px;border:2px solid #c9b98a}
+.doc h2{border-bottom:2px solid #d9cfae;padding-bottom:4px;margin-top:24px;font-size:19px}
+.doc h2:first-child{margin-top:0}
+.doc table{border-collapse:collapse;font-size:14px;margin:6px 0}
+.doc td,.doc th{border:1px solid #d9cfae;padding:5px 8px;vertical-align:top}
+.doc th{background:#efe6c9}
+.box{background:#fffef8;border:1px solid #d9cfae;border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:#fff3e0;border-color:#e7a64d}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.minis svg{width:100%;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+ <a href="index.html">← 놀이터</a><h1>🧸 토이 배틀</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <span class="sp"></span>
+ <button class="hbtn" id="undoBtn">↶ 무르기</button><button class="hbtn" id="newBtn">새 게임</button>
+</header>
+<div class="page" id="pgGame">
+ <div id="grid">
+  <div><section class="panel" id="boardPanel"></section></div>
+  <div>
+   <section class="panel" id="mePanel"></section>
+   <section class="panel" id="oppPanel"></section>
+   <section class="panel"><h3>기록</h3><div id="log"></div></section>
+  </div>
+ </div>
+ <div id="ask"></div>
+</div>
+<div class="page" id="pgRules" hidden><div class="doc" id="rulesDoc"></div></div>
+<div class="page" id="pgCards" hidden><div class="doc" id="cardsDoc"></div></div>
+
+<dialog id="setup">
+ <h2 style="margin-top:0">🧸 토이 배틀</h2>
+ <div class="hint">장난감 병정들의 한판 승부! 병정을 전장에 놓아 상대 본부를 점령하거나, 지역을 둘러싸 훈장을 모으세요.</div>
+ <p><b>전장</b></p><div class="seg" id="optBoard"></div>
+ <p><b>내 진영</b></p><div class="seg" id="optSide"><button data-v="B" class="on">🔵 파랑</button><button data-v="R">🔴 빨강</button><button data-v="X">무작위</button></div>
+ <p><b>특별 거점 효과</b> <span class="hint">처음엔 끄고 해도 좋아요</span></p><div class="seg" id="optSp"><button data-v="1" class="on">켜기</button><button data-v="0">끄기</button></div>
+ <p><b>컴퓨터 속도</b></p><div class="seg" id="optS"><button data-v="900">느리게</button><button data-v="500" class="on">보통</button><button data-v="150">빠르게</button></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="startBtn">컴퓨터와 시작</button><button class="btn gray" id="setupRules">규칙 보기</button></div>
+ <div class="hint" style="margin-top:8px">친구와 하려면 위 설정을 고른 뒤 오른쪽 아래 <b>👥 온라인</b>에서 방을 만드세요 (방장이 파랑).</div>
+</dialog>
+<div class="modal" id="over" hidden><div class="mbox"><h2 id="overT"></h2><div id="overB"></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="overNew">새 게임</button><button class="btn gray" id="overClose">판 보기</button></div></div></div>
+
+<script src="netplay.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AUTO=/[?&]auto=1/.test(location.search);
+const BOARDS={"castle":{"name":"성채 평원","objB":7,"objR":7,"col":"#7cc25a","nodes":{"R":[610,140,"R"],"B":[605,1755,"B"],"k1":[230,150,"b"],"k2":[985,150,"b"],"k3":[460,425,"b"],"k4":[750,425,"b"],"sA":[200,585,"s"],"sB":[1010,585,"s"],"m1":[260,955,"b"],"m2":[600,955,"b"],"m3":[945,955,"b"],"sC":[205,1315,"s"],"sD":[1005,1315,"s"],"k5":[455,1455,"b"],"k6":[745,1455,"b"],"k7":[225,1730,"b"],"k8":[980,1730,"b"]},"edges":[["R","k1"],["R","k2"],["k1","k3"],["k2","k4"],["k3","sA"],["k4","sB"],["sA","m1"],["k3","m1"],["k3","m2"],["k4","m2"],["k4","m3"],["sB","m3"],["m1","sC"],["m1","k5"],["m2","k5"],["m2","k6"],["m3","k6"],["m3","sD"],["k5","sC"],["k6","sD"],["k5","k7"],["k6","k8"],["k7","B"],["k8","B"]],"regs":[{"b":["k1","k2","k4","m2","k3"],"m":3,"x":600,"y":565},{"b":["sA","k3","m1"],"m":1,"x":330,"y":565},{"b":["k4","sB","m3"],"m":1,"x":880,"y":565},{"b":["m1","k3","m2","k5"],"m":2,"x":430,"y":955},{"b":["m2","k4","m3","k6"],"m":2,"x":775,"y":955},{"b":["sC","m1","k5"],"m":1,"x":325,"y":1330},{"b":["k5","m2","k6","k8","k7"],"m":3,"x":600,"y":1330},{"b":["k6","m3","sD"],"m":1,"x":880,"y":1330}],"lim":{}},"desert":{"name":"사막 참호","objB":8,"objR":8,"col":"#e8c77a","nodes":{"R":[605,170,"R"],"B":[610,1750,"B"],"t1":[285,235,"b"],"t2":[925,225,"b"],"t3":[290,555,"b"],"t4":[925,550,"b"],"sT":[605,525,"s"],"sL":[160,975,"s"],"m1":[460,975,"b"],"m2":[760,975,"b"],"sR":[1050,975,"s"],"t5":[295,1405,"b"],"sB":[605,1430,"s"],"t6":[925,1405,"b"],"t7":[285,1725,"b"],"t8":[925,1725,"b"]},"edges":[["R","t1"],["R","t2"],["t1","t3"],["t2","t4"],["t3","sT"],["sT","t4"],["t3","sL"],["t3","m1"],["sT","m1"],["sT","m2"],["t4","m2"],["t4","sR"],["sL","t5"],["m1","t5"],["m1","sB"],["m2","sB"],["m2","t6"],["sR","t6"],["t5","sB"],["sB","t6"],["t5","t7"],["t6","t8"],["t7","B"],["B","t8"]],"regs":[{"b":["t1","t2","t4","sT","t3"],"m":3,"x":600,"y":390},{"b":["t3","sT","m1"],"m":1,"x":455,"y":690},{"b":["sT","t4","m2"],"m":1,"x":755,"y":690},{"b":["sL","t3","m1","t5"],"m":2,"x":330,"y":985},{"b":["m1","sT","m2","sB"],"m":2,"x":605,"y":985},{"b":["m2","t4","sR","t6"],"m":2,"x":875,"y":985},{"b":["t5","m1","sB"],"m":1,"x":455,"y":1290},{"b":["sB","m2","t6"],"m":1,"x":755,"y":1290},{"b":["t5","sB","t6","t8","t7"],"m":3,"x":600,"y":1585}],"lim":{}},"carib":{"name":"카리브 해","objB":5,"objR":5,"col":"#3b8fd6","nodes":{"R":[585,200,"R"],"i1":[210,225,"b"],"i2":[230,575,"b"],"i3":[590,575,"b"],"i4":[880,375,"b"],"i5":[1025,740,"b"],"i6":[215,965,"b"],"i7":[590,965,"b"],"i8":[1015,1185,"b"],"i9":[215,1315,"b"],"i10":[500,1315,"b"],"i11":[790,1405,"b"],"i12":[595,1720,"b"],"B1":[225,1690,"B"],"B2":[1010,1690,"B"]},"edges":[["i1","R"],["i1","i2"],["i2","i3"],["i3","R"],["i3","i4"],["i4","i5"],["i2","i6"],["i3","i7"],["i6","i7"],["i6","i10"],["i7","i11"],["i4","i11"],["i5","i8"],["i8","i11"],["i8","B2"],["i9","i10"],["i9","B1"],["i10","i12"],["B1","i12"],["i11","i12"]],"regs":[{"b":["i1","i3","i2"],"m":1,"x":400,"y":420},{"b":["i2","i3","i7","i6"],"m":2,"x":400,"y":770},{"b":["i3","i4","i11","i7"],"m":2,"x":695,"y":770},{"b":["i4","i5","i8","i11"],"m":2,"x":905,"y":905},{"b":["i6","i7","i11","i12","i10"],"m":3,"x":640,"y":1305},{"b":["i9","i10","i12"],"m":1,"x":405,"y":1535}],"lim":{}},"cloud":{"name":"구름 정원","objB":8,"objR":8,"col":"#f2c6e0","nodes":{"R":[605,140,"R"],"B":[605,1720,"B"],"s1":[605,440,"s"],"s2":[605,775,"s"],"s3":[605,1085,"s"],"s4":[605,1410,"s"],"L1":[160,285,"b"],"L2":[160,615,"b"],"L3":[160,940,"b"],"L4":[160,1270,"b"],"L5":[160,1600,"b"],"R1":[1040,285,"b"],"R2":[1040,615,"b"],"R3":[1040,940,"b"],"R4":[1040,1270,"b"],"R5":[1040,1600,"b"]},"edges":[["R","L1"],["R","R1"],["L1","L2"],["L2","L3"],["L3","L4"],["L4","L5"],["R1","R2"],["R2","R3"],["R3","R4"],["R4","R5"],["L5","B"],["R5","B"],["L1","s1"],["L2","s1"],["R1","s1"],["R2","s1"],["L2","s2"],["L3","s2"],["R2","s2"],["R3","s2"],["L3","s3"],["L4","s3"],["R3","s3"],["R4","s3"],["L4","s4"],["L5","s4"],["R4","s4"],["R5","s4"]],"regs":[{"b":["L1","R1","s1"],"m":1,"x":595,"y":285},{"b":["L2","L1","s1"],"m":1,"x":270,"y":410},{"b":["L3","L2","s2"],"m":1,"x":275,"y":740},{"b":["L4","L3","s3"],"m":1,"x":280,"y":1065},{"b":["L5","L4","s4"],"m":1,"x":275,"y":1380},{"b":["R1","R2","s1"],"m":1,"x":915,"y":405},{"b":["R2","R3","s2"],"m":1,"x":920,"y":735},{"b":["R3","R4","s3"],"m":1,"x":920,"y":1065},{"b":["R4","R5","s4"],"m":1,"x":925,"y":1390},{"b":["L5","s4","R5"],"m":1,"x":600,"y":1595},{"b":["L2","s1","R2","s2"],"m":2,"x":598,"y":595},{"b":["L3","s2","R3","s3"],"m":2,"x":598,"y":930},{"b":["L4","s3","R4","s4"],"m":2,"x":600,"y":1270}],"lim":{}},"jungle":{"name":"용암 정글","objB":7,"objR":7,"col":"#4f7a32","nodes":{"R":[985,150,"R"],"B":[200,1750,"B"],"j1":[215,150,"b"],"j2":[610,150,"b"],"sL":[160,570,"s"],"j3":[610,570,"b"],"j4":[985,570,"b"],"j5":[185,965,"b"],"j6":[590,965,"b"],"j7":[990,965,"b"],"j8":[215,1365,"b"],"j9":[590,1365,"b"],"sR":[1040,1365,"s"],"j10":[590,1745,"b"],"j11":[985,1745,"b"]},"edges":[["j1","j2"],["j2","R"],["j1","sL"],["sL","j5"],["sL","j3"],["j2","j3"],["j2","j4"],["R","j4"],["j3","j6"],["j4","j7"],["j5","j6"],["j6","j7"],["j5","j8"],["j8","j10"],["j8","B"],["j6","j9"],["j9","sR"],["j9","j10"],["j7","sR"],["sR","j11"],["j10","j11"],["B","j10"]],"regs":[{"b":["j1","j2","j3","sL"],"m":2,"x":420,"y":400},{"b":["j5","sL","j3","j6"],"m":2,"x":420,"y":800},{"b":["j3","j2","j4","j7","j6"],"m":3,"x":810,"y":565},{"b":["j5","j6","j9","j10","j8"],"m":3,"x":400,"y":1365},{"b":["j6","j7","sR","j9"],"m":2,"x":810,"y":1170},{"b":["j9","sR","j11","j10"],"m":2,"x":805,"y":1570}],"lim":{}},"cem":{"name":"저주받은 묘지","objB":7,"objR":7,"col":"#3d5a4a","nodes":{"R":[970,170,"R"],"B":[240,1760,"B"],"c1":[400,200,"b"],"c2":[640,460,"b"],"s1":[200,460,"s"],"s2":[1000,450,"s"],"c3":[410,700,"b"],"c4":[810,690,"b"],"c5":[190,960,"b"],"c6":[610,955,"b"],"c7":[1010,955,"b"],"c8":[400,1220,"b"],"c9":[810,1210,"b"],"s3":[210,1450,"s"],"c10":[570,1450,"b"],"s4":[1020,1450,"s"],"c11":[820,1710,"b"]},"edges":[["c1","R"],["c1","s1"],["c1","c3"],["c1","c2"],["R","c2"],["c2","s2"],["s1","c3"],["c2","c3"],["c2","c4"],["c3","c4"],["s2","c4"],["s2","c7"],["c3","c5"],["c3","c6"],["c4","c6"],["c5","c8"],["c6","c8"],["c6","c9"],["c7","c9"],["c8","c9"],["c8","s3"],["c8","c10"],["c9","c10"],["c9","c11"],["c9","s4"],["s3","B"],["c10","B"],["B","c11"],["s4","c11"]],"regs":[{"b":["s1","c1","c3"],"m":1,"x":330,"y":460},{"b":["c3","c1","c2"],"m":2,"x":530,"y":560},{"b":["c2","s2","c4"],"m":1,"x":840,"y":560},{"b":["c3","c4","c6"],"m":1,"x":600,"y":820},{"b":["c4","s2","c7","c9","c6"],"m":2,"x":820,"y":945},{"b":["c5","c3","c6","c8"],"m":2,"x":390,"y":945},{"b":["c8","c6","c9"],"m":1,"x":610,"y":1095},{"b":["s3","c8","c10"],"m":1,"x":380,"y":1355},{"b":["c10","c9","c11"],"m":2,"x":670,"y":1355},{"b":["c11","c9","s4"],"m":1,"x":880,"y":1450}],"lim":{}},"pool":{"name":"열대 수영장","objB":6,"objR":6,"col":"#5fb7e8","nodes":{"RA":[210,210,"R"],"RB":[1000,200,"R"],"p1":[620,240,"b"],"p2":[620,530,"b"],"p3":[230,520,"b"],"p4":[990,510,"s"],"p5":[980,770,"b"],"p6":[240,840,"s"],"p7":[620,960,"s"],"p8":[990,1070,"s"],"p9":[270,1100,"b"],"p10":[240,1390,"s"],"p11":[610,1360,"b"],"p12":[980,1380,"b"],"p13":[610,1690,"b"],"BA":[230,1680,"B"],"BB":[1000,1680,"B"]},"edges":[["RA","p2"],["RA","p3"],["RB","p1"],["RB","p4"],["p1","p2"],["p1","p4"],["p2","p3"],["p2","p4"],["p2","p7"],["p3","p7"],["p3","p6"],["p4","p5"],["p5","p7"],["p5","p8"],["p6","p9"],["p7","p9"],["p9","p10"],["p7","p11"],["p7","p12"],["p8","p12"],["p10","p11"],["p11","p12"],["p10","p13"],["p11","p13"],["BA","p13"],["BA","p10"],["BB","p11"],["BB","p12"]],"regs":[{"b":["p2","p1","p4"],"m":1,"x":724,"y":426},{"b":["p3","p2","p7"],"m":1,"x":500,"y":650},{"b":["p2","p4","p5","p7"],"m":2,"x":770,"y":696},{"b":["p3","p7","p9","p6"],"m":2,"x":410,"y":886},{"b":["p7","p5","p8","p12"],"m":2,"x":800,"y":1000},{"b":["p9","p7","p11","p10"],"m":2,"x":450,"y":1220},{"b":["p11","p7","p12"],"m":1,"x":720,"y":1230},{"b":["p10","p11","p13"],"m":1,"x":490,"y":1460}],"lim":{"RA":[6,7],"BB":[6,7],"p4":[1,2],"p10":[1,2],"p6":[3,4,5],"p8":[3,4,5],"p7":[6,7]}},"metal":{"name":"우주정거장 메탈-X","objB":7,"objR":7,"col":"#4b4a7a","nodes":{"R":[1030,150,"R"],"B":[170,1770,"B"],"a1":[170,180,"b"],"a2":[680,340,"b"],"a3":[170,590,"b"],"a4":[1070,590,"b"],"c1":[610,690,"b"],"s1":[360,980,"s"],"s2":[610,980,"s"],"s3":[860,980,"s"],"c2":[610,1256,"b"],"b1":[150,1370,"b"],"b2":[1050,1370,"b"],"b3":[540,1610,"b"],"b4":[1050,1770,"b"]},"edges":[["R","a1"],["a1","a3"],["a1","c1"],["a2","c1"],["R","a2"],["a2","a4"],["a3","c1"],["a4","c1"],["a3","s1"],["a4","s3"],["c1","s1"],["c1","s2"],["c1","s3"],["s1","s2"],["s2","s3"],["b1","s1"],["b2","s3"],["c2","s1"],["c2","s2"],["c2","s3"],["b1","c2"],["b2","c2"],["b3","c2"],["b4","c2"],["b1","b3"],["B","b3"],["B","b4"],["b2","b4"]],"regs":[{"b":["a1","a2","c1"],"m":1,"x":530,"y":320},{"b":["a3","a1","c1"],"m":1,"x":364,"y":450},{"b":["c1","a2","a4"],"m":1,"x":780,"y":540},{"b":["a3","c1","s1"],"m":1,"x":320,"y":716},{"b":["c1","a4","s3"],"m":1,"x":864,"y":716},{"b":["s1","c1","s2"],"m":1,"x":500,"y":850},{"b":["s2","c1","s3"],"m":1,"x":720,"y":850},{"b":["s1","s2","c2"],"m":1,"x":500,"y":1130},{"b":["s2","s3","c2"],"m":1,"x":720,"y":1130},{"b":["b1","s1","c2"],"m":1,"x":330,"y":1250},{"b":["s3","b2","c2"],"m":1,"x":880,"y":1250},{"b":["b1","c2","b3"],"m":1,"x":440,"y":1420},{"b":["c2","b2","b4"],"m":1,"x":842,"y":1514},{"b":["b3","c2","b4"],"m":1,"x":670,"y":1640}],"lim":{}}};
+const BORDER=['castle','cem','cloud','carib','jungle','desert','pool','metal'];
+const SPN={castle:'성채 탑',cem:'호박 등불',cloud:'보석 왕좌',jungle:'흔들다리',desert:'저격 참호',pool:'부표',metal:'무효화 실드'};
+const SPE={castle:'전장 어디서든 내 다른 병정 1개를 골라 내 받침대로 다시 가져올 수 있어요.',
+ cem:'버림 더미에서 내 병정 1개를 골라 내 받침대로 가져올 수 있어요.',
+ cloud:'내 공급처에서 병정 1개를 뽑아 내 받침대에 놓을 수 있어요.',
+ carib:'특별 거점이 없어요. 대신 본부가 파랑 2개, 빨강 1개예요.',
+ jungle:'이 특별 거점과 인접한 상대 병정 1개를 골라, 배치 규칙을 무시하고 원래 거점과 인접한 다른 거점으로 옮겨요.',
+ desert:'상대 받침대에서 병정 1개를 보지 않고 가리켜요. 상대는 그 병정을 다음 자기 차례에 놓을 수 없고, 그 차례 끝에 되돌려받아요.',
+ pool:'특별 거점(노란 부표)과 일부 본부에는 표시된 힘의 병정만 놓을 수 있어요 (놓기 전부터 적용).',
+ metal:'이 특별 거점에 놓인 병정은 효과가 적용되지 않아요 (놓기 전부터 적용).'};
+// 병정 (꽉스=조커 0)
+const TR=[{k:0,n:'꽉스',e:'🦆',d:'효과 없음. 조커라서 상대 병정의 힘과 상관없이 그 위에 놓을 수 있어요. 하지만 상대도 꽉스 위에는 아무 병정이나 놓을 수 있어요.'},
+ {k:1,n:'해골이',e:'💀',d:'내 공급처에서 병정 2개를 뽑아 받침대에 놓을 수 있어요 (받침대가 7개면 1개만).'},
+ {k:2,n:'캡틴',e:'🪖',d:'전장에 내 병정 1개를 추가로 놓고 그 효과도 적용해요. 이번 차례에 놓은 모든 병정 효과를 먼저, 그다음 특별 거점 효과를 적용해요.'},
+ {k:3,n:'거인병',e:'🛡️',d:'이 거인병과 인접한, 맨 위에 보이는 상대 병정 1개를 골라 앞면으로 버릴 수 있어요.'},
+ {k:4,n:'코코 선장',e:'🐒',d:'연결 규칙을 무시하고 아무 거점에나 놓을 수 있어요. 단, 상대 본부에 놓으려면 내 본부와 연결되어 있어야 해요 (본부는 거점이 아님).'},
+ {k:5,n:'XB-42',e:'🤖',d:'상대 받침대에서 무작위 병정 1개를 가져와 앞면으로 버릴 수 있어요.'},
+ {k:6,n:'레인보우',e:'🦄',d:'내 공급처에서 병정 1개를 뽑아 받침대에 놓을 수 있어요.'},
+ {k:7,n:'렉시',e:'🦖',d:'효과 없음. 가장 힘이 세요.'}];
+const SIDEN={B:'파랑',R:'빨강'}, OPP={B:'R',R:'B'};
+const strTxt=k=>k===0?'🦆':String(k);
+
+// ---------------- 상태 ----------------
+let S=null, OPT={board:'castle',side:'B',sp:1,speed:500};
+let RUNGEN=0, PEND=null, ANS=[], AIDX=0, BAR=0, T0=null, REPLAY=false, LOCALTN=-1;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+function rng(){ S.seed=(S.seed+0x6D2B79F5)|0; let t=S.seed; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }
+const ri=n=>Math.floor(rng()*n);
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=ri(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const BD=()=>BOARDS[S.board];
+const P=c=>S.pl[c];
+const nm=c=>P(c).name;
+function log(m,c){ S.log.push((c?`<b style="color:${c==='B'?'#2f6fd6':'#d8352b'}">${esc(nm(c))}</b> `:'')+m); if(S.log.length>300) S.log.splice(0,S.log.length-300); }
+const tk=t=>TR[t.k];
+const tName=t=>`${tk(t).e}${strTxt(t.k)} ${tk(t).n}`;
+
+function newGame(o){
+ // o: {board, sp, seats:{B:{name,ai},R:{name,ai}}}
+ S={gid:Math.random(),seed:(Date.now()^Math.floor(Math.random()*1e9))|0,board:o.board,sp:o.sp,stacks:{},taken:{},pl:{},disc:[],cur:'B',tn:1,over:false,win:null,why:'',log:[],nid:0,turn:null};
+ const bd=BOARDS[o.board];
+ Object.keys(bd.nodes).forEach(k=>{ if('bs'.includes(bd.nodes[k][2])) S.stacks[k]=[]; });
+ for(const c of ['B','R']){
+  const all=[]; for(let k=0;k<=7;k++) for(let j=0;j<3;j++) all.push({id:S.nid++,k,c});
+  shuffle(all); const res=all.slice(4);
+  S.pl[c]={name:o.seats[c].name,ai:!!o.seats[c].ai,res,rack:[],medals:0,lock:null};
+ }
+ S.cur=rng()<0.5?'B':'R';
+ for(const c of ['B','R']){ const n=c===S.cur?3:4; for(let i=0;i<n;i++) P(c).rack.push(P(c).res.pop()); }
+ log(`🧸 새 게임! 전장: ${bd.name} · 첫 차례: ${esc(nm(S.cur))}`);
+}
+
+// ---------------- 판 도우미 ----------------
+const node=k=>BD().nodes[k];
+const isBase=k=>'bs'.includes(node(k)[2]);
+const isSp=k=>node(k)[2]==='s';
+const hqs=c=>Object.keys(BD().nodes).filter(k=>node(k)[2]===c);
+const adj=k=>BD().edges.filter(e=>e.includes(k)).map(e=>e[0]===k?e[1]:e[0]);
+const top=k=>{ const s=S.stacks[k]; return s&&s.length?s[s.length-1]:null; };
+const owner=k=>{ const t=top(k); return t?t.c:null; };
+function connected(c){ // 내 본부에서 내가 차지한 거점으로 이어진 곳
+ const seen=new Set(hqs(c)), q=[...seen];
+ while(q.length){ const x=q.shift(); for(const y of adj(x)) if(!seen.has(y)&&isBase(y)&&owner(y)===c){ seen.add(y); q.push(y); } }
+ return seen;
+}
+function reachable(c){ const con=connected(c); const out=new Set(); con.forEach(x=>adj(x).forEach(y=>out.add(y))); return out; }
+function limOk(k,t){ const L=BD().lim[k]; return !L||L.includes(t.k); }
+function legalSlots(c,t){
+ const out=[], reach=reachable(c);
+ for(const k of Object.keys(BD().nodes)){
+  const ty=node(k)[2];
+  if(ty===c) continue;
+  if(!limOk(k,t)) continue;
+  if(ty===OPP[c]){ if(reach.has(k)) out.push(k); continue; }
+  if(!(reach.has(k)||t.k===4)) continue;
+  const tp=top(k);
+  if(!tp||tp.c===c||t.k===0||tp.k===0||tp.k<t.k) out.push(k);
+ }
+ return out;
+}
+function placeable(c){ const p=P(c); return p.rack.filter(t=>!(p.lock!=null&&p.lock===t.id)).filter(t=>legalSlots(c,t).length); }
+const canDraw=c=>P(c).rack.length<8&&P(c).res.length>0;
+function checkRegions(){
+ BD().regs.forEach((r,i)=>{ if(S.taken[i]!=null) return; const o=owner(r.b[0]); if(o&&r.b.every(b=>owner(b)===o)){ S.taken[i]=o; P(o).medals+=r.m; log(`🏅 지역을 둘러싸 훈장 ${r.m}개! (모두 ${P(o).medals}개)`,o); } });
+ for(const c of ['B','R']){ const obj=c==='B'?BD().objB:BD().objR; if(!S.over&&P(c).medals>=obj) finish(c,`훈장 ${obj}개 달성`); }
+}
+function finish(w,why){ if(S.over) return; S.over=true; S.win=w; S.why=why; log(`🏁 ${esc(nm(w))} 승리! (${why})`); }
+function drawN(c,n){ const p=P(c); let k=0; while(k<n&&p.rack.length<8&&p.res.length){ p.rack.push(p.res.pop()); k++; } if(k) reveal(); return k; }
+
+// ---------------- 질문 / 무르기 ----------------
+class Abort{}
+function ask(c,req){
+ if(AIDX<ANS.length) return Promise.resolve(ANS[AIDX++]);
+ REPLAY=false;
+ if(P(c).ai){ const v=req.ai?req.ai():(req.opts.filter(o=>!o.dis).sort((a,b)=>(b.v||0)-(a.v||0))[0]||{}).val; ANS.push(v); AIDX++; return Promise.resolve(v); }
+ const gen=RUNGEN;
+ return new Promise((res,rej)=>{ PEND={c,req,res:v=>{ if(gen!==RUNGEN) return; PEND=null; ANS.push(v); AIDX++; res(v); render(); },rej}; render(); });
+}
+function reveal(){ if(!REPLAY) BAR=ANS.length; }
+const sleep=ms=>new Promise((res,rej)=>{ if(REPLAY||AUTO) return res(); const g=RUNGEN; setTimeout(()=>g===RUNGEN?res():rej(new Abort()),ms); });
+
+// ---------------- 한 턴 ----------------
+async function placeOne(c,spQ,first){
+ const p=P(c);
+ const cand=placeable(c);
+ if(!cand.length) return false;
+ const ti=await ask(c,{kind:'tile',title:first?'놓을 병정을 고르세요':'🪖 캡틴: 병정 1개를 더 놓으세요',ids:cand.map(t=>t.id),opts:cand.map(t=>({label:tName(t),val:t.id})).concat(first?[{label:'← 행동 다시 고르기',val:-1}]:[{label:'놓지 않기',val:-2}]),ai:()=>AI.pick(c,cand,first)});
+ if(ti===-1) return 'back'; if(ti===-2) return false;
+ const t=p.rack.find(x=>x.id===ti);
+ const sl=legalSlots(c,t);
+ const k=await ask(c,{kind:'slot',title:`${tName(t)}을(를) 놓을 곳을 고르세요`,desc:'판에서 노란 테두리 칸을 누르세요.',slots:sl,opts:sl.map(s=>({label:slotLabel(s),val:s})).concat([{label:'← 다른 병정',val:'back'}]),ai:()=>AI.slot(c,t,sl)});
+ if(k==='back') return placeOne(c,spQ,first);
+ p.rack.splice(p.rack.indexOf(t),1);
+ const ty=node(k)[2];
+ if(ty===OPP[c]){ log(`🏰 ${tName(t)}이(가) 상대 본부를 점령!`,c); finish(c,'상대 본부 점령'); return true; }
+ S.stacks[k].push(t);
+ log(`${tName(t)} → ${slotLabel(k)}`,c);
+ checkRegions(); if(S.over) return true;
+ const shield=S.board==='metal'&&isSp(k)&&S.sp;
+ if(shield){ log('🛡️ 무효화 실드: 효과 없음'); return true; }
+ if(isSp(k)&&S.sp) spQ.push(k);
+ await troopEffect(c,t,k,spQ);
+ return true;
+}
+async function troopEffect(c,t,k,spQ){
+ const p=P(c), o=OPP[c];
+ if(S.over) return;
+ switch(t.k){
+  case 1: { if(!canDraw(c)) break; const n=drawN(c,p.rack.length>=7?1:2); log(`💀 해골이: 병정 ${n}개를 뽑았어요`,c); break; }
+  case 6: { if(!canDraw(c)) break; drawN(c,1); log('🦄 레인보우: 병정 1개를 뽑았어요',c); break; }
+  case 2: { const r=await placeOne(c,spQ,false); break; }
+  case 3: { const tg=adj(k).filter(x=>isBase(x)&&owner(x)===o);
+   if(!tg.length) break;
+   const v=await ask(c,{kind:'slot',title:'🛡️ 거인병: 인접한 상대 병정 1개를 버릴까요?',slots:tg,opts:tg.map(x=>({label:`${slotLabel(x)} ${tName(top(x))}`,val:x})).concat([{label:'버리지 않기',val:''}]),ai:()=>AI.giant(c,tg)});
+   if(!v) break; const d=S.stacks[v].pop(); S.disc.push(d); log(`🛡️ 거인병이 ${tName(d)}을(를) 버렸어요`,c); checkRegions(); break; }
+  case 5: { const op=P(o); if(!op.rack.length) break;
+   const y=await ask(c,{title:'🤖 XB-42: 상대 받침대에서 무작위 병정 1개를 버릴까요?',opts:[{label:'예',val:1},{label:'아니요',val:0}],ai:()=>1});
+   if(!y) break; const i=ri(op.rack.length); const d=op.rack.splice(i,1)[0]; if(op.lock===d.id) op.lock=null; S.disc.push(d); reveal(); log(`🤖 XB-42가 상대 받침대의 ${tName(d)}을(를) 버렸어요`,c); break; }
+ }
+}
+async function specialEffect(c,k){
+ const p=P(c), o=OPP[c];
+ if(S.over) return;
+ switch(S.board){
+  case 'castle': { if(p.rack.length>=8) break; const mine=Object.keys(S.stacks).filter(x=>x!==k&&owner(x)===c);
+   if(!mine.length) break;
+   const v=await ask(c,{kind:'slot',title:'🏰 성채 탑: 내 다른 병정 1개를 받침대로 되돌릴까요?',slots:mine,opts:mine.map(x=>({label:`${slotLabel(x)} ${tName(top(x))}`,val:x})).concat([{label:'안 함',val:''}]),ai:()=>AI.tower(c,mine)});
+   if(!v) break; const t=S.stacks[v].pop(); p.rack.push(t); log(`🏰 성채 탑: ${tName(t)}을(를) 받침대로`,c); checkRegions(); break; }
+  case 'cem': { if(p.rack.length>=8) break; const mine=S.disc.filter(t=>t.c===c); if(!mine.length) break;
+   const v=await ask(c,{title:'🎃 호박 등불: 버림 더미의 내 병정 1개를 가져올까요?',opts:mine.map(t=>({label:tName(t),val:t.id,v:t.k===0?2:t.k+(t.k===5||t.k===3?2:0)})).concat([{label:'안 함',val:-1,v:-1}])});
+   if(v<0) break; const t=S.disc.splice(S.disc.findIndex(x=>x.id===v),1)[0]; p.rack.push(t); log(`🎃 버림 더미에서 ${tName(t)}을(를) 가져왔어요`,c); break; }
+  case 'cloud': { if(!canDraw(c)) break; drawN(c,1); log('💎 보석 왕좌: 병정 1개를 뽑았어요',c); break; }
+  case 'jungle': { const tg=adj(k).filter(x=>isBase(x)&&owner(x)===o); if(!tg.length) break;
+   const v=await ask(c,{kind:'slot',title:'🌋 흔들다리: 인접한 상대 병정 1개를 옮길까요?',slots:tg,opts:tg.map(x=>({label:`${slotLabel(x)} ${tName(top(x))}`,val:x})).concat([{label:'안 함',val:''}]),ai:()=>AI.jungleFrom(c,tg)});
+   if(!v) break; const dst=adj(v).filter(x=>isBase(x)&&x!==v);
+   if(!dst.length) break;
+   const d=await ask(c,{kind:'slot',title:'어디로 옮길까요? (원래 거점과 인접한 거점)',slots:dst,opts:dst.map(x=>({label:slotLabel(x),val:x})),ai:()=>AI.jungleTo(c,v,dst)});
+   const t=S.stacks[v].pop(); S.stacks[d].push(t); log(`🌋 ${tName(t)}을(를) ${slotLabel(v)} → ${slotLabel(d)}`,c); checkRegions(); break; }
+  case 'desert': { const op=P(o); const free=op.rack.filter(t=>op.lock!==t.id); if(!free.length) break;
+   const v=await ask(c,{title:'🎯 저격 참호: 상대 받침대에서 병정 1개를 보지 않고 가리키세요',desc:'상대는 그 병정을 다음 차례에 놓을 수 없어요.',opts:op.rack.map((t,i)=>({label:`${i+1}번째`,val:i,dis:op.lock===t.id})).concat([{label:'안 함',val:-1}]),ai:()=>{ const ok=op.rack.map((t,i)=>i).filter(i=>op.rack[i].id!==op.lock); return ok[ri(ok.length)]; }});
+   if(v<0) break; op.lock=op.rack[v].id; log(`🎯 상대 받침대의 ${v+1}번째 병정을 뒤집었어요`,c); break; }
+ }
+}
+async function playTurn(c){
+ const p=P(c);
+ S.turn={c};
+ while(true){
+  const cd=canDraw(c), cp=placeable(c).length>0;
+  if(!cd&&!cp){ // 아무것도 못 함
+   const o=OPP[c]; const w=P(c).medals>P(o).medals?c:o;
+   log(`${esc(nm(c))}이(가) 더 이상 뽑거나 놓을 수 없어요`); finish(w,`행동 불가 · 훈장 ${P(c).medals} : ${P(o).medals}`); return; }
+  const a=await ask(c,{kind:'act',title:'행동 하나를 고르세요',opts:[{label:`🧺 병정 2개 뽑기 (받침대 ${p.rack.length}/8)`,val:'draw',dis:!cd},{label:'🎯 병정 1개 놓기',val:'place',dis:!cp}],ai:()=>AI.action(c)});
+  if(a==='draw'){ const n=drawN(c,2); log(`🧺 병정 ${n}개를 뽑았어요`,c); break; }
+  const spQ=[]; const r=await placeOne(c,spQ,true);
+  if(r==='back') continue;
+  for(const k of spQ){ if(S.over) break; await specialEffect(c,k); }
+  break;
+ }
+ S.turn=null;
+}
+function slotLabel(k){ const t=node(k)[2]; if(t==='B'||t==='R') return `${SIDEN[t]} 본부`; return (isSp(k)?'★':'')+k.toUpperCase(); }
+
+// ---------------- 컴퓨터 ----------------
+const AI={
+ evalState(c){ // 내 관점 점수
+  if(S.over) return S.win===c?1e6:-1e6;
+  const o=OPP[c]; let v=(P(c).medals-P(o).medals)*30;
+  BD().regs.forEach((r,i)=>{ if(S.taken[i]!=null) return; const mine=r.b.filter(b=>owner(b)===c).length, th=r.b.filter(b=>owner(b)===o).length;
+   if(th===0) v+=r.m*mine/r.b.length*14*(mine===r.b.length-1?1.6:1); if(mine===0) v-=r.m*th/r.b.length*14*(th===r.b.length-1?1.6:1); });
+  // 본부 위협
+  const oreach=reachable(o); if(hqs(c).some(h=>oreach.has(h))&&P(o).rack.length) v-=5000;
+  const mreach=reachable(c); if(hqs(o).some(h=>mreach.has(h))) v+=40;
+  v+=Object.keys(S.stacks).filter(k=>owner(k)===c).length*3-Object.keys(S.stacks).filter(k=>owner(k)===o).length*3;
+  v+=Math.min(P(c).rack.length,6)*2;
+  return v;
+ },
+ trial(c,t,k){ const real=S; S=JSON.parse(JSON.stringify(real)); try{ return this._trial(c,t,k); } finally { S=real; } },
+ _trial(c,t,k){ const p=P(c); p.rack.splice(p.rack.findIndex(x=>x.id===t.id),1);
+  if(node(k)[2]===OPP[c]) return 1e6;
+  S.stacks[k].push(t); const L=S.log.length; checkRegions();
+  let v=this.evalState(c);
+  if(t.k===3&&!(S.board==='metal'&&isSp(k))){ const o=OPP[c]; const tg=adj(k).filter(x=>isBase(x)&&owner(x)===o); if(tg.length) v+=8; }
+  if(t.k===5&&P(OPP[c]).rack.length) v+=5; if(t.k===1||t.k===6) v+=p.rack.length<6?4:0; if(t.k===2&&p.rack.length>0) v+=6;
+  v-=t.k*0.8; // 약한 병정부터 아껴 쓰기 (강한 건 방어용으로)
+  if(isSp(k)&&S.sp&&S.board!=='metal') v+=3;
+  return v+Math.random()*0.5; },
+ best:null,
+ plan(c){ let best={v:-1e9}; for(const t of placeable(c)) for(const k of legalSlots(c,t)){ const v=this.trial(c,t,k); if(v>best.v) best={v,t:t.id,k}; } return best; },
+ action(c){ const cd=canDraw(c), cp=placeable(c).length>0; if(!cp) return 'draw'; if(!cd) return 'place';
+  const b=this.plan(c); this.best=b; const base=this.evalState(c);
+  const dv=base+(P(c).rack.length<=2?20:P(c).rack.length<=4?6:-4);
+  return b.v>dv?'place':'draw'; },
+ pick(c,cand,first){ const b=this.best&&cand.some(t=>t.id===this.best.t)?this.best:this.plan(c); this.best=b; return b.t; },
+ slot(c,t,sl){ if(this.best&&this.best.t===t.id&&sl.includes(this.best.k)){ const k=this.best.k; this.best=null; return k; } let bk=sl[0],bv=-1e9; for(const k of sl){ const v=this.trial(c,t,k); if(v>bv){bv=v;bk=k;} } return bk; },
+ giant(c,tg){ return tg.sort((a,b)=>top(b).k-top(a).k)[0]; },
+ tower(c,mine){ const o=OPP[c]; // 위험 없는, 힘 센 병정을 되가져오기
+  const safe=mine.filter(x=>S.stacks[x].length===1); if(!safe.length) return ''; return safe.sort((a,b)=>top(b).k-top(a).k)[0]; },
+ jungleFrom(c,tg){ return tg.sort((a,b)=>top(b).k-top(a).k)[0]; },
+ jungleTo(c,v,dst){ const o=OPP[c]; const away=dst.filter(x=>!hqs(c).some(h=>adj(x).includes(h))); return (away.length?away:dst)[ri((away.length?away:dst).length)]; }
+};
+
+// ---------------- 진행 ----------------
+const isLocal=c=>!ON()||c===myColor();
+function myColor(){ if(ON()) return NP.me===0?'B':'R'; return S?(['B','R'].find(c=>!P(c).ai)||'B'):'B'; }
+async function runTurn(c){ const gen=++RUNGEN; T0=JSON.stringify(S); ANS=[]; AIDX=0; BAR=0; REPLAY=false; LOCALTN=S.tn; await execTurn(c,gen); }
+async function execTurn(c,gen){
+ try{ await playTurn(c); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return;
+ if(!P(c).ai&&!S.over){ PEND={c,req:{kind:'end',title:'차례를 마칠까요?',desc:'↶ 무르기로 이번 차례를 되돌릴 수 있어요 (병정을 뽑거나 상대 병정이 공개된 뒤는 제외).',opts:[{label:'차례 끝내기 ▶',val:1,cls:'main'}]},res:()=>{ PEND=null; finishTurn(c); },rej:()=>{}}; render(); return; }
+ finishTurn(c);
+}
+function undo(){ if(!T0||ANS.length<=BAR||!isLocal(S.cur)||P(S.cur).ai) return; ANS.pop(); RUNGEN++; const gen=RUNGEN; S=JSON.parse(T0); AIDX=0; REPLAY=ANS.length>0; PEND=null; execTurn(S.cur,gen); render(); }
+function finishTurn(c){
+ PEND=null; T0=null; ANS=[]; BAR=0;
+ if(S.over){ render(); showResult(); return; }
+ // 저격 참호로 막힌 병정은 그 사람 차례 끝에 풀려요
+ const o=OPP[c];
+ if(P(c).lockedFor===S.tn){ P(c).lock=null; P(c).lockedFor=null; }
+ S.cur=o; S.tn++;
+ if(P(o).lock!=null&&P(o).lockedFor==null) P(o).lockedFor=S.tn;
+ render(); flowNext();
+}
+function flowNext(){
+ render(); if(!S||S.over){ if(S&&S.over) showResult(); return; }
+ if(ON()&&NP.isGuest) return;
+ const p=P(S.cur);
+ if(p.ai){ aiRun(S.cur); return; }
+ if(isLocal(S.cur)) runTurn(S.cur);
+}
+async function aiRun(c){
+ const gen=++RUNGEN; T0=null; ANS=[]; AIDX=0; BAR=0; REPLAY=false;
+ await sleep(OPT.speed).catch(()=>{}); if(gen!==RUNGEN) return;
+ try{ await playTurn(c); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return;
+ finishTurn(c);
+}
+function startGame(o){ RUNGEN++; PEND=null; $('over').hidden=true; if($('setup').open) $('setup').close(); newGame(o); render(); flowNext(); }
+
+// ---------------- 화면 ----------------
+const W=1206,H=1960;
+function boardSVG(bd,opt){
+ opt=opt||{}; const flip=opt.flip;
+ const X=(x,y)=>flip?[W-x,H-y]:[x,y];
+ let h=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" id="${opt.id||''}"><rect width="${W}" height="${H}" rx="40" fill="${bd.col}"/>`;
+ bd.regs.forEach((r,i)=>{ const [x,y]=X(r.x,r.y); const tkn=opt.taken&&opt.taken[i];
+  h+=`<g opacity="${tkn?0.35:1}">${[...Array(r.m)].map((_,j)=>`<circle cx="${x-(r.m-1)*22+j*44}" cy="${y}" r="20" fill="#ffd94a" stroke="#8a6a00" stroke-width="4"/><text x="${x-(r.m-1)*22+j*44}" y="${y+9}" text-anchor="middle" font-size="26">⭐</text>`).join('')}</g>`;
+  if(tkn) h+=`<text x="${x}" y="${y+60}" text-anchor="middle" font-size="34" font-weight="800" fill="${tkn==='B'?'#2f6fd6':'#d8352b'}">${tkn==='B'?'파랑':'빨강'}</text>`; });
+ bd.edges.forEach(([a,b])=>{ const [x1,y1]=X(...bd.nodes[a]), [x2,y2]=X(...bd.nodes[b]); h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff8dc" stroke-width="26" stroke-linecap="round" opacity=".9"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9b27a" stroke-width="8" stroke-dasharray="14 12"/>`; });
+ Object.entries(bd.nodes).forEach(([k,[x0,y0,t]])=>{ const [x,y]=X(x0,y0); const sel=opt.slots&&opt.slots.includes(k);
+  if(t==='B'||t==='R'){ const col=t==='B'?'#2f6fd6':'#d8352b';
+   h+=`<g ${sel?`data-slot="${k}" style="cursor:pointer"`:''}><rect x="${x-80}" y="${y-80}" width="160" height="160" rx="30" fill="${col}" stroke="${sel?'#ffd94a':'#fff'}" stroke-width="${sel?16:8}"/><text x="${x}" y="${y+22}" text-anchor="middle" font-size="64">🏰</text>${bd.lim[k]?`<text x="${x}" y="${y+120}" text-anchor="middle" font-size="34" font-weight="800" fill="#222">${bd.lim[k].join('/')}만</text>`:''}</g>`; return; }
+  const st=opt.stacks?opt.stacks[k]:[]; const tp=st&&st.length?st[st.length-1]:null;
+  const fill=tp?(tp.c==='B'?'#dbe8ff':'#ffe0dd'):(t==='s'?'#ffe9a8':'#f4f1e6');
+  const stroke=sel?'#ffb300':tp?(tp.c==='B'?'#2f6fd6':'#d8352b'):(t==='s'?'#e0a21a':'#8b8068');
+  h+=`<g ${sel?`data-slot="${k}" style="cursor:pointer"`:''}><rect x="${x-68}" y="${y-68}" width="136" height="136" rx="26" fill="${fill}" stroke="${stroke}" stroke-width="${sel?18:t==='s'?12:8}"/>`;
+  if(t==='s') h+=`<text x="${x+48}" y="${y-38}" text-anchor="middle" font-size="34">★</text>`;
+  if(bd.lim[k]) h+=`<text x="${x}" y="${y+100}" text-anchor="middle" font-size="32" font-weight="800" fill="#7a4a00">${bd.lim[k].join('/')}만</text>`;
+  if(tp) h+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="58">${TR[tp.k].e}</text><text x="${x}" y="${y+56}" text-anchor="middle" font-size="40" font-weight="900" fill="${tp.c==='B'?'#1d4fa8':'#a8231b'}">${strTxt(tp.k)}</text>${st.length>1?`<text x="${x-44}" y="${y-36}" text-anchor="middle" font-size="28" font-weight="800" fill="#555">×${st.length}</text>`:''}`;
+  else h+=`<text x="${x}" y="${y+12}" text-anchor="middle" font-size="34" fill="#9a8f76">${k.toUpperCase()}</text>`;
+  h+=`</g>`; });
+ return h+`</svg>`;
+}
+function tileHTML(t,cls){ return `<div class="tile ${t.c} ${cls||''}" data-tid="${t.id}"><span class="e">${TR[t.k].e}</span><span class="s">${strTxt(t.k)}</span></div>`; }
+function render(){
+ if(!S) return;
+ const me=myColor(), bd=BD();
+ const pk=PEND&&isLocal(PEND.c)?PEND.req:null;
+ const slots=pk&&pk.kind==='slot'?pk.slots:null;
+ const st=bd.nodes;
+ $('boardPanel').innerHTML=`<h3>🗺️ ${bd.name} <small>${S.sp?'특별 거점 켬':'특별 거점 끔'} · 목표 훈장 파랑 ${bd.objB} / 빨강 ${bd.objR}</small></h3>${boardSVG(bd,{flip:me==='R',slots,stacks:S.stacks,taken:S.taken,id:'bsvg'})}
+  <div class="row" style="margin-top:6px"><span class="chip">🗑️ 버림 더미 ${S.disc.length}개</span>${S.disc.slice(-10).map(t=>`<span class="chip" style="border-color:${t.c==='B'?'#2f6fd6':'#d8352b'}">${TR[t.k].e}${strTxt(t.k)}</span>`).join('')}</div>`;
+ $('boardPanel').querySelectorAll('[data-slot]').forEach(g=>g.onclick=()=>answer(g.dataset.slot));
+ const p=P(me), o=P(OPP[me]);
+ const ids=pk&&pk.kind==='tile'?pk.ids:[];
+ $('mePanel').innerHTML=`<h3><span style="color:${me==='B'?'#2f6fd6':'#d8352b'}">●</span> ${esc(p.name)} (${SIDEN[me]}) ${S.cur===me&&!S.over?'— 내 차례':''}</h3>
+  <div class="row"><span class="chip">🏅 훈장 ${p.medals} / ${me==='B'?bd.objB:bd.objR}</span><span class="chip">🧺 공급처 ${p.res.length}개</span><span class="chip">받침대 ${p.rack.length}/8</span></div>
+  <p style="margin:6px 0 3px"><b>내 받침대</b> <span class="hint">${ids.length?'노란 테두리 병정을 누르세요':''}</span></p><div class="rack">${p.rack.map(t=>tileHTML(t,(p.lock===t.id?'lock ':'')+(ids.includes(t.id)?'can':''))).join('')||'<span class="hint">비어 있음</span>'}</div>${p.lock!=null?'<div class="hint">흐린 병정은 저격 참호 때문에 이번 차례에 놓을 수 없어요.</div>':''}`;
+ $('mePanel').querySelectorAll('.tile.can').forEach(e=>e.onclick=()=>answer(+e.dataset.tid));
+ $('oppPanel').innerHTML=`<h3><span style="color:${me==='B'?'#d8352b':'#2f6fd6'}">●</span> ${esc(o.name)} (${SIDEN[OPP[me]]}) ${o.ai?'🤖':''} ${S.cur!==me&&!S.over?'— 차례':''}</h3>
+  <div class="row"><span class="chip">🏅 훈장 ${o.medals} / ${me==='B'?bd.objR:bd.objB}</span><span class="chip">🧺 공급처 ${o.res.length}개</span><span class="chip">받침대 ${o.rack.length}/8</span></div>
+  <div class="rack" style="margin-top:6px">${o.rack.map(t=>S.over?tileHTML(t):`<div class="tile back ${t.c} ${o.lock===t.id?'lock':''}"><span class="e">❔</span></div>`).join('')}</div>`;
+ renderAsk();
+ $('log').innerHTML=S.log.slice().reverse().map(s=>`<div>${s}</div>`).join('');
+ $('undoBtn').disabled=!(T0&&ANS.length>BAR&&isLocal(S.cur)&&!P(S.cur).ai);
+ if(window.NP) setTimeout(()=>NP.changed(),0);
+}
+function answer(v){ if(PEND&&isLocal(PEND.c)) PEND.res(v); }
+function renderAsk(){
+ const box=$('ask');
+ if(S.over){ box.innerHTML=`<div id="askBox"><div class="t">게임이 끝났어요 — ${esc(nm(S.win))} 승리!</div><div class="opts"><button class="main" id="bRes">결과 보기</button></div></div>`; $('bRes').onclick=showResult; return; }
+ if(!PEND||!isLocal(PEND.c)){ box.innerHTML=`<div id="askBox"><div class="t">${esc(nm(S.cur))}의 차례 ${P(S.cur).ai?'— 🤖 생각 중…':ON()?'— 두는 중…':''}</div></div>`; return; }
+ const r=PEND.req;
+ box.innerHTML=`<div id="askBox"><div class="t">${r.title}</div>${r.desc?`<div class="d">${r.desc}</div>`:''}<div class="opts">${r.opts.map((o,i)=>`<button data-i="${i}" class="${o.cls||''}" ${o.dis?'disabled':''}>${o.label}</button>`).join('')}</div></div>`;
+ box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>answer(r.opts[+b.dataset.i].val));
+}
+function showResult(){ if(!S||!S.over) return; $('overT').textContent=`🏆 ${nm(S.win)} (${SIDEN[S.win]}) 승리!`;
+ $('overB').innerHTML=`<p>${esc(S.why)}</p><p>훈장: 파랑 ${P('B').medals} · 빨강 ${P('R').medals}</p>`; $('over').hidden=false; }
+$('overClose').onclick=()=>$('over').hidden=true;
+const newUI=()=>{ $('over').hidden=true; if(ON()){ if(NP.isHost) NP.showLobby(); return; } $('setup').showModal(); };
+$('overNew').onclick=newUI; $('newBtn').onclick=newUI; $('undoBtn').onclick=undo;
+$('optBoard').innerHTML=['random',...BORDER].map(k=>`<button data-v="${k}" class="${k==='castle'?'on':''}">${k==='random'?'🎲 무작위':BOARDS[k].name}</button>`).join('');
+function seg(id,key,num){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); OPT[key]=num?+b.dataset.v:b.dataset.v; }); }
+seg('optBoard','board'); seg('optSide','side'); seg('optSp','sp',1); seg('optS','speed',1);
+const pickBoard=()=>OPT.board==='random'?BORDER[Math.floor(Math.random()*BORDER.length)]:OPT.board;
+$('startBtn').onclick=()=>{ let me=OPT.side==='X'?(Math.random()<.5?'B':'R'):OPT.side; const seats={}; seats[me]={name:'나'}; seats[OPP[me]]={name:'컴퓨터',ai:true}; startGame({board:pickBoard(),sp:OPT.sp,seats}); };
+$('setupRules').onclick=()=>{ $('setup').close(); showTab('rules'); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('pgGame').hidden=t!=='game'; $('pgRules').hidden=t!=='rules'; $('pgCards').hidden=t!=='cards'; if(t==='game'&&!S&&!ON()&&!$('setup').open) $('setup').showModal(); window.scrollTo(0,0); }
+
+// ---------------- 규칙 · 카드 정보 ----------------
+function renderDocs(){
+ $('rulesDoc').innerHTML=`
+<h2>게임 소개</h2><p>땅에서, 바다에서, 구름 위에서, 우주에서까지 장난감들의 전쟁이 벌어졌어요! 병정을 움직이고 효과를 잘 써서 <b>상대 본부를 점령</b>하거나 <b>훈장을 목표만큼</b> 모으세요. 2인 게임이에요.</p>
+<h2>준비</h2><ol><li>전장 8개 중 하나를 골라요 (첫 게임은 성채 평원 추천). 내 쪽 본부 색이 내 진영이에요.</li><li>훈장 표시 자리마다 훈장을 놓아요.</li><li>내 색 병정 24개를 뒷면으로 섞어 공급처를 만들고, 보지 않고 4개를 빼요 (이번 게임에 안 씀).</li><li>첫 플레이어는 무작위. 첫 플레이어는 3개, 상대는 4개를 받침대에 놓아요.</li></ol>
+<h2>내 차례: 둘 중 하나</h2><table><tr><th>🧺 병정 2개 뽑기</th><td>공급처에서 2개를 받침대로. 받침대는 최대 8개라서 8개면 못 해요 (1자리만 남았거나 공급처에 1개뿐이면 1개만).</td></tr>
+<tr><th>🎯 병정 1개 놓기</th><td>받침대의 병정 1개를 배치 규칙대로 놓고, 그 병정의 효과 → 특별 거점이면 거점 효과를 적용해요.</td></tr></table>
+<h2>배치 규칙</h2><ul><li><b>놓을 수 있는 곳</b>: 빈 거점 · 내 병정이 있는 거점 · 내 병정보다 <b>힘이 낮은</b> 상대 병정이 있는 거점 · 상대 본부 (내 본부에는 못 놓아요)</li>
+<li>병정 위에 놓으면 쌓여요. <b>맨 위에 보이는 병정</b>만 그 거점을 차지해요. 쌓인 순서는 바꿀 수 없어요.</li>
+<li><b>연결</b>: 내 본부에서 출발해 <b>내가 차지한 거점만</b> 지나 그곳까지 길이 이어져야 해요. 빈 거점이나 상대가 차지한 거점은 연결을 끊어요.</li></ul>
+<h2>지역과 훈장</h2><p>길과 거점으로 둘러싸인 닫힌 공간이 <b>지역</b>이에요. 지역을 둘러싼 거점을 <b>모두</b> 차지하는 순간 그 지역의 훈장을 모두 가져와요. 나중에 지역을 잃어도 훈장은 그대로예요. 이미 가져간 훈장은 다시 받을 수 없어요.</p>
+<h2>게임 끝</h2><ul><li><b>상대 본부 점령</b>: 상대 본부에 병정을 놓으면 바로 승리 (본부가 여러 개면 하나만).</li><li><b>훈장 목표 달성</b>: 전장에 적힌 수만큼 훈장을 모으면 바로 승리.</li><li>누군가 뽑지도 놓지도 못하면 끝나고 훈장이 많은 사람이 이겨요. 같으면 게임을 끝낸 사람이 져요.</li></ul>
+<h2>이 사이트에서</h2><div class="box"><b>전장 고르기</b>: 시작할 때 8개 전장 중 하나를 고르거나 🎲 무작위로 정해요.<br><b>↶ 무르기</b>: 내 차례 안의 선택을 되돌려요. 공급처에서 병정을 뽑거나(뽑기·해골이·레인보우·보석 왕좌) XB-42로 상대 병정을 공개한 뒤에는 무를 수 없어요.<br><b>온라인</b>: 오른쪽 아래 👥에서 방을 만들면 방장이 파랑, 참가자가 빨강이에요. 각자 자기 본부가 아래로 보여요.<br><b>판 그림</b>: 원래 판 그림 대신 길·거점·지역을 같은 모양으로 그렸어요.</div>
+<div class="box warn">⚠️ 우주정거장 메탈-X의 빨강 훈장 목표는 사진에서 잘 안 보여 7로 정했어요. 길과 지역 모양은 보내 주신 판 사진을 따라 그렸어요.</div>`;
+ let c=`<h2>🧸 병정 (색마다 8종 × 3개 = 24개)</h2><table><tr><th>힘</th><th>이름</th><th>효과</th></tr>${TR.map(t=>`<tr><td style="text-align:center;font-size:22px">${t.e}<br><b>${strTxt(t.k)}</b></td><td><b>${t.n}</b></td><td>${t.d}</td></tr>`).join('')}</table>`;
+ c+=`<h2>🗺️ 전장 8개</h2><div class="minis">${BORDER.map(k=>{ const b=BOARDS[k]; return `<div>${boardSVG(b,{})}<b>${b.name}</b><br><span class="hint">훈장 목표 파랑 ${b.objB} · 빨강 ${b.objR} · 훈장 ${b.regs.reduce((a,r)=>a+r.m,0)}개</span><br><small>${SPN[k]?'★ '+SPN[k]+': ':''}${SPE[k]}</small></div>`; }).join('')}</div>`;
+ c+=`<div class="box"><b>중요</b>: 보이는 병정하고만 상호 작용할 수 있어요 (덮인 병정은 특별 거점 효과 대상이 아니에요). 받침대는 최대 8개라서, 효과로 8개를 넘게 되면 그 효과를 쓸 수 없어요.</div>`;
+ $('cardsDoc').innerHTML=c;
+}
+renderDocs();
+
+// ---------------- 온라인 ----------------
+if(window.NP) NP.setup({key:'TOYB',title:'토이 배틀',min:2,max:2,def:2,
+ start(seats){ const s={B:{name:seats[0].name,ai:!seats[0].human},R:{name:seats[1].name,ai:!seats[1].human}}; startGame({board:pickBoard(),sp:OPT.sp,seats:s}); },
+ getState(){ return S; },
+ setState(x){
+  if(S&&x.gid&&x.gid===S.gid&&x.tn<S.tn) return; // 늦게 온 옛 상태 무시
+  if(S&&LOCALTN===x.tn&&x.cur===myColor()&&!x.over&&(PEND||T0)) return;
+  S=x; if($('setup').open) $('setup').close(); render();
+  if(S.over){ if(!$('over').dataset.shown){ $('over').dataset.shown='1'; showResult(); } return; }
+  $('over').dataset.shown='';
+  if(S.cur===myColor()&&LOCALTN!==S.tn&&!P(S.cur).ai) { const tn=S.tn; setTimeout(()=>{ if(S&&S.tn===tn&&LOCALTN!==S.tn&&!S.over) runTurn(S.cur); },0); }
+ },
+ actor(){ if(!S||S.over) return null; return S.cur==='B'?0:1; },
+ over(){ return !!(S&&S.over); },
+ afterRemote(){ if(S.cur!==myColor()||P(S.cur).ai) flowNext(); else if(LOCALTN!==S.tn) flowNext(); },
+ onDrop(i){ const c=i===0?'B':'R'; P(c).ai=true; P(c).name+=' (컴퓨터)'; if(S.cur===c) flowNext(); else render(); },
+ resume(){ flowNext(); },
+ onLeave(){ RUNGEN++; PEND=null; S=null; $('setup').showModal(); }});
+window.__tb={get S(){return S;},answer,get PEND(){return PEND;},dbg:()=>JSON.stringify({tn:S.tn,cur:S.cur,over:S.over,LOCALTN,T0:!!T0,PEND:PEND&&PEND.req.title,log:S.log.slice(-6).map(x=>x.replace(/<[^>]+>/g,''))})};
+if(AUTO){ const q=new URLSearchParams(location.search); OPT.speed=0; startGame({board:q.get('b')||'castle',sp:1,seats:{B:{name:'파랑봇',ai:true},R:{name:'빨강봇',ai:true}}}); }
+else $('setup').showModal();
+}
+</script>
+</body>
+</html>

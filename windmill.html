@@ -276,7 +276,7 @@ const nm=pi=>P(pi).name;
 
 function newGame(seats){
  const n=seats.length;
- S={n,seed:(Date.now()^Math.floor(Math.random()*1e9))|0,expert:OPT.expert,players:[],wm:{},neutral:[],tiles:{C:[],U:[],X:[]},tileDisc:{C:[],U:[],X:[]},offerT:[],offerF:[],farmDeck:[],farmDisc:[],
+ S={gid:Math.random(),n,seed:(Date.now()^Math.floor(Math.random()*1e9))|0,expert:OPT.expert,players:[],wm:{},neutral:[],tiles:{C:[],U:[],X:[]},tileDisc:{C:[],U:[],X:[]},offerT:[],offerF:[],farmDeck:[],farmDisc:[],
    trade:{stack:[],bulbs:[null,null,null,null]},flood:1,water:0,wish:null,wishTaken:[],calTaken:{},cur:0,first:0,tn:0,turnsLeft:null,over:false,result:null,log:[],turn:null};
  for(let i=0;i<n;i++) S.players.push({i,name:seats[i].name,ai:!seats[i].ai?false:true,human:!seats[i].ai,g:4+i,vp:5,tools:1,stor:[],patch:[[],[],[],[]].map(()=>Array(7).fill(null)),
    groups:GROUP_SIZE.slice(),helpers:[],contracts:[],enh:{L:Array(6).fill(null),S:Array(6).fill(null)},lp:0,sp:0,steps:0,cal:0,mk:null,wished:false,start:null,removed:0});
@@ -1002,11 +1002,12 @@ NP.setup({key:'WMV',title:'윈드밀 밸리',min:2,max:4,def:2,
  start(seats){ netStart(seats); },
  getState(){ return S; },
  setState(x){
+  if(S&&x.gid&&x.gid===S.gid&&x.tn<S.tn) return; // 늦게 온 옛 상태 무시
   if(S&&LOCALTN===x.tn&&x.cur===NP.me&&!x.over&&(PEND||T0)) return; // 내 턴 진행 중: 메아리 무시
   S=x; $('setup').hidden=true; render();
   if(S.over){ if(!$('over').dataset.shown){ $('over').dataset.shown='1'; showResult(); } return; }
   $('over').dataset.shown='';
-  if(S.phase==='play'&&S.cur===NP.me&&LOCALTN!==S.tn&&!P(S.cur).ai) runTurn(S.cur);
+  if(S.phase==='play'&&S.cur===NP.me&&LOCALTN!==S.tn&&!P(S.cur).ai) { const tn=S.tn; setTimeout(()=>{ if(S&&S.tn===tn&&LOCALTN!==S.tn&&!S.over) runTurn(S.cur); },0); }
  },
  actor(){ if(!S||S.over) return null; if(S.phase==='setup') return 0; return S.cur; },
  over(){ return !!(S&&S.over); },
