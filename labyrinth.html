@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>라비린스 — 보드게임 놀이터</title>
+<style>
+:root{--ink:#2a2418;--paper:#fbf4e4;--mute:#76694f}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#5c7a3a linear-gradient(160deg,#7a9a4a,#3e5a26) fixed;min-height:100vh}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;background:rgba(30,40,20,.85);color:#fff;position:sticky;top:0;z-index:40}
+header h1{margin:0;font-size:19px}
+header a{color:#fff;text-decoration:none;opacity:.85;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 13px;font-size:14px}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:700}
+header .sp{flex:1}
+.hbtn{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:5px 11px;font-size:14px}
+.hbtn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:700px){header{position:static}}
+.page{max-width:1250px;margin:0 auto;padding:10px}
+.panel{background:var(--paper);border:2px solid #c7ad74;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:9px 11px;margin-bottom:10px}
+.panel h3{margin:0 0 6px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel h3 small{font-weight:400;color:var(--mute);font-size:12px}
+#grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}
+@media (max-width:900px){#grid{grid-template-columns:1fr}}
+#bsvg{width:100%;max-width:640px;display:block;margin:0 auto;touch-action:manipulation}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:13px;background:#fff;border:1px solid #dccca0}
+.pl{border:2px solid #dccca0;border-radius:12px;padding:6px 8px;margin-bottom:6px;background:#fffdf6}
+.pl.cur{border-color:#e0a21a;box-shadow:0 0 0 2px #ffe08a}
+.dot{display:inline-block;width:13px;height:13px;border-radius:50%;border:2px solid rgba(0,0,0,.3);vertical-align:-2px}
+#log{max-height:220px;overflow:auto;font-size:12.5px;line-height:1.5}
+#log div{border-bottom:1px dotted #dccca0}
+.hint{color:var(--mute);font-size:12.5px;line-height:1.45}
+#ask{position:sticky;bottom:0;z-index:30}
+#askBox{background:#fffbe6;border:3px solid #e0a21a;border-radius:14px;padding:9px 11px;box-shadow:0 -4px 16px rgba(0,0,0,.25)}
+#askBox .t{font-weight:800;font-size:15px}
+#askBox .d{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.opts button{border:1.5px solid #b9a77a;background:#fff;border-radius:9px;padding:7px 11px;font-size:14px}
+.opts button.main{background:#3e6a26;color:#fff;border-color:#3e6a26}
+@media (max-width:700px){#askBox{padding-right:92px}}
+.btn{border:none;border-radius:9px;padding:8px 14px;font-weight:700;background:#3e6a26;color:#fff}
+.btn.gray{background:#7c7a70}
+.modal{position:fixed;inset:0;background:rgba(10,20,10,.55);display:grid;place-items:center;z-index:60;padding:12px}
+.modal[hidden]{display:none}
+.mbox{background:var(--paper);border-radius:16px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px}
+dialog{border:none;border-radius:16px;max-width:600px;width:calc(100% - 24px);background:var(--paper);padding:16px 18px;max-height:92vh}
+dialog::backdrop{background:rgba(10,20,10,.55)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg button{border:1.5px solid #b9a77a;background:#fff;border-radius:9px;padding:6px 11px;font-size:14px}
+.seg button.on{background:#3e6a26;color:#fff;border-color:#3e6a26}
+.seg input{width:80px;padding:5px 8px;border-radius:8px;border:1.5px solid #b9a77a;font:inherit}
+.card{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:84px;border-radius:10px;border:2px solid #8a6a3a;background:#fff8e8;font-size:12px;text-align:center;line-height:1.2;vertical-align:top}
+.card .e{font-size:28px}
+.card.back{background:repeating-linear-gradient(45deg,#6a4f8a,#6a4f8a 6px,#7d62a0 6px,#7d62a0 12px);color:#fff}
+.card.done{opacity:.55}
+.doc{background:var(--paper);border-radius:14px;padding:16px 20px;line-height:1.75;font-size:15px;border:2px solid #c7ad74}
+.doc h2{border-bottom:2px solid #dccca0;padding-bottom:4px;margin-top:24px;font-size:19px}
+.doc h2:first-child{margin-top:0}
+.doc h3{margin:14px 0 4px;font-size:16px;color:#3e6a26}
+.doc table{border-collapse:collapse;font-size:14px;margin:6px 0}
+.doc td,.doc th{border:1px solid #dccca0;padding:5px 8px;vertical-align:top}
+.doc th{background:#efe3c3}
+.box{background:#fffdf6;border:1px solid #dccca0;border-radius:10px;padding:8px 12px;margin:8px 0}
+.warn{background:#fff3e0;border-color:#e7a64d}
+table.sc{border-collapse:collapse;width:100%;font-size:14px}
+table.sc td,table.sc th{border-bottom:1px solid #dccca0;padding:4px 6px;text-align:center}
+table.sc td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<header>
+ <a href="index.html">← 놀이터</a><h1>🧭 라비린스</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <span class="sp"></span>
+ <button class="hbtn" id="undoBtn">↶ 무르기</button><button class="hbtn" id="newBtn">새 게임</button>
+</header>
+<div class="page" id="pgGame">
+ <div id="grid">
+  <div><section class="panel" id="boardPanel"></section></div>
+  <div>
+   <section class="panel" id="mePanel"></section>
+   <section class="panel" id="othersPanel"></section>
+   <section class="panel"><h3>기록</h3><div id="log"></div></section>
+  </div>
+ </div>
+ <div id="ask"></div>
+</div>
+<div class="page" id="pgRules" hidden><div class="doc" id="rulesDoc"></div></div>
+<div class="page" id="pgCards" hidden><div class="doc" id="cardsDoc"></div></div>
+
+<dialog id="setup">
+ <h2 style="margin-top:0">🧭 라비린스</h2>
+ <div class="hint">움직이는 미로! 매 차례 미로 한 줄을 밀어 길을 바꾸고, 원하는 곳까지 걸어가세요.</div>
+ <p><b>게임 방식</b></p><div class="seg" id="optMode"><button data-v="classic" class="on">클래식 (보물찾기)</button><button data-v="master">마스터 (재료 모으기)</button></div>
+ <p><b>미로 판</b> <span class="hint">같은 번호면 같은 미로 배치예요</span></p><div class="seg" id="optLay"><button data-v="0" class="on">🎲 무작위</button><button data-v="1">번호 고르기</button><input id="layNum" type="number" min="1" max="999" value="1" hidden></div>
+ <p><b>시작 모서리</b></p><div class="seg" id="optCorner"><button data-v="rand" class="on">무작위</button><button data-v="fix">캐릭터 색 자리</button></div>
+ <p><b>컴퓨터 상대 수</b></p><div class="seg" id="optN"><button data-v="1" class="on">1명</button><button data-v="2">2명</button><button data-v="3">3명</button></div>
+ <p><b>컴퓨터 속도</b></p><div class="seg" id="optS"><button data-v="900">느리게</button><button data-v="450" class="on">보통</button><button data-v="150">빠르게</button></div>
+ <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="startBtn">게임 시작</button><button class="btn gray" id="setupRules">규칙 보기</button></div>
+ <div class="hint" style="margin-top:8px">친구와 하려면 위에서 방식·판을 고른 뒤 오른쪽 아래 <b>👥 온라인</b>에서 방을 만드세요 (2~4인).</div>
+</dialog>
+<div class="modal" id="over" hidden><div class="mbox"><h2 id="overT"></h2><div id="overB"></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn" id="overNew">새 게임</button><button class="btn gray" id="overClose">판 보기</button></div></div></div>
+
+<script src="netplay.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AUTO=/[?&]auto=1/.test(location.search);
+// 길 방향 비트: 북1 동2 남4 서8
+const N=1,E=2,Sx=4,W=8;
+const rotB=(m,r)=>{ for(let i=0;i<((r%4)+4)%4;i++) m=((m<<1)|(m>>3))&15; return m; };
+const SHAPE={L:N|E,I:N|Sx,T:N|E|Sx};
+// 고정 타일 (행,열) → 열린 방향
+const FIXED={'0,0':Sx|E,'0,2':W|Sx|E,'0,4':W|Sx|E,'0,6':W|Sx,'2,0':N|E|Sx,'2,2':N|E|Sx,'2,4':W|Sx|E,'2,6':N|W|Sx,'4,0':N|E|Sx,'4,2':N|E|W,'4,4':N|W|Sx,'4,6':N|W|Sx,'6,0':N|E,'6,2':W|N|E,'6,4':W|N|E,'6,6':N|W};
+const CORNERS=[[0,0],[0,6],[6,6],[6,0]];
+const CHARS=[{n:'로저',col:'#d8352b',e:'🦊'},{n:'올리',col:'#2f6fd6',e:'🐦'},{n:'데메트리스',col:'#e0b00f',e:'🐱'},{n:'미란다',col:'#8d4fc0',e:'🧙'}];
+// 클래식 보물 24 (이름은 이 사이트에서 붙인 것)
+const TREAS=[['💀','해골'],['🗡️','칼'],['💰','금화 주머니'],['🗝️','열쇠'],['💎','보석'],['⛑️','투구'],['📖','마법책'],['👑','왕관'],['🧰','보물 상자'],['🕯️','촛대'],['🗺️','보물 지도'],['💍','반지'],
+ ['🦇','박쥐'],['👻','유령'],['🦎','도마뱀'],['🦋','나방'],['🕷️','거미'],['🐭','생쥐'],['🦉','부엉이'],['🧚','요정'],['🧞','지니'],['🐉','용'],['🪲','딱정벌레'],['🐡','복어']];
+// 마스터 재료 21 (1~20점, 마지막 미슬토 25점)
+const ING=[['🍋','레몬'],['🌰','도토리'],['🍄','버섯'],['🌿','쑥'],['🍀','네잎클로버'],['🦴','뼈'],['🪶','깃털'],['🐚','소라'],['🌙','달빛 이슬'],['💀','작은 해골'],['🕸️','거미줄'],['🧄','마늘'],['🐸','개구리'],['🥚','용의 알'],['🔮','수정'],['🌹','장미'],['🐍','뱀 허물'],['⭐','별가루'],['🦷','트롤 이빨'],['🔥','불꽃'],['🌱','미슬토']];
+const ingPts=i=>i===20?25:i+1;
+const FORMULAS=(()=>{ const out=[]; for(let i=0;i<21;i++) out.push([i,(i+7)%21,(i+14)%21].sort((a,b)=>a-b)); return out; })();
+const INS=['T1','T3','T5','R1','R3','R5','B5','B3','B1','L5','L3','L1'];
+const OPPI={T:'B',B:'T',L:'R',R:'L'};
+
+// ---------------- 상태 ----------------
+let S=null, OPT={mode:'classic',lay:0,layNum:1,corner:'rand',nai:1,speed:450}, ROT=0;
+let RUNGEN=0, PEND=null, ANS=[], AIDX=0, BAR=0, T0=null, REPLAY=false, LOCALTN=-1;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+function mkr(seed){ return ()=>{ seed=(seed+0x6D2B79F5)|0; let t=seed; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+function rng(){ S.seed=(S.seed+0x6D2B79F5)|0; let t=S.seed; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }
+const shuf=(a,r)=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const P=i=>S.players[i];
+const nm=i=>P(i).name;
+function log(m,i){ S.log.push((i!=null?`<b style="color:${P(i).col}">${esc(nm(i))}</b> `:'')+m); if(S.log.length>300) S.log.splice(0,S.log.length-300); }
+
+function newGame(o){
+ // o: {mode, layout(번호 또는 0), corner, seats:[{name,ai}]}
+ const lr=mkr(o.layout?o.layout*7919+13:(Date.now()^Math.floor(Math.random()*1e9)));
+ S={gid:Math.random(),seed:(Date.now()^Math.floor(Math.random()*1e9))|0,mode:o.mode,layout:o.layout,grid:[],spare:null,last:null,players:[],cur:0,tn:1,over:false,win:null,log:[],turn:null,tokens:[]};
+ // 움직이는 타일 34개: 모서리 15(보물 6), 직선 13, 삼거리 6(보물 6)
+ const mv=[]; for(let i=0;i<15;i++) mv.push({s:'L',tr:i<6}); for(let i=0;i<13;i++) mv.push({s:'I'}); for(let i=0;i<6;i++) mv.push({s:'T',tr:true});
+ shuf(mv,lr);
+ let k=0, treasureSlots=[];
+ for(let r=0;r<7;r++){ const row=[]; for(let c=0;c<7;c++){
+  const f=FIXED[r+','+c];
+  if(f!=null){ row.push({m:f,fix:true,it:null}); if(!(r%6===0&&c%6===0)) treasureSlots.push([r,c]); }
+  else { const t=mv[k++]; row.push({m:rotB(SHAPE[t.s],Math.floor(lr()*4)),fix:false,it:null,tr:!!t.tr}); }
+ } S.grid.push(row); }
+ const sp=mv[k]; S.spare={m:rotB(SHAPE[sp.s],0),fix:false,it:null,tr:!!sp.tr};
+ // 아이템 놓기
+ if(o.mode==='classic'){
+  const slots=[...treasureSlots.map(([r,c])=>S.grid[r][c])]; for(let r=0;r<7;r++) for(let c=0;c<7;c++){ const t=S.grid[r][c]; if(!t.fix&&t.tr) slots.push(t); } if(S.spare.tr) slots.push(S.spare);
+  const ids=shuf([...Array(24).keys()],lr); slots.forEach((t,i)=>{ t.it=ids[i]; });
+ } else {
+  const cells=[]; for(let r=0;r<7;r++) for(let c=0;c<7;c++){ if(r%6===0&&c%6===0) continue; if([[2,2],[2,4],[4,2],[4,4]].some(([a,b])=>a===r&&b===c)) continue; cells.push([r,c]); }
+  shuf(cells,lr).slice(0,21).forEach(([r,c],i)=>{ S.grid[r][c].it=i; });
+ }
+ const n=o.seats.length; const corners=o.corner==='rand'?shuf([0,1,2,3],mkr(Date.now()^7)).slice(0,n):[0,1,2,3].slice(0,n);
+ const deck=shuf([...Array(24).keys()],mkr(Date.now()^99)); const fdeck=shuf([...Array(21).keys()],mkr(Date.now()^55));
+ o.seats.forEach((s,i)=>{ const ch=CHARS[corners[i]]; const [cr,cc]=CORNERS[corners[i]];
+  const p={name:s.name,ai:!!s.ai,ch:corners[i],col:ch.col,e:ch.e,home:[cr,cc],pos:[cr,cc],cards:[],found:[],ing:[],formula:null,hour:3};
+  if(o.mode==='classic'){ const per=Math.floor(24/n); p.cards=deck.slice(i*per,(i+1)*per); }
+  else { p.pos=[cr?4:2,cc?4:2]; p.formula=fdeck[i]; }
+  S.players.push(p); });
+ S.cur=0;
+ log(`🧭 새 게임! ${o.mode==='classic'?'클래식 보물찾기':'마스터 라비린스'} · ${o.layout?`미로 ${o.layout}번`:'무작위 미로'} · 첫 차례: ${esc(nm(0))}`);
+}
+
+// ---------------- 미로 동작 ----------------
+const inB=(r,c)=>r>=0&&c>=0&&r<7&&c<7;
+const DIRS=[[N,-1,0,Sx],[E,0,1,W],[Sx,1,0,N],[W,0,-1,E]];
+function reach(grid,from){ const seen=new Set([from+'']), q=[from]; while(q.length){ const [r,c]=q.shift(); const t=grid[r][c];
+  for(const [b,dr,dc,ob] of DIRS){ const nr=r+dr, nc=c+dc; if(!inB(nr,nc)||!(t.m&b)) continue; if(!(grid[nr][nc].m&ob)) continue; const k=nr+','+nc; if(!seen.has(k)){ seen.add(k); q.push([nr,nc]); } } }
+ return seen; }
+function forbidden(){ if(!S.last) return null; return OPPI[S.last[0]]+S.last[1]; }
+// 밀기: st=상태, ins='T3' 등, m=회전된 여분 타일 길
+function push(st,ins,m){
+ const side=ins[0], idx=+ins[1]; const g=st.grid; const tile={...st.spare,m};
+ let out;
+ if(side==='T'){ out=g[6][idx]; for(let r=6;r>0;r--) g[r][idx]=g[r-1][idx]; g[0][idx]=tile; }
+ if(side==='B'){ out=g[0][idx]; for(let r=0;r<6;r++) g[r][idx]=g[r+1][idx]; g[6][idx]=tile; }
+ if(side==='L'){ out=g[idx][6]; for(let c=6;c>0;c--) g[idx][c]=g[idx][c-1]; g[idx][0]=tile; }
+ if(side==='R'){ out=g[idx][0]; for(let c=0;c<6;c++) g[idx][c]=g[idx][c+1]; g[idx][6]=tile; }
+ // 캐릭터 이동
+ st.players.forEach(p=>{ let [r,c]=p.pos;
+  if((side==='T'||side==='B')&&c===idx){ r+=side==='T'?1:-1; if(r>6) r=0; if(r<0) r=6; }
+  if((side==='L'||side==='R')&&r===idx){ c+=side==='L'?1:-1; if(c>6) c=0; if(c<0) c=6; }
+  p.pos=[r,c]; });
+ // 마스터: 밀려난 타일의 재료는 새 타일로
+ if(st.mode==='master'&&out.it!=null){ tile.it=out.it; out.it=null; }
+ // 넣은 타일 위치에 (클래식) 원래 여분 타일의 보물 그대로
+ st.spare={...out}; st.last=[side,idx];
+}
+function targetOf(st,i){ const p=st.players[i];
+ if(st.mode==='classic'){ const left=p.cards.filter(x=>!p.found.includes(x)); if(!left.length) return {home:true}; return {item:left[0]}; }
+ const rem=[]; for(let r=0;r<7;r++) for(let c=0;c<7;c++) if(st.grid[r][c].it!=null) rem.push(st.grid[r][c].it); if(!rem.length) return null; return {item:Math.min(...rem)}; }
+function locate(st,it){ for(let r=0;r<7;r++) for(let c=0;c<7;c++) if(st.grid[r][c].it===it) return [r,c]; return null; }
+
+// ---------------- 질문 / 무르기 ----------------
+class Abort{}
+function ask(i,req){
+ if(AIDX<ANS.length) return Promise.resolve(ANS[AIDX++]);
+ REPLAY=false;
+ if(P(i).ai){ const v=req.ai(); ANS.push(v); AIDX++; return Promise.resolve(v); }
+ const gen=RUNGEN;
+ return new Promise((res,rej)=>{ PEND={i,req,res:v=>{ if(gen!==RUNGEN) return; PEND=null; ANS.push(v); AIDX++; res(v); render(); },rej}; render(); });
+}
+function reveal(){ if(!REPLAY) BAR=ANS.length; }
+const sleep=ms=>new Promise((res,rej)=>{ if(REPLAY||AUTO) return res(); const g=RUNGEN; setTimeout(()=>g===RUNGEN?res():rej(new Abort()),ms); });
+
+// ---------------- 한 턴 ----------------
+async function oneTurn(i,extra){
+ const p=P(i);
+ S.turn={i,phase:'push',extra};
+ const v=await ask(i,{kind:'push',title:`① 미로 밀기${extra?' (모래시계 추가 차례)':''}`,desc:'여분 타일을 돌린 뒤, 판 가장자리의 ▶ 화살표를 눌러 밀어 넣으세요.',ai:()=>AI.push(i)});
+ const [rot,ins]=v.split(':');
+ push(S,ins,rotB(S.spare.m,+rot));
+ log(`🧱 ${insName(ins)}에 타일을 밀어 넣었어요`,i);
+ S.turn.phase='move';
+ const from=p.pos.slice(); const rs=reach(S.grid,from);
+ const cand=[...rs].filter(k=>!(S.mode==='master'&&k===from+''));
+ const mv=await ask(i,{kind:'move',title:'② 캐릭터 이동',desc:'초록으로 빛나는 칸을 누르세요. 움직이지 않아도 돼요.'+(S.mode==='master'?' (마스터: 출발한 칸에서 끝낼 수는 없어요)':''),cells:cand,ai:()=>AI.move(i,cand)});
+ if(mv!=='stay'){ p.pos=mv.split(',').map(Number); log(`🚶 이동 (${p.pos[0]+1},${p.pos[1]+1})`,i); }
+ // 수집
+ const [r,c]=p.pos, t=S.grid[r][c];
+ if(S.mode==='classic'){
+  const tg=targetOf(S,i);
+  if(tg&&tg.item!=null&&t.it===tg.item){ p.found.push(t.it); log(`✨ 보물 「${TREAS[t.it][0]} ${TREAS[t.it][1]}」을(를) 찾았어요! (${p.found.length}/${p.cards.length})`,i); t.it=null; reveal(); }
+  if(tg&&tg.home||p.found.length===p.cards.length){ if(r===p.home[0]&&c===p.home[1]&&p.found.length===p.cards.length){ S.over=true; S.win=i; log('🏆 보물을 모두 찾고 출발 칸으로 돌아왔어요!',i); } }
+ } else if(mv!=='stay'){
+  const tg=targetOf(S,i);
+  if(tg&&t.it===tg.item){ p.ing.push(t.it); log(`🧪 재료 ${ING[t.it][0]} ${ING[t.it][1]} (${ingPts(t.it)}점)을(를) 모았어요`,i); t.it=null; if(p.ing.includes(20)){ S.over=true; endMaster(); } }
+ }
+}
+async function playTurn(i){
+ const p=P(i);
+ await oneTurn(i,false);
+ if(S.over) return;
+ if(S.mode==='master'&&p.hour>0){
+  const y=await ask(i,{kind:'yn',title:'⌛ 모래시계를 써서 바로 한 차례 더 할까요?',desc:`남은 모래시계 ${p.hour}개 (게임 끝에 하나당 3점). 두 차례 연속으로는 쓸 수 없어요.`,opts:[{label:'⌛ 한 번 더!',val:1},{label:'아니요',val:0}],ai:()=>AI.hour(i)});
+  if(y){ p.hour--; log('⌛ 모래시계를 써서 한 차례 더!',i); await oneTurn(i,true); }
+ }
+ S.turn=null;
+}
+function endMaster(){
+ S.result=S.players.map((p,i)=>{ const pts=p.ing.reduce((a,x)=>a+ingPts(x),0); const f=FORMULAS[p.formula].filter(x=>p.ing.includes(x)).length*20; return {i,pts,f,h:p.hour*3,total:pts+f+p.hour*3}; }).sort((a,b)=>b.total-a.total);
+ S.win=S.result[0].i; log(`🏁 미슬토를 모아 게임 끝! ${S.result.map(r=>`${esc(nm(r.i))} ${r.total}점`).join(' · ')}`);
+}
+const insName=ins=>({T:'위쪽',B:'아래쪽',L:'왼쪽',R:'오른쪽'}[ins[0]])+' '+((+ins[1])+1)+'번째 줄';
+
+// ---------------- 컴퓨터 ----------------
+const AI={
+ plan:null,
+ score(st,i){ const p=st.players[i]; const tg=targetOf(st,i); if(!tg) return 0;
+  const goal=tg.home?p.home:locate(st,tg.item); const rs=reach(st.grid,p.pos);
+  if(!goal) return -5; // 보물이 여분 타일에 있음
+  if(rs.has(goal+'')&&!(st.mode==='master'&&goal+''===p.pos+'')) return 1000;
+  let best=99; rs.forEach(k=>{ const [r,c]=k.split(',').map(Number); best=Math.min(best,Math.abs(r-goal[0])+Math.abs(c-goal[1])); });
+  return -best*10+rs.size*0.1; },
+ push(i){ const fb=forbidden(); let best={v:-1e9};
+  for(const ins of INS){ if(ins===fb) continue; for(let r=0;r<4;r++){ const st=JSON.parse(JSON.stringify(S)); push(st,ins,rotB(st.spare.m,r));
+    let v=this.score(st,i)+Math.random();
+    // 다른 사람이 바로 목표에 닿는 걸 조금 방해
+    if(S.mode==='classic') st.players.forEach((q,j)=>{ if(j!==i&&this.score(st,j)>=1000) v-=30; });
+    if(v>best.v) best={v,mv:`${r}:${ins}`}; } }
+  return best.mv; },
+ move(i,cand){ const p=P(i); const tg=targetOf(S,i); if(!tg) return 'stay';
+  const goal=tg.home?p.home:locate(S,tg.item);
+  if(!goal) return cand.length?cand[Math.floor(Math.random()*cand.length)]:'stay';
+  if(cand.includes(goal+'')) return goal+'';
+  let bk='stay',bd=Math.abs(p.pos[0]-goal[0])+Math.abs(p.pos[1]-goal[1]);
+  // 고정 칸에서 멈추면 밀려나지 않아 좋아요
+  cand.forEach(k=>{ const [r,c]=k.split(',').map(Number); const d=Math.abs(r-goal[0])+Math.abs(c-goal[1])-(r%2===0&&c%2===0?0.3:0); if(d<bd){ bd=d; bk=k; } });
+  return bk; },
+ hour(i){ // 다음 재료에 바로 닿을 수 있으면 사용
+  const p=P(i); const fb=forbidden();
+  for(const ins of INS){ if(ins===fb) continue; for(let r=0;r<4;r++){ const st=JSON.parse(JSON.stringify(S)); push(st,ins,rotB(st.spare.m,r)); if(this.score(st,i)>=1000) return p.hour>1||targetOf(S,i)&&targetOf(S,i).item>=15?1:0; } }
+  return 0; }
+};
+
+// ---------------- 진행 ----------------
+const myIdx=()=>ON()?NP.me:Math.max(0,S.players.findIndex(p=>!p.ai));
+const isLocal=i=>!ON()||i===NP.me;
+async function runTurn(i){ const gen=++RUNGEN; T0=JSON.stringify(S); ANS=[]; AIDX=0; BAR=0; REPLAY=false; LOCALTN=S.tn; ROT=0; await execTurn(i,gen); }
+async function execTurn(i,gen){
+ try{ await playTurn(i); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return;
+ if(!P(i).ai&&!S.over){ PEND={i,req:{kind:'end',title:'차례를 마칠까요?',desc:'↶ 무르기로 밀기·이동을 되돌릴 수 있어요 (보물·재료를 얻어 새 정보가 공개된 뒤는 제외).',opts:[{label:'차례 끝내기 ▶',val:1,cls:'main'}]},res:()=>{ PEND=null; finishTurn(i); },rej:()=>{}}; render(); return; }
+ finishTurn(i);
+}
+function undo(){ if(!T0||ANS.length<=BAR||!isLocal(S.cur)||P(S.cur).ai) return; ANS.pop(); RUNGEN++; const gen=RUNGEN; S=JSON.parse(T0); AIDX=0; REPLAY=ANS.length>0; PEND=null; ROT=0; execTurn(S.cur,gen); render(); }
+function finishTurn(i){ PEND=null; T0=null; ANS=[]; BAR=0; if(S.over){ render(); showResult(); return; } S.cur=(S.cur+1)%S.players.length; S.tn++; render(); flowNext(); }
+function flowNext(){ render(); if(!S||S.over){ if(S&&S.over) showResult(); return; } if(ON()&&NP.isGuest) return; const p=P(S.cur); if(p.ai){ aiRun(S.cur); return; } if(isLocal(S.cur)) runTurn(S.cur); }
+async function aiRun(i){ const gen=++RUNGEN; T0=null; ANS=[]; AIDX=0; BAR=0; REPLAY=false;
+ await sleep(OPT.speed).catch(()=>{}); if(gen!==RUNGEN) return;
+ try{ await playTurn(i); }catch(e){ if(e instanceof Abort) return; console.error(e); log('오류: '+esc(e.message)); }
+ if(gen!==RUNGEN) return; finishTurn(i); }
+function startGame(o){ RUNGEN++; PEND=null; $('over').hidden=true; if($('setup').open) $('setup').close(); newGame(o); render(); flowNext(); }
+
+// ---------------- 화면 ----------------
+const CS=80, OFF=50;
+function tileSVG(t,x,y,size,extra){ const s=size, w=s*0.34, m=t.m;
+ let h=`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*0.08}" fill="${t.fix?'#6b6257':'#9c8f7c'}" stroke="#3a3328" stroke-width="2"/>`;
+ const cx=x+s/2, cy=y+s/2; const path='#f1e2b8';
+ h+=`<rect x="${cx-w/2}" y="${cy-w/2}" width="${w}" height="${w}" fill="${path}"/>`;
+ if(m&N) h+=`<rect x="${cx-w/2}" y="${y}" width="${w}" height="${s/2}" fill="${path}"/>`;
+ if(m&Sx) h+=`<rect x="${cx-w/2}" y="${cy}" width="${w}" height="${s/2}" fill="${path}"/>`;
+ if(m&W) h+=`<rect x="${x}" y="${cy-w/2}" width="${s/2}" height="${w}" fill="${path}"/>`;
+ if(m&E) h+=`<rect x="${cx}" y="${cy-w/2}" width="${s/2}" height="${w}" fill="${path}"/>`;
+ return h+(extra||''); }
+function itemSVG(it,cx,cy,s){ if(it==null) return ''; if(S.mode==='classic') return `<circle cx="${cx}" cy="${cy}" r="${s*0.2}" fill="#fff" stroke="#c7a24a" stroke-width="3"/><text x="${cx}" y="${cy+s*0.08}" text-anchor="middle" font-size="${s*0.24}">${TREAS[it][0]}</text>`;
+ return `<circle cx="${cx}" cy="${cy}" r="${s*0.22}" fill="#3a2a4a" stroke="#c7a24a" stroke-width="3"/><text x="${cx}" y="${cy+s*0.02}" text-anchor="middle" font-size="${s*0.16}">${ING[it][0]}</text><text x="${cx}" y="${cy+s*0.2}" text-anchor="middle" font-size="${s*0.13}" font-weight="800" fill="#fff">${ingPts(it)}</text>`; }
+function render(){
+ if(!S) return;
+ const me=myIdx(), pk=PEND&&isLocal(PEND.i)?PEND.req:null;
+ const pushMode=pk&&pk.kind==='push', cells=pk&&pk.kind==='move'?new Set(pk.cells):null;
+ const sz=OFF*2+CS*7; let h=`<svg id="bsvg" viewBox="0 0 ${sz} ${sz}"><rect width="${sz}" height="${sz}" rx="24" fill="#4a3a28"/>`;
+ // 시작 모서리 표시
+ for(let r=0;r<7;r++) for(let c=0;c<7;c++){ const t=S.grid[r][c], x=OFF+c*CS, y=OFF+r*CS;
+  const home=S.players.findIndex(p=>p.home[0]===r&&p.home[1]===c&&S.mode==='classic');
+  const ex=home>=0?`<circle cx="${x+CS/2}" cy="${y+CS/2}" r="${CS*0.3}" fill="none" stroke="${P(home).col}" stroke-width="5" stroke-dasharray="6 4"/>`:'';
+  h+=`<g ${cells&&cells.has(r+','+c)?`data-cell="${r},${c}" style="cursor:pointer"`:''}>${tileSVG(t,x,y,CS,ex)}${itemSVG(t.it,x+CS/2,y+CS/2,CS)}${cells&&cells.has(r+','+c)?`<rect x="${x+3}" y="${y+3}" width="${CS-6}" height="${CS-6}" rx="8" fill="#5fe06a" opacity=".35" stroke="#2fa03a" stroke-width="4"/>`:''}</g>`; }
+ // 캐릭터
+ const at={}; S.players.forEach((p,i)=>{ const k=p.pos+''; (at[k]=at[k]||[]).push(i); });
+ Object.entries(at).forEach(([k,arr])=>{ const [r,c]=k.split(',').map(Number); arr.forEach((i,j)=>{ const x=OFF+c*CS+CS/2+(arr.length>1?(j-(arr.length-1)/2)*20:0), y=OFF+r*CS+CS/2-(S.grid[r][c].it!=null?14:0);
+  h+=`<circle cx="${x}" cy="${y}" r="17" fill="${P(i).col}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="18">${P(i).e}</text>`; }); });
+ // 밀기 화살표
+ const fb=forbidden();
+ INS.forEach(ins=>{ const side=ins[0], idx=+ins[1]; let x,y,rot;
+  if(side==='T'){ x=OFF+idx*CS+CS/2; y=OFF/2; rot=90; } if(side==='B'){ x=OFF+idx*CS+CS/2; y=sz-OFF/2; rot=-90; }
+  if(side==='L'){ x=OFF/2; y=OFF+idx*CS+CS/2; rot=0; } if(side==='R'){ x=sz-OFF/2; y=OFF+idx*CS+CS/2; rot=180; }
+  const dis=ins===fb, act=pushMode&&!dis;
+  h+=`<g ${act?`data-ins="${ins}" style="cursor:pointer"`:''} transform="translate(${x},${y}) rotate(${rot})"><circle r="20" fill="${act?'#ffd94a':dis?'#7a5a4a':'#c9b27a'}" stroke="#3a2a1a" stroke-width="2"/><path d="M-8,-10 L10,0 L-8,10 Z" fill="${dis?'#bbb':'#3a2a1a'}"/></g>`; });
+ h+='</svg>';
+ const sp=S.spare; const ss=96; const spM=pushMode?rotB(sp.m,ROT):sp.m;
+ const spare=`<svg viewBox="0 0 ${ss} ${ss}" width="80" height="80">${tileSVG({...sp,m:spM},0,0,ss)}${S.mode==='classic'?itemSVG(sp.it,ss/2,ss/2,ss):''}</svg>`;
+ $('boardPanel').innerHTML=`<h3>🧭 미로 <small>${S.mode==='classic'?'클래식':'마스터'} · ${S.layout?`미로 ${S.layout}번`:'무작위 미로'}</small></h3>${h}
+  <div class="row" style="margin-top:6px;justify-content:center"><div style="text-align:center"><div class="hint">여분 타일</div>${spare}</div>${pushMode?`<div class="opts"><button id="rotL">⟲ 왼쪽으로</button><button id="rotR">⟳ 오른쪽으로</button></div>`:''}<span class="hint" style="max-width:240px">${fb?`방금 밀려 나온 자리(${insName(fb)})로는 다시 밀 수 없어요.`:''}</span></div>`;
+ $('boardPanel').querySelectorAll('[data-ins]').forEach(g=>g.onclick=()=>answer(`${ROT}:${g.dataset.ins}`));
+ $('boardPanel').querySelectorAll('[data-cell]').forEach(g=>g.onclick=()=>answer(g.dataset.cell));
+ if(pushMode){ $('rotL').onclick=()=>{ ROT=(ROT+3)%4; render(); }; $('rotR').onclick=()=>{ ROT=(ROT+1)%4; render(); }; }
+ // 플레이어
+ const p=P(me);
+ let mh=`<h3><span class="dot" style="background:${p.col}"></span> ${esc(p.name)} (${CHARS[p.ch].n}) ${S.cur===me&&!S.over?'— 내 차례':''}</h3>`;
+ if(S.mode==='classic'){ const left=p.cards.filter(x=>!p.found.includes(x));
+  mh+=`<div class="row"><span class="chip">찾은 보물 ${p.found.length}/${p.cards.length}</span>${!left.length?'<span class="chip">🏠 이제 출발 칸으로 돌아가세요!</span>':''}</div>
+   <p style="margin:6px 0 3px"><b>보물 더미 맨 위 카드</b> <span class="hint">(나만 볼 수 있어요)</span></p><div class="row">${left.length?`<span class="card"><span class="e">${TREAS[left[0]][0]}</span>${TREAS[left[0]][1]}</span><span class="card back"><span>남은 ${left.length-1}장</span></span>`:''}${p.found.map(x=>`<span class="card done"><span class="e">${TREAS[x][0]}</span>${TREAS[x][1]}</span>`).join('')}</div>`; }
+ else { const f=FORMULAS[p.formula];
+  mh+=`<div class="row"><span class="chip">⌛ 모래시계 ${p.hour}</span><span class="chip">점수 ${p.ing.reduce((a,x)=>a+ingPts(x),0)} + 공식 ${f.filter(x=>p.ing.includes(x)).length*20} + ⌛${p.hour*3}</span></div>
+   <p style="margin:6px 0 3px"><b>비밀 공식</b> <span class="hint">(나만 볼 수 있어요 · 재료마다 +20점)</span></p><div class="row">${f.map(x=>`<span class="card ${p.ing.includes(x)?'':''}" style="${p.ing.includes(x)?'border-color:#3e6a26;background:#e6f4d8':''}"><span class="e">${ING[x][0]}</span>${ING[x][1]}<br>${ingPts(x)}점</span>`).join('')}</div>
+   <p style="margin:6px 0 3px"><b>모은 재료</b></p><div class="row">${p.ing.map(x=>`<span class="chip">${ING[x][0]} ${ingPts(x)}</span>`).join('')||'<span class="hint">아직 없음</span>'}</div>`;
+  const tg=targetOf(S,me); if(tg) mh+=`<div class="hint" style="margin-top:4px">지금 모을 수 있는 재료: ${ING[tg.item][0]} ${ING[tg.item][1]} (${ingPts(tg.item)}점) — 번호가 가장 낮은 것만</div>`; }
+ $('mePanel').innerHTML=mh;
+ $('othersPanel').innerHTML='<h3>다른 탐험가</h3>'+S.players.map((q,i)=>i===me?'':`<div class="pl ${S.cur===i&&!S.over?'cur':''}"><span class="dot" style="background:${q.col}"></span> <b>${esc(q.name)}</b> (${CHARS[q.ch].n}) ${q.ai?'🤖':''} · ${S.mode==='classic'?`보물 ${q.found.length}/${q.cards.length}`:`재료 ${q.ing.length}개 · ⌛${q.hour}${S.over?` · 공식 ${FORMULAS[q.formula].map(x=>ING[x][0]).join('')}`:''}`}</div>`).join('');
+ renderAsk();
+ $('log').innerHTML=S.log.slice().reverse().map(s=>`<div>${s}</div>`).join('');
+ $('undoBtn').disabled=!(T0&&ANS.length>BAR&&isLocal(S.cur)&&!P(S.cur).ai);
+ if(window.NP) setTimeout(()=>NP.changed(),0);
+}
+function answer(v){ if(PEND&&isLocal(PEND.i)) PEND.res(v); }
+function renderAsk(){
+ const box=$('ask');
+ if(S.over){ box.innerHTML=`<div id="askBox"><div class="t">게임이 끝났어요 — ${esc(nm(S.win))} 승리!</div><div class="opts"><button class="main" id="bRes">결과 보기</button></div></div>`; $('bRes').onclick=showResult; return; }
+ if(!PEND||!isLocal(PEND.i)){ box.innerHTML=`<div id="askBox"><div class="t">${esc(nm(S.cur))}의 차례 ${P(S.cur).ai?'— 🤖 생각 중…':ON()?'— 두는 중…':''}</div></div>`; return; }
+ const r=PEND.req;
+ let opts=r.opts||[];
+ if(r.kind==='move') opts=[{label:'움직이지 않기',val:'stay'}];
+ if(r.kind==='push') opts=[];
+ box.innerHTML=`<div id="askBox"><div class="t">${r.title}</div>${r.desc?`<div class="d">${r.desc}</div>`:''}<div class="opts">${opts.map((o,k)=>`<button data-k="${k}" class="${o.cls||''}">${o.label}</button>`).join('')}</div></div>`;
+ box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>answer(opts[+b.dataset.k].val));
+}
+function showResult(){ if(!S||!S.over) return;
+ $('overT').textContent=`🏆 ${nm(S.win)} 승리!`;
+ $('overB').innerHTML=S.mode==='classic'?`<p>보물을 모두 찾고 출발 칸으로 가장 먼저 돌아왔어요.</p>`:`<table class="sc"><tr><th>탐험가</th><th>합계</th><th>재료</th><th>비밀 공식</th><th>⌛</th></tr>${S.result.map((x,k)=>`<tr><td>${k+1}. <span class="dot" style="background:${P(x.i).col}"></span> ${esc(nm(x.i))}</td><td><b>${x.total}</b></td><td>${x.pts}</td><td>${x.f}</td><td>${x.h}</td></tr>`).join('')}</table>`;
+ $('over').hidden=false; }
+$('overClose').onclick=()=>$('over').hidden=true;
+const newUI=()=>{ $('over').hidden=true; if(ON()){ if(NP.isHost) NP.showLobby(); return; } $('setup').showModal(); };
+$('overNew').onclick=newUI; $('newBtn').onclick=newUI; $('undoBtn').onclick=undo;
+function seg(id,key,num){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); OPT[key]=num?+b.dataset.v:b.dataset.v; if(id==='optLay') $('layNum').hidden=OPT.lay!==1; }); }
+seg('optMode','mode'); seg('optLay','lay',1); seg('optCorner','corner'); seg('optN','nai',1); seg('optS','speed',1);
+const layout=()=>OPT.lay===1?Math.max(1,Math.min(999,+$('layNum').value||1)):0;
+$('startBtn').onclick=()=>{ const seats=[{name:'나'}]; for(let k=1;k<=OPT.nai;k++) seats.push({name:'컴퓨터 '+k,ai:true}); startGame({mode:OPT.mode,layout:layout(),corner:OPT.corner,seats}); };
+$('setupRules').onclick=()=>{ $('setup').close(); showTab('rules'); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('pgGame').hidden=t!=='game'; $('pgRules').hidden=t!=='rules'; $('pgCards').hidden=t!=='cards'; if(t==='game'&&!S&&!ON()&&!$('setup').open) $('setup').showModal(); window.scrollTo(0,0); }
+
+// ---------------- 규칙 · 카드 정보 ----------------
+function renderDocs(){
+ $('rulesDoc').innerHTML=`
+<h2>미로 판</h2><p>7×7 미로예요. 짙은 회색 <b>고정 타일 16개</b>(시작 모서리 4 + 삼거리 12)는 움직이지 않고, 연한 회색 <b>이동 타일 33개</b>가 무작위로 깔리고 <b>1개</b>는 여분으로 남아요. 이 사이트에서는 시작할 때 <b>🎲 무작위</b> 또는 <b>미로 번호</b>(같은 번호면 같은 배치)를 고를 수 있어요.</p>
+<h2>차례 진행 (두 방식 공통)</h2>
+<ol><li><b>미궁 밀기 (반드시)</b>: 여분 타일을 원하는 방향으로 돌려, 화살표가 있는 12줄 중 하나에 밀어 넣어요. 반대쪽 끝 타일이 밀려 나와 새 여분 타일이 돼요. 밀려 나온 타일 위 캐릭터는 방금 넣은 타일 위로 옮겨요. <b>방금 밀려 나온 자리로 바로 다시 밀어 넣을 수는 없어요.</b></li>
+<li><b>이동 (선택)</b>: 열린 길로 이어진 곳이라면 몇 칸이든 갈 수 있어요. 캐릭터와 토큰은 길을 막지 않고, 다른 캐릭터와 같은 칸에 멈춰도 돼요.</li></ol>
+<h2>클래식 — 보물찾기 (2~4인)</h2><ul>
+<li>보물 24개가 고정 삼거리 12, 이동 삼거리 6, 특수 모퉁이 6장에 놓여요. 보물 카드 24장을 똑같이 나눠 뒷면으로 쌓아요.</li>
+<li>내 보물 더미 <b>맨 위 카드</b>의 보물만 모을 수 있어요. 그 보물이 있는 칸에서 차례를 마치면 카드를 공개하고 보물을 가져가요.</li>
+<li>밀려 나온 타일의 <b>보물은 그 타일에 그대로</b> 남아요 (미로 밖에서는 모을 수 없어요).</li>
+<li>보물을 모두 찾고 <b>자기 시작 칸으로 가장 먼저 돌아오면</b> 승리!</li></ul>
+<div class="box">조언: 보물에 닿을 수 없을 땐 고정 타일에 멈추면 상대가 밀기로 나를 엉뚱한 곳에 보낼 수 없어요.</div>
+<h2>마스터 라비린스 — 재료 모으기 (2~4인)</h2><ul>
+<li>캐릭터는 자기 시작 모서리와 같은 구역의 <b>가운데 고정 타일</b>에서 시작해요. 재료 21개를 무작위 타일에 놓고, 각자 <b>비밀 공식 카드</b> 1장과 <b>모래시계 3개</b>를 받아요.</li>
+<li>재료는 <b>번호가 가장 낮은 것부터</b>만 모을 수 있어요 (1번이 없어져야 2번…). 반드시 <b>이동해서</b> 그 칸에서 끝나야 모아요 (서 있기만 해서는 안 돼요). 출발한 칸에서 이동을 끝낼 수는 없어요.</li>
+<li>밀려 나온 타일의 <b>재료와 캐릭터는 방금 넣은 타일로</b> 옮겨요.</li>
+<li>⌛ 모래시계: 내 차례에 1개를 버리고 바로 한 차례 더. 두 차례 연속으로는 쓸 수 없어요.</li>
+<li>마지막 재료 <b>미슬토(21번째, 25점)</b>를 모으면 즉시 끝. 점수 = 재료 숫자 합 + 비밀 공식 재료마다 20점 + 남은 모래시계마다 3점.</li></ul>
+<h2>이 사이트에서</h2>
+<div class="box"><b>↶ 무르기</b>: 내 차례의 밀기·이동을 되돌려요. 보물·재료를 얻어 새 카드(다음 보물)가 공개된 뒤에는 무를 수 없어요.<br><b>온라인</b>: 👥에서 방을 만들고 코드를 알려 주세요. 빈자리는 컴퓨터가 맡아요.<br>규칙서의 '조언을 사고파는' 규칙은 사람끼리 말로 할 수 있어서 따로 넣지 않았어요.</div>
+<div class="box warn">⚠️ 보물 24개·재료 21개의 이름과 비밀 공식 21장의 재료 조합은 카드 사진이 없어서 이 사이트에서 정한 것이에요(재료 점수 1~20, 미슬토 25는 규칙서 그대로). 고정 타일 방향은 표준 라비린스 배치를 따랐어요.<br>미궁 연대기(협력 캠페인: 차원문·고블린·마을 재건·장별 카드)는 이번 사이트에 넣지 않았어요.</div>`;
+ let c=`<h2>💎 클래식 보물 24개</h2><div class="row">${TREAS.map(t=>`<span class="card"><span class="e">${t[0]}</span>${t[1]}</span>`).join('')}</div>`;
+ c+=`<h2>🧪 마스터 재료 21개</h2><div class="row">${ING.map((t,i)=>`<span class="card"><span class="e">${t[0]}</span>${t[1]}<br><b>${ingPts(i)}점</b></span>`).join('')}</div>`;
+ c+=`<h2>📜 비밀 공식 카드 21장</h2><table><tr><th>번호</th><th>재료 3개 (각 +20점)</th></tr>${FORMULAS.map((f,i)=>`<tr><td>${i+1}</td><td>${f.map(x=>`${ING[x][0]} ${ING[x][1]}(${ingPts(x)})`).join(' · ')}</td></tr>`).join('')}</table>`;
+ c+=`<h2>🧱 미로 타일 50개</h2><table><tr><th>종류</th><th>수</th></tr><tr><td>짙은 회색 고정 모서리 (시작 칸)</td><td>4</td></tr><tr><td>짙은 회색 고정 삼거리</td><td>12</td></tr><tr><td>연한 회색 이동 모퉁이 (그중 특수 지형 6)</td><td>15</td></tr><tr><td>연한 회색 이동 직선</td><td>13</td></tr><tr><td>연한 회색 이동 삼거리</td><td>6</td></tr></table>`;
+ c+=`<h2>🧙 캐릭터</h2><div class="row">${CHARS.map(x=>`<span class="chip"><span class="dot" style="background:${x.col}"></span>${x.e} ${x.n}</span>`).join('')}</div>`;
+ $('cardsDoc').innerHTML=c;
+}
+renderDocs();
+
+// ---------------- 온라인 ----------------
+if(window.NP) NP.setup({key:'LABY',title:'라비린스',min:2,max:4,def:2,
+ start(seats){ startGame({mode:OPT.mode,layout:layout(),corner:OPT.corner,seats:seats.map(s=>({name:s.name,ai:!s.human}))}); },
+ getState(){ return S; },
+ setState(x){
+  if(S&&x.gid&&x.gid===S.gid&&x.tn<S.tn) return;
+  if(S&&LOCALTN===x.tn&&x.cur===NP.me&&!x.over&&(PEND||T0)) return;
+  S=x; if($('setup').open) $('setup').close(); render();
+  if(S.over){ if(!$('over').dataset.shown){ $('over').dataset.shown='1'; showResult(); } return; }
+  $('over').dataset.shown='';
+  if(S.cur===NP.me&&LOCALTN!==S.tn&&!P(S.cur).ai){ const tn=S.tn; setTimeout(()=>{ if(S&&S.tn===tn&&LOCALTN!==S.tn&&!S.over) runTurn(S.cur); },0); }
+ },
+ actor(){ if(!S||S.over) return null; return S.cur; },
+ over(){ return !!(S&&S.over); },
+ afterRemote(){ if(S.cur!==NP.me||P(S.cur).ai) flowNext(); else if(LOCALTN!==S.tn) flowNext(); },
+ onDrop(i){ P(i).ai=true; P(i).name+=' (컴퓨터)'; if(S.cur===i) flowNext(); else render(); },
+ resume(){ flowNext(); },
+ onLeave(){ RUNGEN++; PEND=null; S=null; $('setup').showModal(); }});
+window.__lb={get S(){return S;},answer,get PEND(){return PEND;}};
+if(AUTO){ const q=new URLSearchParams(location.search); OPT.speed=0; const n=+(q.get('n')||3); const seats=[]; for(let k=0;k<n;k++) seats.push({name:'컴퓨터 '+k,ai:true}); startGame({mode:q.get('m')||'classic',layout:+(q.get('l')||0),corner:'rand',seats}); }
+else $('setup').showModal();
+}
+</script>
+</body>
+</html>
