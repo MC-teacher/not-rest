@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>호스 전투 — 스타워즈 배틀 오브 호스 (한글판)</title>
+<style>
+:root{--bg:#0e1621;--pan:#16222f;--pan2:#1d2c3c;--tx:#e8eef5;--mut:#9fb0c2;--gold:#ffd166;--R:#c8322b;--I:#2f5f9e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(circle at 50% 0,#21344a,#0b121b 70%) fixed;color:var(--tx);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+#top{position:sticky;top:0;z-index:20;background:#0b1520ee;border-bottom:1px solid #2c4058;padding:6px 8px;display:flex;align-items:center;gap:6px}
+#top h1{font-size:15px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfe3ff}
+.tabs{display:flex;background:#0f1b28;border-bottom:1px solid #2c4058;position:sticky;top:45px;z-index:19}
+.tabs button{flex:1;background:none;border:0;padding:9px 0;color:var(--mut);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--gold);border-bottom-color:var(--gold);font-weight:700}
+.btn{background:#26394d;border:1px solid #3f5b78;border-radius:8px;padding:7px 11px}
+.btn.pri{background:linear-gradient(#3a7bd5,#2a5ea8);border-color:#7fb0ff;font-weight:700}
+.btn.red{background:#8a2a24;border-color:#c55}
+.btn.gold{background:#7a5d12;border-color:#ffd166;font-weight:700}
+.btn:disabled{opacity:.35}
+.pane{display:none;padding:8px 8px 40px;max-width:900px;margin:0 auto}.pane.on{display:block}
+.score{display:flex;gap:6px;align-items:center;justify-content:center;margin:2px 0 6px;font-weight:700}
+.score .s{padding:3px 10px;border-radius:999px;font-size:13px}
+.score .R{background:#5a1a17;border:1px solid var(--R)}.score .I{background:#17304f;border:1px solid var(--I)}
+.score .cur{box-shadow:0 0 0 2px var(--gold)}
+#board{width:100%;display:block;touch-action:manipulation;user-select:none}
+#status{background:#13202d;border:1px solid #2c4058;border-radius:10px;padding:7px 10px;margin:6px 0;line-height:1.45;min-height:38px}
+#status b{color:var(--gold)}
+#acts{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.hand{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.card{flex:0 0 118px;min-height:150px;border-radius:10px;padding:7px;font-size:11.5px;line-height:1.35;position:relative;border:2px solid #556;background:linear-gradient(160deg,#f7f3e8,#e2dccb);color:#1d232b;box-shadow:0 2px 8px #0008}
+.card.R{border-color:#c8322b}.card.I{border-color:#2f5f9e}
+.card .ct{font-weight:800;font-size:12.5px;margin-bottom:4px;padding:3px 5px;border-radius:5px;color:#fff}
+.card.R .ct{background:#a8322a}.card.I .ct{background:#2d4f7c}
+.card .kd{font-size:10px;color:#555;margin-bottom:3px}
+.card.tac .kd{color:#7a4b00}
+.card .ld{position:absolute;right:5px;bottom:4px;font-size:9.5px;color:#7a4b00}
+.card .secs{display:flex;gap:2px;margin:3px 0}.card .secs i{flex:1;height:8px;border-radius:2px;background:#ccc}.card .secs i.on{background:#2a9d5c}
+.card.big{flex:none;width:200px;min-height:230px;font-size:14px;margin:0 auto}
+.card.big .ct{font-size:16px}
+.ov{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px}
+.ov[hidden]{display:none}
+.box{background:#15212e;border:1px solid #3f5b78;border-radius:14px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:14px;animation:pop .2s}
+.box h2{margin:0 0 8px;font-size:18px;color:var(--gold)}
+.box p{line-height:1.55;margin:6px 0}
+.opts{display:flex;flex-direction:column;gap:7px;margin-top:10px}.opts .btn{padding:10px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.dice{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.die{width:46px;height:46px;border-radius:10px;background:#f2f2f2;color:#111;display:grid;place-items:center;font-size:26px;box-shadow:inset 0 -3px 0 #bbb,0 2px 6px #0008;animation:roll .5s}
+.die.hit{background:#ffe08a;box-shadow:inset 0 -3px 0 #c9a23a,0 0 10px #ffd166}
+.die.old{opacity:.35;width:30px;height:30px;font-size:16px}
+@keyframes roll{0%{transform:rotate(-180deg) scale(.3)}100%{transform:none}}
+.res{text-align:center;font-size:17px;font-weight:800;margin:6px 0}
+.log div{padding:3px 0;border-bottom:1px solid #22344a;font-size:13px}
+.log .R{color:#ffaaa3}.log .I{color:#9ec5ff}.log .sys{color:var(--gold)}
+.doc h2{color:var(--gold);font-size:16px;margin:16px 0 6px}.doc p,.doc li{line-height:1.6}
+.doc table{border-collapse:collapse;width:100%;font-size:12.5px}.doc td,.doc th{border:1px solid #2c4058;padding:4px;vertical-align:top}.doc th{background:#1b2a3a;color:var(--gold)}
+.note{background:#1b2a3a;border-left:3px solid var(--gold);padding:7px 10px;border-radius:6px;font-size:13px;margin:8px 0}
+.hint{color:var(--mut);font-size:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{background:#1f3043;border:1px solid #3f5b78;border-radius:7px;padding:6px 9px;font-size:13px}.seg button.on{background:#2a5ea8;border-color:#7fb0ff;font-weight:700}
+.set label{font-weight:700;display:block;margin:10px 0 4px}
+select{width:100%;padding:8px;border-radius:8px;background:#0f1b28;color:var(--tx);border:1px solid #3f5b78;font:inherit}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.cgrid .card{flex:none}
+.cnt{position:absolute;top:-6px;right:-6px;background:#222;color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;border:1px solid #888}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.mini .m{background:#13202d;border:1px solid #2c4058;border-radius:10px;padding:8px}
+</style></head><body>
+<div id="top"><h1 id="ttl">❄️ 호스 전투</h1><button class="btn" id="undoB" onclick="doUndo()">↶ 무르기</button><button class="btn" onclick="openSetup()">새 게임</button></div>
+<div class="tabs"><button data-t="game" class="on">전장</button><button data-t="rules">규칙</button><button data-t="cards">전체 카드</button><button data-t="log">기록</button></div>
+<div id="p-game" class="pane on"><div class="score" id="score"></div><svg id="board"></svg><div id="status"></div><div id="acts"></div><div class="hint" id="handT"></div><div class="hand" id="hand"></div></div>
+<div id="p-rules" class="pane doc"></div>
+<div id="p-cards" class="pane doc"></div>
+<div id="p-log" class="pane log"></div>
+<div id="ov" class="ov" hidden></div>
+<script src="netplay.js"></script>
+<script>
+// ===== 데이터: 유닛 · 지형 · 카드 · 시나리오 =====
+const SIDE={R:{n:'반란 연합',s:'반란군',col:'#c8322b',ic:'✊'},I:{n:'은하 제국',s:'제국군',col:'#2f5f9e',ic:'⚙'}};
+// cls: inf 보병 / veh 차량 / spc 특수
+const UT={
+  rinf:{n:'에코 기지 병사',sh:'보병',side:'R',cls:'inf',max:3,mv:1,mvNo:2,dice:[3,2,1],ic:'🪖'},
+  spd:{n:'스노스피더',sh:'스피더',side:'R',cls:'veh',max:3,mv:3,mvNo:3,dice:[4,2],fly:1,ic:'🛩️'},
+  art:{n:'반란군 포대',sh:'포대',side:'R',cls:'spc',max:1,mv:0,mvNo:0,dice:[4,3,2,1],noRet:1,noMedal:1,ic:'🎯'},
+  iinf:{n:'스노트루퍼',sh:'보병',side:'I',cls:'inf',max:4,mv:1,mvNo:2,dice:[3,2,1],ic:'⛑️'},
+  atat:{n:'AT-AT',sh:'AT-AT',side:'I',cls:'veh',max:1,mv:1,mvNo:1,dice:[3,3,3],noRet:1,noProt:1,confirm:1,noRidge:1,ic:'🦣'},
+  probe:{n:'제국 탐사 드로이드',sh:'드로이드',side:'I',cls:'spc',max:2,mv:2,mvNo:2,dice:[2,1],noMedal:1,ic:'🛰️'}
+};
+const BADGE={
+  as:{n:'돌격대',ic:'⚔️',d:'근접 공격으로 적을 없애거나 후퇴시키면, 비워진 칸으로 들어가 한 번 더 공격할 수 있습니다(돌파, 턴에 1번).'},
+  sc:{n:'정찰대',ic:'👁️',d:'능선 위에서 적을 볼 수 있으면(거리 무관), 그 적을 공격하는 다른 아군은 주사위 +1.'},
+  ew:{n:'E-웹',ic:'🔧',d:'"설치" 상태로 공격하면 주사위를 원하는 만큼 한 번 다시 굴릴 수 있습니다. 명령을 받고 이동하면 "이동" 상태, 이동하지 않으면 다시 "설치" 상태가 됩니다.'},
+  el:{n:'정예',ic:'⭐',d:'정예 보병: 0~2칸 이동하고도 공격할 수 있습니다. 정예 스피더 편대: 4기로 시작합니다.'}
+};
+const TER={
+  ridge:{n:'능선',ic:'⛰️',col:'#eef4fb',los:1,d:'AT-AT는 들어갈 수 없음 · 능선 위 유닛을 공격하면 주사위 -1(공격자도 능선이면 없음) · 시야 차단(능선끼리는 능선 위 유닛과 세락만 시야를 막음)'},
+  rocks:{n:'바위',ic:'🪨',col:'#b9c3cd',los:1,stop:1,noAtk:1,d:'들어가면 멈춤 · 들어간 턴에는 공격 불가 · 바위 위 유닛 공격 시 차량 -2, 그 밖 -1 · 시야 차단'},
+  serac:{n:'세락(빙탑)',ic:'❄️',col:'#8fd3f0',los:1,imp:1,d:'지나갈 수 없음 · 항상 시야 차단'},
+  bldg:{n:'건물',ic:'🏚️',col:'#c7b9a6',los:1,stop:1,noAtk:1,cover:1,d:'들어가면 멈춤 · 들어간 턴엔 공격 불가 · 건물 위 차량은 주사위 -2 · 건물 위 유닛 공격 시 차량 -2, 그 밖 -1 · 시야 차단'},
+  wreck:{n:'잔해',ic:'🔩',col:'#a9a29a',los:1,stop:1,noAtk:1,cover:1,d:'건물과 같음: 들어가면 멈춤 · 들어간 턴엔 공격 불가 · 잔해 위 차량 주사위 -2 · 방어: 차량 -2, 그 밖 -1 · 시야 차단'},
+  trench:{n:'참호',ic:'〰️',col:'#dfe7d6',d:'참호 위 보병을 공격하면 주사위 -1 · 참호 위 보병은 후퇴 1번 무시 가능 · 시야를 막지 않음'},
+  crev:{n:'크레바스',ic:'🕳️',col:'#5d7c9c',imp:1,flyOk:1,d:'비행 유닛(스노스피더) 외엔 지나갈 수 없음 · 시야를 막지 않음'}
+};
+const STRUCT={sg:{n:'실드 발전기',ic:'🛡️'},ion:{n:'이온 캐논',ic:'📡'}};
+const DIE=['inf','inf','veh','blast','ret','miss'];
+const FACE={inf:{n:'보병',ic:'🪖'},veh:{n:'차량',ic:'🚀'},blast:{n:'폭발',ic:'💥'},ret:{n:'후퇴',ic:'🏳️'},miss:{n:'빗나감',ic:'✖️'}};
+
+// ----- 명령 카드 -----
+// k: 카드 종류, side: R/I/B, cnt: 장수
+const CARDS=[
+  {id:'asL',side:'B',cnt:1,t:'sec',n:'총공격 · 왼쪽',sec:'L',num:99,d:'왼쪽 측면의 모든 유닛에게 명령합니다.'},
+  {id:'asC',side:'B',cnt:1,t:'sec',n:'총공격 · 중앙',sec:'C',num:99,d:'중앙의 모든 유닛에게 명령합니다.'},
+  {id:'asR',side:'B',cnt:1,t:'sec',n:'총공격 · 오른쪽',sec:'R',num:99,d:'오른쪽 측면의 모든 유닛에게 명령합니다.'},
+  {id:'rdL',side:'B',cnt:1,t:'sec',n:'기습 · 왼쪽',sec:'L',num:2,d:'왼쪽 측면의 유닛 2개에게 명령합니다.'},
+  {id:'rdC',side:'B',cnt:1,t:'sec',n:'기습 · 중앙',sec:'C',num:2,d:'중앙의 유닛 2개에게 명령합니다.'},
+  {id:'rdR',side:'B',cnt:1,t:'sec',n:'기습 · 오른쪽',sec:'R',num:2,d:'오른쪽 측면의 유닛 2개에게 명령합니다.'},
+  {id:'rcL',side:'B',cnt:1,t:'sec',n:'정찰 · 왼쪽',sec:'L',num:1,d:'왼쪽 측면의 유닛 1개에게 명령합니다.'},
+  {id:'rcC',side:'B',cnt:1,t:'sec',n:'정찰 · 중앙',sec:'C',num:1,d:'중앙의 유닛 1개에게 명령합니다.'},
+  {id:'rcR',side:'B',cnt:1,t:'sec',n:'정찰 · 오른쪽',sec:'R',num:1,d:'오른쪽 측면의 유닛 1개에게 명령합니다.'},
+  {id:'rif',side:'R',cnt:1,t:'sec',n:'강행 정찰',sec:'each',num:1,d:'세 구역(왼쪽·중앙·오른쪽)에서 각각 유닛 1개씩 명령합니다.'},
+  {id:'pin',side:'I',cnt:1,t:'sec',n:'협공',sec:'flanks',num:2,d:'왼쪽 측면과 오른쪽 측면에서 각각 유닛 2개씩 명령합니다.'},
+  {id:'hq',side:'B',cnt:1,t:'tac',n:'사령부 직속 명령',d:'아무 유닛 3개에게 명령합니다.'},
+  {id:'trR',side:'R',cnt:1,t:'tac',n:'보병 돌격',d:'구역 하나를 골라 그 구역의 모든 보병에게 명령합니다. 공격 주사위 +1. 보병이 없으면 아무 유닛 1개에게 명령합니다.'},
+  {id:'trI',side:'I',cnt:1,t:'tac',n:'보병 돌격',d:'구역 하나를 골라 그 구역의 모든 보병에게 명령합니다. 보병이 없으면 아무 유닛 1개에게 명령합니다.'},
+  {id:'spa',side:'R',cnt:1,t:'tac',n:'스피더 강습',d:'차량 유닛 2개에게 명령합니다. 공격한 뒤 1칸 이동할 수 있습니다. 차량이 없으면 아무 유닛 1개에게 명령합니다.'},
+  {id:'ima',side:'I',cnt:1,t:'tac',n:'제국 강습',d:'같은 종류의 유닛 3개에게 명령합니다. 이동 +1칸.'},
+  {id:'bar',side:'R',cnt:1,t:'tac',n:'포격',d:'포대 1개에게 명령합니다. 두 번 공격하며 주사위 +1. 포대가 없으면 아무 유닛 1개에게 명령합니다.'},
+  {id:'pre',side:'I',cnt:1,t:'tac',n:'정밀 사격',d:'차량 1개에게 명령합니다. 이동 +1칸, 주사위 +1. 차량이 없으면 아무 유닛 1개에게 명령합니다.'},
+  {id:'def',side:'R',cnt:1,t:'tac',n:'방어 진지',d:'유닛 3개에게 명령합니다. 이동할 수 없지만 주사위 +1.'},
+  {id:'snd',side:'I',cnt:1,t:'tac',n:'수색 섬멸',d:'유닛 2개에게 명령합니다. 공격한 뒤 최대 2칸 이동할 수 있습니다.'},
+  {id:'spe',side:'R',cnt:1,t:'tac',n:'반란군 선봉',d:'유닛 2개에게 명령합니다. 지형의 이동·공격 제한을 무시합니다.'},
+  {id:'prf',side:'I',cnt:1,t:'tac',n:'전진',d:'유닛 2개에게 명령합니다. 이동 +2칸, 대신 공격할 수 없습니다.'},
+  // 지휘관 카드 (3장씩)
+  {id:'L_asst',side:'R',ld:'leia',cnt:1,t:'tac',n:'지원',d:'병력이 줄어든 유닛 1개에 병사 1기를 되돌리고, 아무 유닛 1개에게 명령합니다.'},
+  {id:'L_ordp',side:'R',ld:'leia',cnt:1,t:'tac',n:'공주의 명령',d:'유닛 2개에게 명령합니다. 주사위 +1.'},
+  {id:'L_hope',side:'R',ld:'leia',cnt:1,t:'tac',n:'우리의 마지막 희망',d:'보병 1개에게 명령합니다. 이동 +1칸, 주사위 +1.'},
+  {id:'L_form',side:'R',ld:'luke',cnt:1,t:'tac',n:'대형 유지',d:'유닛 2개에게 명령합니다. 이동 +1칸.'},
+  {id:'L_tact',side:'R',ld:'luke',cnt:1,t:'tac',n:'전술 강습',d:'차량 1개에게 명령합니다. 이동 +1칸, 주사위 +1. 차량이 없으면 아무 유닛 1개.'},
+  {id:'L_ready',side:'R',ld:'luke',cnt:1,t:'tac',n:'전투 준비',d:'모든 유닛에게 명령합니다. 공격만 할 수 있고 이동할 수 없습니다.'},
+  {id:'L_div',side:'R',ld:'han',cnt:1,t:'tac',n:'양동 작전',d:'서로 다른 구역의 유닛 2개에게 명령합니다. 주사위 +1.'},
+  {id:'L_here',side:'R',ld:'han',cnt:1,t:'tac',n:'놈들이 온다',d:'보병 1개에게 명령합니다. 이동 +2칸, 주사위 +1, 지형의 이동·공격 제한 무시.'},
+  {id:'L_scou',side:'R',ld:'han',cnt:1,t:'tac',n:'건달의 지원',d:'보병 1개에게 명령합니다. 인접한 아군 유닛 1개마다 주사위 +1.'},
+  {id:'L_rein',side:'I',ld:'piett',cnt:1,t:'tac',n:'증원',d:'보병 1개를 최대 병력으로 채우고 명령합니다. 주사위 +1.'},
+  {id:'L_fleet',side:'I',ld:'piett',cnt:1,t:'tac',n:'함대 전개',d:'손패를 최대 3장 버리고, 버린 수 +1장을 뽑은 뒤, 카드를 한 장 더 사용합니다.'},
+  {id:'L_orb',side:'I',ld:'piett',cnt:1,t:'tac',n:'궤도 폭격',d:'적 유닛 최대 3개에게 주사위 1개씩 굴립니다(거리·시야 무관). 맞는 기호·폭발·후퇴가 나오면 명중.'},
+  {id:'L_force',side:'I',ld:'vader',cnt:1,t:'tac',n:'포스의 힘',d:'유닛 2개에게 명령합니다. 후퇴 결과도 폭발(명중)로 칩니다.'},
+  {id:'L_det',side:'I',ld:'vader',cnt:1,t:'tac',n:'결의',d:'유닛 1개에게 명령을 두 번 내립니다(이동·공격을 두 번).'},
+  {id:'L_disc',side:'I',ld:'vader',cnt:1,t:'tac',n:'제국의 규율',d:'모든 유닛에게 명령합니다. 주사위 -1.'},
+  {id:'L_walk',side:'I',ld:'veers',cnt:1,t:'tac',n:'워커 공격',d:'차량 3개에게 명령합니다. 근접 공격 주사위 +1. 차량이 없으면 아무 유닛 1개.'},
+  {id:'L_land',side:'I',ld:'veers',cnt:1,t:'tac',n:'성공적인 상륙',d:'유닛 3개에게 명령합니다. 공격한 뒤 1칸 이동할 수 있습니다.'},
+  {id:'L_conc',side:'I',ld:'veers',cnt:1,t:'tac',n:'집중 사격',d:'유닛 3개에게 명령합니다. 같은 목표를 두 번째로 공격하면 주사위 +1, 세 번째는 +2.'}
+];
+const CARD=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const LEADERS={R:{leia:'레아 오가나 공주',luke:'루크 스카이워커',han:'한 솔로'},I:{piett:'퍼머스 피엣 제독',vader:'다스 베이더',veers:'맥시밀리언 비어스 장군'}};
+const CAMPAIGN=[
+  {side:'R',n:'실전 경험',d:'모든 유닛에게 명령합니다. 근접 공격 주사위 +1.'},
+  {side:'R',n:'항공 지원',d:'아무 적 유닛 1개에 주사위 2개. 지형 방어 없음.'},
+  {side:'R',n:'끝내자',d:'한 목표에 대한 주사위를 다시 굴립니다(AT-AT 확인 굴림 제외).'},
+  {side:'R',n:'예비 병력',d:'유닛 1개를 최대 병력으로 채웁니다.'},
+  {side:'R',n:'필사의 저항',d:'병사가 1기만 남은 보병 1개, 주사위 +2.'},
+  {side:'I',n:'특별 명령',d:'카드를 뽑는 대신 버린 더미에서 1장을 골라 가져옵니다.'},
+  {side:'I',n:'침투',d:'보병 1개가 곧바로 한 턴을 더 진행합니다.'},
+  {side:'I',n:'척후',d:'보병 1개가 추가로 행동합니다(카드 보너스 없음).'},
+  {side:'I',n:'최후의 공세',d:'후퇴하는 적 유닛에게 주사위 2개를 굴립니다.'},
+  {side:'I',n:'패주',d:'공격하는 유닛 1개가 지형 방어를 무시합니다.'}
+];
+
+// ----- 시나리오 -----
+// 좌표: "x,r" (x: 짝수 줄 0~18 짝수 / 홀수 줄 1~17 홀수, r: 0=제국 쪽 맨 윗줄 ~ 6=반란군 쪽 맨 아랫줄)
+// 유닛 표기: 종류@x,r 또는 종류@x,r:배지
+const SCN=[
+ {id:1,n:'제국 정찰 임무',first:'R',cards:{R:4,I:3},win:{R:4,I:4},
+  ter:{crev:'11,1 12,2 12,4 13,5',serac:'7,1 4,2 6,2 14,4'},
+  I:'probe@4,0 probe@13,1 iinf@1,1 iinf@3,1 iinf@9,1 iinf@14,2 iinf@16,2',
+  R:'rinf@1,5 rinf@3,5 rinf@4,6 rinf@6,6 rinf@12,6 rinf@14,6 rinf@16,6',
+  medalVal:{R:{probe:2}},
+  story:'정기 정찰 중이던 반란군 병사들의 센서에 호스의 설원에서 송출되는 제국 암호가 잡혔습니다. 작은 스노트루퍼 부대가 반란군 기지를 찾기 시작한 바로 그때, 눈 언덕 너머에서 블래스터 사격이 쏟아집니다. 반란군은 정보가 더 새어 나가기 전에 탐사 드로이드를 없애야 하고, 제국은 첫 공격을 짓밟고 기지를 찾아야 합니다.',
+  rules:['반란군이 제국 탐사 드로이드 유닛을 없애면 훈장 2개를 얻습니다.']},
+ {id:2,n:'스노스피더 반격',first:'R',cards:{R:4,I:4},win:{R:4,I:4},
+  ter:{ridge:'4,2 6,2 12,2 14,2 8,4',crev:'12,4 14,4 16,4'},
+  I:'iinf@6,0 iinf@8,0 iinf@3,1 probe@5,1 atat@13,1 iinf@17,1 iinf@12,2 iinf@14,2',
+  R:'spd@0,6 spd@2,6 spd@6,6 rinf@10,6 rinf@12,6 rinf@14,6 rinf@16,6',
+  story:'제국군과 처음 맞닥뜨린 반란 연합은 임박한 상륙에 맞서 방어를 서두릅니다. 정찰병들이 제국 기갑 부대와 접촉하자 에코 기지 사령부는 귀중한 T-47 스노스피더를 급히 출격시킵니다. 반란군은 스노트루퍼를 최대한 쓰러뜨려 진격을 늦추고, 운이 좋다면 AT-AT까지 노려야 합니다. 제국에게 이 정도 반란군은 위협도 아닙니다.',rules:[]},
+ {id:3,n:'적 발견',first:'I',cards:{R:4,I:4},win:{R:5,I:5},
+  ter:{rocks:'6,2 5,3 4,4 6,4 13,1 15,1 12,2 14,2 13,3',serac:'7,3 8,4',ridge:'16,4 15,5'},
+  I:'atat@2,0 iinf@4,0 iinf@8,0 iinf@1,1 iinf@13,1 iinf@17,1 probe@6,2 iinf@14,2',
+  R:'rinf@5,5 rinf@7,5 rinf@17,5 rinf@2,6 rinf@4,6 spd@12,6 rinf@14,6 rinf@16,6',
+  medalVal:{R:{atat:2}},
+  story:'순찰을 마무리하던 반란군 병사들이 바위 지대 사이의 움직임을 포착합니다. 곧이어 제국군이 근처에 있다는 경고가 들어옵니다. 아직 기지를 찾고 있는 제국군은 이 작은 위협을 빨리 제거하려 하지만, 공중 증원이 다가오는 것이 감지되었습니다. 침공 전에 귀중한 AT-AT를 잃었다고 보고하고 싶은 장교는 아무도 없습니다.',
+  rules:['반란군이 AT-AT 유닛을 없애면 훈장 2개를 얻습니다.']},
+ {id:4,n:'성공적인 상륙',first:'I',cards:{R:4,I:4},win:{R:4,I:4},
+  ter:{serac:'2,2',ridge:'14,2 10,4 14,4 13,5 15,5',bldg:'11,5',rocks:'2,4 4,4'},
+  I:'atat@0,0 iinf@4,0 iinf@8,0 iinf@12,0 atat@15,1 iinf@17,1',
+  R:'rinf@2,4 rinf@3,5 rinf@11,5 rinf@13,5 rinf@15,5 rinf@4,6 rinf@6,6 spd@14,6',
+  temp:[{h:'11,5',v:1}],
+  story:'반란군의 저항에도 블리자드 원 강습 부대가 무사히 상륙해 본대의 길을 열라는 임무를 받습니다. 여러 대의 AT-AT가 모습을 드러내지만, 반란군 베테랑들은 모든 것을 걸고 진격을 늦추고 전초 기지를 지킬 각오입니다. 에코 기지가 본격적인 공격에 대비할 시간을 벌어야 합니다.',
+  rules:['★ 표시 건물 칸을 차지한 쪽이 임시 훈장 1개를 얻습니다 (처음에는 반란군이 차지).']},
+ {id:5,n:'알파 언덕 방어',first:'I',cards:{R:5,I:5},win:{R:5,I:5},
+  ter:{wreck:'9,3',bldg:'12,6',rocks:'4,2 5,3 4,4 12,2 14,2 13,3',ridge:'13,1 16,2 3,5 2,6'},
+  I:'iinf@4,0 probe@8,0 iinf@16,0 iinf@13,1 probe@0,2 iinf@4,2 iinf@14,2',
+  R:'art@9,3 art@12,6 rinf@18,4 spd@5,5 rinf@2,6 rinf@14,6 rinf@16,6',
+  temp:[{h:'9,3',v:2}],
+  story:'제국 정찰대가 앞쪽 골짜기에서 서로 엄호하는 반란군 포대 진지를 발견합니다. 중장갑 부대로 정면 돌파하기엔 위험이 커서, 날랜 소규모 전투단이 중앙 언덕을 차지하라는 명령을 받습니다. 반란군에게 알파 언덕은 에코 기지로 가는 골짜기를 지키는 요충지입니다.',
+  rules:['★★ 표시 잔해 칸을 차지한 쪽이 임시 훈장 2개를 얻습니다 (처음에는 반란군이 차지).']},
+ {id:6,n:'제국 데이터 확보',first:'R',cards:{R:4,I:4},win:{R:5,I:5},
+  ter:{wreck:'5,3 6,6',ridge:'4,0 5,1 1,3 11,3 15,3 17,3',trench:'5,5 7,5 9,5',crev:'12,0 13,1',rocks:'0,0 3,1'},
+  I:'iinf@2,0 iinf@6,0 iinf@1,1 iinf@9,1 atat@15,1 iinf@17,1 probe@5,3 iinf@13,3',
+  R:'rinf@5,5:as rinf@9,5:as rinf@2,6:sc rinf@10,6:sc spd@14,6 rinf@18,6:as',
+  data:'5,3',warMachine:1,
+  story:'제국 셔틀 한 대가 전방 참호 근처에 추락했습니다. 셔틀은 아직 멀쩡해서 제국군의 이동과 상륙 계획이 담겨 있을지 모릅니다. 반란군은 셔틀을 차지해 최대한 오래 버티며 데이터를 에코 기지로 전송해야 합니다. 제국은 구조 신호를 받고 공격대를 보내, 추락 지점으로 향하는 적을 짓밟을 때까지 스노트루퍼를 계속 투입합니다.',
+  rules:['데이터 수집: 반란군 턴이 시작될 때 반란군 보병이 ★ 잔해 칸에 있으면 영구 훈장 1개를 얻습니다 (매 턴).','제국의 전쟁 기계: 제국 보병 유닛이 없어질 때마다, 제국의 다음 턴이 끝날 때 제국 맨 윗줄 빈칸에 새 보병 유닛이 나타납니다.']},
+ {id:7,n:'전초 기지 공격',first:'I',cards:{R:4,I:4},win:{R:5,I:5},
+  ter:{ridge:'3,3 10,2 9,3 11,3 8,4 11,5 13,5 15,5 17,5',crev:'13,3 14,4',bldg:'10,4',rocks:'4,2 5,3 0,4 15,1 18,2',trench:'5,5 7,5'},
+  I:'atat@0,0 iinf@2,0:ew iinf@6,0 probe@8,0 iinf@12,0 iinf@14,0 atat@18,0 iinf@0,2 probe@2,2 iinf@18,2',
+  R:'rinf@8,4 rinf@10,4 rinf@5,5 art@11,5 rinf@13,5 rinf@15,5 rinf@0,6:el rinf@18,6:el',
+  perm:[{h:'10,4',v:1,side:'I'}],air:5,
+  story:'블리자드 원 강습 부대가 반란군 기지를 향해 거침없이 나아가던 중, 제국 정찰대가 측면의 위협을 발견합니다. 흩어진 반란군처럼 보였던 것은 포대가 지키는, 얼음 언덕 속에 숨겨진 전초 기지였습니다. 반란군 지상군은 스노스피더 증원이 도착할 때까지 제국 전쟁 기계의 압박을 견뎌야 합니다.',
+  rules:['★ 건물 칸(반란군 전초 기지)에 제국 유닛이 들어가면 제국은 영구 훈장 1개를 얻습니다.','항공 증원(반란군): 처음에 토큰 5개를 받고 반란군 턴이 끝날 때마다 1개씩 버립니다. 다 버린 뒤에는 게임 중 한 번, 카드를 내는 대신 반란군 맨 아랫줄에 스노스피더 2개를 배치할 수 있습니다. 그 두 유닛은 바로 명령받은 상태로 이동·공격합니다.']},
+ {id:8,n:'의무 후송!',first:'I',cards:{R:4,I:4},win:{R:5,I:5},
+  ter:{serac:'3,3 4,4 6,6',trench:'12,2 11,3 15,3 14,4',rocks:'14,2 6,4 16,4 3,5 5,5 4,6',crev:'12,4'},
+  I:'atat@4,0 iinf@6,0 iinf@12,0 iinf@18,0 iinf@0,2 iinf@7,3 iinf@17,5 iinf@12,6',
+  R:'rinf@12,2 rinf@11,3 rinf@15,3 rinf@17,3 rinf@14,4 spd@0,6 spd@2,6',
+  officer:'13,3',exitR:'0,2 0,6',retAway:1,
+  story:'부대를 시찰하던 반란군 고위 장교가 제국의 포격에 크게 다쳤습니다. 제국은 이 장교를 사로잡아 반란군 방어를 흔들고 정보를 캐내려 합니다. 반란군에게 떨어진 최우선 명령은 부상당한 장교를 아군 진지 너머로 후송하는 것. 근처의 스노스피더도 후퇴를 돕기 위해 달려옵니다.',
+  rules:['즉시 승리(반란군): 장교(★)와 같은 칸의 유닛이 이동할 때 장교를 데리고 갈 수 있습니다. 장교를 데리고 탈출 칸(⇦)으로 전장을 빠져나가면 즉시 승리.','즉시 승리(제국): 제국 유닛이 장교가 있는 칸을 차지하면 즉시 승리.','특수 후퇴: 후퇴할 때마다 공격한 유닛에게서 1칸씩 멀어져야 합니다.']},
+ {id:9,n:'방어 진지 확보',first:'R',cards:{R:4,I:4},win:{R:4,I:4},
+  ter:{rocks:'9,1 11,1 8,2 12,2 9,3 11,3 15,3 18,2 18,4 13,5',wreck:'17,3',crev:'0,2 3,3',ridge:'1,3 10,2 13,3 6,4',trench:'16,2'},
+  I:'iinf@0,0 iinf@2,0 iinf@6,0 iinf@8,0 iinf@10,0:ew iinf@14,0 iinf@18,0',
+  R:'rinf@2,6 rinf@4,6:as rinf@6,6 rinf@10,6:sc rinf@12,6 rinf@14,6:as rinf@16,6',
+  sdHold:{side:'R',hx:'1,3 10,2 17,3'},
+  story:'에코 기지가 발각되자 반란 연합은 완전한 방어 태세로 돌아섭니다. 제국 전쟁 기계를 멈출 수는 없지만, 기지를 철수하려면 시간을 끌어야 합니다. 이 대대는 몰려오는 스노트루퍼 앞의 험한 지형에 마련된 방어 진지를 확보해야 합니다. 그런데 무시무시한 E-웹 중화기 팀까지 버티고 있습니다.',
+  rules:['즉시 승리(반란군): ★ 표시 3칸을 동시에 차지하면 즉시 승리.']},
+ {id:10,n:'실드 발전기를 노려라',first:'I',cards:{R:4,I:4},win:{R:5,I:99},
+  ter:{wreck:'11,1 18,2',trench:'1,5 3,5 7,5 15,5 17,5',ridge:'6,2 14,2 1,3',rocks:'10,4'},
+  struct:[{k:'sg',h:'2,6'},{k:'sg',h:'16,6'}],
+  I:'atat@2,0 atat@12,0 atat@18,0 iinf@1,1 iinf@3,1:ew iinf@5,1 iinf@11,1 iinf@13,1 iinf@18,2:as',
+  R:'rinf@10,4 rinf@1,5 rinf@3,5 art@5,5 rinf@7,5 art@13,5 rinf@15,5 rinf@17,5 spd@8,6 spd@14,6',
+  noKill:{I:1},sdStruct:{side:'I',k:'sg'},
+  story:'AT-AT들이 마침내 에코 기지를 지키는 실드 발전기를 시야에 넣었습니다. 제국의 다음 목표는 실드 파괴. 반란군의 지연 작전 덕분에 포대는 준비되었고, 참호에는 병사들이, 예비대로 스노스피더 두 편대가 대기 중입니다. 기지를 철수하려면 무슨 일이 있어도 발전기를 지켜야 합니다.',
+  rules:['즉시 승리(제국): 실드 발전기 2개를 모두 파괴하면 즉시 승리. 발전기는 일반 규칙대로 공격할 수 있고 폭발(💥)이 나오면 파괴됩니다.','제국은 반란군 유닛을 없애도 훈장을 얻지 않습니다.']},
+ {id:11,n:'반란군 돌파',first:'R',cards:{R:3,I:4},win:{R:5,I:5},
+  ter:{ridge:'6,2 1,3 3,3 5,3 9,3 11,3 6,4 17,5',rocks:'6,0 12,0 1,1 18,2 4,6 16,6 18,6',crev:'7,3',wreck:'6,6'},
+  I:'iinf@2,0 iinf@6,0:ew iinf@8,0 probe@14,0 iinf@3,1 iinf@9,1 iinf@18,2',
+  R:'rinf@2,6:sc rinf@4,6:as rinf@6,6:as rinf@8,6 rinf@12,6:as rinf@14,6:as rinf@17,5:el',
+  exitR:'row0',exitMedal:{R:1},medalVal:{R:{probe:1}},steep:1,
+  story:'제국이 에코 기지로 끝없이 밀고 들어오자 반란군에 후퇴 명령이 내려집니다. 혼란 속에 정예 정찰병과 특수 부대 몇 명이 제국 전선 뒤에 고립됩니다. 포위되기 전에 그들은 눈 언덕을 넘어 필사의 탈출을 시작합니다. E-웹을 상대하며 적 전선을 뚫어야 합니다.',
+  rules:['반란군 유닛이 제국 맨 윗줄에서 전장을 빠져나가면 훈장 1개를 얻습니다.','반란군이 제국 탐사 드로이드를 없애면 훈장 1개를 얻습니다.','모든 능선은 가파른 능선: 다른 가파른 능선에서 오는 게 아니면 능선에 오르는 데 2칸이 듭니다.']},
+ {id:12,n:'포위',first:'I',cards:{R:5,I:5},win:{R:4,I:4},
+  ter:{ridge:'3,1 7,1 8,2 14,2 11,5',bldg:'4,4 5,5',wreck:'2,4 12,4'},
+  I:'iinf@10,0 atat@12,0 iinf@13,1 iinf@16,2 iinf@17,3 iinf@16,4 atat@17,5 iinf@16,6',
+  R:'rinf@7,3 rinf@2,4 art@4,4 art@5,5 rinf@9,5 spd@1,5:el spd@2,6:el rinf@4,6 rinf@6,6',
+  tempAny:{side:'I',hx:'1,5 3,5 0,6 2,6 4,6',v:1,inf:1},retAway:1,attrition:1,
+  story:'AT-AT들이 자리를 잡는 동안 스노트루퍼들이 블래스터를 겨누고 돌격을 준비합니다. 완만한 눈 언덕은 에코 기지 포탑까지 안전한 접근로가 되어 주지만, 목표는 오직 기지 돌파입니다. 반란군은 가장 노련한 스노스피더 조종사들을 투입해, 기지 문턱에서 제국 보병을 정밀 타격으로 막아내려 합니다.',
+  rules:['제국 보병이 ✪ 표시 칸 중 하나를 차지하면 임시 훈장 1개를 얻습니다 (이 방법으로는 1개까지만).','특수 후퇴: 후퇴할 때마다 공격한 유닛에게서 1칸씩 멀어져야 합니다.','소모전: 턴을 넘기며 손패를 모두 버리고, 같은 수보다 1장 적게 뽑을 수 있습니다.']},
+ {id:13,n:'에코 기지 진입',first:'I',cards:{R:4,I:4},win:{R:5,I:99},
+  ter:{trench:'2,4 4,4 11,5 14,4 16,4',bldg:'4,6 14,6',ridge:'10,2 7,5 9,5'},
+  I:'atat@2,0 atat@8,0 atat@14,0 iinf@1,1 iinf@13,1',
+  R:'rinf@4,4 rinf@14,4 art@7,5 rinf@11,5 rinf@4,6 rinf@14,6 spd@0,6 spd@18,6',
+  exitI:'4,6 14,6',sdExit:{side:'I',n:3,inf:1},sdKill:{side:'R',type:'atat',n:3},noKill:{I:1},deployNearAtat:1,
+  story:'제국군이 마침내 반란군 시설을 뚫었지만 에코 기지 안에 발판을 마련하지는 못했습니다. 거대한 수송 워커들이 기지를 덮칠 스노트루퍼를 쏟아낼 준비를 마쳤습니다. 반란군은 포대를 중심으로 마지막 방어선을 세우고, 살아남은 스노스피더와 참호를 되찾은 베테랑들이 이를 지원합니다. AT-AT를 쓰러뜨려야 합니다.',
+  rules:['즉시 승리(반란군): AT-AT 3대를 모두 없애면 즉시 승리 (또는 훈장 5개).','즉시 승리(제국): 보병 유닛 3개를 ⇩ 탈출 칸으로 빠져나가게 하면 즉시 승리.','제국은 반란군 유닛을 없애도 훈장을 얻지 않습니다.','제국 턴이 끝날 때 AT-AT 하나에 인접한 빈칸에 보병 유닛 1개를 배치할 수 있습니다.']},
+ {id:14,n:'반란군 수송선을 지켜라',first:'I',cards:{R:4,I:4},win:{R:3,I:99},
+  ter:{crev:'9,1 8,2 14,2 13,3',ridge:'10,2 0,4 5,5 7,5 9,5 6,6 8,6',trench:'2,4 4,4 13,5 15,5',rocks:'1,5'},
+  struct:[{k:'ion',h:'6,6'}],
+  I:'iinf@2,0:el iinf@4,0 iinf@6,0 atat@10,0 iinf@12,0:as iinf@14,0 iinf@13,1 iinf@17,1',
+  R:'rinf@0,4 rinf@2,4 rinf@4,4 art@5,5 rinf@7,5 rinf@9,5 rinf@13,5 rinf@15,5',
+  noKill:{I:1,R:1},sdStruct:{side:'I',k:'ion'},ion:3,
+  story:'AT-AT 한 대와 끝없는 스노트루퍼가 반란군 수송선의 탈출을 돕는 이온 캐논을 노립니다. 기지에 제국군이 밀려드는 와중에도 철수는 계속됩니다. 반란군 지상군은 수송선이 빠져나갈 때까지 이온 캐논을 지켜야 합니다. 살아남아 다시 싸울 날을 위해서.',
+  rules:['즉시 승리(제국): 이온 캐논을 파괴하면 즉시 승리 (폭발 💥이 나오면 파괴).','양쪽 모두 적 유닛을 없애도 훈장을 얻지 않습니다.','이온 캐논 발사(반란군): 반란군 턴이 끝날 때마다 충전 토큰 1개(최대 3개). 3개가 모이면 턴을 넘기고 이온 캐논을 쏘아 훈장 1개를 얻습니다(토큰은 모두 사용). 반란군은 훈장 3개로 승리.']},
+ {id:15,n:'남쪽 관문 퇴각',first:'R',cards:{R:5,I:4},win:{R:5,I:99},
+  ter:{bldg:'8,6 10,6',crev:'13,1 14,2 10,4',serac:'6,4 8,4 12,4',rocks:'5,3 4,4 3,5 13,5',trench:'13,3'},
+  I:'iinf@2,0 atat@4,0 iinf@6,0 iinf@10,0 iinf@12,0 iinf@16,0 iinf@18,0',
+  R:'rinf@1,3 rinf@3,3 rinf@5,3 rinf@7,3 rinf@11,3 rinf@13,3 rinf@15,3 rinf@16,4 art@18,4 spd@1,5',
+  exitR:'8,6 10,6',exitMedal:{R:1},exitInf:1,noKill:{R:1},sdKill:{side:'I',type:'rinf',n:4},
+  story:'반란군 사령부가 살아남은 모든 병력에게 지정된 퇴각로로 철수하라고 명령합니다. 포대와 스노스피더 한 편대가 제국군을 붙잡는 동안 병사들이 탈출해야 합니다. 제국은 이들이 호스의 얼음 황무지로 흩어지기 전에 결정타를 날리려 합니다.',
+  rules:['반란군 보병이 ⇩ 탈출 칸으로 빠져나가면 훈장 1개.','반란군은 제국 유닛을 없애도 훈장을 얻지 않습니다.','즉시 승리(제국): 반란군 보병 유닛 4개를 없애면 즉시 승리.']},
+ {id:16,n:'에코 기지 철수',first:'R',cards:{R:4,I:4},win:{R:5,I:5},
+  ter:{crev:'14,2 12,4 11,5',rocks:'0,2 4,2 10,2 3,3 7,3 0,4 4,4 6,4 16,4',ridge:'8,2 5,3 13,3'},
+  I:'iinf@8,0 iinf@10,0 iinf@16,0 iinf@5,1 atat@13,1 iinf@0,2 iinf@3,3',
+  R:'rinf@8,4 rinf@16,4 rinf@5,5 rinf@13,5 rinf@17,5 rinf@4,6 rinf@8,6 rinf@10,6 spd@0,6',
+  exitR:'row0',exitMedal:{R:1},cardRidge:'5,3',
+  story:'제국군이 에코 기지를 완전히 장악했고 마지막 수송선도 빠져나갔습니다. 포위된 반란군의 임무는 이제 생존과 탈출입니다. 제국은 남은 반란군을 모두 잡으려 길을 막고, AT-AT가 포문을 엽니다. 스노트루퍼들은 높은 곳을 차지해 전장을 내려다보려 합니다.',
+  rules:['반란군 유닛이 제국 맨 윗줄에서 전장을 빠져나가면 훈장 1개.','🂠 표시 능선을 차지한 쪽은 턴이 끝날 때 카드를 1장 더 뽑습니다. 그 능선을 잃으면 곧바로 카드 1장을 버립니다.']},
+ {id:17,n:'최후의 저항',first:'R',cards:{R:5,I:5},win:{R:5,I:5},
+  ter:{ridge:'4,2 3,3 9,3 10,4 13,1 15,1 14,4 15,5 14,6',wreck:'12,2 3,5',trench:'8,2 11,3 8,4',serac:'16,2 16,4',rocks:'5,3 12,4',crev:'6,2'},
+  I:'atat@0,0 iinf@2,0 iinf@4,0 iinf@1,1 iinf@16,0 atat@18,0 iinf@17,5 iinf@18,6',
+  R:'rinf@8,2 rinf@10,2 rinf@12,2 art@9,3 rinf@11,3 rinf@8,4 rinf@10,4 rinf@3,5:ew',
+  exitR:'0,6',exitMedal:{R:1},perm:[{h:'9,3',v:2,side:'I'}],retAway:1,attrition:1,
+  story:'에코 기지가 무너지고 마지막 수송선까지 떠났습니다. 남은 반란군은 몇몇 흩어진 부대뿐. 마지막 남은 포대를 둘러싼 소수의 보병들이 조여 오는 포위망을 지켜봅니다. 이 행성을 떠날 기회가 아직 남았다면, 지금이 마지막입니다.',
+  rules:['반란군 유닛이 ⇦ 탈출 칸으로 빠져나가면 훈장 1개.','★★ 능선 칸을 제국 유닛이 차지하면 영구 훈장 2개.','특수 후퇴: 후퇴할 때마다 공격한 유닛에게서 1칸씩 멀어져야 합니다.','소모전: 턴을 넘기며 손패를 모두 버리고, 같은 수보다 1장 적게 뽑을 수 있습니다.']}
+];
+// ===== 엔진 =====
+let S=null, UNDO=[], UID=1;
+const AUTO=/[?&]auto=1/.test(location.search);
+const OPP={R:'I',I:'R'};
+const K=(x,r)=>x+','+r;
+const P=k=>k.split(',').map(Number);
+const inB=(x,r)=>r>=0&&r<=6&&((x+r)%2===0)&&(r%2===0?x>=0&&x<=18:x>=1&&x<=17);
+const NB=[[2,0],[-2,0],[1,-1],[-1,-1],[1,1],[-1,1]];
+const nbrs=k=>{const [x,r]=P(k);return NB.map(([a,b])=>[x+a,r+b]).filter(([a,b])=>inB(a,b)).map(([a,b])=>K(a,b));};
+function dist(a,b){const [x1,r1]=P(a),[x2,r2]=P(b);const dr=Math.abs(r1-r2),dx=Math.abs(x1-x2);return dr+Math.max(0,(dx-dr)/2);}
+const ALLHEX=[];for(let r=0;r<7;r++)for(let x=r%2;x<=18;x+=2)if(inB(x,r))ALLHEX.push(K(x,r));
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function snap(){UNDO.push(JSON.stringify(S));if(UNDO.length>50)UNDO.shift();}
+function barrier(){UNDO=[];}
+function log(t,c){S.log.push({t,c:c||'',side:S.cur});if(S.log.length>300)S.log.shift();}
+
+// ----- 시나리오 시작 -----
+function newGame(cfg){
+  const sc=SCN.find(s=>s.id===cfg.sc);
+  S={sc:sc.id,cfg,turn:1,cur:sc.first,gid:Math.random().toString(36).slice(2,8),tn:0,
+     ter:{},struct:{},units:[],hand:{R:[],I:[]},deck:{R:[],I:[]},disc:{R:[],I:[]},
+     medal:{R:0,I:0},perm:{R:0,I:0},permTaken:{},exited:{R:0,I:0},killsT:{},log:[],
+     phase:'card',card:null,ord:[],us:{},pend:null,roll:null,over:null,
+     air:sc.air||0,airUsed:false,ion:0,spawn:0,officer:sc.officer||null,lastCardRidge:null};
+  for(const t in sc.ter)sc.ter[t].split(' ').forEach(h=>S.ter[h]=t);
+  (sc.struct||[]).forEach(s=>S.struct[s.h]={k:s.k});
+  const add=(side,spec)=>spec.split(' ').forEach(s=>{const [t,rest]=s.split('@');const [h,b]=rest.split(':');
+    const max=UT[t].max+(b==='el'&&t==='spd'?1:0);S.units.push({id:UID++,side,t,h,n:max,max,b:b||null,ew:b==='ew'?'in':null});});
+  add('I',sc.I);add('R',sc.R);
+  for(const side of ['R','I']){
+    const d=[];CARDS.forEach(c=>{if((c.side==='B'||c.side===side)&&!c.ld)for(let i=0;i<c.cnt;i++)d.push(c.id);});
+    const ld=cfg.leader&&cfg.leader[side];if(ld)CARDS.forEach(c=>{if(c.ld===ld)d.push(c.id);});
+    S.deck[side]=shuffle(d);
+    for(let i=0;i<sc.cards[side];i++)S.hand[side].push(S.deck[side].pop());
+  }
+  UID=Math.max(UID,...S.units.map(u=>u.id))+1;
+  barrier();
+  log(`시나리오 ${sc.id}. ${sc.n} 시작 — ${SIDE[sc.first].s} 먼저`,'sys');
+  startTurn();
+}
+const SC=()=>SCN.find(s=>s.id===S.sc);
+const U=id=>S.units.find(u=>u.id===id);
+const unitAt=h=>S.units.find(u=>u.h===h);
+const T=h=>S.ter[h]?TER[S.ter[h]]:null;
+const tk=h=>S.ter[h]||null;
+const isOcc=h=>!!unitAt(h)||!!S.struct[h];
+const cls=u=>UT[u.t].cls;
+const secOf=(h,side)=>{const x=P(h)[0];const s=[];if(x<=5)s.push('L');if(x>=5&&x<=13)s.push('C');if(x>=13)s.push('R');
+  return side==='I'?s.map(v=>v==='L'?'R':v==='R'?'L':'C'):s;};
+const baseRow=side=>side==='R'?6:0;
+
+// ----- 시야 -----
+const SQ3=Math.sqrt(3);
+const pxy=h=>{const [x,r]=P(h);return [x*SQ3/2,r*1.5];};
+function hexAt(X,Y){const rf=Y/1.5,qf=X/SQ3-rf/2;let q=Math.round(qf),r=Math.round(rf),s=Math.round(-qf-rf);
+  const dq=Math.abs(q-qf),dr=Math.abs(r-rf),ds=Math.abs(s-(-qf-rf));if(dq>dr&&dq>ds)q=-r-s;else if(dr>ds)r=-q-s;return K(2*q+r,r);}
+function los(a,b){
+  const ridge=tk(a)==='ridge'&&tk(b)==='ridge';
+  const blk=h=>{if(h===a||h===b)return false;const [x,r]=P(h);if(!inB(x,r))return true;
+    const t=tk(h),u=unitAt(h);
+    if(ridge)return t==='serac'||(u&&t==='ridge');
+    return !!u||!!S.struct[h]||(t&&TER[t].los);};
+  const [x1,y1]=pxy(a),[x2,y2]=pxy(b);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);const nx=-dy/L*0.01,ny=dx/L*0.01;
+  const N=Math.ceil(L*40);
+  for(let i=1;i<N;i++){const t=i/N,X=x1+dx*t,Y=y1+dy*t;
+    if(blk(hexAt(X+nx,Y+ny))&&blk(hexAt(X-nx,Y-ny)))return false;}
+  return true;
+}
+
+// ----- 이동 -----
+function mods(u){const c=S.card||{};const m=(c.mods&&c.mods[u.id])||{};return m;}
+function moveLim(u){
+  const ut=UT[u.t],m=mods(u),c=S.card||{};
+  let mv=ut.mv,mvNo=ut.mvNo;
+  if(u.b==='el'&&ut.cls==='inf')mv=2;
+  const add=(c.hex||0)+(m.hex||0);mv+=add;mvNo+=add;
+  if(c.noMove)mv=mvNo=0;
+  if(ut.mv===0)mv=mvNo=0;
+  return {mv,mvNo};
+}
+function canEnter(u,h,ign){const t=tk(h);if(!inB(...P(h)))return false;if(isOcc(h))return false;
+  if(t&&TER[t].imp&&!(TER[t].flyOk&&UT[u.t].fly))return false;
+  if(t==='ridge'&&UT[u.t].noRidge)return false;return true;}
+function reach(u,ign){
+  const {mvNo}=moveLim(u);const out={};out[u.h]={c:0,stop:false,noAtk:false,path:[u.h]};
+  const steep=SC().steep;let fr=[u.h];
+  for(let it=0;it<20&&fr.length;it++){const nf=[];
+    for(const h of fr){const cur=out[h];if(cur.stop&&h!==u.h)continue;
+      for(const n of nbrs(h)){if(!canEnter(u,n,ign))continue;
+        let c=cur.c+1;if(steep&&!ign&&tk(n)==='ridge'&&tk(h)!=='ridge')c++;
+        if(c>mvNo)continue;const t=T(n);const st=!ign&&t&&t.stop;
+        const o=out[n];if(!o||o.c>c){out[n]={c,stop:!!st,noAtk:!!(st&&t.noAtk),path:cur.path.concat(n)};nf.push(n);}}}
+    fr=nf;}
+  delete out[u.h];return out;
+}
+function canMoveNow(u){const st=S.us[u.id];return S.phase==='move'&&st&&!st.mvd&&moveLim(u).mvNo>0;}
+function doMove(u,h){
+  const r=reach(u,mods(u).ign||(S.card&&S.card.ign));const o=r[h];if(!o)return false;
+  const st=S.us[u.id];st.mvd=true;st.c=o.c;st.noAtk=o.noAtk;
+  const from=u.h;
+  if(S.officer===from&&u.side==='R'){S.officer=h;log(`🎖 장교를 데리고 이동`,'R');}
+  u.h=h;if(u.ew)u.ew='mov';
+  log(`${uname(u)} 이동 ${o.c}칸`,'');
+  scenarioAfterMove(u);
+  return true;
+}
+function canExit(u){
+  const sc=SC();const st=S.us[u.id];if(!st)return false;const ex=u.side==='R'?sc.exitR:sc.exitI;if(!ex)return false;
+  if(sc.exitInf&&cls(u)!=='inf')return false;if(sc.sdExit&&sc.sdExit.side===u.side&&sc.sdExit.inf&&cls(u)!=='inf')return false;
+  const ok=ex==='row0'?P(u.h)[1]===0:ex.split(' ').includes(u.h);if(!ok)return false;
+  const {mvNo}=moveLim(u);return S.phase==='move'&&mvNo>(st.mvd?st.c:0)&&!(st.mvd&&st.stopped);
+}
+function doExit(u){
+  const sc=SC();log(`🚪 ${uname(u)}이(가) 전장을 빠져나갔습니다`,u.side);
+  const carry=S.officer===u.h&&u.side==='R';
+  removeUnit(u);S.exited[u.side]++;
+  if(carry){S.officer='out';gameOver('R','장교를 후송했습니다!');return;}
+  if(sc.exitMedal&&sc.exitMedal[u.side]){S.perm[u.side]+=sc.exitMedal[u.side];log(`🏅 ${SIDE[u.side].s} 탈출로 훈장 +${sc.exitMedal[u.side]}`,u.side);}
+  checkWin();
+}
+function removeUnit(u){S.units=S.units.filter(x=>x!==u);S.ord=S.ord.filter(i=>i!==u.id);}
+const uname=u=>`${SIDE[u.side].s} ${UT[u.t].sh}${u.b?BADGE[u.b].ic:''}`;
+
+// ----- 공격 -----
+function targetsOf(u){
+  const out=[];const st=S.us[u.id];if(!canAttackNow(u))return out;
+  for(const e of S.units)if(e.side!==u.side){const n=diceVs(u,e.h,e);if(n>0)out.push({h:e.h,n,u:e.id});}
+  for(const h in S.struct){const sc=SC();if(!(sc.sdStruct&&sc.sdStruct.side===u.side))continue;const n=diceVs(u,h,null);if(n>0)out.push({h,n,st:1});}
+  return out;
+}
+function canAttackNow(u){
+  const st=S.us[u.id];if(!st||S.phase!=='attack')return false;const c=S.card||{};
+  if(c.noAttack)return false;if(st.atk>=(st.maxAtk||1))return false;
+  const ign=c.ign||mods(u).ign;
+  if(st.mvd){const {mv}=moveLim(u);if(st.c>mv)return false;if(st.noAtk&&!ign)return false;}
+  return true;
+}
+function diceVs(u,h,tgt,opt){
+  const ut=UT[u.t],d=dist(u.h,h);const base=ut.dice[d-1];if(!base)return 0;
+  if(!los(u.h,h))return 0;
+  let n=base;const c=S.card||{},m=mods(u);
+  n+=(c.die||0)+(m.die||0);
+  if(c.ccDie&&d===1)n+=c.ccDie;
+  if(c.adjDie){n+=nbrs(u.h).filter(k=>{const f=unitAt(k);return f&&f.side===u.side;}).length;}
+  if(c.conc){const k=(S.concT&&S.concT[h])||0;n+=k>=2?2:k>=1?1:0;}
+  if(c.disc)n-=1;
+  // 정찰대 보너스
+  if(tgt&&S.units.some(f=>f.side===u.side&&f!==u&&f.b==='sc'&&tk(f.h)==='ridge'&&los(f.h,h)))n+=1;
+  // 지형
+  const ta=tk(u.h),tt=tk(h),veh=ut.cls==='veh';
+  if(veh&&(ta==='bldg'||ta==='wreck'))n-=2;
+  const prot=!(tgt&&UT[tgt.t].noProt)&&!(opt&&opt.noProt);
+  if(prot){
+    if(tt==='ridge'&&ta!=='ridge')n-=1;
+    if(tt==='rocks'||tt==='bldg'||tt==='wreck')n-=veh?2:1;
+    if(tt==='trench'&&tgt&&cls(tgt)==='inf')n-=1;
+  }
+  return Math.max(0,n);
+}
+const hitFaces=t=>{const c=UT[t].cls;return c==='inf'?['inf','blast']:c==='veh'?['veh','blast']:['blast'];};
+async function doAttack(u,h){
+  const tgt=unitAt(h);const n=diceVs(u,h,tgt);if(!n)return;
+  const st=S.us[u.id];st.atk=(st.atk||0)+1;
+  if(S.card&&S.card.conc){S.concT=S.concT||{};S.concT[h]=(S.concT[h]||0)+1;}
+  let faces=[...Array(n)].map(()=>DIE[rnd(6)]);
+  // E-웹 설치 상태: 맞지 않은 주사위 다시 굴림
+  let rer=null;
+  if(u.ew==='in'){const hf=tgt?hitFaces(tgt.t):['blast'];const keep=f=>hf.includes(f)||(f==='ret'&&tgt&&!UT[tgt.t].noRet);
+    const idx=faces.map((f,i)=>keep(f)?-1:i).filter(i=>i>=0);if(idx.length){rer=faces.slice();idx.forEach(i=>faces[i]=DIE[rnd(6)]);}}
+  barrier();
+  const R={att:u.id,attSide:u.side,h,n,faces,rer,hits:0,ret:0,res:'',tn:S.tn};
+  if(!tgt){ // 구조물
+    if(faces.includes('blast')){const s=S.struct[h];delete S.struct[h];R.res=`💥 ${STRUCT[s.k].n} 파괴!`;log(`${uname(u)} → ${STRUCT[s.k].n} 공격: ${faceStr(faces)} — 파괴!`,u.side);}
+    else{R.res='견뎌냈습니다';log(`${uname(u)} → ${STRUCT[S.struct[h].k].n} 공격: ${faceStr(faces)} — 실패`,u.side);}
+    S.roll=R;S.rid=(S.rid||0)+1;checkWin();return R;
+  }
+  const hf=hitFaces(tgt.t);const force=S.card&&S.card.force;
+  let hits=faces.filter(f=>hf.includes(f)||(force&&f==='ret')).length;
+  let ret=force?0:faces.filter(f=>f==='ret').length;
+  if(UT[tgt.t].confirm&&hits>0){const cf=[...Array(hits)].map(()=>DIE[rnd(6)]);R.confirm=cf;hits=cf.includes('blast')?1:0;}
+  R.hits=hits;
+  log(`${uname(u)} → ${uname(tgt)} (${n}주사위): ${faceStr(faces)}${R.confirm?' / 확인 '+faceStr(R.confirm):''}`,u.side);
+  const elim=applyHits(tgt,hits,u.side);
+  if(elim){R.res=`${uname(tgt)} 전멸!`;R.elim=true;}
+  else{
+    if(UT[tgt.t].noRet)ret=0;
+    if(ret&&tk(tgt.h)==='trench'&&cls(tgt)==='inf'){ret--;R.trench=1;}
+    R.ret=ret;
+    if(ret){const from=tgt.h;const lost=doRetreat(tgt,ret,u);R.retLost=lost;if(!S.units.includes(tgt)){R.elim=true;R.res=`${uname(tgt)} 후퇴하다 전멸!`;}
+      else{R.res=`명중 ${hits} · 후퇴 ${ret}${lost?` (막혀서 -${lost})`:''}`;R.retFrom=from;}}
+    else R.res=hits?`명중 ${hits}`:'피해 없음';
+  }
+  S.roll=R;S.rid=(S.rid||0)+1;
+  // 돌파 (돌격대)
+  if(u.b==='as'&&dist(u.h,h)===1&&(R.elim||R.retFrom)&&!st.bt&&S.units.includes(u)&&!isOcc(h)&&canEnter(u,h,true))S.pend={k:'bt',u:u.id,h};
+  else if(S.card&&S.card.post&&S.units.includes(u))S.pend={k:'post',u:u.id,n:S.card.post};
+  checkWin();return R;
+}
+const faceStr=fs=>fs.map(f=>FACE[f].ic).join('');
+function applyHits(t,hits,bySide){
+  if(hits<=0)return false;t.n-=hits;
+  if(t.n<=0){
+    const sc=SC();removeUnit(t);
+    S.killsT[bySide]=S.killsT[bySide]||{};S.killsT[bySide][t.t]=(S.killsT[bySide][t.t]||0)+1;
+    let v=UT[t.t].noMedal?0:1;const mv=sc.medalVal&&sc.medalVal[bySide];if(mv&&mv[t.t]!==undefined)v=mv[t.t];
+    if(sc.noKill&&sc.noKill[bySide])v=0;
+    if(v){S.medal[bySide]+=v;log(`🏅 ${SIDE[bySide].s} 훈장 +${v} (${UT[t.t].n} 전멸)`,bySide);}
+    else log(`${UT[t.t].n} 전멸`,bySide);
+    if(sc.warMachine&&t.side==='I'&&cls(t)==='inf')S.spawn++;
+    return true;
+  }
+  return false;
+}
+function retreatOpts(u,att){
+  const sc=SC();const cur=u.h;const [x,r]=P(cur);
+  if(sc.retAway&&att){const d0=dist(att.h,cur);return nbrs(cur).filter(n=>dist(att.h,n)===d0+1&&canRet(u,n));}
+  const dr=u.side==='R'?1:-1;return [[x+1,r+dr],[x-1,r+dr]].filter(([a,b])=>inB(a,b)).map(([a,b])=>K(a,b)).filter(n=>canRet(u,n));
+}
+function canRet(u,h){if(isOcc(h))return false;const t=tk(h);if(t&&TER[t].imp&&!(TER[t].flyOk&&UT[u.t].fly))return false;if(t==='ridge'&&UT[u.t].noRidge)return false;return true;}
+function retScore(u,h){const t=tk(h);let s=0;if(t==='rocks'||t==='bldg'||t==='wreck'||t==='ridge')s+=2;if(t==='trench'&&cls(u)==='inf')s+=2;
+  s-=S.units.filter(e=>e.side!==u.side&&dist(e.h,h)<=2).length*0.5;s-=Math.abs(P(h)[0]-9)*0.02;return s;}
+function doRetreat(u,n,att){
+  let lost=0;
+  for(let i=0;i<n;i++){const o=retreatOpts(u,att);
+    if(!o.length){lost+=n-i;break;}
+    o.sort((a,b)=>retScore(u,b)-retScore(u,a));
+    if(S.officer===u.h&&u.side==='R')S.officer=o[0];
+    u.h=o[0];}
+  if(lost){log(`${uname(u)} 후퇴할 곳이 없어 ${lost}기 손실`,'');applyHits(u,lost,OPP[u.side]);}
+  else log(`${uname(u)} ${n}칸 후퇴`,'');
+  if(S.units.includes(u))scenarioAfterMove(u);
+  return lost;
+}
+
+// ----- 카드 사용 -----
+// S.card: {id, need:[{...}], sel..., bonus fields}
+function cardSpec(id,side){
+  const c=CARD[id];const s={id};
+  const any=()=>true,isInf=u=>cls(u)==='inf',isVeh=u=>cls(u)==='veh';
+  switch(c.id){
+    case 'hq':return {...s,num:3,f:any};
+    case 'trR':case 'trI':return {...s,trooper:1,die:c.id==='trR'?1:0};
+    case 'spa':return {...s,num:2,f:isVeh,fb:1,post:1};
+    case 'ima':return {...s,num:3,same:1,hex:1};
+    case 'bar':return {...s,num:1,f:u=>u.t==='art',fb:1,die:1,twice:1};
+    case 'pre':return {...s,num:1,f:isVeh,fb:1,hex:1,die:1};
+    case 'def':return {...s,num:3,noMove:1,die:1};
+    case 'snd':return {...s,num:2,post:2};
+    case 'spe':return {...s,num:2,ign:1};
+    case 'prf':return {...s,num:2,hex:2,noAttack:1};
+    case 'L_asst':return {...s,heal:1,num:1};
+    case 'L_ordp':return {...s,num:2,die:1};
+    case 'L_hope':return {...s,num:1,f:isInf,fb:1,hex:1,die:1};
+    case 'L_form':return {...s,num:2,hex:1};
+    case 'L_tact':return {...s,num:1,f:isVeh,fb:1,hex:1,die:1};
+    case 'L_ready':return {...s,all:1,noMove:1};
+    case 'L_div':return {...s,num:2,diffSec:1,die:1};
+    case 'L_here':return {...s,num:1,f:isInf,fb:1,hex:2,die:1,ign:1};
+    case 'L_scou':return {...s,num:1,f:isInf,fb:1,adjDie:1};
+    case 'L_rein':return {...s,num:1,f:isInf,fb:1,full:1,die:1};
+    case 'L_fleet':return {...s,fleet:1};
+    case 'L_orb':return {...s,orb:1};
+    case 'L_force':return {...s,num:2,force:1};
+    case 'L_det':return {...s,num:1,det:1};
+    case 'L_disc':return {...s,all:1,disc:1};
+    case 'L_walk':return {...s,num:3,f:isVeh,fb:1,ccDie:1};
+    case 'L_land':return {...s,num:3,post:1};
+    case 'L_conc':return {...s,num:3,conc:1};
+  }
+  if(c.t==='sec'){if(c.sec==='each')return {...s,caps:{L:1,C:1,R:1}};if(c.sec==='flanks')return {...s,caps:{L:2,R:2}};
+    return {...s,caps:{[c.sec]:c.num}};}
+  return s;
+}
+const myUnits=side=>S.units.filter(u=>u.side===side);
+function playCard(side,idx,opt){
+  const id=S.hand[side][idx];S.hand[side].splice(idx,1);S.disc[side].push(id);
+  const sp=cardSpec(id,side);S.card=sp;S.ord=[];S.us={};S.concT={};S.pend=null;S.roll=null;
+  log(`🃏 ${SIDE[side].s}: 「${CARD[id].n}」`,side);
+  if(sp.fleet){S.phase='fleet';return;}
+  if(sp.orb){S.phase='orb';S.orbLeft=3;S.orbHit=[];return;}
+  if(sp.trooper){const sec=opt&&opt.sec;const inf=myUnits(side).filter(u=>cls(u)==='inf');
+    if(!inf.length){sp.num=1;sp.f=()=>true;S.phase='order';return;}
+    if(!sec){S.phase='trsec';return;}
+    sp.sec=sec;inf.filter(u=>secOf(u.h,side).includes(sec)).forEach(u=>orderUnit(u));toMove();return;}
+  if(sp.all){myUnits(side).forEach(u=>orderUnit(u));toMove();return;}
+  if(sp.f&&sp.fb&&!myUnits(side).some(sp.f)){sp.f=null;sp.num=1;sp.fbUsed=1;log('해당 유닛이 없어 아무 유닛 1개에게 명령합니다','');}
+  if(sp.heal){const red=myUnits(side).filter(u=>u.n<u.max);if(red.length){S.phase='heal';return;}}
+  S.phase='order';
+  if(!orderable(side).length){toMove();}
+}
+function chooseTrooperSec(sec){const side=S.cur;S.card.sec=sec;myUnits(side).filter(u=>cls(u)==='inf'&&secOf(u.h,side).includes(sec)).forEach(u=>orderUnit(u));toMove();}
+function healUnit(u){u.n=Math.min(u.max,u.n+1);log(`➕ ${uname(u)} 병력 +1`,u.side);S.phase='order';}
+function orderUnit(u){if(S.ord.includes(u.id))return;S.ord.push(u.id);S.us[u.id]={mvd:false,c:0,atk:0,maxAtk:S.card&&S.card.twice?2:1,acts:S.card&&S.card.det?2:1};
+  if(S.card&&S.card.full&&cls(u)==='inf'){u.n=u.max;log(`➕ ${uname(u)} 최대 병력으로 증원`,u.side);}}
+// 지금 더 명령할 수 있는 유닛
+function selOk(side,ids){
+  const sp=S.card;const us=ids.map(U);
+  if(sp.f&&!us.every(sp.f))return false;
+  if(sp.num&&ids.length>sp.num)return false;
+  if(sp.same&&new Set(us.map(u=>u.t)).size>1)return false;
+  if(sp.diffSec){if(us.length===2){const a=secOf(us[0].h,side),b=secOf(us[1].h,side);if(!a.some(x=>b.some(y=>y!==x)))return false;}}
+  if(sp.caps){ // 구역 배정 가능?
+    const caps={...sp.caps};const go=i=>{if(i===us.length)return true;for(const s of secOf(us[i].h,side))if(caps[s]>0){caps[s]--;if(go(i+1))return true;caps[s]++;}return false;};
+    if(!go(0))return false;}
+  return true;
+}
+function orderable(side){if(!S.card)return [];return myUnits(side).filter(u=>!S.ord.includes(u.id)&&selOk(side,S.ord.concat(u.id)));}
+function toggleOrder(u){if(S.phase!=='order')return;const side=S.cur;
+  if(S.ord.includes(u.id)){S.ord=S.ord.filter(i=>i!==u.id);delete S.us[u.id];}
+  else if(selOk(side,S.ord.concat(u.id)))orderUnit(u);}
+function toMove(){S.phase='move';log(`명령: ${S.ord.length}개 유닛`,'');if(S.card&&S.card.noMove)toAttack();}
+function toAttack(){S.phase='attack';S.pend=null;
+  for(const id of S.ord){const u=U(id);if(u&&u.ew&&!(S.us[id]&&S.us[id].mvd))u.ew='in';}}
+function finishPend(){S.pend=null;}
+function doBreakthrough(go){const p=S.pend;if(!p)return;S.pend=null;if(!go)return;const u=U(p.u);if(!u||isOcc(p.h))return;
+  const st=S.us[u.id];u.h=p.h;st.bt=1;st.atk=(st.atk||1)-1;const t=T(p.h);if(t&&t.noAtk)st.atk=99;
+  if(S.officer===p.h)scenarioAfterMove(u);else scenarioAfterMove(u);
+  log(`⚔️ ${uname(u)} 돌파!`,u.side);}
+function postMoveOpts(u,n){
+  const out={};let fr=[u.h];const seen={[u.h]:0};
+  for(let i=0;i<n;i++){const nf=[];for(const h of fr){if(i>0&&T(h)&&T(h).stop)continue;for(const x of nbrs(h))if(seen[x]===undefined&&canEnter(u,x)){seen[x]=i+1;out[x]=i+1;nf.push(x);}}fr=nf;}
+  return out;
+}
+function doPostMove(h){const p=S.pend;S.pend=null;if(!h)return;const u=U(p.u);if(!u)return;if(!postMoveOpts(u,p.n)[h])return;
+  u.h=h;log(`${uname(u)} 공격 후 이동`,u.side);scenarioAfterMove(u);}
+// 결의: 두 번째 행동
+function detNext(u){const st=S.us[u.id];if(st&&st.acts>1){st.acts--;st.mvd=false;st.c=0;st.atk=0;st.noAtk=false;S.phase='move';log(`💢 결의: ${uname(u)} 두 번째 명령`,u.side);return true;}return false;}
+// 궤도 폭격
+function orbStrike(u){if(S.phase!=='orb'||S.orbHit.includes(u.id))return;S.orbHit.push(u.id);S.orbLeft--;
+  const f=DIE[rnd(6)];barrier();const hf=hitFaces(u.t);let hit=hf.includes(f)||f==='ret'?1:0;let conf=null;
+  if(hit&&UT[u.t].confirm){conf=DIE[rnd(6)];hit=conf==='blast'?1:0;}
+  log(`☄️ 궤도 폭격 → ${uname(u)}: ${FACE[f].ic}${conf?' / 확인 '+FACE[conf].ic:''} ${hit?'명중!':'빗나감'}`,'I');
+  S.roll={orb:1,h:u.h,faces:[f],confirm:conf?[conf]:null,hits:hit,res:hit?'명중':'빗나감',tn:S.tn,attSide:'I'};S.rid=(S.rid||0)+1;
+  applyHits(u,hit,'I');checkWin();
+  if(S.orbLeft<=0||!S.units.some(e=>e.side!==S.cur&&!S.orbHit.includes(e.id)))S.phase='attack';}
+// 함대 전개
+function fleetDo(idxs){const side=S.cur;idxs.sort((a,b)=>b-a).forEach(i=>{S.disc[side].push(S.hand[side].splice(i,1)[0]);});
+  drawCards(side,idxs.length+1);log(`🚀 함대 전개: ${idxs.length}장 버리고 ${idxs.length+1}장 뽑음`,side);S.card=null;S.phase='card';S.fleetExtra=1;}
+function drawCards(side,n){for(let i=0;i<n;i++){if(!S.deck[side].length){S.deck[side]=shuffle(S.disc[side].splice(0));log('명령 카드 더미를 다시 섞었습니다','sys');}
+  if(S.deck[side].length)S.hand[side].push(S.deck[side].pop());}barrier();}
+
+// ----- 시나리오 효과 -----
+function scenarioAfterMove(u){
+  const sc=SC();
+  if(sc.perm)sc.perm.forEach((p,i)=>{if(!S.permTaken[i]&&u.h===p.h&&u.side===p.side){S.permTaken[i]=1;S.perm[p.side]+=p.v;log(`🏅 ${SIDE[p.side].s} 목표 점령! 영구 훈장 +${p.v}`,p.side);}});
+  if(S.officer&&S.officer===u.h&&u.side==='I'){gameOver('I','반란군 장교를 붙잡았습니다!');return;}
+  if(sc.cardRidge){const h=sc.cardRidge;const o=unitAt(h);const now=o?o.side:null;
+    if(S.lastCardRidge&&S.lastCardRidge!==now){const sd=S.lastCardRidge;if(S.hand[sd].length){const i=S.hand[sd].length-1;S.disc[sd].push(S.hand[sd].splice(i,1)[0]);log(`${SIDE[sd].s}: 카드 능선을 잃어 카드 1장 버림`,sd);}}
+    S.lastCardRidge=now;}
+  checkWin();
+}
+function tempMedals(side){
+  const sc=SC();let v=0;
+  (sc.temp||[]).forEach(t=>{const o=unitAt(t.h);if(o&&o.side===side)v+=t.v;});
+  if(sc.tempAny&&sc.tempAny.side===side){if(sc.tempAny.hx.split(' ').some(h=>{const o=unitAt(h);return o&&o.side===side&&(!sc.tempAny.inf||cls(o)==='inf');}))v+=sc.tempAny.v;}
+  return v;
+}
+const medals=side=>S.medal[side]+S.perm[side]+tempMedals(side);
+function checkWin(){
+  if(S.over)return;const sc=SC();
+  for(const side of ['R','I'])if(medals(side)>=sc.win[side]){gameOver(side,`훈장 ${medals(side)}개를 모았습니다!`);return;}
+  if(sc.sdHold&&sc.sdHold.hx.split(' ').every(h=>{const o=unitAt(h);return o&&o.side===sc.sdHold.side;})){gameOver(sc.sdHold.side,'방어 진지 3곳을 모두 확보했습니다!');return;}
+  if(sc.sdStruct&&!Object.values(S.struct).some(s=>s.k===sc.sdStruct.k)){gameOver(sc.sdStruct.side,sc.sdStruct.k==='sg'?'실드 발전기를 모두 파괴했습니다!':'이온 캐논을 파괴했습니다!');return;}
+  if(sc.sdExit&&S.exited[sc.sdExit.side]>=sc.sdExit.n){gameOver(sc.sdExit.side,'보병 3개가 기지 안으로 진입했습니다!');return;}
+  if(sc.sdKill){const k=(S.killsT[sc.sdKill.side]||{})[sc.sdKill.type]||0;if(k>=sc.sdKill.n){gameOver(sc.sdKill.side,sc.sdKill.type==='atat'?'AT-AT를 모두 쓰러뜨렸습니다!':'반란군 보병 4개를 없앴습니다!');return;}}
+  for(const side of ['R','I'])if(!myUnits(side).some(u=>!UT[u.t].noMedal)&&!myUnits(side).length){gameOver(OPP[side],'적이 모두 사라졌습니다!');return;}
+}
+function gameOver(side,why){if(S.over)return;S.over={side,why};S.phase='over';barrier();log(`🏆 ${SIDE[side].n} 승리 — ${why}`,'sys');}
+
+// ----- 턴 -----
+function startTurn(){
+  const sc=SC();S.phase='card';S.card=null;S.ord=[];S.us={};S.pend=null;S.fleetExtra=0;
+  if(sc.warMachine&&S.cur==='I'){S.spawnReady=S.spawn;S.spawn=0;}
+  if(sc.data&&S.cur==='R'){const o=unitAt(sc.data);if(o&&o.side==='R'&&cls(o)==='inf'){S.perm.R++;log('📡 데이터 수집! 반란군 영구 훈장 +1','R');checkWin();}}
+}
+function endTurn(){
+  if(S.over)return;const side=S.cur,sc=SC();
+  S.card=null;
+  drawCards(side,1);
+  if(sc.cardRidge){const o=unitAt(sc.cardRidge);if(o&&o.side===side){drawCards(side,1);log(`🂠 카드 능선: ${SIDE[side].s} 카드 1장 더`,side);}}
+  if(sc.air&&side==='R'&&S.air>0){S.air--;log(`✈️ 항공 증원까지 ${S.air}턴`,'R');}
+  if(sc.ion&&side==='R'&&S.ion<sc.ion&&!S.ionFired){S.ion++;log(`📡 이온 캐논 충전 ${S.ion}/${sc.ion}`,'R');}
+  S.ionFired=0;
+  if(sc.warMachine&&side==='I'&&S.spawnReady){for(let i=0;i<S.spawnReady;i++){const h=ALLHEX.filter(h=>P(h)[1]===0&&!isOcc(h)&&canEnter({t:'iinf'},h)).sort((a,b)=>Math.abs(P(a)[0]-9)-Math.abs(P(b)[0]-9))[0];
+      if(h){S.units.push({id:UID++,side:'I',t:'iinf',h,n:4,max:4,b:null});log('🏭 제국의 전쟁 기계: 새 보병 투입','I');}}S.spawnReady=0;}
+  checkWin();if(S.over)return;
+  S.cur=OPP[side];if(S.cur===sc.first)S.turn++;S.tn++;
+  startTurn();
+}
+function requestEnd(){const sc=SC();
+  if(sc.deployNearAtat&&S.cur==='I'&&S.phase!=='deploy'&&deployOpts().length){S.phase='deploy';return;}
+  endTurn();}
+// 특수 행동
+function deployNearAtat(h){if(S.phase!=='deploy')return;S.units.push({id:UID++,side:'I',t:'iinf',h,n:4,max:4,b:null});log('🛬 AT-AT에서 보병 1개 하차','I');endTurn();}
+function deployOpts(){return ALLHEX.filter(h=>!isOcc(h)&&canEnter({t:'iinf'},h)&&nbrs(h).some(n=>{const u=unitAt(n);return u&&u.t==='atat';}));}
+function airDeploy(hs){const side='R';S.airUsed=true;S.card={id:'air'};S.ord=[];S.us={};
+  hs.forEach(h=>{const u={id:UID++,side,t:'spd',h,n:3,max:3,b:null};S.units.push(u);orderUnit(u);});
+  log('✈️ 항공 증원! 스노스피더 2개 출격','R');S.phase='move';}
+function attritionPass(){const side=S.cur;const n=S.hand[side].length;S.disc[side].push(...S.hand[side]);S.hand[side]=[];drawCards(side,Math.max(0,n-1));log(`♻️ 소모전: 손패 ${n}장을 버리고 ${n-1}장 뽑음`,side);S.card={id:'pass'};endTurnNoDraw();}
+function fireIon(){S.ion=0;S.perm.R++;S.ionFired=1;log('📡 이온 캐논 발사! 수송선 1척 탈출 — 반란군 훈장 +1','R');S.card={id:'pass'};checkWin();if(!S.over)endTurnNoDraw();}
+function endTurnNoDraw(){const side=S.cur,sc=SC();
+  if(sc.air&&side==='R'&&S.air>0)S.air--;
+  S.cur=OPP[side];if(S.cur===sc.first)S.turn++;S.tn++;startTurn();}
+// ===== 컴퓨터 =====
+function medalWorth(t,bySide){const sc=SC();if(sc.noKill&&sc.noKill[bySide])return sc.sdKill&&sc.sdKill.side===bySide&&sc.sdKill.type===t.t?3:0.15;
+  let v=UT[t.t].noMedal?0.2:1;const mv=sc.medalVal&&sc.medalVal[bySide];if(mv&&mv[t.t]!==undefined)v=mv[t.t];
+  if(sc.sdKill&&sc.sdKill.side===bySide&&sc.sdKill.type===t.t)v+=1.5;
+  if(S.officer&&t.side==='R'&&t.h===S.officer)v+=1;return v;}
+function atkScore(u,h,n){
+  const t=unitAt(h);
+  if(!t){return (1-Math.pow(5/6,n))*6;}
+  const hf=hitFaces(t.t).length;let p=hf/6;if(S.card&&S.card.force)p+=1/6;
+  if(UT[t.t].confirm){const k=1-Math.pow(1-p/6,n);return k*medalWorth(t,u.side)*2.2;}
+  const eh=n*p;const killP=eh>=t.n?Math.min(1,eh/t.n*0.75):eh/t.n*0.5;
+  return killP*medalWorth(t,u.side)*2+Math.min(eh,t.n)*0.35+(UT[t.t].noRet?0:n/6*0.15);
+}
+function goalsFor(u){
+  const sc=SC(),s=u.side,g=[];const hx=x=>x.split(' ');
+  if(sc.temp)sc.temp.forEach(t=>g.push([t.h,1.2*t.v]));
+  if(sc.perm)sc.perm.forEach((p,i)=>{if(p.side===s&&!S.permTaken[i])g.push([p.h,1.5*p.v]);});
+  if(sc.data&&s==='R'&&cls(u)==='inf')g.push([sc.data,1.5]);
+  if(sc.sdHold&&sc.sdHold.side===s)hx(sc.sdHold.hx).forEach(h=>g.push([h,1.4]));
+  if(sc.sdStruct&&sc.sdStruct.side===s)Object.keys(S.struct).forEach(h=>g.push([h,1.3]));
+  if(sc.tempAny&&sc.tempAny.side===s&&cls(u)==='inf')hx(sc.tempAny.hx).forEach(h=>g.push([h,0.9]));
+  const ex=s==='R'?sc.exitR:sc.exitI;
+  if(ex&&(!sc.exitInf||cls(u)==='inf')&&!(sc.sdExit&&sc.sdExit.inf&&cls(u)!=='inf')&&(sc.exitMedal||sc.sdExit||(S.officer&&S.officer===u.h))){
+    const hs=ex==='row0'?ALLHEX.filter(h=>P(h)[1]===0):hx(ex);hs.forEach(h=>g.push([h,S.officer===u.h?3:1.1]));}
+  if(S.officer&&S.officer!=='out'){if(s==='I')g.push([S.officer,1.6]);else if(S.officer!==u.h&&!unitAt(S.officer))g.push([S.officer,1.4]);}
+  return g;
+}
+function posScore(u,h){
+  let s=0;const t=tk(h);const g=goalsFor(u);
+  for(const [gh,w] of g){const d=dist(h,gh);s+=w*(d===0?1.2:-0.18*d);}
+  const en=S.units.filter(e=>e.side!==u.side);
+  if(en.length){const dmin=Math.min(...en.map(e=>dist(e.h,h)));const want=UT[u.t].dice.length;s-=0.06*Math.max(0,dmin-want);
+    const thr=en.filter(e=>dist(e.h,h)<=UT[e.t].dice.length+UT[e.t].mv).length;s-=0.07*thr*(u.n<=1?2:1);}
+  if(!UT[u.t].noProt){if(t==='rocks'||t==='bldg'||t==='wreck')s+=0.25;if(t==='ridge')s+=0.2;if(t==='trench'&&cls(u)==='inf')s+=0.3;}
+  if(UT[u.t].cls==='veh'&&(t==='bldg'||t==='wreck'))s-=0.4;
+  if(u.b==='sc'&&t==='ridge')s+=0.4;
+  return s;
+}
+function bestAtkFrom(u,h,canAtk){
+  if(!canAtk)return {v:0};const save=u.h;u.h=h;let best={v:0};
+  for(const e of S.units)if(e.side!==u.side){const n=diceVs(u,e.h,e);if(n>0){const v=atkScore(u,e.h,n);if(v>best.v)best={v,h:e.h};}}
+  const sc=SC();if(sc.sdStruct&&sc.sdStruct.side===u.side)for(const k in S.struct){const n=diceVs(u,k,null);if(n>0){const v=atkScore(u,k,n);if(v>best.v)best={v,h:k};}}
+  u.h=save;return best;
+}
+function unitPlan(u){
+  const c=S.card||{};const {mv}=moveLim(u);const ign=c.ign||(mods(u).ign);const noAtk=!!c.noAttack;
+  const base=posScore(u,u.h);let best={h:u.h,v:base+bestAtkFrom(u,u.h,!noAtk).v,d:0};
+  if(!c.noMove&&moveLim(u).mvNo>0){const r=reach(u,ign);
+    for(const h in r){const o=r[h];const ca=!noAtk&&o.c<=mv&&(!o.noAtk||ign);const v=posScore(u,h)+bestAtkFrom(u,h,ca).v;if(v>best.v+0.01)best={h,v,d:o.c};}}
+  best.gain=best.v-base;return best;
+}
+function cardValue(side,id,sec){
+  const save=S.card;const sp=cardSpec(id,side);S.card=sp;let v=0,pick=[];
+  try{
+    if(sp.fleet){v=0.8;}
+    else if(sp.orb){v=S.units.filter(e=>e.side!==side).map(e=>(hitFaces(e.t).length+1)/6*medalWorth(e,side)*(1/e.n)*1.5).sort((a,b)=>b-a).slice(0,3).reduce((a,b)=>a+b,0);}
+    else{
+      let cands=myUnits(side);
+      if(sp.trooper){cands=cands.filter(u=>cls(u)==='inf'&&secOf(u.h,side).includes(sec));if(!cands.length)return {v:-1};}
+      const scored=cands.map(u=>({u,p:unitPlan(u)})).sort((a,b)=>b.p.gain-a.p.gain);
+      if(sp.all||sp.trooper){pick=scored.map(x=>x.u.id);v=scored.reduce((a,x)=>a+Math.max(0,x.p.gain),0);}
+      else{const ids=[];S.ord=[];
+        for(const x of scored){if(x.p.gain<=0.02&&ids.length)break;if(selOk(side,ids.concat(x.u.id))){ids.push(x.u.id);v+=Math.max(0,x.p.gain);}}
+        pick=ids;S.ord=[];}
+      if(sp.heal)v+=0.5;if(sp.full)v+=0.4;
+    }
+  }finally{S.card=save;}
+  return {v,pick};
+}
+const aiSleep=ms=>AUTO?Promise.resolve():new Promise(r=>setTimeout(r,ms*(window.SPEED||1)));
+async function aiTurn(side,gen){
+  const sc=SC();const alive=()=>S&&!S.over&&S.cur===side&&gen===RUNGEN;
+  render();await aiSleep(500);if(!alive())return;
+  // 이온 캐논
+  if(sc.ion&&side==='R'&&S.ion>=sc.ion){fireIon();render();return;}
+  // 항공 증원
+  if(sc.air&&side==='R'&&S.air===0&&!S.airUsed){const hs=ALLHEX.filter(h=>P(h)[1]===6&&!isOcc(h)&&canEnter({t:'spd'},h));
+    if(hs.length>=2){const en=S.units.filter(e=>e.side==='I');hs.sort((a,b)=>Math.min(...en.map(e=>dist(e.h,a)))-Math.min(...en.map(e=>dist(e.h,b))));
+      airDeploy(hs.slice(0,2));render();await aiSleep(600);await aiMoveAttack(side,gen);if(alive())requestEnd();if(S.phase==='deploy')aiDeploy();return;}}
+  for(let round=0;round<2&&alive();round++){
+    // 카드 고르기
+    let best={v:-9};
+    S.hand[side].forEach((id,i)=>{
+      if(CARD[id].id==='trR'||CARD[id].id==='trI'){for(const sec of ['L','C','R']){const r=cardValue(side,id,sec);if(r.v>best.v)best={...r,i,sec};}}
+      else{const r=cardValue(side,id);if(r.v>best.v)best={...r,i};}});
+    if(sc.attrition&&best.v<0.3&&S.hand[side].length>=3){attritionPass();render();return;}
+    if(best.i===undefined)best.i=0;
+    const cid=S.hand[side][best.i];
+    playCard(side,best.i,{sec:best.sec});render();await aiSleep(700);if(!alive())return;
+    if(S.phase==='fleet'){const h=S.hand[side].map((id,i)=>({i,v:cardValue(side,id).v})).sort((a,b)=>a.v-b.v);fleetDo(h.slice(0,Math.min(3,h.length)).filter(x=>x.v<1.5).map(x=>x.i));render();await aiSleep(500);continue;}
+    if(S.phase==='orb'){const en=S.units.filter(e=>e.side!==side).sort((a,b)=>medalWorth(b,side)/b.n-medalWorth(a,side)/a.n);
+      for(const e of en.slice(0,3)){if(!alive()||S.phase!=='orb')break;if(S.units.includes(e)){orbStrike(e);render();await aiSleep(600);}}
+      S.phase='attack';break;}
+    if(S.phase==='trsec'){chooseTrooperSec(best.sec||'C');}
+    if(S.phase==='heal'){const red=myUnits(side).filter(u=>u.n<u.max).sort((a,b)=>(a.n/a.max)-(b.n/b.max));healUnit(red[0]);}
+    if(S.phase==='order'){
+      const {pick}=cardValue(side,cid,best.sec);(pick||[]).forEach(id=>{const u=U(id);if(u&&selOk(side,S.ord.concat(id)))orderUnit(u);});
+      if(!S.ord.length){const o=orderable(side);if(o.length)orderUnit(o[0]);}
+      toMove();}
+    break;
+  }
+  if(!alive())return;
+  await aiMoveAttack(side,gen);
+  if(!alive())return;
+  requestEnd();if(S.phase==='deploy')aiDeploy();
+}
+function aiDeploy(){const o=deployOpts();if(!o.length){endTurn();return;}
+  const sc=SC();const ex=(sc.exitI||'').split(' ');o.sort((a,b)=>Math.min(...ex.map(e=>dist(a,e)))-Math.min(...ex.map(e=>dist(b,e))));deployNearAtat(o[0]);}
+async function aiMoveAttack(side,gen){
+  const alive=()=>S&&!S.over&&S.cur===side&&gen===RUNGEN;
+  for(let loop=0;loop<3;loop++){
+    if(S.phase==='move'){
+      const ids=S.ord.slice().sort((a,b)=>{const ua=U(a),ub=U(b);return (ua?P(ua.h)[1]:0)*(side==='R'?1:-1)-(ub?P(ub.h)[1]:0)*(side==='R'?1:-1);});
+      for(const id of ids){if(!alive())return;const u=U(id);if(!u||S.us[id].mvd)continue;
+        if(canExit(u)){const sc=SC();const want=(sc.exitMedal&&sc.exitMedal[side])||(sc.sdExit&&sc.sdExit.side===side)||(S.officer===u.h&&side==='R');if(want){doExit(u);render();await aiSleep(500);continue;}}
+        const p=unitPlan(u);if(p.h!==u.h){doMove(u,p.h);render();await aiSleep(450);}
+        else S.us[id].mvd=false;
+        if(S.units.includes(u)&&canExit(u)){const sc=SC();if((sc.exitMedal&&sc.exitMedal[side])||(sc.sdExit&&sc.sdExit.side===side)||(S.officer===u.h&&side==='R')){doExit(u);render();await aiSleep(400);}}
+      }
+      if(!alive())return;toAttack();render();
+    }
+    if(S.phase==='attack'){
+      let again=true;let guard=0;
+      while(again&&guard++<20){again=false;
+        const ids=S.ord.slice();
+        let best=null;
+        for(const id of ids){const u=U(id);if(!u||!canAttackNow(u))continue;const b=bestAtkFrom(u,u.h,true);if(b.h&&(!best||b.v>best.v))best={u,h:b.h,v:b.v};}
+        if(best&&best.v>0.02){await doAttack(best.u,best.h);render();await aiSleep(900);if(!alive())return;again=true;
+          if(S.pend&&S.pend.k==='bt'){const u=U(S.pend.u);const before=posScore(u,u.h);const after=posScore(u,S.pend.h)+bestAtkFrom(u,S.pend.h,true).v;doBreakthrough(after>before*0.5);render();await aiSleep(400);}
+          if(S.pend&&S.pend.k==='post'){const u=U(S.pend.u);const o=postMoveOpts(u,S.pend.n);let bh=null,bv=posScore(u,u.h);for(const h in o){const v=posScore(u,h);if(v>bv+0.05){bv=v;bh=h;}}doPostMove(bh);render();await aiSleep(300);}
+          S.pend=null;}
+      }
+      // 결의: 두 번째 행동
+      const det=S.ord.map(U).find(u=>u&&S.us[u.id]&&S.us[u.id].acts>1);
+      if(det&&detNext(det)){continue;}
+    }
+    break;
+  }
+}
+// ===== 화면 =====
+const $=s=>document.querySelector(s);
+let SEL=null, RUNGEN=0, LASTRID=null, ORBMODE=false, POSTSEL=false;
+window.SPEED=1;
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+// 사람 / 컴퓨터
+function isHuman(side){if(!S)return false;if(ON())return S.cfg.human[side];return S.cfg.human[side];}
+function mySide(){if(!S)return 'R';if(ON()){const i=NP.me;return S.cfg.seat.R===i?'R':'I';}
+  if(S.cfg.human.R&&S.cfg.human.I)return S.cur;return S.cfg.human.R?'R':'I';}
+function canAct(){if(!S||S.over)return false;if(ON())return mySide()===S.cur;return isHuman(S.cur);}
+function act(fn){if(!canAct())return;snap();fn();after();}
+function after(){render();if(window.NP)NP.changed();setTimeout(flow,0);}
+function doUndo(){if(!UNDO.length||!canAct())return;S=JSON.parse(UNDO.pop());SEL=null;log('↶ 무르기','sys');render();if(window.NP)NP.changed();}
+// 진행: 컴퓨터 차례면 실행
+let AIBUSY=false;
+async function flow(){
+  if(!S||S.over){render();if(S&&S.over)showOver();return;}
+  if(ON()&&!NP.isHost)return;
+  if(isHuman(S.cur))return;
+  if(AIBUSY)return;AIBUSY=true;const g=RUNGEN;
+  try{await aiTurn(S.cur,g);}catch(e){console.error(e);window.__err=(window.__err||'')+e.stack+'\n';}
+  AIBUSY=false;if(g!==RUNGEN)return;render();if(window.NP)NP.changed(true);
+  if(S.over){showOver();return;}
+  setTimeout(flow,AUTO?0:300);
+}
+// ----- 보드 그리기 -----
+const HS=30;// 육각형 반지름(px)
+function hexPx(h,flip){let [x,r]=P(h);if(flip){x=18-x;r=6-r;}return [HS*SQ3/2*x+HS*SQ3/2+4,HS*1.5*r+HS+4];}
+function poly(cx,cy,s){const pts=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);pts.push((cx+s*Math.cos(a)).toFixed(1)+','+(cy+s*Math.sin(a)).toFixed(1));}return pts.join(' ');}
+function render(){
+  if(!S){$('#board').innerHTML='';return;}
+  const sc=SC();const flip=mySide()==='I';const W=HS*SQ3/2*18+HS*SQ3+8,H=HS*1.5*6+HS*2+8;
+  $('#ttl').textContent=`❄️ ${sc.id}. ${sc.n}`;
+  const me=mySide();
+  $('#score').innerHTML=['R','I'].map(s=>`<span class="s ${s} ${S.cur===s&&!S.over?'cur':''}">${SIDE[s].s}${isHuman(s)?(ON()?'':' 🙂'):' 🤖'} 🏅${medals(s)}/${sc.win[s]>=99?'즉시승리':sc.win[s]}</span>`).join('<span>vs</span>')+`<span class="hint">${S.turn}라운드</span>`;
+  let g='';
+  // 육각형
+  const hl=highlights();
+  for(const h of ALLHEX){const [cx,cy]=hexPx(h,flip);const t=tk(h);const col=t?TER[t].col:'#f4f8fb';
+    g+=`<polygon points="${poly(cx,cy,HS-0.6)}" fill="${col}" stroke="#9fb3c6" stroke-width="1" data-h="${h}"/>`;
+    if(t)g+=`<text x="${cx}" y="${cy-HS*0.48}" font-size="14" text-anchor="middle" pointer-events="none">${TER[t].ic}</text>`;}
+  // 구역 선
+  for(const xx of [5,13]){const X=HS*SQ3/2*(flip?18-xx:xx)+HS*SQ3/2+4;g+=`<line x1="${X}" y1="2" x2="${X}" y2="${H-2}" stroke="#d33" stroke-width="2" stroke-dasharray="5,4" opacity=".7" pointer-events="none"/>`;}
+  // 목표 표시
+  const mark=(h,txt,col)=>{const [cx,cy]=hexPx(h,flip);g+=`<text x="${cx+HS*0.5}" y="${cy-HS*0.3}" font-size="12" text-anchor="middle" fill="${col||'#b8860b'}" font-weight="900" pointer-events="none">${txt}</text>`;};
+  (sc.temp||[]).forEach(t=>mark(t.h,'★'.repeat(t.v)));
+  (sc.perm||[]).forEach((p,i)=>{if(!S.permTaken[i])mark(p.h,'★'.repeat(p.v),SIDE[p.side].col);});
+  if(sc.data)mark(sc.data,'📡');if(sc.sdHold)sc.sdHold.hx.split(' ').forEach(h=>mark(h,'★',SIDE.R.col));
+  if(sc.tempAny)sc.tempAny.hx.split(' ').forEach(h=>mark(h,'✪',SIDE.I.col));
+  if(sc.cardRidge)mark(sc.cardRidge,'🂠');
+  const exm=(ex,side)=>{if(!ex)return;const hs=ex==='row0'?ALLHEX.filter(h=>P(h)[1]===0):ex.split(' ');hs.forEach(h=>{const [cx,cy]=hexPx(h,flip);g+=`<text x="${cx-HS*0.55}" y="${cy-HS*0.25}" font-size="11" fill="${SIDE[side].col}" font-weight="900" pointer-events="none">⇲</text>`;});};
+  exm(sc.exitR,'R');exm(sc.exitI,'I');
+  for(const h in S.struct){const [cx,cy]=hexPx(h,flip);g+=`<circle cx="${cx}" cy="${cy}" r="${HS*0.55}" fill="#dde8f2" stroke="#456" stroke-width="2" pointer-events="none"/><text x="${cx}" y="${cy+7}" font-size="20" text-anchor="middle" pointer-events="none">${STRUCT[S.struct[h].k].ic}</text>`;}
+  // 강조
+  for(const h in hl){const [cx,cy]=hexPx(h,flip);const v=hl[h];
+    g+=`<polygon points="${poly(cx,cy,HS-3)}" fill="${v.c}" fill-opacity="${v.o||.35}" stroke="${v.s||v.c}" stroke-width="2.5" pointer-events="none"/>`;
+    if(v.t)g+=`<text x="${cx+HS*0.45}" y="${cy+HS*0.62}" font-size="12" font-weight="900" fill="#fff" stroke="#000" stroke-width="2.5" paint-order="stroke" text-anchor="middle" pointer-events="none">${v.t}</text>`;}
+  // 유닛
+  for(const u of S.units){const [cx,cy]=hexPx(u.h,flip);const ut=UT[u.t];const ord=S.ord.includes(u.id)&&S.cur===u.side&&!['card','over'].includes(S.phase);
+    const sel=SEL===u.id;
+    g+=`<g pointer-events="none"><rect x="${cx-HS*0.62}" y="${cy-HS*0.42}" width="${HS*1.24}" height="${HS*0.9}" rx="6" fill="${SIDE[u.side].col}" stroke="${sel?'#fff':ord?'#ffd166':'#0006'}" stroke-width="${sel?3.5:ord?3:1.2}"/>`;
+    g+=`<text x="${cx-HS*0.12}" y="${cy+HS*0.2}" font-size="17" text-anchor="middle">${ut.ic}</text>`;
+    g+=`<text x="${cx+HS*0.42}" y="${cy+HS*0.22}" font-size="13" font-weight="900" fill="#fff" text-anchor="middle">${u.n}</text>`;
+    if(u.b)g+=`<text x="${cx-HS*0.55}" y="${cy-HS*0.42}" font-size="11">${BADGE[u.b].ic}</text>`;
+    if(u.ew)g+=`<text x="${cx+HS*0.35}" y="${cy-HS*0.45}" font-size="9" fill="#ffd166" font-weight="700">${u.ew==='in'?'설치':'이동'}</text>`;
+    const st=S.us[u.id];if(ord&&st&&(st.mvd||st.atk))g+=`<text x="${cx}" y="${cy+HS*0.78}" font-size="9" fill="#123" text-anchor="middle" font-weight="700">${st.mvd?'이동':''}${st.atk?'·공격':''}</text>`;
+    g+='</g>';}
+  if(S.officer&&S.officer!=='out'){const [cx,cy]=hexPx(S.officer,flip);g+=`<text x="${cx+HS*0.48}" y="${cy-HS*0.25}" font-size="14" pointer-events="none">🎖️</text>`;}
+  // 마지막 공격 화살표
+  if(S.roll&&S.roll.att&&U(S.roll.att)){const a=hexPx(U(S.roll.att).h,flip),b=hexPx(S.roll.h,flip);g+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#ff5a3c" stroke-width="2.5" stroke-dasharray="4,3" opacity=".8" pointer-events="none"/>`;}
+  const svg=$('#board');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  svg.querySelectorAll('polygon[data-h]').forEach(p=>p.onclick=()=>tapHex(p.dataset.h));
+  renderStatus();renderHand();renderLog();
+  $('#undoB').disabled=!(UNDO.length&&canAct());
+  if(S.roll&&S.rid!==LASTRID){LASTRID=S.rid;showRoll(S.roll);}
+}
+function highlights(){
+  const hl={};if(!S||S.over||!canAct())return hl;const side=S.cur;
+  if(S.phase==='order'){orderable(side).forEach(u=>hl[u.h]={c:'#2ecc71',o:.18});S.ord.forEach(id=>{const u=U(id);if(u)hl[u.h]={c:'#ffd166',o:.35};});}
+  if(S.phase==='heal')myUnits(side).filter(u=>u.n<u.max).forEach(u=>hl[u.h]={c:'#2ecc71',o:.3,t:'+1'});
+  if(S.phase==='move'){S.ord.forEach(id=>{const u=U(id);if(u&&!S.us[id].mvd&&moveLim(u).mvNo>0)hl[u.h]={c:'#ffd166',o:.25};});
+    const u=SEL&&U(SEL);if(u&&canMoveNow(u)){const r=reach(u,S.card&&S.card.ign||mods(u).ign);const {mv}=moveLim(u);
+      for(const h in r)hl[h]={c:r[h].c<=mv&&!r[h].noAtk?'#2ecc71':'#9b59b6',o:.4,t:r[h].c};}}
+  if(S.phase==='attack'){
+    if(S.pend&&S.pend.k==='post'){const u=U(S.pend.u);const o=postMoveOpts(u,S.pend.n);for(const h in o)hl[h]={c:'#2ecc71',o:.4,t:o[h]};}
+    else{S.ord.forEach(id=>{const u=U(id);if(u&&canAttackNow(u)&&targetsOf(u).length)hl[u.h]={c:'#ffd166',o:.3};});
+      const u=SEL&&U(SEL);if(u&&canAttackNow(u))targetsOf(u).forEach(t=>hl[t.h]={c:'#e74c3c',o:.45,t:'🎲'+t.n});}}
+  if(S.phase==='orb')S.units.filter(e=>e.side!==side&&!S.orbHit.includes(e.id)).forEach(e=>hl[e.h]={c:'#e67e22',o:.4,t:'☄'});
+  if(S.phase==='deploy')deployOpts().forEach(h=>hl[h]={c:'#3498db',o:.4,t:'+'});
+  if(S.phase==='airdep')ALLHEX.filter(h=>P(h)[1]===6&&!isOcc(h)).forEach(h=>hl[h]={c:(S.airSel||[]).includes(h)?'#ffd166':'#3498db',o:.4});
+  return hl;
+}
+function tapHex(h){
+  if(!S)return;const u=unitAt(h);
+  if(!canAct()){if(u)unitInfo(u);else if(tk(h)||S.struct[h])terInfo(h);return;}
+  const side=S.cur;
+  switch(S.phase){
+    case 'order':if(u&&u.side===side&&(S.ord.includes(u.id)||selOk(side,S.ord.concat(u.id))))act(()=>toggleOrder(u));else if(u)unitInfo(u);else terInfo(h);return;
+    case 'heal':if(u&&u.side===side&&u.n<u.max)act(()=>healUnit(u));return;
+    case 'move':{
+      const su=SEL&&U(SEL);
+      if(su&&canMoveNow(su)){const r=reach(su,S.card&&S.card.ign||mods(su).ign);if(r[h]){act(()=>{doMove(su,h);});SEL=su.id;render();return;}}
+      if(u&&u.side===side&&S.ord.includes(u.id)){SEL=SEL===u.id?null:u.id;render();return;}
+      if(u)unitInfo(u);else terInfo(h);return;}
+    case 'attack':{
+      if(S.pend&&S.pend.k==='post'){const pu=U(S.pend.u);if(postMoveOpts(pu,S.pend.n)[h])act(()=>doPostMove(h));return;}
+      const su=SEL&&U(SEL);
+      if(su&&canAttackNow(su)&&targetsOf(su).some(t=>t.h===h)){snap();doAttack(su,h);after();return;}
+      if(u&&u.side===side&&S.ord.includes(u.id)){SEL=SEL===u.id?null:u.id;render();return;}
+      if(u)unitInfo(u);else terInfo(h);return;}
+    case 'orb':if(u&&u.side!==side&&!S.orbHit.includes(u.id)){snap();orbStrike(u);after();}return;
+    case 'deploy':if(deployOpts().includes(h))act(()=>deployNearAtat(h));return;
+    case 'airdep':if(P(h)[1]===6&&!isOcc(h)){S.airSel=S.airSel||[];if(S.airSel.includes(h))S.airSel=S.airSel.filter(x=>x!==h);else if(S.airSel.length<2)S.airSel.push(h);
+      if(S.airSel.length===2){const hs=S.airSel;S.airSel=null;act(()=>airDeploy(hs));}else render();}return;
+    default:if(u)unitInfo(u);else if(tk(h)||S.struct[h])terInfo(h);
+  }
+}
+function renderStatus(){
+  const side=S.cur,sc=SC();let t='',a='';const me=canAct();
+  const who=`<b style="color:${SIDE[side].col==='#c8322b'?'#ff8a80':'#8ab8ff'}">${SIDE[side].s}</b>`;
+  if(S.over){t=`🏆 <b>${SIDE[S.over.side].n} 승리!</b> ${S.over.why}`;a=`<button class="btn pri" onclick="openSetup()">새 게임</button>`;}
+  else if(!me){t=`${who} 차례 — ${isHuman(side)?'상대가 생각 중…':'🤖 컴퓨터가 지휘하는 중…'}${S.card&&CARD[S.card.id]?` 「${CARD[S.card.id].n}」`:''}`;}
+  else{
+    const cn=S.card&&CARD[S.card.id]?`「${CARD[S.card.id].n}」 `:'';
+    switch(S.phase){
+      case 'card':t=`${who} 차례: 아래 손패에서 <b>명령 카드</b>를 한 장 고르세요.${S.fleetExtra?' (함대 전개: 한 장 더)':''}`;
+        if(sc.attrition)a+=`<button class="btn" onclick="act(attritionPass)">♻️ 소모전 (턴 넘기기)</button>`;
+        if(sc.ion&&side==='R')a+=`<button class="btn gold" ${S.ion>=sc.ion?'':'disabled'} onclick="act(fireIon)">📡 이온 캐논 발사 (${S.ion}/${sc.ion})</button>`;
+        if(sc.air&&side==='R'&&!S.airUsed)a+=`<button class="btn gold" ${S.air===0?'':'disabled'} onclick="act(()=>{S.phase='airdep';S.airSel=[];})">✈️ 항공 증원${S.air?` (${S.air}턴 후)`:''}</button>`;
+        break;
+      case 'trsec':t=`${cn}어느 구역의 보병에게 명령할까요?`;a=['L','C','R'].map(s=>`<button class="btn pri" onclick="act(()=>chooseTrooperSec('${s}'))">${{L:'왼쪽',C:'중앙',R:'오른쪽'}[s]}</button>`).join('');break;
+      case 'heal':t=`${cn}병사를 되돌릴 <b>병력이 줄어든 유닛</b>을 누르세요.`;break;
+      case 'order':{const sp=S.card;const lim=sp.caps?Object.entries(sp.caps).map(([k,v])=>`${{L:'왼쪽',C:'중앙',R:'오른쪽'}[k]} ${v>=99?'전부':v}`).join(' · '):sp.num?`${sp.num}개`:'';
+        t=`${cn}명령할 유닛을 누르세요 (${S.ord.length}개 선택${lim?' · 한도 '+lim:''}).${sp.fbUsed?' (해당 유닛이 없어 아무 유닛 1개)':''}`;
+        a=`<button class="btn pri" onclick="act(toMove)">명령 완료 → 이동</button>`;break;}
+      case 'move':{t=`${cn}<b>이동</b>: 노란 유닛을 누른 뒤 갈 칸을 누르세요. (초록=이동 후 공격 가능, 보라=공격 불가)`;
+        const su=SEL&&U(SEL);if(su&&canExit(su))a+=`<button class="btn gold" onclick="act(()=>{doExit(U(${su.id}));SEL=null;})">🚪 전장 밖으로 탈출</button>`;
+        a+=`<button class="btn pri" onclick="act(()=>{toAttack();SEL=null;})">이동 끝 → 공격</button>`;break;}
+      case 'attack':{
+        if(S.pend&&S.pend.k==='bt'){t=`⚔️ <b>돌파!</b> 비워진 칸으로 들어가 한 번 더 공격할까요?`;a=`<button class="btn pri" onclick="act(()=>doBreakthrough(true))">돌파</button><button class="btn" onclick="act(()=>doBreakthrough(false))">하지 않음</button>`;break;}
+        if(S.pend&&S.pend.k==='post'){t=`${cn}공격 후 이동: 초록 칸을 누르거나 건너뛰세요.`;a=`<button class="btn" onclick="act(()=>doPostMove(null))">이동 안 함</button>`;break;}
+        t=`${cn}<b>공격</b>: 노란 유닛을 누르고 빨간 칸(🎲=주사위 수)의 적을 누르세요.`;
+        const det=S.ord.map(U).find(u=>u&&S.us[u.id]&&S.us[u.id].acts>1);
+        if(det)a+=`<button class="btn gold" onclick="act(()=>{detNext(U(${det.id}));SEL=${det.id};})">💢 결의: 두 번째 명령</button>`;
+        a+=`<button class="btn red" onclick="act(requestEnd)">턴 종료</button>`;break;}
+      case 'fleet':t='🚀 함대 전개: 버릴 카드를 고르세요 (최대 3장).';a=`<button class="btn pri" onclick="fleetPick()">카드 고르기</button>`;break;
+      case 'orb':t=`☄️ 궤도 폭격: 적 유닛을 누르세요 (남은 ${S.orbLeft}번).`;a=`<button class="btn" onclick="act(()=>{S.phase='attack';})">끝내기</button>`;break;
+      case 'deploy':t='🛬 AT-AT 옆 파란 칸을 눌러 보병 1개를 내리거나, 건너뛰세요.';a=`<button class="btn" onclick="act(endTurn)">건너뛰고 턴 종료</button>`;break;
+      case 'airdep':t='✈️ 반란군 맨 아랫줄에서 스노스피더를 놓을 빈칸 2곳을 누르세요.';a=`<button class="btn" onclick="act(()=>{S.phase='card';S.airSel=null;})">취소</button>`;break;
+    }
+  }
+  $('#status').innerHTML=t;$('#acts').innerHTML=a;
+}
+function cardHTML(id,cls,extra){const c=CARD[id];const side=c.side==='B'?(cls||'R'):c.side;
+  const secs=c.t==='sec'?(c.sec==='each'?'<div class="secs"><i class="on"></i><i class="on"></i><i class="on"></i></div>':c.sec==='flanks'?'<div class="secs"><i class="on"></i><i></i><i class="on"></i></div>':`<div class="secs">${['L','C','R'].map(s=>`<i class="${c.sec===s?'on':''}"></i>`).join('')}</div>`):'';
+  return `<div class="card ${side} ${c.t==='tac'?'tac':''} ${extra||''}"><div class="ct">${c.n}</div><div class="kd">${c.t==='sec'?'구역 카드':'전술 카드'}</div>${secs}<div>${c.d}</div>${c.ld?`<div class="ld">${LEADERS[c.side][c.ld]}</div>`:''}</div>`;}
+function renderHand(){
+  const me=mySide();const hand=S.hand[me]||[];const opp=OPP[me];
+  $('#handT').innerHTML=`✋ ${SIDE[me].s} 손패 ${hand.length}장 · 덱 ${S.deck[me].length} · ${SIDE[opp].s} 손패 ${S.hand[opp].length}장${S.card&&CARD[S.card.id]&&S.cur!==me?` · 상대가 낸 카드: 「${CARD[S.card.id].n}」`:''}`;
+  $('#hand').innerHTML=hand.map((id,i)=>`<div onclick="tapCard(${i})">${cardHTML(id,me)}</div>`).join('');
+}
+function tapCard(i){
+  const me=mySide();const id=S.hand[me][i];const can=canAct()&&S.phase==='card'&&me===S.cur;
+  const c=CARD[id];
+  let btns=can?(c.id==='trR'||c.id==='trI'?['L','C','R'].map(s=>`<button class="btn pri" data-s="${s}">사용 — ${{L:'왼쪽',C:'중앙',R:'오른쪽'}[s]} 보병</button>`).join(''):`<button class="btn pri" data-s="">이 카드 사용</button>`):'';
+  const o=ov(`<div style="display:flex;justify-content:center">${cardHTML(id,me,'big')}</div><div class="opts">${btns}<button class="btn" data-x>닫기</button></div>`);
+  o.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{closeOv();act(()=>{playCard(me,i,{sec:b.dataset.s||null});SEL=null;});});
+  o.querySelector('[data-x]').onclick=closeOv;
+}
+function fleetPick(){const me=S.cur;const sel=new Set();
+  const draw=()=>{const o=ov(`<h2>🚀 함대 전개</h2><p>버릴 카드를 최대 3장 고르세요. 버린 수 +1장을 뽑고 카드를 한 장 더 사용합니다.</p><div class="cgrid">${S.hand[me].map((id,i)=>`<div data-i="${i}" style="opacity:${sel.has(i)?1:.55};outline:${sel.has(i)?'3px solid #ffd166':'none'};border-radius:10px">${cardHTML(id,me)}</div>`).join('')}</div><div class="opts"><button class="btn pri" data-go>${sel.size}장 버리기</button></div>`);
+    o.querySelectorAll('[data-i]').forEach(d=>d.onclick=()=>{const i=+d.dataset.i;if(sel.has(i))sel.delete(i);else if(sel.size<3)sel.add(i);draw();});
+    o.querySelector('[data-go]').onclick=()=>{closeOv();act(()=>fleetDo([...sel]));};};draw();}
+function ov(html){const o=$('#ov');o.innerHTML=`<div class="box">${html}</div>`;o.hidden=false;o.onclick=e=>{if(e.target===o)closeOv();};return o;}
+function closeOv(){$('#ov').hidden=true;$('#ov').innerHTML='';}
+function unitInfo(u){const ut=UT[u.t];
+  ov(`<h2>${SIDE[u.side].s} ${ut.n}${u.b?' '+BADGE[u.b].ic+' '+BADGE[u.b].n:''}</h2><p>병력 ${u.n}/${u.max} · 이동 ${ut.mv===0?'불가':ut.cls==='inf'?`0~${u.b==='el'?2:1}칸 후 공격 또는 2칸(공격 불가)`:`0~${ut.mv}칸`} · 공격 주사위 ${ut.dice.join('/')}</p><p>명중: ${hitFaces(u.t).map(f=>FACE[f].ic+FACE[f].n).join(', ')}${ut.confirm?' → 확인 굴림에서 💥가 나와야 쓰러짐':''}</p>${ut.noRet?'<p>후퇴를 모두 무시합니다.</p>':''}${ut.noProt?'<p>지형 방어를 받지 않습니다.</p>':''}${ut.noMedal?'<p>없애도 훈장을 주지 않습니다(시나리오 예외 있음).</p>':''}${u.b?`<p class="note">${BADGE[u.b].d}</p>`:''}${tk(u.h)?`<p class="hint">지형: ${TER[tk(u.h)].n} — ${TER[tk(u.h)].d}</p>`:''}<div class="opts"><button class="btn" onclick="closeOv()">닫기</button></div>`);}
+function terInfo(h){const t=tk(h);const s=S.struct[h];ov(`<h2>${s?STRUCT[s.k].ic+' '+STRUCT[s.k].n:''} ${t?TER[t].ic+' '+TER[t].n:'평지'}</h2>${s?'<p>지나갈 수 없고 시야를 막습니다. 아래 지형의 방어를 받습니다. 공격해서 💥가 나오면 파괴됩니다.</p>':''}<p>${t?TER[t].d:'특별한 효과가 없습니다.'}</p><p class="hint">구역: ${secOf(h,mySide()).map(x=>({L:'왼쪽',C:'중앙',R:'오른쪽'}[x])).join('·')} (${SIDE[mySide()].s} 기준)</p><div class="opts"><button class="btn" onclick="closeOv()">닫기</button></div>`);}
+let ROLLT=null;
+function showRoll(R){
+  if(AUTO)return;clearTimeout(ROLLT);
+  const att=R.attSide;const tgt=unitAt(R.h);
+  const hf=tgt?hitFaces(tgt.t):['blast'];
+  const dice=(R.rer?`<div class="dice">${R.rer.map(f=>`<div class="die old">${FACE[f].ic}</div>`).join('')}</div><div class="hint" style="text-align:center">E-웹: 다시 굴림 ↓</div>`:'')+`<div class="dice">${R.faces.map(f=>`<div class="die ${hf.includes(f)||(R.orb&&f==='ret')?'hit':''}">${FACE[f].ic}</div>`).join('')}</div>`+
+    (R.confirm?`<div class="hint" style="text-align:center">AT-AT 확인 굴림 (💥가 나오면 쓰러짐)</div><div class="dice">${R.confirm.map(f=>`<div class="die ${f==='blast'?'hit':''}">${FACE[f].ic}</div>`).join('')}</div>`:'');
+  const o=ov(`<h2>${R.orb?'☄️ 궤도 폭격':'🎲 '+SIDE[att].s+' 공격'} (${R.faces.length}개)</h2>${dice}<div class="res">${R.res}</div>${R.trench?'<p class="hint" style="text-align:center">참호: 후퇴 1번 무시</p>':''}<p class="hint" style="text-align:center">🪖보병 🚀차량 💥폭발(모두 명중) 🏳️후퇴 ✖️빗나감 · 화면을 누르면 닫힘</p>`);
+  o.onclick=closeOv;if(!isHuman(att)||!canAct())ROLLT=setTimeout(closeOv,1800*(window.SPEED||1));
+}
+function showOver(){if(AUTO){document.title=S.over.side==='R'?'WIN-R':'WIN-I';return;}if($('#ov').dataset.over===S.gid+S.tn)return;$('#ov').dataset.over=S.gid+S.tn;
+  setTimeout(()=>ov(`<h2>🏆 ${SIDE[S.over.side].n} 승리!</h2><p>${S.over.why}</p><p>훈장: 반란군 ${medals('R')} · 제국군 ${medals('I')}</p><div class="opts"><button class="btn pri" onclick="closeOv();openSetup()">새 게임</button><button class="btn" onclick="closeOv()">판 보기</button></div>`),900);}
+function renderLog(){$('#p-log').innerHTML=S?S.log.slice().reverse().map(l=>`<div class="${l.c}">${l.t}</div>`).join(''):'';}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));window.scrollTo(0,0);});
+// ----- 새 게임 -----
+let SET={sc:1,side:'R',ldR:'',ldI:'',sp:1};
+try{const s=JSON.parse(localStorage.getItem('hothSet'));if(s)SET=Object.assign(SET,s);}catch(e){}
+function openSetup(){
+  const seg=(k,vals)=>`<div class="seg">${vals.map(([v,t])=>`<button class="${SET[k]===v?'on':''}" onclick="SET.${k}=${JSON.stringify(v).replace(/"/g,"'")};openSetup()">${t}</button>`).join('')}</div>`;
+  const sc=SCN.find(s=>s.id===SET.sc);
+  ov(`<h2>❄️ 호스 전투 — 새 게임</h2><div class="set">
+  <label>시나리오</label><select onchange="SET.sc=+this.value;openSetup()">${SCN.map(s=>`<option value="${s.id}" ${s.id===SET.sc?'selected':''}>${s.id}. ${s.n}</option>`).join('')}</select>
+  <p class="hint">${sc.story}</p><p class="hint">먼저: ${SIDE[sc.first].s} · 카드 반란군 ${sc.cards.R}장/제국군 ${sc.cards.I}장 · 승리 훈장 반란군 ${sc.win.R>=99?'—':sc.win.R} / 제국군 ${sc.win.I>=99?'—':sc.win.I}</p>
+  ${sc.rules.length?`<div class="note">${sc.rules.map(r=>'• '+r).join('<br>')}</div>`:''}
+  <label>내 진영</label>${seg('side',[['R','✊ 반란 연합'],['I','⚙ 은하 제국'],['both','둘 다 사람(한 기기)'],['ai','컴퓨터끼리 구경']])}
+  <label>지휘관 카드 (선택)</label>${seg('ldR',[['','반란군 없음'],['leia','레아'],['luke','루크'],['han','한 솔로']])}<div style="height:4px"></div>${seg('ldI',[['','제국군 없음'],['piett','피엣'],['vader','베이더'],['veers','비어스']])}
+  <label>진행 속도</label>${seg('sp',[[0.5,'빠름'],[1,'보통'],[1.6,'느림']])}
+  <div class="opts"><button class="btn pri" onclick="startGame()">⚔️ 전투 시작</button>${window.NP?'<button class="btn" onclick="closeOv();NP.openMenu()">👥 친구와 온라인 대전</button>':''}${S?'<button class="btn" onclick="closeOv()">닫기</button>':''}</div></div>`);
+}
+function startGame(){
+  closeOv();try{localStorage.setItem('hothSet',JSON.stringify(SET));}catch(e){}
+  RUNGEN++;AIBUSY=false;window.SPEED=SET.sp;UNDO=[];SEL=null;LASTRID=null;
+  const human={R:SET.side==='R'||SET.side==='both',I:SET.side==='I'||SET.side==='both'};
+  newGame({sc:SET.sc,human,leader:{R:SET.ldR,I:SET.ldI},seat:{R:0,I:1}});
+  showStory(()=>{render();flow();});
+}
+function showStory(cb){const sc=SC();if(AUTO){cb();return;}
+  const o=ov(`<div class="hint">시나리오 ${sc.id}</div><h2>${sc.n}</h2><p style="font-size:15px;line-height:1.75">${sc.story}</p>${sc.rules.length?`<div class="note">${sc.rules.map(r=>'• '+r).join('<br>')}</div>`:''}<p class="hint">먼저: ${SIDE[sc.first].s} · 승리: 반란군 ${sc.win.R>=99?'(즉시 승리 조건)':'훈장 '+sc.win.R+'개'} / 제국군 ${sc.win.I>=99?'(즉시 승리 조건)':'훈장 '+sc.win.I+'개'}</p><div class="opts"><button class="btn pri" data-go>⚔️ 전투 시작!</button></div>`);
+  o.onclick=null;o.querySelector('[data-go]').onclick=()=>{closeOv();cb();};}
+// ===== 규칙 · 전체 카드 탭 =====
+function miniMap(sc){
+  const hs=11,W=hs*SQ3/2*18+hs*SQ3+4,H=hs*1.5*6+hs*2+4;const ter={},un={};
+  for(const t in sc.ter)sc.ter[t].split(' ').forEach(h=>ter[h]=t);
+  ['I','R'].forEach(s=>sc[s].split(' ').forEach(x=>{const [t,rest]=x.split('@');const [h,b]=rest.split(':');un[h]={t,s,b};}));
+  const st={};(sc.struct||[]).forEach(x=>st[x.h]=x.k);
+  let g='';for(const h of ALLHEX){const [x,r]=P(h);const cx=hs*SQ3/2*x+hs*SQ3/2+2,cy=hs*1.5*r+hs+2;
+    const pts=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);pts.push((cx+hs*Math.cos(a)).toFixed(1)+','+(cy+hs*Math.sin(a)).toFixed(1));}
+    g+=`<polygon points="${pts.join(' ')}" fill="${ter[h]?TER[ter[h]].col:'#f4f8fb'}" stroke="#9fb3c6" stroke-width=".6"/>`;
+    if(st[h])g+=`<text x="${cx}" y="${cy+4}" font-size="10" text-anchor="middle">${STRUCT[st[h]].ic}</text>`;
+    else if(un[h]){const u=un[h];g+=`<rect x="${cx-7}" y="${cy-5}" width="14" height="10" rx="2" fill="${SIDE[u.s].col}"/><text x="${cx}" y="${cy+3.5}" font-size="8" text-anchor="middle">${UT[u.t].ic}</text>`;}
+    else if(ter[h])g+=`<text x="${cx}" y="${cy+3}" font-size="8" text-anchor="middle">${TER[ter[h]].ic}</text>`;}
+  for(const xx of [5,13]){const X=hs*SQ3/2*xx+hs*SQ3/2+2;g+=`<line x1="${X}" y1="1" x2="${X}" y2="${H-1}" stroke="#d33" stroke-dasharray="3,3" opacity=".6"/>`;}
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%">${g}</svg>`;
+}
+function renderDocs(){
+  $('#p-rules').innerHTML=`
+<h2>🎯 목표</h2><p>반란 연합과 은하 제국이 얼음 행성 호스에서 맞붙는 2인 전쟁 게임입니다. 시나리오에 정해진 수만큼 <b>승리 훈장</b>을 먼저 모으면 이깁니다. 적 유닛을 완전히 없앨 때마다 훈장 1개를 얻고, 시나리오에 따라 목표 칸을 차지하거나 탈출해서도 훈장을 얻습니다. 즉시 승리 조건이 있는 시나리오도 있습니다.</p>
+<h2>🗺️ 전장</h2><p>가로 10칸·세로 7칸의 육각형 전장을 빨간 점선 두 줄이 <b>왼쪽 측면 · 중앙 · 오른쪽 측면</b>으로 나눕니다. 점선이 지나는 칸은 양쪽 구역에 모두 속합니다. 왼쪽·오른쪽은 <b>각자 자기 쪽에서 바라본 기준</b>입니다. 반란군은 아래쪽, 제국군은 위쪽에서 시작하며, 화면은 언제나 내 진영이 아래에 오도록 돌려 보여 줍니다.</p>
+<h2>🔄 차례 진행</h2><ol><li><b>명령 카드 내기</b> — 손패에서 한 장을 냅니다.</li><li><b>명령</b> — 카드가 허락하는 유닛을 고릅니다. 명령받은 유닛만 이동·공격합니다. 한 유닛은 한 번만 명령받습니다. 해당 구역에 유닛이 모자라면 남는 명령은 사라집니다.</li><li><b>이동</b> — 명령받은 유닛을 하나씩 원하는 순서로 옮깁니다. 다른 유닛이 있는 칸으로 들어가거나 지나갈 수 없고, 유닛은 쪼개지거나 합쳐지지 않습니다.</li><li><b>공격</b> — 모든 이동이 끝난 뒤, 명령받은 유닛이 하나씩 공격합니다(유닛마다 한 번).</li><li><b>카드 뽑기</b> — 낸 카드를 버리고 1장을 뽑습니다. 덱이 떨어지면 버린 카드를 섞습니다.</li></ol>
+<p class="note">"보병/차량… 유닛에게 명령하라"는 카드에서 그런 유닛이 없으면, 아무 유닛 1개에게 (카드 보너스 없이) 명령합니다.</p>
+<h2>⚔️ 공격하기</h2><ol><li>공격할 유닛과 목표를 고릅니다. 목표가 <b>사거리</b> 안에 있고 <b>시야</b>가 트여 있어야 합니다.</li><li>거리에 따라 주사위 수가 정해집니다. 예: 보병 3/2/1 = 붙어 있으면 3개, 2칸 2개, 3칸 1개. 붙어 있는 적을 공격하면 근접 공격입니다.</li><li>지형에 따라 주사위를 뺍니다(아래 지형표). 여러 효과는 모두 더해집니다.</li><li>굴려서 결과를 적용합니다. 병사 수가 줄어도 주사위 수는 그대로입니다.</li></ol>
+<table><tr><th>주사위 면</th><th>뜻</th></tr><tr><td>🪖 보병 ×2</td><td>보병(에코 기지 병사·스노트루퍼)에 명중 1</td></tr><tr><td>🚀 차량 ×1</td><td>차량(스노스피더·AT-AT)에 명중 1</td></tr><tr><td>💥 폭발 ×1</td><td>어떤 유닛에도 명중 1 (특수 유닛은 폭발로만 맞음)</td></tr><tr><td>🏳️ 후퇴 ×1</td><td>명중을 처리한 뒤, 1칸씩 자기 진영 쪽으로 후퇴</td></tr><tr><td>✖️ 빗나감 ×1</td><td>효과 없음</td></tr></table>
+<p><b>명중</b> 하나마다 병사 1기가 쓰러집니다. 마지막 병사가 쓰러지면 공격한 쪽이 훈장을 얻습니다(탐사 드로이드·포대는 훈장 없음).<br><b>후퇴</b>: 후퇴 1개마다 자기 진영 맨 끝줄 쪽으로 1칸 물러납니다(어느 칸으로 갈지는 화면이 지켜 줄 칸으로 자동 선택). 지형은 무시하지만 지나갈 수 없는 지형과 다른 유닛은 지나갈 수 없습니다. 물러날 곳이 없거나 전장 밖으로 밀리면 못 간 칸마다 병사 1기를 잃습니다.</p>
+<h2>👁️ 시야</h2><p>두 칸의 중심을 잇는 선이 지나는 칸에 <b>유닛(아군·적 모두)</b>, 시야를 막는 지형, 구조물이 있으면 막힙니다. 공격자와 목표가 있는 칸의 지형은 막지 않습니다. 선이 칸의 경계를 따라 지날 때는, 양쪽 모두에 장애물이 있을 때만 막힙니다. 전장 좌우 끝의 반쪽 칸도 시야를 막습니다. 능선끼리는 능선 위의 유닛과 세락만 시야를 막습니다.</p>
+<h2>🪖 유닛</h2><table><tr><th>유닛</th><th>병력</th><th>이동</th><th>주사위</th><th>명중 기호</th></tr>${Object.values(UT).map(u=>`<tr><td>${u.ic} ${u.n}<br><span class="hint">${SIDE[u.side].s}</span></td><td>${u.max}</td><td>${u.mv===0?'못 움직임':u.cls==='inf'?'1칸+공격 / 2칸(공격X)':'0~'+u.mv+'칸'+(u.fly?' (크레바스 가능)':'')+(u.noRidge?' (능선 불가)':'')}</td><td>${u.dice.join('/')}</td><td>${hitFaces(Object.keys(UT).find(k=>UT[k]===u)).map(f=>FACE[f].ic).join('')}</td></tr>`).join('')}</table>
+<ul><li><b>AT-AT</b>: 명중한 주사위를 다시 굴려(확인 굴림) 💥가 하나라도 나와야 쓰러집니다. 후퇴를 모두 무시하고, 지형 방어를 받지 못합니다.</li><li><b>반란군 포대</b>: 움직일 수 없고 후퇴를 무시합니다. 없애도 훈장이 없습니다.</li><li><b>제국 탐사 드로이드</b>: 0~2칸 이동 후 공격 가능. 없애도 훈장이 없습니다(시나리오 예외).</li></ul>
+<h2>🎖️ 특수 부대 배지</h2><ul>${Object.values(BADGE).map(b=>`<li>${b.ic} <b>${b.n}</b>: ${b.d}</li>`).join('')}</ul>
+<h2>🏔️ 지형</h2><table><tr><th>지형</th><th>효과</th></tr>${Object.values(TER).map(t=>`<tr><td>${t.ic} ${t.n}</td><td>${t.d}</td></tr>`).join('')}<tr><td>🛡️📡 구조물<br><span class="hint">실드 발전기·이온 캐논</span></td><td>지나갈 수 없음 · 시야 차단 · 아래 지형의 방어를 받음 · 유닛이 아니며, 공격해서 💥가 나오면 파괴</td></tr></table>
+<h2>🏅 목표 훈장</h2><ul><li><b>임시 훈장</b>: 그 칸을 차지하고 있는 동안만 가집니다. 떠나거나 밀려나면 바로 잃습니다.</li><li><b>영구 훈장</b>: 들어가는 순간 얻고, 나중에 떠나도 잃지 않습니다.</li><li><b>즉시 승리</b>: 조건을 채우는 즉시 승리합니다.</li><li><b>탈출</b>: 탈출 칸(⇲)에 있는 명령받은 유닛은 이동력 1칸을 써서 전장 밖으로 나갈 수 있습니다.</li></ul>
+<h2>👑 지휘관 카드</h2><p>새 게임에서 진영마다 지휘관을 골라 그 지휘관의 전술 카드 3장을 덱에 넣을 수 있습니다. 반란군: 레아 오가나 · 루크 스카이워커 · 한 솔로 / 제국군: 피엣 제독 · 다스 베이더 · 비어스 장군.</p>
+<h2>↶ 무르기</h2><p class="note">내 차례에 카드 고르기·명령·이동을 되돌릴 수 있습니다. 단 <b>주사위를 굴리거나 카드를 뽑아 새로운 정보가 드러나면</b> 그 이전으로는 되돌릴 수 없습니다.</p>
+<h2>👥 온라인 대전</h2><p>오른쪽 아래 "👥 온라인"에서 방을 만들고 4자리 코드를 친구에게 알려 주세요. 방장이 시나리오와 진영을 고르고, 친구는 반대 진영을 맡습니다. 각자 자기 손패만 보입니다.</p>
+<h2>📌 이 디지털판에서 정한 것</h2><ul><li>보내 주신 카드 자료는 카드 효과를 한 줄씩 정리한 목록이라, 카드 문구는 그 정리를 바탕으로 한글로 다시 썼습니다(카드 그림 파일은 들어 있지 않아 카드는 글자로 그렸습니다).</li><li>"수색 섬멸"은 정리 목록의 "2 units on attack move +2"를 "유닛 2개, 공격 후 최대 2칸 이동"으로 해석했습니다.</li><li>후퇴할 칸은 후퇴하는 쪽에 가장 유리한 칸으로 자동 선택됩니다.</li><li>18번 서사 시나리오(보드 2개 필요)와 캠페인 모드는 넣지 않았습니다.</li></ul>`;
+  const grp=(side)=>{const m={};CARDS.forEach(c=>{if(c.side==='B'||c.side===side)if(!c.ld){m[c.id]=(m[c.id]||0)+c.cnt;}});return m;};
+  let H='<p class="hint">카드를 누르면 크게 볼 수 있습니다. 진영마다 기본 16장 + 지휘관 3장(선택).</p>';
+  for(const side of ['R','I']){const m=grp(side);
+    H+=`<h2>${SIDE[side].ic} ${SIDE[side].n} 명령 카드 (16장)</h2><div class="cgrid">${Object.keys(m).map(id=>`<div style="position:relative" onclick="ov('<div style=&quot;display:flex;justify-content:center&quot;>'+cardHTML('${id}','${side}','big')+'</div><div class=&quot;opts&quot;><button class=&quot;btn&quot; onclick=&quot;closeOv()&quot;>닫기</button></div>')">${cardHTML(id,side)}${m[id]>1?`<span class="cnt">×${m[id]}</span>`:''}</div>`).join('')}</div>`;
+    for(const ld in LEADERS[side]){H+=`<h2>👑 ${LEADERS[side][ld]} (지휘관 카드 3장)</h2><div class="cgrid">${CARDS.filter(c=>c.ld===ld).map(c=>cardHTML(c.id,side)).join('')}</div>`;}
+  }
+  H+=`<h2>📕 캠페인 카드 (참고용 · 캠페인 모드는 미구현)</h2><div class="cgrid">${CAMPAIGN.map(c=>`<div class="card ${c.side} tac"><div class="ct">${c.n}</div><div class="kd">캠페인 카드</div><div>${c.d}</div></div>`).join('')}</div>`;
+  H+=`<h2>🗺️ 시나리오 지도 (17개)</h2><div class="mini">${SCN.map(sc=>`<div class="m"><b>${sc.id}. ${sc.n}</b> <span class="hint">먼저 ${SIDE[sc.first].s} · 훈장 ${sc.win.R>=99?'—':sc.win.R}/${sc.win.I>=99?'—':sc.win.I}</span>${miniMap(sc)}${sc.rules.length?`<div class="hint">${sc.rules.map(r=>'• '+r).join('<br>')}</div>`:''}</div>`).join('')}</div>`;
+  $('#p-cards').innerHTML=H;
+}
+// ===== 시작 · 온라인 =====
+window.addEventListener('error',e=>{window.__err=(window.__err||'')+e.message+' @'+e.lineno+'\n';});
+window.addEventListener('unhandledrejection',e=>{window.__err=(window.__err||'')+String(e.reason&&e.reason.stack||e.reason)+'\n';});
+renderDocs();
+if(window.NP)NP.setup({key:'HOTH',title:'호스 전투',min:2,max:2,def:2,
+  hostOptions(){return `<label>시나리오</label><select id="npSc">${SCN.map(s=>`<option value="${s.id}" ${s.id===SET.sc?'selected':''}>${s.id}. ${s.n}</option>`).join('')}</select><label>방장 진영</label><div class="seg" id="npSide"><button data-v="R" class="${SET.side!=='I'?'on':''}">반란 연합</button><button data-v="I" class="${SET.side==='I'?'on':''}">은하 제국</button></div>`;},
+  bindHostOptions(box){const s=box.querySelector('#npSc');if(s)s.onchange=()=>{SET.sc=+s.value;};box.querySelectorAll('#npSide button').forEach(b=>b.onclick=()=>{SET.side=b.dataset.v;box.querySelectorAll('#npSide button').forEach(x=>x.classList.toggle('on',x===b));});},
+  start(seats){RUNGEN++;AIBUSY=false;UNDO=[];SEL=null;LASTRID=null;const hs=SET.side==='I'?'I':'R';const seat={[hs]:0,[OPP[hs]]:1};
+    const human={[hs]:true,[OPP[hs]]:seats[1].human};newGame({sc:SET.sc,human,leader:{R:SET.ldR,I:SET.ldI},seat});closeOv();render();setTimeout(flow,300);},
+  getState(){return {S,UID};},
+  setState(x){if(!x||!x.S)return;if(S&&S.gid===x.S.gid&&x.S.tn<S.tn)return;S=x.S;UID=Math.max(UID,x.UID||1);UNDO=[];closeOv();render();if(S.over)showOver();if(NP.isHost)setTimeout(flow,0);},
+  actor(){if(!S||S.over)return null;return S.cfg.seat[S.cur];},
+  over(){return !!(S&&S.over);},
+  afterRemote(){setTimeout(flow,0);},
+  onDrop(i){const side=S.cfg.seat.R===i?'R':'I';S.cfg.human[side]=false;render();setTimeout(flow,0);},
+  resume(){setTimeout(flow,0);},
+  onLeave(){RUNGEN++;S=null;render();openSetup();}});
+if(AUTO){const q=new URLSearchParams(location.search);SET={sc:+(q.get('sc')||1),side:'ai',ldR:q.get('lr')||'',ldI:q.get('li')||'',sp:0.01};
+  RUNGEN++;newGame({sc:SET.sc,human:{R:false,I:false},leader:{R:SET.ldR,I:SET.ldI},seat:{R:0,I:1}});render();flow();}
+else openSetup();
+</script></body></html>
