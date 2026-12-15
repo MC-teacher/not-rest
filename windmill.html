@@ -43,8 +43,11 @@ header .sp{flex:1}
 .card.gr{border-color:#c8352b}.card.gy{border-color:#d7a90f}.card.gb{border-color:#2b6fc4}.card.gs{border-color:#3f8f3a}
 .card .h{background:#e9f3e1;padding:4px 6px}.card .c{background:#f6efe0;padding:4px 6px;border-top:1px dashed #bbb}
 .card.can{box-shadow:0 0 0 3px #ffe24a;cursor:pointer}
-.wheels{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.wheels svg{width:230px;height:234px}
+.wheels{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.wheelbox{width:100%;max-width:380px;margin:0 auto}
+.wheelbox svg{width:100%;height:auto;display:block}
+.wact{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;background:#fff6d6;border:2px solid #e0201b;border-radius:10px;padding:6px 8px;margin-top:2px;font-size:13px;text-align:center}
+.wact .wsep{color:#e0201b;font-weight:900}
 .farm{display:grid;grid-template-columns:auto repeat(7,minmax(24px,42px)) auto;justify-content:start;gap:3px;align-items:center;font-size:11px}
 .patch{aspect-ratio:1;border-radius:50%;background:#7a5a3a;display:grid;place-items:center;color:#fff;font-size:10px;border:2px solid #5a3e22;min-width:26px}
 .patch.planted{border-color:#fff}
@@ -863,22 +866,42 @@ function renderBoard(){
  if(S.wish!=null) h+=`<p style="margin:8px 0 3px"><b>👑 여왕의 소원</b>: ${STARTS[S.wish].wT} <span class="hint">(${WISH_VP.map((v,k)=>k<S.wishTaken.length?`<s>${v}</s>`:v).join(' · ')}점)</span></p>`;
  $('boardPanel').innerHTML=h;
 }
-function wheelSVG(p,pick){
- const draw=(w,cx,cy,R,act)=>{ let s=''; for(let i=0;i<6;i++){ const a0=(i-0.5)/6*Math.PI*2-Math.PI/2, a1=(i+0.5)/6*Math.PI*2-Math.PI/2;
-   // 활성 칸이 아래(큰 바퀴)/위(작은 바퀴)에 오도록 회전
-   const rot=w==='L'?Math.PI:0; const idx=((i+act)%6); const A0=a0+rot, A1=a1+rot;
+// 물레: 큰 바퀴(왼쪽)·작은 바퀴(오른쪽)를 가로로 놓고, 두 바퀴의 이번 칸이 가운데에서 마주 보게 그립니다.
+const WANIM={}, WLAST={};
+function wheelInner(p,pick,rl,rs){
+ const draw=(w,cx,cy,R,rot,face)=>{ let s='';
+  for(let i=0;i<6;i++){
+   const mid=face+(i-rot)*Math.PI/3, A0=mid-Math.PI/6, A1=mid+Math.PI/6;
    const x0=cx+Math.cos(A0)*R, y0=cy+Math.sin(A0)*R, x1=cx+Math.cos(A1)*R, y1=cy+Math.sin(A1)*R;
-   const e=p.enh[w][idx]; const can=pick&&pick.has(w+idx);
-   const fill=i===0?'#ffe68a':e!=null?{C:'#9b6a3a',U:'#d1a66e',X:'#a4b0bf'}[TILES[e].tier]:'#c9a06a';
-   s+=`<path d="M${cx},${cy} L${x0},${y0} A${R},${R} 0 0,1 ${x1},${y1} Z" fill="${fill}" stroke="${can?'#ffe24a':'#5a3a1a'}" stroke-width="${can?4:1.5}" ${can?`data-sp="${w}${idx}" style="cursor:pointer"`:''}/>`;
-   const am=(A0+A1)/2; s+=`<text x="${cx+Math.cos(am)*R*0.62+(i===0?(R>80?20:15):0)}" y="${cy+Math.sin(am)*R*0.62+4}" text-anchor="middle" font-size="${R>80?11:10}" pointer-events="none">${shortAct(spaceAct(p,w,idx))}</text>`; }
+   const on=Math.abs(((i-rot)%6+6)%6)<0.5||Math.abs(((i-rot)%6+6)%6-6)<0.5;
+   const e=p.enh[w][i]; const can=pick&&pick.has(w+i);
+   const fill=on?'#ffe68a':e!=null?{C:'#9b6a3a',U:'#d1a66e',X:'#a4b0bf'}[TILES[e].tier]:'#c9a06a';
+   s+=`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${fill}" stroke="${can?'#ffe24a':'#5a3a1a'}" stroke-width="${can?4:1.5}" ${can?`data-sp="${w}${i}" style="cursor:pointer"`:''}/>`;
+   s+=`<text x="${(cx+Math.cos(mid)*R*0.64).toFixed(1)}" y="${(cy+Math.sin(mid)*R*0.64+4).toFixed(1)}" text-anchor="middle" font-size="${R>60?12:10}" pointer-events="none">${shortAct(spaceAct(p,w,i))}</text>`; }
+  // 바퀴살·축
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R*0.2}" fill="#6b4423" stroke="#3a220f" stroke-width="2"/>`;
   return s; };
- return `<svg viewBox="0 0 210 214"><g>${draw('L',105,74,70,p.lp)}${draw('S',105,170,42,p.sp)}</g>`+
-  `<line x1="105" y1="74" x2="105" y2="170" stroke="#e0201b" stroke-width="4" stroke-linecap="round"/>`+
-  `<circle cx="105" cy="74" r="5" fill="#e0201b"/><circle cx="105" cy="170" r="5" fill="#e0201b"/>`+
-  `<polygon points="96,0 114,0 105,10" fill="#e0201b"/><polygon points="96,214 114,214 105,204" fill="#e0201b"/>`+
-  `<text x="2" y="12" font-size="10" fill="#555">빨간 선 = 이번 칸</text></svg>`;
+ const gap=`<rect x="152" y="64" width="44" height="32" rx="6" fill="#e0201b"/><text x="174" y="78" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">이번</text><text x="174" y="90" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">행동</text>`+
+  `<polygon points="152,80 144,74 144,86" fill="#e0201b"/><polygon points="196,80 204,74 204,86" fill="#e0201b"/>`;
+ return draw('L',76,80,72,rl,0)+draw('S',250,80,46,rs,Math.PI)+gap+`<text x="76" y="170" text-anchor="middle" font-size="10" fill="#555">큰 바퀴</text><text x="250" y="140" text-anchor="middle" font-size="10" fill="#555">작은 바퀴</text>`;
 }
+function wheelSVG(p,pick){
+ const L=WLAST[p.i];
+ if(L&&p.steps>L.steps&&p.steps-L.steps<=4&&!pick){ const d=p.steps-L.steps; WANIM[p.i]={fl:p.lp-d,fs:p.sp-d,tl:p.lp,ts:p.sp,t0:performance.now(),dur:450+d*350}; }
+ WLAST[p.i]={steps:p.steps};
+ const A=WANIM[p.i]; let rl=p.lp,rs=p.sp;
+ if(A){ const k=wheelK(A); if(k>=1) delete WANIM[p.i]; else { rl=A.fl+(A.tl-A.fl)*k; rs=A.fs+(A.ts-A.fs)*k; setTimeout(runWheelAnims,0); } }
+ return `<div class="wheelbox"><svg viewBox="0 0 326 176" data-wpi="${p.i}">${wheelInner(p,pick,rl,rs)}</svg>
+  <div class="wact"><span>큰 바퀴 <b>${actHTML(spaceAct(p,'L',p.lp))}</b></span><span class="wsep">＋</span><span>작은 바퀴 <b>${actHTML(spaceAct(p,'S',p.sp))}</b></span></div></div>`;
+}
+function wheelK(A){ const t=Math.min(1,(performance.now()-A.t0)/A.dur); return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
+let WRAF=0;
+function runWheelAnims(){ if(WRAF) return; WRAF=requestAnimationFrame(function step(){ WRAF=0; let more=false;
+  document.querySelectorAll('svg[data-wpi]').forEach(svg=>{ const pi=+svg.dataset.wpi, A=WANIM[pi]; if(!A) return; const p=P(pi); const k=wheelK(A);
+   if(k>=1){ svg.innerHTML=wheelInner(p,null,A.tl,A.ts); }
+   else { svg.innerHTML=wheelInner(p,null,A.fl+(A.tl-A.fl)*k,A.fs+(A.ts-A.fs)*k); more=true; } });
+  for(const k in WANIM) if(wheelK(WANIM[k])>=1) delete WANIM[k];
+  if(more) WRAF=requestAnimationFrame(step); }); }
 function shortAct(a){ const m={build:'🏗️',market:'🛒'+a.mv,plant:'🌱'+a.n,trade:'⛵',enh:'⚙️',farm:'🧑‍🌾',water:'💧'+a.s,gain:'🎁',remove:'🏚️'}[a.t]; return m+(a.other?'+':''); }
 function farmHTML(p,pickRows){
  let h=`<div class="farm"><span></span>${COL_VP.map((c,k)=>`<span class="hint" style="text-align:center">+${c[0]}/−${c[1]}</span>`).join('')}<span></span>`;
@@ -898,7 +921,7 @@ function renderMe(){
  const pk=PEND&&isLocal(PEND.pi)&&PEND.pi===VIEW?PEND.req:null;
  const pickW=pk&&pk.kind==='wheel'?new Set(pk.spaces):null, pickR=pk&&pk.kind==='row'?new Set(pk.rows):null;
  let h=`<h3><span class="dot" style="background:${PCOL[p.i]}"></span> ${esc(p.name)} ${S.cur===p.i&&!S.over?'— 내 차례':''}</h3>${playerSummary(p)}`;
- h+=`<div class="wheels">${wheelSVG(p,pickW)}<div style="flex:1;min-width:180px"><div class="hint">이번 칸: 큰 바퀴 <b>${actHTML(spaceAct(p,'L',p.lp))}</b><br>작은 바퀴 <b>${actHTML(spaceAct(p,'S',p.sp))}</b></div>
+ h+=`<div class="wheels">${wheelSVG(p,pickW)}<div style="flex:1;min-width:180px">
   <p style="margin:6px 0 2px"><b>창고</b> <span class="hint">(6·7번 칸은 🪙1·2)</span></p><div class="stor">${[...Array(7).keys()].map(k=>p.stor[k]?`<span class="b ${p.stor[k]}" style="width:26px;height:26px"></span>`:`<span class="slot">${STOR_COST[k]?'🪙'+STOR_COST[k]:''}</span>`).join('')}</div>
   <p style="margin:6px 0 2px"><b>풍차 무리</b></p><div class="row">${GROUP_COL.map((c,g)=>`<span class="chip">${bul(c)} ${p.groups[g]}/${GROUP_SIZE[g]}${p.groups[g]===0?' ✅':''}</span>`).join('')}</div></div></div>`;
  h+=`<p style="margin:6px 0 3px"><b>🌷 농장</b></p>${farmHTML(p,pickR)}`;
