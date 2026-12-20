@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>판타스틱 팩토리 · 매뉴팩션</title>
+<style>
+:root{--bg:#dff1fb;--panel:#fff;--ink:#1d2730;--mut:#66717a;--acc:#2f6fc4;--grn:#3c9a4a;--red:#c8372d;}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#bfe6f8,#e8f6ee 60%,#d7ecc4);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);min-height:100vh;padding-bottom:84px}
+header{position:sticky;top:0;z-index:50;background:#22303b;color:#fff;display:flex;align-items:center;gap:6px;padding:6px 8px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 2px;white-space:nowrap}
+#npBtn{bottom:70px!important}
+header h1 a{color:#9fd2ff;text-decoration:none;font-size:13px;margin-right:4px}
+.tabs{display:flex;gap:4px;flex:1;min-width:0}
+.tabs button{white-space:nowrap}
+.tabs button,#newBtn{border:none;border-radius:8px;padding:6px 10px;background:#3b4b58;color:#fff;font:600 13px/1 inherit;cursor:pointer}
+.tabs button.on{background:#f2a51c;color:#22303b}
+#newBtn{background:#2f8a4a}
+main{max-width:980px;margin:0 auto;padding:8px}
+.panel{background:var(--panel);border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.panel h2{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#status{font-size:14px;padding:6px 10px}
+.endw{display:inline-block;margin-left:6px;background:#c8372d;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
+#opps{display:flex;flex-direction:column;gap:4px}
+.opp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1.5px solid #d4dde3;background:#f6fafc;border-radius:10px;padding:5px 8px;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.opp.cur{border-color:#f2a51c;background:#fff6e0}
+.opp small{background:#22303b;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
+.mini{font-size:12.5px;color:#34424d}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,0,0,.25);vertical-align:-1px}
+.ic{display:inline-block;width:17px;height:17px;vertical-align:-4px;background-size:contain;background-repeat:no-repeat;margin:0 1px}
+.ic-m{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23cdeefa' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M6 13h8l-1.6-6H7.6z' fill='%23aab3ba' stroke='%23222' stroke-width='1.2'/%3E%3C/svg%3E")}
+.ic-e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23f8c9d6' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M11.5 3 6 11h4l-1.5 6L14 8.5h-4z' fill='%23f5a623' stroke='%23222' stroke-width='1'/%3E%3C/svg%3E")}
+.ic-v{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg transform='rotate(-40 10 10)'%3E%3Crect x='3' y='6' width='14' height='8' rx='4' fill='%23fff' stroke='%23222' stroke-width='1.4'/%3E%3Cpath d='M10 6h3a4 4 0 0 1 0 8h-3z' fill='%23e0353a' stroke='%23222' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E")}
+.ic-g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2 17 6v8l-7 4-7-4V6z' fill='%23f7c31b' stroke='%23222' stroke-width='1.4'/%3E%3Cpath d='M3 6l7 4 7-4M10 10v8' fill='none' stroke='%23a8780a' stroke-width='1.3'/%3E%3C/svg%3E")}
+.ic-c{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='5' y='2.5' width='10' height='15' rx='2' fill='%234a90e2' stroke='%23222' stroke-width='1.4'/%3E%3C/svg%3E")}
+.ic-p{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5 17.5 6v8L10 18.5 2.5 14V6z' fill='%238e44ad' stroke='%23222' stroke-width='1.3'/%3E%3Cpath d='M7 6v5M10 6v5M13 6v5M6 11h8v3H6z' stroke='%23fff' stroke-width='1.3' fill='none'/%3E%3C/svg%3E")}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mc{position:relative;border-radius:8px;cursor:pointer}
+.mc.can img.cimg{outline:3px solid #2f8a4a;outline-offset:-1px}
+.mc .empty{aspect-ratio:400/560;border:2px dashed #b9c6ce;border-radius:8px}
+.mc.ct{padding-top:24px}
+.tl{position:absolute;top:0;left:50%;transform:translateX(-50%)}
+img.tool{width:22px;height:22px;vertical-align:middle}
+img.cimg{width:100%;display:block;border-radius:7px;aspect-ratio:400/560;object-fit:cover;background:#cfe3ee}
+#mkInfo{font-size:12px;color:var(--mut);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fchip{border:none;border-radius:999px;background:#22303b;color:#ffd36b;font:700 12px/1 inherit;padding:4px 9px;cursor:pointer}
+#meRes{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;margin:4px 0}
+#meRes .tot{background:#fff1c9;border-radius:6px;padding:0 6px}
+#meRes .lim{font-size:12px;color:var(--mut)}
+.work{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:start}
+#hq{position:relative;width:128px}
+.hqimg{width:100%;display:block;border-radius:8px}
+.hqd{position:absolute;width:24%;transform:translate(-50%,-50%);pointer-events:none}
+.hqd .die{width:100%;height:auto}
+.hqf{position:absolute;left:8%;width:88%;height:24%;background:transparent;border:2px solid transparent;border-radius:8px;cursor:pointer}
+.hqf:hover,.hqf:focus{border-color:#f2a51c;background:rgba(242,165,28,.12)}
+#dice{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center}
+.dbtn{border:none;background:none;padding:2px;border-radius:9px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center}
+.dbtn.on{background:#f2a51c}
+.dbtn:disabled{opacity:.35}
+.dbtn small{font-size:11px}
+svg.die{width:40px;height:40px;display:block}
+svg.die.xs{width:16px;height:16px}
+#diceTools{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.cc,.gc{position:relative;cursor:pointer}
+.cc.can img{outline:3px solid #2f8a4a;outline-offset:-1px}
+.cc.used img,.gc.used img{filter:grayscale(.75) brightness(.8)}
+.pd{position:absolute;left:2px;right:2px;bottom:18%;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}
+.uc{position:absolute;top:2px;right:2px;background:#22303b;color:#fff;font-size:10px;border-radius:5px;padding:0 3px}
+#hand{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px}
+.hc{flex:0 0 70px;cursor:pointer}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(34,48,59,.96);padding:8px;display:flex;gap:8px;justify-content:center;align-items:center}
+#actbar .btn{font-size:15px;padding:11px 16px}
+#bMain{flex:1;max-width:360px}
+.btn{border:none;border-radius:10px;padding:9px 14px;font:700 14px/1.1 inherit;background:var(--acc);color:#fff;cursor:pointer}
+.btn.sm{padding:6px 9px;font-size:12.5px}
+.btn.gray{background:#7c7a70}.btn.grn{background:var(--grn)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#hint{font-size:13px;color:#34424d;background:#fff8e6;border-radius:8px;padding:5px 8px;margin:4px 0}
+.hint{font-size:12.5px;color:var(--mut);margin:4px 0}
+#log{max-height:96px;overflow:auto;font-size:12.5px}
+#log.open{max-height:340px}
+.ll{padding:2px 6px;border-left:4px solid #ccd;margin:2px 0;background:#f6f8fa;border-radius:4px}
+#logT{cursor:pointer}
+/* 모달 */
+#modal{position:fixed;inset:0;z-index:200;background:rgba(10,20,30,.6);display:flex;align-items:center;justify-content:center;padding:10px}
+#modal[hidden]{display:none}
+#mbox{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#mbox h3{margin:2px 0 6px;font-size:18px}
+.cpanel{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cpanel img.big{width:220px;max-width:46vw;flex:none}
+.cinfo{flex:1;min-width:200px}
+.cinfo p{margin:6px 0}
+.meta{font-size:13px;color:#34424d}
+.tag{display:inline-block;color:#fff;border-radius:5px;padding:0 6px;font-size:12px;font-weight:700}
+.need{font-weight:700;font-size:13.5px;margin:8px 0 4px}
+.err{color:var(--red);font-size:13px;min-height:1em;margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick{display:flex;flex-wrap:wrap;gap:5px}
+.pk{width:66px;cursor:pointer;border-radius:8px;border:3px solid transparent}
+.pk.on{border-color:#f2a51c}.pk.on2{border-color:#2f8a4a}.pk.on3{border-color:#8d4fc0}.pk.dis{opacity:.35}
+.dicepick{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg button{border:1.5px solid #a9b8c2;background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.choices{display:flex;flex-direction:column;gap:6px}
+.ch{display:flex;align-items:center;gap:8px;border:1.5px solid #a9b8c2;background:#f7fafc;border-radius:10px;padding:8px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.ch img.sm{width:54px}
+.steppers .stp{display:flex;align-items:center;gap:8px;margin:6px 0}
+.steppers button{width:34px;height:34px;border-radius:8px;border:1.5px solid #a9b8c2;background:#fff;font-size:18px}
+.fpick{display:grid;gap:8px}
+.fopt{display:flex;flex-direction:column;gap:4px;border:2px solid #a9b8c2;border-radius:12px;padding:8px;background:#f7fafc;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.fopt img,.fimg{width:100%;border-radius:8px}
+.fopt span{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+table.res{width:100%;border-collapse:collapse;margin:6px 0}
+table.res td,table.res th{border-bottom:1px solid #dde;padding:5px;text-align:center}
+table.res tr.me{background:#fff3cf}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:300;background:#22303b;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+/* 규칙·카드 */
+#rules{background:#fff;border-radius:12px;padding:10px 14px}
+#rules h2{font-size:19px}#rules h3{margin:14px 0 4px;color:#2f6fc4}#rules h4{margin:8px 0 2px}
+#rules ul{padding-left:20px;margin:4px 0}#rules li{margin:3px 0}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.fl{display:flex;gap:8px;background:#f6fafc;border-radius:10px;padding:6px}
+.fl img{width:130px;border-radius:6px;flex:none;align-self:flex-start}
+.fl p{margin:2px 0;font-size:13px}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.ci{display:flex;gap:8px;background:#fff;border-radius:10px;padding:6px;cursor:pointer;font-size:13.5px}
+.ci > img.cimg{width:92px;flex:none}
+.ci p{margin:4px 0 0}
+.filt{background:#fff;border-radius:12px;padding:6px 10px;margin-bottom:8px}
+dialog{border:none;border-radius:16px;padding:16px;max-width:440px;width:94vw;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(5,15,25,.6)}
+dialog h2{margin:0 0 6px}
+dialog label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+dialog input[type=text],dialog input:not([type]){width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #a9b8c2;font:inherit}
+@media (max-width:560px){ header h1{font-size:14px} .tabs button,#newBtn{padding:6px 7px;font-size:12px} .work{grid-template-columns:104px 1fr} #hq{width:104px} svg.die{width:36px;height:36px} .cpanel img.big{width:150px} .hc{flex-basis:62px} }
+</style>
+<script src="netplay.js"></script>
+</head>
+<body>
+<header><h1><a href="index.html">◀</a>판타스틱 팩토리</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <button id="newBtn">새 게임</button></header>
+<main>
+<section id="game">
+ <div class="panel" id="status"></div>
+ <div class="panel"><h2>상대</h2><div id="opps"></div></div>
+ <div class="panel"><h2>시장 · 청사진</h2><div class="row4" id="mkBp"></div>
+  <h2 style="margin-top:8px">시장 · 계약자 <span class="hint">(위 도구와 같은 도구의 청사진을 버리고 고용)</span></h2><div class="row4" id="mkCt"></div><div id="mkInfo"></div></div>
+ <div class="panel"><div class="meline" id="meName"></div><div id="meRes"></div><div id="hint"></div>
+  <div class="work"><div id="hq"></div><div><h2>주사위 일꾼</h2><div id="dice"></div><div id="diceTools"></div>
+   <h2 style="margin-top:8px">내 공장 단지</h2><div id="comp"></div></div></div>
+  <h2 style="margin-top:8px" id="handT">손 청사진</h2><div id="hand"></div></div>
+ <div class="panel"><h2 id="logT">기록 ▾ (눌러서 펼치기)</h2><div id="log"></div></div>
+</section>
+<section id="rules" hidden></section>
+<section id="cards" hidden></section>
+</main>
+<div id="actbar"><button class="btn gray" id="bUndo" disabled>↶ 무르기</button><button class="btn" id="bMain" disabled>…</button></div>
+<div id="modal" hidden><div id="mbox"></div></div>
+<div id="toast" hidden></div>
+<dialog id="setup"><h2>🏭 판타스틱 팩토리</h2><div class="hint">공장을 짓고 주사위 일꾼으로 상품을 만드는 엔진 빌딩 게임. 컴퓨터 1~4명 또는 솔로 「기계」와 대결해요.</div>
+ <div id="setupBody"></div>
+ <div class="btns"><button class="btn grn" id="startBtn">게임 시작</button><button class="btn" id="resumeBtn" hidden>이어하기</button><button class="btn gray" id="cancelSetup">닫기</button></div></dialog>
+<script>
+// ===== 카드 데이터 =====
+const TOOLS=['plug','gear','wrench','hammer'];
+const TOOLKO={plug:'플러그',gear:'톱니바퀴',wrench:'렌치',hammer:'망치'};
+const TYPEKO={prod:'생산',util:'자원',train:'훈련',monu:'기념물',spec:'특수'};
+const TYPECOL={prod:'#2f6fc4',util:'#f2a51c',train:'#e5272d',monu:'#5f5f63',spec:'#7a35a0'};
+// type, tool, 금속, 에너지, 명성, 장수, 확장여부, 한글이름, 설명
+const BP=[
+ ['aluminum','prod','plug',2,2,1,2,0,'알루미늄 공장','같은 눈 주사위 2개를 놓고 에너지 5를 내면 상품 2개와 금속 1을 얻어요.'],
+ ['assembly','prod','gear',2,1,1,2,0,'조립 라인','연속된 눈 주사위 3개(예: 2·3·4)를 놓으면 상품 2개를 얻어요.'],
+ ['battery','prod','wrench',2,1,1,2,0,'배터리 공장','에너지 4를 내면 상품 1개를 얻어요. (주사위 필요 없음)'],
+ ['beacon','monu','plug',2,4,0,4,0,'비컨','기념물. 여러 장 지을 수 있고, 지을수록 명성이 커져요: 1번째 2점, 2번째 3점, 3번째 4점, 4번째 5점 (모두 합 2·5·9·14점).'],
+ ['biolab','prod','gear',1,3,1,2,0,'바이오랩','⚀(1) 주사위를 놓고 에너지 1을 내면 상품 1개를 얻어요.'],
+ ['blackmarket','util','gear',3,2,1,2,0,'암시장','아무 주사위 1개를 놓고 청사진 1장을 버리면, 버린 카드의 건설 비용만큼 금속·에너지를 얻어요(최대 4개, 4개를 넘으면 무엇을 받을지 골라요. 거석의 할인은 무시).'],
+ ['concrete','prod','plug',2,2,1,2,0,'콘크리트 공장','같은 눈 주사위 2개를 놓고 그 눈만큼 금속을 내면 상품 2개를 얻어요.'],
+ ['dojo','train','gear',1,1,0,2,0,'도장','에너지 1을 내고 놓지 않은 주사위 1개를 반대 면으로 뒤집어요(합이 7: 1↔6, 2↔5, 3↔4).'],
+ ['fitness','train','wrench',1,0,0,3,0,'피트니스 센터','에너지 1을 내고 놓지 않은 주사위 1개의 눈을 1 낮춰요(1에는 못 써요).'],
+ ['foundry','util','gear',2,1,1,2,0,'주조소','주사위 1개(X)를 놓고 에너지 X를 내면 금속 X를 얻어요.'],
+ ['fulfillment','prod','hammer',2,1,1,2,0,'물류 센터','⚃(4) 주사위를 놓고 에너지 2를 내면 상품 1개와 금속 1을 얻어요.'],
+ ['golem','spec','hammer',4,0,1,2,0,'골렘','에너지 X를 내면 눈이 X인 추가 주사위를 이번 라운드에 얻어요(라운드 끝에 버림).'],
+ ['gymnasium','train','plug',1,0,0,3,0,'체육관','에너지 1을 내고 놓지 않은 주사위 1개의 눈을 1 올려요(6에는 못 써요).'],
+ ['harvester','util','hammer',1,2,1,2,0,'수확기','같은 눈 주사위 2개를 놓으면 금속 4 또는 에너지 7을 얻어요.'],
+ ['incinerator','util','plug',2,1,1,2,0,'소각로','청사진 1장을 버리고 금속 1을 내면 에너지 6을 얻어요.'],
+ ['laboratory','spec','wrench',1,4,1,2,0,'연구실','상품을 얻을 때 청사진 1장을 뽑아요. (라운드마다 최대 1장)'],
+ ['manufactory','prod','wrench',2,3,1,2,0,'제조소','같은 눈 주사위 2개를 놓으면 상품 1개와 함께 금속 2 / 에너지 3 / 청사진 2장 중 하나를 얻어요.'],
+ ['megafactory','prod','gear',3,2,1,2,0,'메가 팩토리','같은 눈 주사위 3개를 놓으면 상품 2개와, 원하는 눈의 추가 주사위 1개를 얻어요(라운드 끝에 버림).'],
+ ['megalith','monu','wrench',5,2,3,3,0,'거석','기념물(명성 3). 내 공장 단지의 기념물 카드 1장마다 건설 금속 비용이 1 줄어요. 한 장만 지을 수 있어요.'],
+ ['motherlode','util','plug',1,3,1,2,0,'대광맥','⚀⚁⚂(1~3) 주사위를 놓으면 금속 1, ⚃⚄⚅(4~6)을 놓으면 금속 2를 얻어요.'],
+ ['nuclear','prod','wrench',2,2,1,2,0,'원자력 발전소','⚅(6) 주사위를 놓으면 상품 1개와 에너지 1을 얻어요.'],
+ ['obelisk','monu','hammer',3,1,2,5,0,'오벨리스크','기념물(명성 2). 여러 장 지을 수 있어요.'],
+ ['powerplant','util','gear',3,0,1,2,0,'발전소','주사위 1개(X)를 놓으면 에너지 X를 얻어요.'],
+ ['recycling','prod','gear',2,0,1,3,0,'재활용 공장','청사진 2장을 버리고 에너지 2를 내면 상품 1개를 얻고 청사진 1장을 뽑아요.'],
+ ['refinery','util','wrench',1,3,1,2,0,'정제소','청사진 1장을 버리고 에너지 3을 내면 금속 3을 얻어요.'],
+ ['replicator','spec','plug',2,2,1,2,0,'복제기','에너지 1을 내고 시장에 있는 청사진 1장을 내 공장처럼 작동시켜요(그 카드의 작동 비용도 내야 하고, 주사위는 복제기 위에 놓아요).'],
+ ['robot','spec','hammer',1,1,0,3,0,'로봇','금속 1을 내면 추가 주사위 1개를 굴려요(라운드 끝에 버림).'],
+ ['scrapyard','spec','wrench',1,2,0,2,0,'고철장','카드를 지은 뒤 금속 1을 얻어요. (라운드마다 1번, 이 카드를 지을 때는 작동 안 함)'],
+ ['solararray','spec','gear',1,2,0,2,0,'태양광 패널','카드를 지은 뒤 에너지 2를 얻어요. (라운드마다 1번, 이 카드를 지을 때는 작동 안 함)'],
+ ['tempagency','train','hammer',1,0,0,2,0,'인력 파견소','에너지 1을 내고 놓지 않은 주사위를 원하는 만큼 골라 다시 굴려요.'],
+ ['trashcompactor','prod','plug',2,1,1,2,0,'쓰레기 압축기','같은 눈 주사위 2개를 놓고 청사진 2장을 버리면 상품 2개를 얻어요.'],
+ ['warehouse','prod','hammer',3,2,1,2,0,'창고','눈의 합이 14 이상인 주사위 3개를 놓으면 상품 2개와 에너지 2를 얻어요.'],
+ // ---- 매뉴팩션 확장 ----
+ ['academy','prod','plug',3,0,1,2,1,'아카데미','훈련 종류 청사진 1장을 버리면 상품 1개와 비타민 1을 얻어요.'],
+ ['archfirm','util','wrench',1,3,1,2,1,'건축 사무소','금속 1과 에너지 2를 내면 청사진 3장을 뽑아요.'],
+ ['cannery','prod','plug',2,2,1,2,1,'통조림 공장','⚂(3) 주사위를 놓으면 상품 1개와 비타민 1을 얻어요.'],
+ ['citypark','monu','wrench',1,4,2,2,1,'도시 공원','기념물(명성 2). 내 훈련 카드의 작동 에너지 비용이 1 줄어요(몇 번이든). 한 장만 지을 수 있어요.'],
+ ['digsite','util','plug',2,2,1,2,1,'발굴지','주사위 1개(X)를 놓고 청사진 X장을 버리면 청사진 X장을 뽑고 금속 2를 얻어요.'],
+ ['drone','spec','wrench',1,1,0,3,1,'드론','청사진 1장을 버리면, 그 카드의 건설 비용(금속+에너지 합, 최대 6) 눈의 추가 주사위를 얻어요(라운드 끝에 버림).'],
+ ['enigma','util','hammer',2,3,1,2,1,'이니그마 엔진','에너지 2 → 금속 2, 또는 금속 1 → 청사진 2장, 또는 청사진 1장 버리기 → 에너지 4 중 하나.'],
+ ['fettuccine','prod','gear',2,2,1,2,1,'페투치네 공장','같은 눈 주사위 2개를 놓으면 상품 1개, 비타민 1을 얻고 추가 주사위 1개를 굴려요(라운드 끝에 버림).'],
+ ['harbor','util','hammer',3,1,1,2,1,'항구','⚂(3) 주사위를 놓으면 금속 2를 얻고 청사진 1장을 뽑아요.'],
+ ['medschool','train','hammer',1,0,0,2,1,'의과대학','금속 1을 내면 비타민 1을 얻어요. 또한 이 카드가 있으면 비타민으로 놓지 않은 주사위의 눈을 2만큼 바꿀 수도 있어요.'],
+ ['nexus','spec','gear',2,2,1,2,1,'넥서스','청사진 1장을 버리면 그 카드의 도구에 따라 얻어요: 망치→금속 2, 플러그→에너지 4, 렌치→청사진 2장, 톱니바퀴→상품 1개.'],
+ ['phantom','spec','plug',1,1,0,2,1,'팬텀','작업 단계 시작에 추가 주사위 1개를 굴려요. 대신 작업 단계 끝에 놓지 않은 주사위 1개를 버려야 해요(=주사위 1개는 남겨야 함).'],
+ ['pharmacy','train','gear',1,0,0,2,1,'약국','에너지 4를 내면 비타민 2를 얻어요.'],
+ ['oilwell','prod','plug',2,1,1,2,1,'유정','주사위 1개(X)를 놓고 금속 X를 내면 상품 1개와 에너지 2X를 얻어요.'],
+ ['quarry','util','hammer',1,2,1,2,1,'채석장','내 공장 단지의 기념물 수 이하인 주사위(X)를 놓으면 금속 X를 얻어요.'],
+ ['robofacility','prod','hammer',2,4,1,2,1,'로보 시설','연속된 눈 주사위 4개를 놓으면 상품 2개를 얻고 추가 주사위 2개를 바로 굴려요(라운드 끝에 버림).'],
+ ['skunkworks','prod','plug',1,3,1,2,1,'비밀 연구소','⚁(2) 주사위를 놓고 금속 1을 내면 상품 1개를 얻고 청사진 2장을 뽑아요.'],
+ ['strangecrystal','monu','gear',3,2,1,2,1,'기묘한 수정','기념물(명성 1). 매 작업 단계 시작에 비타민 1을 얻어요(지은 작업 단계에는 안 받음). 한 장만 지을 수 있어요.'],
+ ['testrange','util','gear',3,1,1,2,1,'시험장','주사위 1개(X)를 놓고 에너지 X를 내면 청사진 X장을 뽑아요.'],
+ ['vault','monu','gear',3,0,0,2,1,'금고','기념물. 작업 단계 끝에 자원을 8개 더 보관할 수 있어요(12→20). 게임 끝에 남은 자원 4개마다 명성 1. 한 장만 지을 수 있어요.'],
+ ['vending','spec','plug',1,0,0,2,1,'자판기','카드를 지은 뒤 비타민 1을 얻어요. (라운드마다 1번, 이 카드를 지을 때는 작동 안 함)'],
+ ['thinktank','prod','wrench',1,4,1,2,1,'싱크탱크','같은 눈 주사위 4개를 놓으면 상품 2개를 얻고, 그 4개를 다시 집어 굴려 다른 곳에 놓을 수 있어요. 라운드마다 1번.'],
+];
+// 계약자: id, 추가 에너지 비용, 장수, 확장, 이름, 설명
+const CT=[
+ ['architect',0,2,0,'건축가','청사진 3장을 뽑고, 상대 1명을 골라 그 사람이 청사진 1장을 뽑아요.'],
+ ['electrician',0,2,0,'전기 기사','에너지 5를 얻고, 상대 1명을 골라 그 사람이 에너지 2를 얻어요.'],
+ ['engineer',4,1,0,'엔지니어','(추가 비용 에너지 4) 청사진 1장을 공개해 바로 공짜로 지어요. 지을 수 없는 카드(이미 있는 카드)면 버리고 다시 공개해요.'],
+ ['foreman',2,1,0,'현장 감독','(추가 비용 에너지 2) 다음 작업 단계 시작에 굴리는 대신 주사위 최대 4개의 눈을 정할 수 있어요.'],
+ ['hiredhands',3,3,0,'일용직 일꾼','(추가 비용 에너지 3) 다음 작업 단계 시작에 추가 주사위 2개를 굴려요(라운드 끝에 버림).'],
+ ['investor',0,3,0,'투자자','청사진 1장을 공개해 그 건설 비용만큼 금속과 에너지를 얻고, 그 카드는 버려요(거석 할인은 무시).'],
+ ['miner',0,2,0,'광부','금속 3을 얻고, 상대 1명을 골라 그 사람이 금속 1을 얻어요.'],
+ ['specialist',0,3,0,'전문가','다음 작업 단계 중 아무 때나 원하는 눈의 추가 주사위 1개를 얻어요(라운드 끝에 버림).'],
+ ['apprentice',0,3,1,'견습생','청사진 1장을 뽑고, 다음 작업 단계 시작에 추가 주사위 1개를 굴려요.'],
+ ['artisan',2,3,1,'장인','(추가 비용 에너지 2) 상품 1개를 얻어요.'],
+ ['demolitionist',0,2,1,'철거 전문가','내 공장 단지의 건물 1개를 버리고, 상품 1개와 그 건물 건설 비용의 2배만큼 금속·에너지를 얻어요(그 건물의 명성은 사라져요).'],
+ ['generalist',0,2,1,'만능 일꾼','금속 1, 에너지 2, 청사진 1장을 얻어요. 그다음 상대 1명을 고르면, 그 사람이 금속 1 / 에너지 2 / 청사진 1장 중 하나를 골라 얻어요.'],
+ ['mentor',0,3,1,'멘토','비타민 3을 얻고, 상대 1명을 골라 그 사람이 비타민 1을 얻어요.'],
+ ['scientist',0,3,1,'과학자','청사진 7장을 공개해 1장을 손에 넣고 나머지는 버려요.'],
+ ['tycoon',2,1,1,'재벌','(추가 비용 에너지 2) 시장에 놓인 청사진 4장을 모두 가져가요. 시장은 바로 다시 채워요.'],
+ ['visionary',0,2,1,'선구자','손에서 기념물 카드를 원하는 만큼 공개하고, 공개한 장수의 2배만큼 금속을 얻어요(최대 금속 6).'],
+ ['recruiter',4,1,1,'채용 담당자','(추가 비용 에너지 4) 계약자 더미에서 2장을 공개하고, 둘 다(원하는 순서로, 원하는 것만) 공짜로 고용해요.'],
+];
+// 세력: id, 이름, 복잡도, 시작(뽑기, 남기기, 금속, 에너지, 비타민), 설명
+const FA=[
+ ['deepblue','딥 블루',3,[9,2,0,0,0],'카드를 지을 때, 같은 도구의 청사진 1장을 더 버리면 건설 비용이 자원 2만큼(금속·에너지 아무 조합) 줄어요.'],
+ ['earthunited','어스 유나이티드',1,[3,3,0,0,1],'⚅(6)을 광산에 놓으면 금속 2, ⚀(1)을 발전에 놓으면 에너지 4를 얻어요. (일치 보너스는 그대로 적용)'],
+ ['frontier','프런티어 프레이트',2,[6,2,1,2,0],'시장 단계에 청사진 가져오기와 계약자 고용을 둘 다(순서 자유) 할 수 있어요. 방금 가져온 청사진을 고용에 버려도 돼요. 시장은 차례가 끝날 때 채워요.'],
+ ['geolabs','지오랩스',2,[6,2,1,0,0],'카드를 지을 때마다, 청사진 1장(도구 상관없음)을 더 버리면 청사진 1장을 뽑고 금속 1을 얻어요.'],
+ ['gilded','길디드 길드',1,[3,3,0,0,1],'본부 일치 보너스가 2배가 돼요(+2 / +4).'],
+ ['goodlife','굿라이프',2,[3,3,1,2,0],'본부 일치 보너스를 받을 때마다 그만큼 비타민도 얻어요(+1 / +2).'],
+ ['huemintek','휴민텍',1,[3,3,1,2,0],'매 작업 단계에 주사위를 1개 더 굴려요. 대신 작업 단계 끝에 놓지 않은 주사위 1개를 버려야 하는데, 에너지 2를 내면 버리지 않아도 돼요.'],
+ ['laborleague','노동 연맹',3,[8,3,1,2,0],'훈련 카드를 라운드마다 2번 작동할 수 있고, 작동 에너지 비용이 1 줄어요.'],
+ ['reliquarry','렐리쿼리',2,[8,4,0,2,0],'기념물 카드의 건설 금속 비용이 1 줄어요. 작업 단계 중 손의 기념물 카드를 버리면 금속 2를 얻어요.'],
+ ['sdc','SDC 글로벌',3,[9,5,1,3,0],'손의 훈련 카드를 버리면 그 카드의 작동 효과를 (비용 없이) 쓰고, 그 카드의 건설 비용만큼 자원도 얻어요.'],
+ ['standard','스탠더드 툴스',1,[3,3,1,2,0],'카드를 지을 때 버리는 청사진의 도구가 같지 않아도 돼요.'],
+ ['turtle','터틀 테크',3,[8,4,0,0,0],'작업 단계 끝에: 금속이 없으면 금속 1, 에너지가 없으면 에너지 2를 얻어요.'],
+];
+const DEF={};
+BP.forEach(r=>{DEF[r[0]]={id:r[0],kind:'bp',type:r[1],tool:r[2],m:r[3],e:r[4],pr:r[5],n:r[6],exp:!!r[7],ko:r[8],tx:r[9]};});
+CT.forEach(r=>{DEF[r[0]]={id:r[0],kind:'ct',ex:r[1],n:r[2],exp:!!r[3],ko:r[4],tx:r[5]};});
+const FAC={};FA.forEach(r=>{FAC[r[0]]={id:r[0],ko:r[1],cx:r[2],st:r[3],tx:r[4]};});
+const MULTI={beacon:1,obelisk:1};
+const PASSIVE={laboratory:1,scrapyard:1,solararray:1,vending:1,phantom:1,beacon:1,megalith:1,obelisk:1,citypark:1,strangecrystal:1,vault:1};
+const IMG=id=>'ff-img/'+id+'.jpg';
+
+// ===== 게임 엔진 =====
+let S=null;
+const P=i=>S.pl[i];
+const d6=()=>1+Math.floor(Math.random()*6);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const D=inst=>DEF[S.cd[inst]];
+const hasC=(p,id)=>p.comp.some(c=>S.cd[c.c]===id);
+const compOf=(p,id)=>p.comp.filter(c=>S.cd[c.c]===id);
+const monuCount=p=>p.comp.filter(c=>D(c.c).type==='monu').length;
+const resTotal=p=>p.m+p.e+p.v;
+const resLimit=p=>hasC(p,'vault')?20:12;
+const opps=p=>S.pl.filter(q=>q!==p);
+const UNDO_HOOK={barrier(){}};
+function barrier(){ S.barrier=true; }
+function log(t,s){ S.log.push({t,s:s===undefined?-1:s,r:S.round}); if(S.log.length>220) S.log.splice(0,S.log.length-220); }
+const PN=p=>p.name;
+function cnt(n,u){return n+u;}
+
+function newGame(seats,opt){
+  S={gid:Math.random().toString(36).slice(2,8),opt,cd:[],pl:[],bpDeck:[],bpDisc:[],ctDeck:[],ctDisc:[],mk:{bp:[],ct:[]},
+     tools:shuffle(TOOLS.slice()),round:1,phase:'market',first:0,cur:0,log:[],endAt:0,over:false,tn:0,tf:{},started:false,barrier:false,mach:null,res:null};
+  for(const r of BP){ const d=DEF[r[0]]; if(d.exp&&!opt.exp) continue; for(let k=0;k<d.n;k++){ S.cd.push(d.id); S.bpDeck.push(S.cd.length-1);} }
+  for(const r of CT){ const d=DEF[r[0]]; if(d.exp&&!opt.exp) continue; for(let k=0;k<d.n;k++){ S.cd.push(d.id); S.ctDeck.push(S.cd.length-1);} }
+  shuffle(S.bpDeck); shuffle(S.ctDeck);
+  const COL=['#d9473b','#2b74c8','#8d4fc0','#e0a81a','#3c9a4a'];
+  seats.forEach((s,i)=>S.pl.push({i,name:s.name,ai:!s.human,col:COL[i%5],fac:null,facOpts:[],pick:null,hand:[],comp:[],m:1,e:2,v:0,g:0,
+     dice:[],hq:{r:[],g:[],m:[]},nx:{dice:0,spec:0,fore:0},spec:0,fore:0,reserve:0,hpaid:0,demo:0}));
+  if(opt.solo){
+    S.mach={comp:[],g:0,last:null};
+    const need=opt.diff||3; let guard=0;
+    while(S.mach.comp.length<need&&guard++<200){ const c=takeTop(); if(D(c).type==='monu') S.bpDisc.push(c); else S.mach.comp.push(c); }
+  }
+  refillMarket(true);
+  S.first=0; S.cur=0;
+  if(opt.fac){
+    const fl=shuffle(FA.map(f=>f[0]));
+    S.pl.forEach(p=>{ p.facOpts=[fl.pop(),fl.pop()]; p.m=0; p.e=0; });
+    S.phase='faction';
+  } else {
+    S.pl.forEach(p=>{ for(let k=0;k<4;k++) p.hand.push(takeTop()); });
+    S.phase='market';
+  }
+  S.barrier=false;
+  log(`게임 시작! ${S.pl.map(PN).join(', ')}${S.mach?' vs 기계':''}`);
+  return S;
+}
+function takeTop(){ if(!S.bpDeck.length){ if(!S.bpDisc.length) return null; S.bpDeck=shuffle(S.bpDisc); S.bpDisc=[]; log('청사진 더미를 다시 섞었어요.'); } barrier(); return S.bpDeck.pop(); }
+function takeTopCt(){ if(!S.ctDeck.length){ if(!S.ctDisc.length) return null; S.ctDeck=shuffle(S.ctDisc); S.ctDisc=[]; log('계약자 더미를 다시 섞었어요.'); } barrier(); return S.ctDeck.pop(); }
+function draw(p,n){ const got=[]; for(let k=0;k<n;k++){ const c=takeTop(); if(c==null) break; p.hand.push(c); got.push(c);} return got; }
+function refillMarket(){ for(let k=0;k<4;k++){ if(S.mk.bp[k]==null){ S.mk.bp[k]=takeTop(); } if(S.mk.ct[k]==null){ S.mk.ct[k]=takeTopCt(); } } }
+function discardHand(p,inst){ const k=p.hand.indexOf(inst); if(k<0) throw new Error('손에 없는 카드'); p.hand.splice(k,1); S.bpDisc.push(inst); }
+function gainGoods(p,n){ if(n<=0) return; p.g+=n; const lab=compOf(p,'laboratory').find(c=>!c.used); if(lab){ lab.used=1; const g=draw(p,1); if(g.length) log(`${PN(p)}: 연구실로 청사진 1장을 뽑았어요.`,p.i); } }
+
+// ---------- 세력 선택 ----------
+function chooseFaction(p,fid){
+  p.fac=fid; const st=FAC[fid].st; p.m=st[2]; p.e=st[3]; p.v=st[4];
+  p.pick=draw(p,st[0]); p.hand=p.hand.filter(c=>!p.pick.includes(c)); p.keepN=st[1];
+  if(st[0]===st[1]){ p.hand.push(...p.pick); p.pick=null; }
+  log(`${PN(p)}: 세력을 골랐어요.`,p.i);
+}
+function keepCards(p,keep){
+  if(!p.pick||keep.length!==p.keepN||keep.some(c=>!p.pick.includes(c))) return '남길 카드 수가 맞지 않아요';
+  p.pick.forEach(c=>{ if(keep.includes(c)) p.hand.push(c); else S.bpDisc.push(c); }); p.pick=null; return '';
+}
+function factionDone(p){ return p.fac&&!p.pick; }
+
+// ---------- 시장 단계 ----------
+function canRefresh(p){ return !S.tf.ref&&!S.tf.took&&!S.tf.hired&&(p.m+p.e+p.v)>0; }
+function doRefresh(p,row,pay){
+  if(!canRefresh(p)) return '지금은 시장을 새로 고칠 수 없어요';
+  if(!(p[pay]>0)) return '낼 자원이 없어요';
+  p[pay]--; S.tf.ref=1;
+  if(row==='bp'){ S.mk.bp.forEach(c=>{ if(c!=null) S.bpDisc.push(c); }); S.mk.bp=[null,null,null,null]; for(let k=0;k<4;k++) S.mk.bp[k]=takeTop(); }
+  else { S.mk.ct.forEach(c=>{ if(c!=null) S.ctDisc.push(c); }); S.mk.ct=[null,null,null,null]; for(let k=0;k<4;k++) S.mk.ct[k]=takeTopCt(); }
+  log(`${PN(p)}: ${({m:'금속',e:'에너지',v:'비타민'})[pay]} 1을 내고 시장의 ${row==='bp'?'청사진':'계약자'}을 새로 깔았어요.`,p.i);
+  return '';
+}
+const ff=p=>p.fac==='frontier';
+function canTake(p){ return !S.tf.took&&(ff(p)||!S.tf.hired); }
+function canHire(p){ return !S.tf.hired&&(ff(p)||!S.tf.took); }
+function marketDone(p){ return ff(p)?(S.tf.took&&S.tf.hired):(S.tf.took||S.tf.hired); }
+function doTake(p,slot){
+  if(!canTake(p)) return '이번 차례에는 더 가져올 수 없어요';
+  const c=S.mk.bp[slot]; if(c==null) return '빈 자리예요';
+  p.hand.push(c); S.mk.bp[slot]=null; S.tf.took=1;
+  log(`${PN(p)}: 시장에서 「${D(c).ko}」를 가져왔어요.`,p.i); return '';
+}
+function hireCheck(p,slot,disc){
+  if(!canHire(p)) return '이번 차례에는 고용할 수 없어요';
+  const c=S.mk.ct[slot]; if(c==null) return '빈 자리예요';
+  if(!p.hand.includes(disc)) return '버릴 청사진을 고르세요';
+  if(D(disc).tool!==S.tools[slot]) return `이 자리는 ${TOOLKO[S.tools[slot]]} 도구 청사진을 버려야 해요`;
+  if(p.e<D(c).ex) return `추가 비용 에너지 ${D(c).ex}이 부족해요`;
+  return '';
+}
+async function doHire(p,slot,disc){
+  const er=hireCheck(p,slot,disc); if(er) return er;
+  const c=S.mk.ct[slot]; const d=D(c);
+  p.e-=d.ex; discardHand(p,disc); S.mk.ct[slot]=null; S.tf.hired=1;
+  log(`${PN(p)}: 「${D(disc).ko}」를 버리고 계약자 「${d.ko}」를 고용했어요.`,p.i);
+  await runContractor(p,d.id);
+  S.ctDisc.push(c); return '';
+}
+function endMarketTurn(p){ refillMarket(); S.tf={}; nextTurn(); }
+
+async function pickOpp(p,why){
+  if(S.mach) return null;
+  const os=opps(p); if(os.length===1) return os[0];
+  const i=await ask(p,{title:'상대 고르기',text:why,choices:os.map(q=>({l:q.name,v:q.i})),ai:()=>{ const s=os.slice().sort((a,b)=>score(a)-score(b)); return s[0].i; }});
+  return P(i);
+}
+async function runContractor(p,id){
+  switch(id){
+    case 'architect':{ draw(p,3); const o=await pickOpp(p,'청사진 1장을 뽑을 상대'); if(o){ draw(o,1); log(`→ ${PN(o)}도 청사진 1장을 뽑았어요.`,o.i);} break; }
+    case 'electrician':{ p.e+=5; const o=await pickOpp(p,'에너지 2를 받을 상대'); if(o){ o.e+=2; log(`→ ${PN(o)}가 에너지 2를 받았어요.`,o.i);} break; }
+    case 'miner':{ p.m+=3; const o=await pickOpp(p,'금속 1을 받을 상대'); if(o){ o.m+=1; log(`→ ${PN(o)}가 금속 1을 받았어요.`,o.i);} break; }
+    case 'mentor':{ p.v+=3; const o=await pickOpp(p,'비타민 1을 받을 상대'); if(o){ o.v+=1; log(`→ ${PN(o)}가 비타민 1을 받았어요.`,o.i);} break; }
+    case 'engineer':{ for(let g=0;g<30;g++){ const c=takeTop(); if(c==null) break; if(canOwn(p,S.cd[c])){ p.hand.push(c); finishBuild(p,c,true); log(`→ 「${D(c).ko}」를 공개해 공짜로 지었어요.`,p.i); break; } S.bpDisc.push(c); log(`→ 「${D(c).ko}」는 지을 수 없어 버렸어요.`,p.i); } break; }
+    case 'foreman': p.nx.fore=1; break;
+    case 'hiredhands': p.nx.dice+=2; break;
+    case 'investor':{ const c=takeTop(); if(c!=null){ const d=D(c); p.m+=d.m; p.e+=d.e; S.bpDisc.push(c); log(`→ 「${d.ko}」 공개: 금속 ${d.m}, 에너지 ${d.e}를 얻었어요.`,p.i);} break; }
+    case 'specialist': p.nx.spec+=1; break;
+    case 'apprentice': draw(p,1); p.nx.dice+=1; break;
+    case 'artisan': gainGoods(p,1); break;
+    case 'demolitionist':{
+      if(!p.comp.length) break;
+      const ci=await ask(p,{title:'철거 전문가',text:'버릴 건물을 고르세요 (상품 1 + 건설 비용 2배)',choices:p.comp.map((c,k)=>({l:D(c.c).ko,v:k,img:S.cd[c.c]})).concat([{l:'철거하지 않기',v:-1}]),
+        ai:()=>aiDemolish(p)});
+      if(ci<0) break;
+      const en=p.comp.splice(ci,1)[0]; const d=D(en.c); S.bpDisc.push(en.c); p.demo++;
+      gainGoods(p,1); p.m+=2*d.m; p.e+=2*d.e; log(`→ 「${d.ko}」를 철거: 상품 1, 금속 ${2*d.m}, 에너지 ${2*d.e}.`,p.i); break; }
+    case 'generalist':{ p.m+=1; p.e+=2; draw(p,1); const o=await pickOpp(p,'선물을 고를 상대');
+      if(o){ const ch=await ask(o,{title:`${PN(p)}의 만능 일꾼`,text:'하나를 골라 받으세요',choices:[{l:'금속 1',v:'m'},{l:'에너지 2',v:'e'},{l:'청사진 1장',v:'c'}],ai:()=>o.m<2?'m':(o.hand.length<4?'c':'m')});
+        if(ch==='m') o.m++; else if(ch==='e') o.e+=2; else draw(o,1); log(`→ ${PN(o)}: ${({m:'금속 1',e:'에너지 2',c:'청사진 1장'})[ch]}을 골랐어요.`,o.i); } break; }
+    case 'scientist':{ const got=[]; for(let k=0;k<7;k++){ const c=takeTop(); if(c!=null) got.push(c);} if(!got.length) break;
+      const keep=await ask(p,{title:'과학자',text:'7장 중 1장을 손에 넣어요',choices:got.map(c=>({l:D(c).ko,v:c,img:S.cd[c]})),ai:()=>aiBestCard(p,got)});
+      got.forEach(c=>{ if(c===keep) p.hand.push(c); else S.bpDisc.push(c); }); log(`→ 7장 중 1장을 골랐어요.`,p.i); break; }
+    case 'tycoon':{ for(let k=0;k<4;k++){ if(S.mk.bp[k]!=null){ p.hand.push(S.mk.bp[k]); S.mk.bp[k]=null; } } for(let k=0;k<4;k++) S.mk.bp[k]=takeTop(); log(`→ 시장의 청사진 4장을 모두 가져갔어요.`,p.i); break; }
+    case 'visionary':{ const mons=p.hand.filter(c=>D(c).type==='monu'); const mx=Math.min(3,mons.length); if(!mx) { log('→ 손에 기념물이 없어요.',p.i); break; }
+      const k=await ask(p,{title:'선구자',text:`손의 기념물 ${mons.length}장 중 몇 장을 공개할까요? (1장당 금속 2, 최대 6)`,choices:Array.from({length:mx+1},(_,j)=>({l:`${j}장 공개 → 금속 ${2*j}`,v:j})),ai:()=>mx});
+      p.m+=2*k; if(k){ barrier(); log(`→ 기념물 ${k}장(${mons.slice(0,k).map(c=>D(c).ko).join(', ')})을 공개해 금속 ${2*k}을 얻었어요.`,p.i);} break; }
+    case 'recruiter':{ const rv=[]; for(let k=0;k<2;k++){ const c=takeTopCt(); if(c!=null) rv.push(c);} log(`→ 계약자 공개: ${rv.map(c=>D(c).ko).join(', ')}`,p.i);
+      let left=rv.slice();
+      while(left.length){ const ch=await ask(p,{title:'채용 담당자',text:'공짜로 고용할 계약자를 고르세요 (원하는 순서로)',choices:left.map(c=>({l:D(c).ko,v:c,img:S.cd[c]})).concat([{l:'그만 고용하기',v:-1}]),ai:()=>left[0]});
+        if(ch===-1) break; left=left.filter(c=>c!==ch); log(`→ 「${D(ch).ko}」를 공짜로 고용했어요.`,p.i); await runContractor(p,S.cd[ch]); }
+      rv.forEach(c=>S.ctDisc.push(c)); break; }
+  }
+}
+
+// ---------- 건설 ----------
+function canOwn(p,id){ return MULTI[id]||!hasC(p,id); }
+function buildCost(p,inst){ const d=D(inst); let m=d.m,e=d.e; if(d.id==='megalith') m-=monuCount(p); if(p.fac==='reliquarry'&&d.type==='monu') m-=1; return {m:Math.max(0,m),e:Math.max(0,e)}; }
+function discOkFor(p,inst,dc){ return dc!==inst&&p.hand.includes(dc)&&(p.fac==='standard'||D(dc).tool===D(inst).tool); }
+// b={disc, db(딥블루 추가 버림), geo(지오랩스 추가 버림)}
+function buildFinal(p,inst,b){ let {m,e}=buildCost(p,inst); if(b&&b.db!=null){ let r=2; const dm=Math.min(r,m); m-=dm; r-=dm; e=Math.max(0,e-r); } return {m,e}; }
+function buildCheck(p,inst,b){
+  if(!p.hand.includes(inst)) return '손에 없는 카드예요';
+  const d=D(inst); if(!canOwn(p,d.id)) return '같은 이름의 건물은 하나만 지을 수 있어요';
+  if(b.disc==null||!discOkFor(p,inst,b.disc)) return p.fac==='standard'?'함께 버릴 청사진 1장을 고르세요':`같은 도구(${TOOLKO[d.tool]})의 청사진 1장을 함께 버려야 해요`;
+  if(b.db!=null){ if(p.fac!=='deepblue') return '딥 블루만 쓸 수 있어요'; if(b.db===b.disc||b.db===inst||!p.hand.includes(b.db)||D(b.db).tool!==d.tool) return '딥 블루: 같은 도구의 청사진을 하나 더 골라야 해요'; }
+  if(b.geo!=null){ if(p.fac!=='geolabs') return '지오랩스만 쓸 수 있어요'; if([inst,b.disc,b.db].includes(b.geo)||!p.hand.includes(b.geo)) return '지오랩스: 버릴 청사진을 다시 고르세요'; }
+  const c=buildFinal(p,inst,b); if(p.m<c.m||p.e<c.e) return `자원이 부족해요 (금속 ${c.m}, 에너지 ${c.e} 필요)`;
+  return '';
+}
+function doBuild(p,inst,b){
+  const er=buildCheck(p,inst,b); if(er) return er;
+  const c=buildFinal(p,inst,b); p.m-=c.m; p.e-=c.e;
+  discardHand(p,b.disc); if(b.db!=null) discardHand(p,b.db);
+  log(`${PN(p)}: 「${D(inst).ko}」를 지었어요 (금속 ${c.m}, 에너지 ${c.e}${b.db!=null?', 딥 블루 할인':''}).`,p.i);
+  finishBuild(p,inst,false);
+  if(b.geo!=null){ discardHand(p,b.geo); draw(p,1); p.m+=1; log(`→ 지오랩스: 청사진 1장 버리고 1장 뽑기 + 금속 1.`,p.i); }
+  return '';
+}
+function finishBuild(p,inst,free){
+  const k=p.hand.indexOf(inst); if(k>=0) p.hand.splice(k,1);
+  const en={c:inst,used:0,dice:[],rb:S.round};
+  for(const c of p.comp){ if(c.used) continue; const id=S.cd[c.c];
+    if(id==='solararray'){ c.used=1; p.e+=2; log(`→ 태양광 패널: 에너지 2.`,p.i); }
+    else if(id==='scrapyard'){ c.used=1; p.m+=1; log(`→ 고철장: 금속 1.`,p.i); }
+    else if(id==='vending'){ c.used=1; p.v+=1; log(`→ 자판기: 비타민 1.`,p.i); } }
+  p.comp.push(en);
+}
+
+// ---------- 작업 단계: 주사위 ----------
+const freeDice=p=>p.dice.map((d,k)=>d.st?-1:k).filter(k=>k>=0);
+function canUse(p,n){ return freeDice(p).length-n>=p.reserve; }
+function addDie(p,v){ p.dice.push({v,st:0,x:1}); }
+function startWork(p){
+  p.dice=[]; p.hq={r:[],g:[],m:[]}; p.comp.forEach(c=>c.dice=[]);
+  let n=4+p.nx.dice; const ph=compOf(p,'phantom').length, hu=p.fac==='huemintek'?1:0;
+  n+=ph+hu; for(let k=0;k<n;k++) p.dice.push({v:d6(),st:0,x:k>=4?1:0});
+  p.reserve=ph+hu; p.hpaid=0; p.spec=p.nx.spec; p.fore=p.nx.fore;
+  if(hasC(p,'strangecrystal')){ p.v+=1; log(`${PN(p)}: 기묘한 수정으로 비타민 1.`,p.i); }
+  p.nx={dice:0,spec:0,fore:0};
+  S.started=true; barrier();
+  log(`${PN(p)}: 주사위 ${n}개를 굴렸어요 → ${p.dice.map(d=>d.v).join(' ')}`,p.i);
+}
+function useForeman(p,vals){ if(!p.fore) return '현장 감독이 없어요'; const fr=freeDice(p); vals.slice(0,4).forEach((v,k)=>{ if(fr[k]!=null) p.dice[fr[k]].v=v; }); p.fore=0; log(`${PN(p)}: 현장 감독으로 주사위 눈을 정했어요 → ${p.dice.map(d=>d.v).join(' ')}`,p.i); return ''; }
+function useSpec(p,v){ if(!(p.spec>0)) return '전문가 주사위가 없어요'; p.spec--; addDie(p,v); log(`${PN(p)}: 전문가로 ⚀~⚅ 중 ${v} 주사위를 얻었어요.`,p.i); return ''; }
+function vitStep(p){ return hasC(p,'medschool')?2:1; }
+function vitMod(p,k,delta){
+  const d=p.dice[k]; if(!d||d.st) return '놓지 않은 주사위를 고르세요';
+  if(p.v<1) return '비타민이 없어요';
+  if(Math.abs(delta)===2&&!hasC(p,'medschool')) return '의과대학이 있어야 2만큼 바꿀 수 있어요';
+  const nv=d.v+delta; if(nv<1||nv>6) return '주사위 눈은 1~6 사이여야 해요';
+  p.v--; d.v=nv; log(`${PN(p)}: 비타민으로 주사위를 ${delta>0?'+':''}${delta} → ${nv}`,p.i); return '';
+}
+function huePay(p){ if(p.fac!=='huemintek'||p.hpaid||p.e<2||p.reserve<1) return '지금은 쓸 수 없어요'; p.e-=2; p.hpaid=1; p.reserve--; log(`${PN(p)}: 휴민텍 — 에너지 2를 내고 추가 주사위를 지켰어요.`,p.i); return ''; }
+function hqBonus(arr){ if(arr.length<2) return 0; const c={}; arr.forEach(v=>c[v]=(c[v]||0)+1); return Math.max(...Object.values(c))-1; }
+function hqCheck(p,k,fl){
+  const d=p.dice[k]; if(!d||d.st) return '놓지 않은 주사위를 고르세요';
+  if(!canUse(p,1)) return '주사위 1개는 남겨 둬야 해요(팬텀/휴민텍)';
+  if(p.hq[fl].length>=3) return '이 층은 꽉 찼어요';
+  if(fl==='g'&&d.v>3) return '발전에는 ⚀⚁⚂(1~3)만 놓을 수 있어요';
+  if(fl==='m'&&d.v<4) return '광산에는 ⚃⚄⚅(4~6)만 놓을 수 있어요';
+  return '';
+}
+function hqGain(p,v,fl){ // 미리 계산
+  const b0=hqBonus(p.hq[fl]), b1=hqBonus(p.hq[fl].concat([v])); let bonus=b1-b0; const vit=p.fac==='goodlife'?bonus:0; if(p.fac==='gilded') bonus*=2;
+  let base= fl==='r'?1: fl==='g'?(p.fac==='earthunited'&&v===1?4:v) : (p.fac==='earthunited'&&v===6?2:1);
+  return {n:base+bonus,vit,bonus};
+}
+function doHQ(p,k,fl){
+  const er=hqCheck(p,k,fl); if(er) return er;
+  const d=p.dice[k]; const g=hqGain(p,d.v,fl);
+  d.st=1; p.hq[fl].push(d.v);
+  if(fl==='r') draw(p,g.n); else if(fl==='g') p.e+=g.n; else p.m+=g.n; p.v+=g.vit;
+  log(`${PN(p)}: ⚀~⚅ ${d.v}을 ${({r:'연구',g:'발전',m:'광산'})[fl]}에 → ${({r:'청사진',g:'에너지',m:'금속'})[fl]} ${g.n}${g.bonus?` (일치 보너스)`:''}${g.vit?`, 비타민 ${g.vit}`:''}`,p.i);
+  return '';
+}
+
+// ---------- 작동 ----------
+const same=v=>v.every(x=>x===v[0]);
+const consec=v=>{ const s=v.slice().sort((a,b)=>a-b); return s.every((x,i)=>i===0||x===s[i-1]+1); };
+const NODIE=()=>true;
+// k=놓을 주사위 수, ok(vals,p), opts(p,vals)→[{l}], cost(p,vals,o)→{m,e,v}, disc(p,vals,o)→장수, dok(def)→버릴 카드 조건, run(p,vals,o,discs)
+const ACT={
+  aluminum:{k:2,ok:same,cost:()=>({e:5}),run:p=>{gainGoods(p,2);p.m+=1;}},
+  assembly:{k:3,ok:consec,run:p=>gainGoods(p,2)},
+  battery:{k:0,cost:()=>({e:4}),run:p=>gainGoods(p,1)},
+  biolab:{k:1,ok:v=>v[0]===1,cost:()=>({e:1}),run:p=>gainGoods(p,1)},
+  blackmarket:{k:1,ok:NODIE,disc:()=>1,opts:null,run:async(p,v,o,ds)=>{ const d=DEF[S.cd[ds[0]]]; let m=d.m,e=d.e;
+    if(m+e>4){ const lo=Math.max(0,4-e),hi=Math.min(m,4); const ch=[]; for(let x=hi;x>=lo;x--) ch.push({l:`금속 ${x} + 에너지 ${4-x}`,v:x});
+      const x=ch.length>1?await ask(p,{title:'암시장',text:'받을 자원 4개를 고르세요',choices:ch,ai:()=>hi}):ch[0].v; m=x; e=4-x; }
+    p.m+=m; p.e+=e; log(`→ 금속 ${m}, 에너지 ${e}.`,p.i); }},
+  concrete:{k:2,ok:same,cost:(p,v)=>({m:v[0]}),run:p=>gainGoods(p,2)},
+  foundry:{k:1,ok:NODIE,cost:(p,v)=>({e:v[0]}),run:(p,v)=>{p.m+=v[0];}},
+  fulfillment:{k:1,ok:v=>v[0]===4,cost:()=>({e:2}),run:p=>{gainGoods(p,1);p.m+=1;}},
+  golem:{k:0,opts:()=>[1,2,3,4,5,6].map(x=>({l:`에너지 ${x} → ⚀~⚅ ${x} 주사위`,x})),cost:(p,v,o)=>({e:o.x}),run:(p,v,o)=>addDie(p,o.x)},
+  harvester:{k:2,ok:same,opts:()=>[{l:'금속 4',x:'m'},{l:'에너지 7',x:'e'}],run:(p,v,o)=>{ if(o.x==='m') p.m+=4; else p.e+=7; }},
+  incinerator:{k:0,disc:()=>1,cost:()=>({m:1}),run:p=>{p.e+=6;}},
+  manufactory:{k:2,ok:same,opts:()=>[{l:'상품 1 + 금속 2',x:'m'},{l:'상품 1 + 에너지 3',x:'e'},{l:'상품 1 + 청사진 2장',x:'c'}],run:(p,v,o)=>{ gainGoods(p,1); if(o.x==='m') p.m+=2; else if(o.x==='e') p.e+=3; else draw(p,2); }},
+  megafactory:{k:3,ok:same,opts:()=>[1,2,3,4,5,6].map(x=>({l:`추가 주사위 눈 ${x}`,x})),run:(p,v,o)=>{ gainGoods(p,2); addDie(p,o.x); }},
+  motherlode:{k:1,ok:NODIE,run:(p,v)=>{ p.m+=v[0]<=3?1:2; }},
+  nuclear:{k:1,ok:v=>v[0]===6,run:p=>{gainGoods(p,1);p.e+=1;}},
+  powerplant:{k:1,ok:NODIE,run:(p,v)=>{p.e+=v[0];}},
+  recycling:{k:0,disc:()=>2,cost:()=>({e:2}),run:p=>{gainGoods(p,1);draw(p,1);}},
+  refinery:{k:0,disc:()=>1,cost:()=>({e:3}),run:p=>{p.m+=3;}},
+  robot:{k:0,cost:()=>({m:1}),run:p=>{ const v=d6(); addDie(p,v); barrier(); log(`→ 추가 주사위 ${v}`,p.i);}},
+  trashcompactor:{k:2,ok:same,disc:()=>2,run:p=>gainGoods(p,2)},
+  warehouse:{k:3,ok:v=>v.reduce((a,b)=>a+b,0)>=14,run:p=>{gainGoods(p,2);p.e+=2;}},
+  academy:{k:0,disc:()=>1,dok:d=>d.type==='train',run:p=>{gainGoods(p,1);p.v+=1;}},
+  archfirm:{k:0,cost:()=>({m:1,e:2}),run:p=>draw(p,3)},
+  cannery:{k:1,ok:v=>v[0]===3,run:p=>{gainGoods(p,1);p.v+=1;}},
+  digsite:{k:1,ok:NODIE,disc:(p,v)=>v[0],run:(p,v)=>{ draw(p,v[0]); p.m+=2; }},
+  drone:{k:0,disc:()=>1,run:(p,v,o,ds)=>{ const d=DEF[S.cd[ds[0]]]; const x=Math.max(1,Math.min(6,d.m+d.e)); addDie(p,x); log(`→ 드론: ⚀~⚅ ${x} 주사위`,p.i); }},
+  enigma:{k:0,opts:()=>[{l:'에너지 2 → 금속 2',x:0},{l:'금속 1 → 청사진 2장',x:1},{l:'청사진 1장 버리기 → 에너지 4',x:2}],
+    cost:(p,v,o)=>o.x===0?{e:2}:o.x===1?{m:1}:{},disc:(p,v,o)=>o&&o.x===2?1:0,run:(p,v,o)=>{ if(o.x===0) p.m+=2; else if(o.x===1) draw(p,2); else p.e+=4; }},
+  fettuccine:{k:2,ok:same,run:p=>{ gainGoods(p,1); p.v+=1; const x=d6(); addDie(p,x); barrier(); log(`→ 추가 주사위 ${x}`,p.i);}},
+  harbor:{k:1,ok:v=>v[0]===3,run:p=>{p.m+=2;draw(p,1);}},
+  medschool:{k:0,cost:()=>({m:1}),run:p=>{p.v+=1;}},
+  nexus:{k:0,disc:()=>1,run:(p,v,o,ds)=>{ const t=DEF[S.cd[ds[0]]].tool; if(t==='hammer') p.m+=2; else if(t==='plug') p.e+=4; else if(t==='wrench') draw(p,2); else gainGoods(p,1); log(`→ 넥서스(${TOOLKO[t]})`,p.i); }},
+  pharmacy:{k:0,cost:()=>({e:4}),run:p=>{p.v+=2;}},
+  oilwell:{k:1,ok:NODIE,cost:(p,v)=>({m:v[0]}),run:(p,v)=>{ gainGoods(p,1); p.e+=2*v[0]; }},
+  quarry:{k:1,ok:(v,p)=>v[0]<=monuCount(p),run:(p,v)=>{p.m+=v[0];}},
+  robofacility:{k:4,ok:consec,run:p=>{ gainGoods(p,2); const a=d6(),b=d6(); addDie(p,a); addDie(p,b); barrier(); log(`→ 추가 주사위 ${a}, ${b}`,p.i);}},
+  skunkworks:{k:1,ok:v=>v[0]===2,cost:()=>({m:1}),run:p=>{gainGoods(p,1);draw(p,2);}},
+  testrange:{k:1,ok:NODIE,cost:(p,v)=>({e:v[0]}),run:(p,v)=>draw(p,v[0])},
+  thinktank:{k:4,ok:same,run:(p,v,o,ds,dk)=>{ gainGoods(p,2); dk.forEach(k=>{ p.dice[k].st=0; p.dice[k].v=d6(); }); barrier(); log(`→ 주사위 4개를 다시 굴림: ${dk.map(k=>p.dice[k].v).join(' ')}`,p.i); }},
+  // 훈련: 놓지 않은 주사위 대상 (tgt)
+  dojo:{k:0,tg:1,cost:()=>({e:1}),tok:d=>true,run:(p,v,o,ds,dk,tg)=>{ const d=p.dice[tg[0]]; d.v=7-d.v; }},
+  fitness:{k:0,tg:1,cost:()=>({e:1}),tok:d=>d.v>1,run:(p,v,o,ds,dk,tg)=>{ p.dice[tg[0]].v--; }},
+  gymnasium:{k:0,tg:1,cost:()=>({e:1}),tok:d=>d.v<6,run:(p,v,o,ds,dk,tg)=>{ p.dice[tg[0]].v++; }},
+  tempagency:{k:0,tg:'n',cost:()=>({e:1}),tok:d=>true,run:(p,v,o,ds,dk,tg)=>{ tg.forEach(k=>p.dice[k].v=d6()); barrier(); }},
+};
+const REPOK=id=>!!ACT[id]&&id!=='replicator';
+function useLimit(p,id){ if(id==='thinktank') return 1; if(DEF[id].type==='train'&&p.fac==='laborleague') return 2; return 1; }
+function trainDisc(p){ return (hasC(p,'citypark')?1:0)+(p.fac==='laborleague'?1:0); }
+function actCost(p,id,vals,o,rep){ const a=ACT[id]; const c=Object.assign({m:0,e:0,v:0},a.cost?a.cost(p,vals,o):{}); if(!rep&&DEF[id].type==='train') c.e=Math.max(0,c.e-trainDisc(p)); if(rep) c.e+=1; return c; }
+// a={dice:[idx], o:idx, disc:[inst], tg:[idx], rep:inst(시장카드)}
+function actCheck(p,ci,a){
+  const en=p.comp[ci]; if(!en) return '카드가 없어요';
+  let id=S.cd[en.c]; let rep=false;
+  if(id==='replicator'){ if(a.rep==null||!S.mk.bp.includes(a.rep)) return '복제할 시장 카드를 고르세요'; id=S.cd[a.rep]; rep=true; if(!REPOK(id)) return '이 카드는 작동 효과가 없어 복제할 수 없어요'; }
+  const A=ACT[id]; if(!A) return '작동할 수 없는 카드예요';
+  if(en.used>=useLimit(p,S.cd[en.c])) return '이번 라운드에 이미 작동했어요';
+  const dk=a.dice||[]; if(dk.length!==A.k) return A.k?`주사위 ${A.k}개를 골라야 해요`:'';
+  if(new Set(dk).size!==dk.length||dk.some(k=>!p.dice[k]||p.dice[k].st)) return '놓지 않은 주사위를 골라야 해요';
+  const vals=dk.map(k=>p.dice[k].v);
+  if(A.k&&!canUse(p,A.k)) return '주사위 1개는 남겨 둬야 해요(팬텀/휴민텍)';
+  if(A.k&&A.ok&&!A.ok(vals,p)) return '주사위 눈이 조건에 맞지 않아요';
+  let o=null; if(A.opts){ const os=A.opts(p,vals); if(a.o==null||!os[a.o]) return '선택지를 고르세요'; o=os[a.o]; }
+  const c=actCost(p,id,vals,o,rep); if(p.m<c.m||p.e<c.e||p.v<c.v) return `자원이 부족해요 (${c.m?'금속 '+c.m+' ':''}${c.e?'에너지 '+c.e:''})`;
+  const nd=A.disc?A.disc(p,vals,o):0; const ds=a.disc||[];
+  if(ds.length!==nd) return `청사진 ${nd}장을 버려야 해요`;
+  if(new Set(ds).size!==ds.length||ds.some(x=>!p.hand.includes(x))) return '버릴 청사진을 다시 고르세요';
+  if(A.dok&&ds.some(x=>!A.dok(D(x)))) return '훈련 종류 청사진만 버릴 수 있어요';
+  if(A.tg){ const tg=a.tg||[]; if(!tg.length||(A.tg===1&&tg.length!==1)) return A.tg===1?'바꿀 주사위 1개를 고르세요':'다시 굴릴 주사위를 고르세요';
+    if(tg.some(k=>!p.dice[k]||p.dice[k].st||!A.tok(p.dice[k]))) return '그 주사위에는 쓸 수 없어요'; }
+  return '';
+}
+async function doAct(p,ci,a){
+  const er=actCheck(p,ci,a); if(er) return er;
+  const en=p.comp[ci]; let id=S.cd[en.c]; let rep=id==='replicator'; if(rep) id=S.cd[a.rep];
+  const A=ACT[id]; const dk=a.dice||[]; const vals=dk.map(k=>p.dice[k].v); const o=A.opts?A.opts(p,vals)[a.o]:null;
+  const c=actCost(p,id,vals,o,rep); p.m-=c.m; p.e-=c.e; p.v-=c.v;
+  const ds=(a.disc||[]).slice(); ds.forEach(x=>discardHand(p,x));
+  dk.forEach(k=>{ p.dice[k].st=1; }); en.dice=en.dice.concat(vals); en.used++;
+  const g0={g:p.g,m:p.m,e:p.e,v:p.v,h:p.hand.length};
+  const tg0=(a.tg||[]).map(k=>p.dice[k].v);
+  await A.run(p,vals,o,ds,dk,a.tg||[]);
+  const diff=[]; if(p.g>g0.g) diff.push(`상품 ${p.g-g0.g}`); if(p.m>g0.m) diff.push(`금속 +${p.m-g0.m}`); if(p.e>g0.e) diff.push(`에너지 +${p.e-g0.e}`); if(p.v>g0.v) diff.push(`비타민 +${p.v-g0.v}`); if(p.hand.length>g0.h) diff.push(`청사진 +${p.hand.length-g0.h}`);
+  const tgs=(a.tg||[]).length?` 주사위 ${tg0.join(',')}→${(a.tg||[]).map(k=>p.dice[k].v).join(',')}`:'';
+  log(`${PN(p)}: 「${DEF[id].ko}」${rep?'(복제기)':''} 작동${vals.length?` [${vals.join(' ')}]`:''}${c.m||c.e||c.v?` (−${[c.m&&'금속 '+c.m,c.e&&'에너지 '+c.e,c.v&&'비타민 '+c.v].filter(Boolean).join(', ')})`:''}${ds.length?` 버림 ${ds.length}장`:''}${tgs}${diff.length?' → '+diff.join(', '):''}`,p.i);
+  return '';
+}
+// 손에서 쓰는 세력 능력
+function reliqCheck(p,inst){ if(p.fac!=='reliquarry') return '렐리쿼리만'; if(!p.hand.includes(inst)||D(inst).type!=='monu') return '손의 기념물 카드를 골라야 해요'; return ''; }
+function doReliq(p,inst){ const er=reliqCheck(p,inst); if(er) return er; discardHand(p,inst); p.m+=2; log(`${PN(p)}: 렐리쿼리 — 「${D(inst).ko}」를 버리고 금속 2.`,p.i); return ''; }
+function sdcCheck(p,inst,tg){ if(p.fac!=='sdc') return 'SDC 글로벌만'; if(!p.hand.includes(inst)||D(inst).type!=='train') return '손의 훈련 카드를 골라야 해요';
+  const A=ACT[S.cd[inst]]; if(A.tg){ if(!tg||!tg.length||(A.tg===1&&tg.length!==1)) return A.tg===1?'바꿀 주사위 1개를 고르세요':'다시 굴릴 주사위를 고르세요'; if(tg.some(k=>!p.dice[k]||p.dice[k].st||!A.tok(p.dice[k]))) return '그 주사위에는 쓸 수 없어요'; } return ''; }
+async function doSdc(p,inst,tg){ const er=sdcCheck(p,inst,tg); if(er) return er; const d=D(inst); const A=ACT[d.id]; discardHand(p,inst); p.m+=d.m; p.e+=d.e;
+  const b=(tg||[]).map(k=>p.dice[k].v); await A.run(p,[],null,[],[],tg||[]);
+  log(`${PN(p)}: SDC 글로벌 — 「${d.ko}」를 버려 효과 사용${b.length?` (주사위 ${b.join(',')}→${tg.map(k=>p.dice[k].v).join(',')})`:''}, 금속 ${d.m}·에너지 ${d.e} 획득.`,p.i); return ''; }
+
+// ---------- 작업 끝 ----------
+function overLimits(p){ return {res:Math.max(0,resTotal(p)-resLimit(p)),cards:Math.max(0,p.hand.length-10)}; }
+async function endWork(p){
+  // 팬텀/휴민텍: 놓지 않은 주사위 버림
+  if(p.fac==='turtle'){ if(p.m===0){ p.m=1; log(`${PN(p)}: 터틀 테크 — 금속 1.`,p.i);} if(p.e===0){ p.e=2; log(`${PN(p)}: 터틀 테크 — 에너지 2.`,p.i);} }
+  const ov=overLimits(p);
+  if(ov.res>0){
+    const r=await ask(p,{title:'자원 버리기',kind:'res',text:`자원은 ${resLimit(p)}개까지만 남길 수 있어요. ${ov.res}개를 버리세요.`,n:ov.res,ai:()=>aiDropRes(p,ov.res)});
+    p.m-=r.m; p.e-=r.e; p.v-=r.v; log(`${PN(p)}: 자원 ${ov.res}개를 버렸어요.`,p.i);
+  }
+  if(ov.cards>0){
+    const cs=await ask(p,{title:'청사진 버리기',kind:'cards',text:`손에는 10장까지만 남길 수 있어요. ${ov.cards}장을 버리세요.`,n:ov.cards,ai:()=>aiDropCards(p,ov.cards)});
+    cs.forEach(c=>discardHand(p,c)); log(`${PN(p)}: 청사진 ${ov.cards}장을 버렸어요.`,p.i);
+  }
+  p.spec=0; p.fore=0;
+}
+// ---------- 차례 진행 ----------
+function order(){ const n=S.pl.length; return Array.from({length:n},(_,k)=>(S.first+k)%n); }
+function nextTurn(){
+  const o=order(); const k=o.indexOf(S.cur);
+  S.tn++; S.started=false; S.barrier=false;
+  if(k<o.length-1){ S.cur=o[k+1]; return; }
+  if(S.phase==='faction'){ S.phase='market'; S.cur=S.first; log('— 1라운드 시장 단계 —'); return; }
+  if(S.phase==='market'){ S.phase='work'; S.cur=S.first; log(`— ${S.round}라운드 작업 단계 —`); return; }
+  if(S.phase==='work'){ S.phase='roundEnd'; S.cur=-1; return; }
+}
+function score(p){ let pr=0, bc=0; for(const c of p.comp){ const d=D(c.c); if(d.id==='beacon'){ bc++; pr+=bc+1; } else if(d.id==='vault') pr+=Math.floor(resTotal(p)/4); else pr+=d.pr; } return pr+p.g; }
+function prestige(p){ return score(p)-p.g; }
+function machScore(){ const m=S.mach; return m.g+m.comp.length+m.comp.filter(c=>D(c).type==='monu').length; }
+function machineTurn(){
+  const m=S.mach; const dv={r:d6(),b:d6(),p:d6(),y:d6(),g:d6()}; m.last=dv; barrier();
+  let msg=`기계: 주사위 빨${dv.r} 파${dv.b} 보${dv.p} 노${dv.y} 초${dv.g} → `;
+  if(dv.g<=4){ const c=S.mk.bp[dv.g-1]; if(c!=null){ m.comp.push(c); S.mk.bp[dv.g-1]=null; msg+=`시장 ${dv.g}번째 「${D(c).ko}」를 가져감`; } }
+  else { const c=takeTop(); if(c!=null){ m.comp.push(c); msg+=`더미 맨 위 「${D(c).ko}」를 가져감`; }
+    if(dv.g===5){ S.mk.bp.forEach(x=>{ if(x!=null) S.bpDisc.push(x); }); S.mk.bp=[null,null,null,null]; msg+=', 시장 청사진 모두 버림'; }
+    else { S.mk.ct.forEach(x=>{ if(x!=null) S.ctDisc.push(x); }); S.mk.ct=[null,null,null,null]; msg+=', 시장 계약자 모두 버림'; } }
+  refillMarket();
+  const tc=t=>m.comp.filter(c=>D(c).type===t).length; let g=0;
+  [['r','train'],['b','prod'],['p','spec'],['y','util']].forEach(([k,t])=>{ if(dv[k]<=tc(t)) g++; });
+  m.g+=g; msg+=` · 상품 ${g}개 생산 (총 ${m.g})`; log(msg);
+}
+function roundEnd(){
+  if(S.mach) machineTurn();
+  if(!S.endAt){ const trig=S.pl.find(p=>p.g>=12||p.comp.length>=10)||(S.mach&&S.mach.g>=12?{name:'기계'}:null);
+    if(trig){ S.endAt=S.round+1; log(`🏁 ${trig.name}이(가) 게임 끝 조건을 달성! 다음 라운드(${S.endAt}라운드)가 마지막이에요.`); } }
+  if(S.endAt&&S.round>=S.endAt){ finishGame(); return; }
+  S.round++; S.first=(S.first+1)%S.pl.length; S.cur=S.first; S.phase='market'; S.tf={};
+  S.pl.forEach(p=>{ p.comp.forEach(c=>{c.used=0;}); p.dice=[]; p.hq={r:[],g:[],m:[]}; p.comp.forEach(c=>c.dice=[]); });
+  log(`— ${S.round}라운드 시장 단계 —`);
+}
+function finishGame(){
+  S.over=true; S.phase='over';
+  const rows=S.pl.map(p=>({name:p.name,i:p.i,g:p.g,pr:prestige(p),sc:score(p),m:p.m,e:p.e,h:p.hand.length}));
+  if(S.mach) rows.push({name:'기계',i:-1,g:S.mach.g,pr:machScore()-S.mach.g,sc:machScore(),m:-1,e:-1,h:-1});
+  rows.sort((a,b)=>b.sc-a.sc||b.m-a.m||b.e-a.e||b.h-a.h);
+  S.res=rows; log(`🏆 게임 끝! ${rows[0].name} 승리 (${rows[0].sc}점)`);
+}
+
+// ===== 컴퓨터 AI =====
+let SIM=0;
+const ENG={aluminum:1.6,assembly:1.6,battery:2.4,biolab:2.2,blackmarket:1.1,concrete:1.8,dojo:0.8,fitness:0.7,foundry:1.1,fulfillment:2.2,golem:1.6,gymnasium:0.7,harvester:1.4,incinerator:1.2,laboratory:1.1,manufactory:2.0,megafactory:1.4,motherlode:1.3,nuclear:2.4,powerplant:1.4,recycling:2.0,refinery:1.1,replicator:1.4,robot:0.9,scrapyard:0.5,solararray:0.6,tempagency:0.8,trashcompactor:1.6,warehouse:1.4,
+ academy:1.6,archfirm:1.3,cannery:2.6,digsite:0.9,drone:0.7,enigma:1.4,fettuccine:2.0,harbor:2.0,medschool:0.5,nexus:1.6,pharmacy:0.4,oilwell:2.6,quarry:0.7,robofacility:1.2,skunkworks:2.6,testrange:1.2,thinktank:0.9,vending:0.6,phantom:1.1,
+ beacon:0,megalith:0,obelisk:0,citypark:0.3,strangecrystal:0.6,vault:0};
+function progress(){ let t=0; for(const q of S.pl){ t=Math.max(t,q.g/12,q.comp.length/10); } if(S.mach) t=Math.max(t,S.mach.g/12); return Math.min(1,t); }
+function roundsLeft(){ if(S.endAt) return Math.max(0,S.endAt-S.round)+(S.phase==='market'||S.phase==='faction'?1:0.5); const t=progress(); return Math.max(1.5,(1-t)*AIP.rlx); }
+let PRF=null; const AIP={h1:4,h2:8,hm:1.6,em:0.6,C:0.8,G:3,M:1,E:0.45,V:0.55,rlx:9};
+function prices(){ if(PRF) return PRF; const rl=roundsLeft(); const last=S.endAt&&S.round>=S.endAt; return {G:last?1:AIP.G+Math.max(0,3-rl)*0.3,PR:1,M:last?0.02:AIP.M,E:last?0.01:AIP.E,V:last?0.01:AIP.V,C:last?0:(rl<2?AIP.C/2:AIP.C),rl,last}; }
+function bWorth(p,id,idx){ const d=DEF[id]; const pr=prices(); let w=0;
+  if(id==='beacon'){ const n=(idx==null?compOf(p,'beacon').length:idx); w=n+2; }
+  else if(id==='vault') w=Math.floor(resTotal(p)/4)*0.8;
+  else w=d.pr;
+  w*=pr.G;
+  const eng=ENG[id]||0; w+=pr.last?0:eng*Math.min(pr.rl,6)*AIP.em;
+  if(id==='citypark') w+=p.comp.filter(c=>D(c.c).type==='train').length*0.3*Math.min(pr.rl,5);
+  return w; }
+function compWorth(p){ let w=0,b=0; for(const c of p.comp){ const id=S.cd[c.c]; if(id==='beacon'){ w+=(b+2)*prices().G; b++; } else w+=bWorth(p,id); } return w; }
+function dieOpp(p,v,pr){ pr=pr||prices(); let best=Math.max(pr.C, v<=3?(p.fac==='earthunited'&&v===1?4:v)*pr.E:(p.fac==='earthunited'&&v===6?2:1)*pr.M);
+  return best; }
+function resUnits(p,pr){ const u=[]; const add=(n,first,a,b)=>{ for(let k=0;k<n;k++) u.push(k<first?a:b); };
+  add(p.m,7,pr.M,pr.M*0.3); add(p.e,9,pr.E,pr.E*0.25); add(p.v,3,pr.V,pr.V*0.3); return u.sort((a,b)=>b-a); }
+function resVal(p,pr){ const u=resUnits(p,pr); const lim=pr.last?999:resLimit(p); return u.slice(0,lim).reduce((a,b)=>a+b,0); }
+function handVal(n,pr){ let v=0; for(let k=0;k<Math.min(n,10);k++) v+=k<AIP.h1?pr.C*AIP.hm:k<AIP.h2?pr.C:pr.C*0.4; return v; }
+function pVal(p,pr){ pr=pr||prices(); let v=p.g*pr.G+resVal(p,pr)+handVal(p.hand.length,pr)+compWorth(p);
+  const fr=freeDice(p).map(k=>dieOpp(p,p.dice[k].v,pr)).sort((a,b)=>a-b); fr.splice(0,Math.min(fr.length,p.reserve)); v+=fr.reduce((a,b)=>a+b,0);
+  v+=p.spec*2; return v; }
+function cardDesire(p,inst){ const d=D(inst); if(d.kind!=='bp') return 0; const pr=prices();
+  if(!canOwn(p,d.id)) return 0.25;
+  const c=buildCost(p,inst); let w=bWorth(p,d.id)-0.35*(c.m*pr.M+c.e*pr.E);
+  if(!p.hand.some(h=>h!==inst&&D(h).tool===d.tool)&&p.fac!=='standard') w-=0.5;
+  return Math.max(0.3,w); }
+function aiBestCard(p,list){ return list.slice().sort((a,b)=>cardDesire(p,b)-cardDesire(p,a))[0]; }
+function lowCards(p,n,filt,excl){ return p.hand.filter(c=>!(excl||[]).includes(c)&&(!filt||filt(D(c)))).sort((a,b)=>cardDesire(p,a)-cardDesire(p,b)).slice(0,n); }
+function aiDropRes(p,n){ const r={m:0,e:0,v:0}; const pr=prices();
+  for(let k=0;k<n;k++){ let best=null,bv=1e9; for(const key of ['m','e','v']){ if(p[key]-r[key]<=0) continue; const q={m:p.m-r.m,e:p.e-r.e,v:p.v-r.v}; const first={m:7,e:9,v:3}[key]; const unit={m:pr.M,e:pr.E,v:pr.V}[key]*(q[key]>first?0.3:1); if(unit<bv){bv=unit;best=key;} } r[best]++; } return r; }
+function aiDropCards(p,n){ return lowCards(p,n); }
+function aiDemolish(p){ const pr=prices(); let best=-1,bv=0.5; p.comp.forEach((c,k)=>{ const d=D(c.c); const gain=pr.G+2*d.m*pr.M+2*d.e*pr.E-bWorth(p,d.id); if(gain>bv){bv=gain;best=k;} }); return best; }
+
+// ---- 시뮬레이션 ----
+function cloneS(){ const L=S.log; S.log=[]; const c=JSON.parse(JSON.stringify(S)); S.log=L; return c; }
+async function simulate(pi,fn){ const keep=S; S=cloneS(); SIM++; let val=-1e9;
+  try{ const p=S.pl[pi]; const er=await fn(p); if(!er) val=pVal(p); }catch(e){ val=-1e9; if(typeof DEBUGSIM!=="undefined") console.log("SIMERR",e.stack); } finally{ SIM--; S=keep; } return val; }
+function combos(arr,k){ const out=[]; const rec=(s,acc)=>{ if(acc.length===k){ out.push(acc.slice()); return; } for(let i=s;i<arr.length;i++){ acc.push(arr[i]); rec(i+1,acc); acc.pop(); } }; rec(0,[]); return out; }
+function uniqCombos(p,k){ const fr=freeDice(p); const seen=new Set(); const out=[]; for(const c of combos(fr,k)){ const key=c.map(i=>p.dice[i].v).sort().join(','); if(seen.has(key)) continue; seen.add(key); out.push(c); } return out; }
+function genActs(p){
+  const out=[]; const pr=prices();
+  p.comp.forEach((en,ci)=>{ const id0=S.cd[en.c]; if(en.used>=useLimit(p,id0)) return;
+    const ids= id0==='replicator'? S.mk.bp.filter(c=>c!=null&&REPOK(S.cd[c])).map(c=>({id:S.cd[c],rep:c})) : (ACT[id0]?[{id:id0,rep:null}]:[]);
+    for(const {id,rep} of ids){ const A=ACT[id];
+      const dsets=A.k?uniqCombos(p,A.k).filter(c=>!A.ok||A.ok(c.map(i=>p.dice[i].v),p)):[[]];
+      for(const dk of dsets){ const vals=dk.map(i=>p.dice[i].v);
+        const os=A.opts?A.opts(p,vals).map((o,k)=>k):[null];
+        for(const o of os){ const oo=o==null?null:A.opts(p,vals)[o]; const nd=A.disc?A.disc(p,vals,oo):0;
+          let ds=[]; if(nd){ ds=lowCards(p,nd,A.dok); if(ds.length<nd) continue; }
+          if(id==='blackmarket'||id==='drone'||id==='nexus'){ // 버릴 카드가 결과에 영향
+            const cands=p.hand.filter(c=>!A.dok||A.dok(D(c))); const sc=c=>{ const d=D(c); if(id==='blackmarket') return Math.min(4,d.m+d.e)-cardDesire(p,c); if(id==='drone') return Math.min(6,d.m+d.e)*0.3-cardDesire(p,c); return ({hammer:2*pr.M,plug:4*pr.E,wrench:2*pr.C,gear:pr.G})[d.tool]-cardDesire(p,c); };
+            const b=cands.sort((a,c)=>sc(c)-sc(a))[0]; if(b==null) continue; ds=[b]; }
+          if(A.tg){ const fr=freeDice(p).filter(k=>A.tok(p.dice[k]));
+            if(A.tg===1){ for(const k of fr) out.push({t:'act',ci,a:{dice:dk,o,disc:ds,tg:[k],rep}}); }
+            else { const low=fr.filter(k=>dieOpp(p,p.dice[k].v,pr)<1.6); if(low.length) out.push({t:'act',ci,a:{dice:dk,o,disc:ds,tg:low,rep}}); }
+            continue; }
+          out.push({t:'act',ci,a:{dice:dk,o,disc:ds,rep}});
+        } } } });
+  return out; }
+function genBuilds(p){ const out=[]; const seen=new Set();
+  for(const h of p.hand){ const id=S.cd[h]; if(seen.has(id)||!canOwn(p,id)) continue; seen.add(id);
+    const fod=lowCards(p,3,d=>p.fac==='standard'||d.tool===DEF[id].tool,[h]); if(!fod.length) continue;
+    const b={disc:fod[0]}; if(!buildCheck(p,h,b)) out.push({t:'build',h,b});
+    if(p.fac==='deepblue'&&fod.length>1){ const b2={disc:fod[0],db:fod[1]}; if(!buildCheck(p,h,b2)) out.push({t:'build',h,b:b2}); }
+  } return out; }
+async function applyMove(p,mv){
+  if(mv.t==='act') return await doAct(p,mv.ci,mv.a);
+  if(mv.t==='build'){ const b=Object.assign({},mv.b); if(p.fac==='geolabs'){ const g=lowCards(p,1,null,[mv.h,b.disc,b.db]); if(g.length&&cardDesire(p,g[0])<prices().C+prices().M) b.geo=g[0]; } return doBuild(p,mv.h,b); }
+  if(mv.t==='vit') return vitMod(p,mv.k,mv.d);
+  if(mv.t==='reliq') return doReliq(p,mv.h);
+  if(mv.t==='sdc') return await doSdc(p,mv.h,mv.tg);
+  if(mv.t==='hue') return huePay(p);
+  return '?'; }
+function genMisc(p){ const out=[]; const st=vitStep(p);
+  if(p.v>0) for(const k of freeDice(p)){ for(const d of [1,-1,st,-st]) { const nv=p.dice[k].v+d; if(nv>=1&&nv<=6) out.push({t:'vit',k,d}); } }
+  if(p.fac==='reliquarry') p.hand.filter(c=>D(c).type==='monu').slice(0,1).forEach(h=>{ if(!canOwn(p,S.cd[h])||prices().rl<2.5) out.push({t:'reliq',h}); });
+  if(p.fac==='sdc') p.hand.filter(c=>D(c).type==='train').forEach(h=>{ const A=ACT[S.cd[h]]; if(A.tg===1) freeDice(p).filter(k=>A.tok(p.dice[k])).forEach(k=>out.push({t:'sdc',h,tg:[k]})); else if(A.tg) { const fr=freeDice(p); if(fr.length) out.push({t:'sdc',h,tg:fr.filter(k=>p.dice[k].v<=3)}); } else out.push({t:'sdc',h}); });
+  if(p.fac==='huemintek'&&!p.hpaid&&p.reserve>0&&p.e>=2) out.push({t:'hue'});
+  return out; }
+async function aiPlan(pi,step){ // 한 수 고르기
+  const own=!PRF; if(own) PRF=prices(); try{ return await aiPlan0(pi); } finally{ if(own) PRF=null; } }
+async function aiPlan0(pi){
+  const p=P(pi); const base=pVal(p); const mvs=[...genBuilds(p),...genActs(p),...genMisc(p)];
+  let best=null,bv=0.05;
+  for(const mv of mvs){ const isMod=mv.t==='vit'||mv.t==='sdc'&&mv.tg||(mv.t==='act'&&mv.a.tg&&mv.a.tg.length);
+    let v;
+    if(isMod&&!AIDEPTH){ v=-1e9; const keep=S; S=cloneS(); SIM++; AIDEPTH++;
+      try{ const q=S.pl[pi]; if(!(await applyMove(q,mv))){ const nx=await aiPlan0(pi); if(nx){ if(!(await applyMove(q,nx))) v=pVal(q); } } }catch(e){} finally{ AIDEPTH--; SIM--; S=keep; } }
+    else if(isMod) continue;
+    else v=await simulate(pi,async q=>await applyMove(q,mv));
+    const g=v-base; if(g>bv){ bv=g; best=mv; } }
+  return best; }
+let AIDEPTH=0;
+async function hqBest(p){ const own=!PRF; if(own) PRF=prices(); try{ return await hqBest0(p); } finally{ if(own) PRF=null; } }
+async function hqBest0(p){ let best=null,bv=-1e9; const seen=new Set();
+  for(const k of freeDice(p)) for(const fl of ['r','g','m']){ if(hqCheck(p,k,fl)) continue; const key=p.dice[k].v+fl; if(seen.has(key)) continue; seen.add(key);
+    const val=await simulate(p.i,async q=>doHQ(q,k,fl)); if(val>bv){ bv=val; best={k,fl}; } }
+  return best; }
+async function aiWork(pi,tick){
+  const p=P(pi);
+  if(p.fore){ await aiForeman(p); }
+  for(let s=0;s<60;s++){
+    if(p.spec>0){ const v=await aiSpecVal(p); useSpec(p,v); if(tick) await tick(); continue; }
+    const mv=await aiPlan(pi); if(!mv) break;
+    const er=await applyMove(p,mv); if(er){ break; } if(tick) await tick();
+  }
+  for(let s=0;s<12;s++){ const h=await hqBest(p); if(!h) break; doHQ(p,h.k,h.fl); if(tick) await tick(); }
+}
+async function aiSpecVal(p){ let best=6,bv=-1e9; for(let v=1;v<=6;v++){ const val=await simulate(p.i,async q=>{ q.spec--; addDie(q,v); for(let s=0;s<6;s++){ const mv=await aiPlan(q.i); if(!mv) break; await applyMove(q,mv);} return ''; }); if(val>bv){bv=val;best=v;} } return best; }
+async function aiForeman(p){ const cands=[]; for(let v=1;v<=6;v++) cands.push([v,v,v,v]); cands.push([6,6,5,5],[1,2,3,4],[3,4,5,6],[2,3,4,5],[6,6,6,1],[3,3,6,6]);
+  let best=null,bv=-1e9; for(const c of cands){ const val=await simulate(p.i,async q=>{ useForeman(q,c); for(let s=0;s<8;s++){ const mv=await aiPlan(q.i); if(!mv) break; await applyMove(q,mv);} return ''; }); if(val>bv){bv=val;best=c;} }
+  useForeman(p,best); }
+// ---- 시장 ----
+function ctVal(p,id){ const pr=prices(); const avgC=1.8;
+  switch(id){ case 'architect': return 3*pr.C+0.3; case 'electrician': return 5*pr.E; case 'engineer': return 3.2; case 'foreman': return 2; case 'hiredhands': return 2.6;
+   case 'investor': return 1.5*pr.M+2*pr.E; case 'miner': return 3*pr.M; case 'specialist': return 1.8; case 'apprentice': return pr.C+1.3; case 'artisan': return pr.G;
+   case 'demolitionist': { const k=aiDemolish(p); if(k<0) return 0; const d=D(p.comp[k].c); return pr.G+2*d.m*pr.M+2*d.e*pr.E-bWorth(p,d.id); }
+   case 'generalist': return pr.M+2*pr.E+pr.C; case 'mentor': return 3*pr.V; case 'scientist': return avgC+0.8; case 'tycoon': return S.mk.bp.filter(c=>c!=null).reduce((a,c)=>a+cardDesire(p,c),0)*0.7;
+   case 'visionary': return Math.min(3,p.hand.filter(c=>D(c).type==='monu').length)*2*pr.M; case 'recruiter': return 4; }
+  return 0; }
+function aiMarketChoices(p){ const pr=prices(); const takes=[],hires=[];
+  if(canTake(p)) S.mk.bp.forEach((c,k)=>{ if(c!=null&&p.hand.length<12) takes.push({t:'take',k,v:0.4+0.3*cardDesire(p,c)+(p.hand.length<4?0.4:0)}); });
+  if(canHire(p)) S.mk.ct.forEach((c,k)=>{ if(c==null) return; const d=D(c); if(p.e<d.ex) return; const fod=lowCards(p,1,x=>x.tool===S.tools[k]); if(!fod.length) return;
+    hires.push({t:'hire',k,disc:fod[0],v:ctVal(p,d.id)-d.ex*pr.E-(0.4+0.3*cardDesire(p,fod[0]))}); });
+  return {takes,hires}; }
+async function aiMarket(pi,tick){
+  const p=P(pi);
+  let {takes,hires}=aiMarketChoices(p);
+  const bestOf=a=>a.slice().sort((x,y)=>y.v-x.v)[0];
+  let bt=bestOf(takes), bh=bestOf(hires);
+  const top=Math.max(bt?bt.v:0,bh?bh.v:0);
+  if(top<1.2&&canRefresh(p)&&(p.e>=3||p.m>=3)){ doRefresh(p,(bh&&bh.v>=(bt?bt.v:0))?'ct':'bp',p.e>=3?'e':'m'); if(tick) await tick(); ({takes,hires}=aiMarketChoices(p)); bt=bestOf(takes); bh=bestOf(hires); }
+  if(ff(p)){ if(bt){ doTake(p,bt.k); if(tick) await tick(); } const h=bestOf(aiMarketChoices(p).hires); if(h&&h.v>0){ await doHire(p,h.k,h.disc); if(tick) await tick(); } }
+  else { if(bh&&bh.v>(bt?bt.v:-1)&&bh.v>0) await doHire(p,bh.k,bh.disc); else if(bt) doTake(p,bt.k); else if(bh) await doHire(p,bh.k,bh.disc); if(tick) await tick(); }
+}
+function aiFaction(p){ const ez={standard:3,gilded:3,goodlife:3,earthunited:3,huemintek:2.5,frontier:2.5,geolabs:2.5,turtle:2,reliquarry:2,laborleague:2,deepblue:2,sdc:1.8};
+  const [a,b]=p.facOpts; const f=(ez[a]+Math.random())>(ez[b]+Math.random())?a:b; chooseFaction(p,f);
+  if(p.pick){ const keep=p.pick.slice().sort((x,y)=>cardDesire(p,y)-cardDesire(p,x)).slice(0,p.keepN); keepCards(p,keep); } }
+
+// ===== 화면 =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const ME=()=>ON()?NP.me:0;
+let OPT={speed:1};
+const ui={sel:null,undo:[],tab:'game',busy:false,logOpen:false,view:null,modal:null,run:0};
+const isLocal=p=>p&&!p.ai&&(!ON()||p.i===NP.me);
+const myTurn=()=>S&&!S.over&&['faction','market','work'].includes(S.phase)&&!(S.phase==='work'&&!S.started)&&isLocal(P(S.cur))&&!ui.busy;
+const RES_ICON={m:'<i class="ic ic-m"></i>',e:'<i class="ic ic-e"></i>',v:'<i class="ic ic-v"></i>',g:'<i class="ic ic-g"></i>',c:'<i class="ic ic-c"></i>',pr:'<i class="ic ic-p"></i>'};
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+function dieSVG(v,col,cls){ const light=col==='#fff'||col==='white'; return `<svg class="die ${cls||''}" viewBox="0 0 100 100"><rect x="5" y="5" width="90" height="90" rx="18" fill="${col}" stroke="#222" stroke-width="5"/>${PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="${light?'#222':'#fff'}"/>`).join('')}</svg>`; }
+const cardImg=(id,cls,extra)=>`<img class="cimg ${cls||''}" src="${IMG(id)}" alt="${esc(DEF[id]?DEF[id].ko:id)}" loading="lazy" ${extra||''}>`;
+const toolImg=t=>`<img class="tool" src="ff-img/tool_${t}.png" alt="${TOOLKO[t]}">`;
+
+// ---------- 묻기 ----------
+async function ask(p,q){
+  if(SIM||!p||p.ai||window.TESTAI||(ON()&&p.i!==NP.me)) return q.ai();
+  return new Promise(res=>openAsk(q,res));
+}
+function openAsk(q,res){
+  const box=$('mbox'); let html=`<h3>${esc(q.title)}</h3><p class="hint">${esc(q.text||'')}</p>`;
+  if(q.kind==='res'){
+    const p=P(ME()); const st={m:0,e:0,v:0};
+    const draw=()=>{ const left=q.n-(st.m+st.e+st.v);
+      box.innerHTML=html+`<div class="steppers">${['m','e','v'].map(k=>`<div class="stp">${RES_ICON[k]} 가진 ${p[k]} <button data-k="${k}" data-d="-1">−</button><b>${st[k]}</b><button data-k="${k}" data-d="1">+</button></div>`).join('')}</div>
+        <p class="hint">${left>0?`${left}개 더 골라야 해요`:'좋아요!'}</p><div class="btns"><button class="btn" id="askOk" ${left?'disabled':''}>버리기</button></div>`;
+      box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k,d=+b.dataset.d; const nv=st[k]+d; if(nv<0||nv>p[k]) return; if(d>0&&st.m+st.e+st.v>=q.n) return; st[k]=nv; draw(); });
+      $('askOk').onclick=()=>{ closeModal(); res(st); }; };
+    draw(); showModal(); return;
+  }
+  if(q.kind==='cards'){
+    const p=P(ME()); const sel=new Set();
+    const draw=()=>{ box.innerHTML=html+`<div class="pick">${p.hand.map(c=>`<div class="pk ${sel.has(c)?'on':''}" data-c="${c}">${cardImg(S.cd[c])}</div>`).join('')}</div>
+      <p class="hint">${sel.size}/${q.n}장 선택</p><div class="btns"><button class="btn" id="askOk" ${sel.size!==q.n?'disabled':''}>버리기</button></div>`;
+      box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ const c=+b.dataset.c; if(sel.has(c)) sel.delete(c); else if(sel.size<q.n) sel.add(c); draw(); });
+      $('askOk').onclick=()=>{ closeModal(); res([...sel]); }; };
+    draw(); showModal(); return;
+  }
+  box.innerHTML=html+`<div class="choices">${q.choices.map((c,k)=>`<button class="ch" data-k="${k}">${c.img?cardImg(c.img,'sm'):''}<span>${esc(c.l)}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ closeModal(); res(q.choices[+b.dataset.k].v); });
+  showModal(true);
+}
+function showModal(lock){ $('modal').hidden=false; $('modal').dataset.lock=lock?'1':''; }
+function closeModal(){ $('modal').hidden=true; ui.modal=null; }
+
+// ---------- 실행 래퍼 (무르기 스냅샷) ----------
+async function act(fn){
+  if(!myTurn()) return;
+  const snap=JSON.stringify(S); S.barrier=false; ui.busy=true;
+  let er='';
+  try{ er=await fn(); }catch(e){ console.error(e); er='오류: '+e.message; }
+  ui.busy=false;
+  if(er){ S=JSON.parse(snap); toast(er); render(); return er; }
+  if(S.barrier){ ui.undo=[]; S.barrier=false; log('🔒 숨겨진 정보가 공개되어 이전 행동은 무를 수 없어요.',P(S.cur).i); }
+  else ui.undo.push(snap);
+  ui.sel=null; render(); saveLocal(); if(window.NP) NP.changed(); return '';
+}
+function doUndo(){ if(!myTurn()||!ui.undo.length) return; S=JSON.parse(ui.undo.pop()); ui.sel=null; render(); if(window.NP) NP.changed(); }
+function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(el._t); el._t=setTimeout(()=>el.hidden=true,2400); }
+
+// ---------- 진행 ----------
+async function flow(){
+  const my=++ui.run;
+  while(S&&!S.over){
+    if(my!==ui.run) return;
+    if(ON()&&!NP.isHost) { render(); return; }
+    if(S.phase==='roundEnd'){ roundEnd(); render(); saveLocal(); if(window.NP) NP.changed(true); await sleep(spd(500)); continue; }
+    const p=P(S.cur);
+    if(S.phase==='work'&&!S.started){ startWork(p); S.barrier=false; ui.undo=[]; ui.sel=null; render(); if(window.NP) NP.changed(true); }
+    if(p.ai||(ON()&&NP.ai(p.i))){ await runAI(p,my); if(my!==ui.run) return; render(); saveLocal(); if(window.NP) NP.changed(true); continue; }
+    render(); saveLocal(); if(window.NP) NP.changed(true);
+    if(S.phase==='faction'&&isLocal(p)&&$('modal').hidden) openFactionPick();
+    return; // 사람 차례: 입력 대기
+  }
+  render(); if(S&&S.over) showResult();
+}
+const spd=ms=>OPT.speed===0?0:OPT.speed===2?ms*0.35:ms;
+async function runAI(p,my){
+  const tick=async()=>{ if(my!==ui.run) throw new Error('stop'); render(); await sleep(spd(380)); };
+  ui.busy=true;
+  try{
+    await sleep(spd(250));
+    if(S.phase==='faction'){ aiFaction(p); nextTurn(); }
+    else if(S.phase==='market'){ await aiMarket(p.i,tick); await sleep(spd(250)); endMarketTurn(p); }
+    else if(S.phase==='work'){ await aiWork(p.i,tick); await endWork(p); nextTurn(); }
+  }catch(e){ if(e.message!=='stop') console.error(e); }
+  ui.busy=false;
+}
+async function endMyTurn(){
+  if(!myTurn()) return;
+  const p=P(S.cur);
+  if(S.phase==='market'){ if(!(S.tf.took||S.tf.hired)){ toast('청사진을 가져오거나 계약자를 고용해야 해요'); return; } endMarketTurn(p); }
+  else if(S.phase==='work'){
+    const free=freeDice(p).length-p.reserve;
+    if(free>0&&!confirm(`아직 놓지 않은 주사위가 ${free}개 있어요. 작업을 끝낼까요?`)) return;
+    if(p.spec>0&&!confirm('전문가 주사위를 아직 안 받았어요. 그래도 끝낼까요?')) return;
+    ui.busy=true; await endWork(p); ui.busy=false; nextTurn();
+  }
+  else if(S.phase==='faction'){ if(!factionDone(p)) return; nextTurn(); }
+  ui.undo=[]; ui.sel=null; render(); saveLocal();
+  if(ON()&&!NP.isHost){ NP.changed(); return; }
+  if(window.NP) NP.changed(true);
+  flow();
+}
+
+// ---------- 렌더 ----------
+function render(){
+  if(!S){ $('status').innerHTML='위의 <b>새 게임</b>을 눌러 시작하세요.'; return; }
+  if(ui.tab!=='game') return;
+  const me=P(ME()); const cur=S.cur>=0?P(S.cur):null;
+  // 상태줄
+  const phaseKo={faction:'세력 선택',market:'시장 단계',work:'작업 단계',roundEnd:'라운드 정리',over:'게임 끝'}[S.phase];
+  $('status').innerHTML=`<b>${S.round}라운드</b> · ${phaseKo}${cur?` · <span style="color:${cur.col}">●</span> ${isLocal(cur)?'<b>내 차례</b>':esc(cur.name)+' 차례'}`:''}
+    ${S.endAt?`<span class="endw">🏁 ${S.endAt}라운드가 마지막</span>`:''}`;
+  // 상대
+  const others=S.pl.filter(p=>p!==me);
+  $('opps').innerHTML=others.map(p=>`<button class="opp ${S.cur===p.i?'cur':''}" data-op="${p.i}"><span class="dot" style="background:${p.col}"></span><b>${esc(p.name)}</b>${p.fac&&factionVisible(p)?`<small>${FAC[p.fac].ko}</small>`:''}
+    <span class="mini">${RES_ICON.g}${p.g} ${RES_ICON.pr}${prestige(p)} 🏭${p.comp.length} ${RES_ICON.m}${p.m} ${RES_ICON.e}${p.e}${S.opt.exp?` ${RES_ICON.v}${p.v}`:''} ${RES_ICON.c}${p.hand.length}</span></button>`).join('')
+    +(S.mach?`<button class="opp" data-op="m"><span class="dot" style="background:#777"></span><b>기계</b><span class="mini">${RES_ICON.g}${S.mach.g} 🏭${S.mach.comp.length} 점수 ${machScore()}${S.mach.last?` · 🎲${['r','b','p','y','g'].map(k=>S.mach.last[k]).join(' ')}`:''}</span></button>`:'');
+  $('opps').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>viewOpp(b.dataset.op));
+  // 시장
+  const mt=myTurn()&&S.phase==='market';
+  $('mkBp').innerHTML=S.mk.bp.map((c,k)=>`<div class="mc ${mt&&canTake(me)?'can':''}" data-bp="${k}">${c!=null?cardImg(S.cd[c]):'<div class="empty"></div>'}</div>`).join('');
+  $('mkCt').innerHTML=S.mk.ct.map((c,k)=>`<div class="mc ct ${mt&&canHire(me)?'can':''}" data-ct="${k}"><div class="tl">${toolImg(S.tools[k])}</div>${c!=null?cardImg(S.cd[c]):'<div class="empty"></div>'}</div>`).join('');
+  $('mkBp').querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>openMarketBp(+b.dataset.bp));
+  $('mkCt').querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>openMarketCt(+b.dataset.ct));
+  $('mkInfo').innerHTML=`청사진 더미 ${S.bpDeck.length} · 버림 ${S.bpDisc.length}`+(mt&&canRefresh(me)?` <button class="btn sm gray" id="bRef">↻ 시장 새로 깔기</button>`:'');
+  if($('bRef')) $('bRef').onclick=openRefresh;
+  // 내 정보
+  $('meName').innerHTML=`<span class="dot" style="background:${me.col}"></span> ${esc(me.name)} ${me.fac?`<button class="fchip" id="bFac">${FAC[me.fac].ko}</button>`:''}`;
+  if($('bFac')) $('bFac').onclick=()=>showFaction(me.fac);
+  $('meRes').innerHTML=`<span title="상품">${RES_ICON.g}<b>${me.g}</b></span><span title="명성">${RES_ICON.pr}<b>${prestige(me)}</b></span><span class="tot">점수 <b>${score(me)}</b></span>
+    <span title="금속">${RES_ICON.m}<b>${me.m}</b></span><span title="에너지">${RES_ICON.e}<b>${me.e}</b></span>${S.opt.exp?`<span title="비타민">${RES_ICON.v}<b>${me.v}</b></span>`:''}<span class="lim">자원 ${resTotal(me)}/${resLimit(me)}</span>`;
+  renderDice(me);
+  renderHQ(me);
+  // 공장 단지
+  $('comp').innerHTML=me.comp.length?me.comp.map((c,k)=>{ const id=S.cd[c.c]; const lim=useLimit(me,id); const can=S.phase==='work'&&myTurn()&&S.cur===me.i&&(ACT[id]||id==='replicator')&&c.used<lim;
+    return `<div class="cc ${c.used>=lim&&(ACT[id]||id==='replicator')?'used':''} ${can?'can':''}" data-ci="${k}">${cardImg(id)}${c.dice.length?`<div class="pd">${c.dice.map(v=>dieSVG(v,me.col,'xs')).join('')}</div>`:''}${c.used&&lim>1?`<span class="uc">${c.used}/${lim}</span>`:''}</div>`; }).join(''):'<p class="hint">아직 지은 건물이 없어요. 손의 청사진을 눌러 지어 보세요.</p>';
+  $('comp').querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>openComp(+b.dataset.ci));
+  // 손
+  const pick=me.pick&&S.cur===me.i;
+  $('handT').textContent=`손 청사진 ${me.hand.length}장`;
+  $('hand').innerHTML=me.hand.map(c=>`<div class="hc" data-h="${c}">${cardImg(S.cd[c])}</div>`).join('')||'<p class="hint">손에 카드가 없어요.</p>';
+  $('hand').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>openHand(+b.dataset.h));
+  // 버튼
+  const mine=myTurn()&&S.cur===me.i;
+  $('bUndo').disabled=!(mine&&ui.undo.length);
+  const main=$('bMain');
+  if(S.over){ main.textContent='결과 보기'; main.disabled=false; main.onclick=showResult; }
+  else if(!mine){ main.textContent=cur?`${cur.name} 차례…`:'진행 중…'; main.disabled=true; }
+  else if(S.phase==='market'){ main.textContent='차례 마치기 ▶'; main.disabled=!(S.tf.took||S.tf.hired); main.onclick=endMyTurn; }
+  else if(S.phase==='work'){ main.textContent='작업 끝내기 ▶'; main.disabled=false; main.onclick=endMyTurn; }
+  else if(S.phase==='faction'){ main.textContent='세력 고르기'; main.disabled=false; main.onclick=openFactionPick; }
+  $('hint').innerHTML=hintText(me,mine);
+  // 로그
+  const L=S.log.slice(ui.logOpen?-80:-4);
+  $('log').innerHTML=L.map(l=>`<div class="ll" style="${l.s>=0?`border-left:4px solid ${P(l.s).col}`:''}">${esc(l.t)}</div>`).join('');
+  $('log').scrollTop=1e6;
+  if(window.NP) NP.changed();
+}
+function factionVisible(p){ return S.phase!=='faction'; }
+function hintText(me,mine){
+  if(S.over) return '게임이 끝났어요.';
+  if(!mine) return ui.busy?'컴퓨터가 생각하는 중…':'다른 사람 차례예요.';
+  if(S.phase==='market'){ if(S.tf.took||S.tf.hired) return ff(me)&&!marketDone(me)?'프런티어 프레이트: 하나 더 할 수 있어요. 끝내려면 「차례 마치기」.':'행동을 했어요. 「차례 마치기」를 누르세요 (마치기 전까지 무르기 가능).';
+    return '시장에서 <b>청사진 1장을 가져오거나</b>, 손의 같은 도구 청사진을 버리고 <b>계약자를 고용</b>하세요.'; }
+  if(S.phase==='work'){ const f=freeDice(me).length; return `주사위를 눌러 고른 뒤 <b>본부 층</b>이나 <b>공장 카드</b>를 누르세요. 손의 청사진을 누르면 지을 수 있어요. (남은 주사위 ${f}${me.reserve?`, ${me.reserve}개는 남겨야 함`:''})`; }
+  return '';
+}
+function renderDice(p){
+  const mine=myTurn()&&S.cur===p.i&&S.phase==='work';
+  const fr=p.dice.map((d,k)=>({d,k})).filter(x=>!x.d.st);
+  let h=fr.map(({d,k})=>`<button class="dbtn ${ui.sel===k?'on':''}" data-dk="${k}">${dieSVG(d.v,d.x?'#fff':p.col)}</button>`).join('');
+  if(!fr.length) h=S.phase==='work'&&S.cur===p.i?'<span class="hint">놓을 주사위가 없어요</span>':'<span class="hint">작업 단계에 주사위를 굴려요</span>';
+  $('dice').innerHTML=h;
+  $('dice').querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{ if(!mine) return; const k=+b.dataset.dk; ui.sel=ui.sel===k?null:k; render(); });
+  // 도구
+  const t=[]; if(mine){
+    if(ui.sel!=null&&p.v>0){ const st=vitStep(p); t.push(`<button class="btn sm" data-vm="1">비타민 +1</button><button class="btn sm" data-vm="-1">비타민 −1</button>`); if(st===2) t.push(`<button class="btn sm" data-vm="2">+2</button><button class="btn sm" data-vm="-2">−2</button>`); }
+    if(p.spec>0) t.push(`<button class="btn sm grn" id="bSpec">전문가 주사위 받기 (${p.spec})</button>`);
+    if(p.fore) t.push(`<button class="btn sm grn" id="bFore">현장 감독: 눈 정하기</button>`);
+    if(p.fac==='huemintek'&&!p.hpaid&&p.reserve>0) t.push(`<button class="btn sm" id="bHue">휴민텍: 에너지 2로 주사위 지키기</button>`);
+  }
+  $('diceTools').innerHTML=t.join('');
+  $('diceTools').querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>act(()=>vitMod(p,ui.sel,+b.dataset.vm)));
+  if($('bSpec')) $('bSpec').onclick=()=>pickValue('전문가 주사위','받을 주사위 눈을 고르세요',v=>act(()=>useSpec(p,v)));
+  if($('bFore')) $('bFore').onclick=openForeman;
+  if($('bHue')) $('bHue').onclick=()=>act(()=>huePay(p));
+}
+const SLOTX=[31,52.5,73], SLOTY={r:25.5,g:52.6,m:78.6};
+function renderHQ(p){
+  let h=`<img src="ff-img/hq.jpg" alt="본부" class="hqimg">`;
+  for(const fl of ['r','g','m']){ p.hq[fl].forEach((v,k)=>{ h+=`<div class="hqd" style="left:${SLOTX[k]}%;top:${SLOTY[fl]}%">${dieSVG(v,p.col)}</div>`; });
+    h+=`<button class="hqf" data-fl="${fl}" style="top:${SLOTY[fl]-12}%"></button>`; }
+  $('hq').innerHTML=h;
+  $('hq').querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>hqClick(p,b.dataset.fl));
+}
+function hqClick(p,fl){
+  if(!(myTurn()&&S.phase==='work'&&S.cur===p.i)){ toast('작업 단계 내 차례에 주사위를 놓을 수 있어요'); return; }
+  const go=k=>{ const er=hqCheck(p,k,fl); if(er){ toast(er); return; } act(()=>doHQ(p,k,fl)); };
+  if(ui.sel!=null){ go(ui.sel); return; }
+  const fr=freeDice(p); if(!fr.length){ toast('놓을 주사위가 없어요'); return; }
+  const box=$('mbox'); const nm={r:'연구 (아무 눈 → 청사진 1장)',g:'발전 (⚀⚁⚂ → 눈만큼 에너지)',m:'광산 (⚃⚄⚅ → 금속 1)'}[fl];
+  box.innerHTML=`<h3>${nm}</h3><p class="hint">놓을 주사위를 고르세요. 같은 층에 같은 눈이 있으면 일치 보너스!</p><div class="dicepick">${fr.map(k=>{ const ok=!hqCheck(p,k,fl); const g=ok?hqGain(p,p.dice[k].v,fl):null; return `<button class="dbtn" data-k="${k}" ${ok?'':'disabled'}>${dieSVG(p.dice[k].v,p.dice[k].x?'#fff':p.col)}<small>${ok?`+${g.n}${g.vit?` 비타민${g.vit}`:''}`:'불가'}</small></button>`; }).join('')}</div>`;
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ closeModal(); go(+b.dataset.k); });
+  showModal();
+}
+function pickValue(title,text,cb){ const box=$('mbox'); box.innerHTML=`<h3>${title}</h3><p class="hint">${text}</p><div class="dicepick">${[1,2,3,4,5,6].map(v=>`<button class="dbtn" data-v="${v}">${dieSVG(v,'#fff')}</button>`).join('')}</div>`;
+  box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ closeModal(); cb(+b.dataset.v); }); showModal(); }
+function openForeman(){ const p=P(S.cur); if(!p.fore) return; const vals=[6,6,6,6];
+  const draw=()=>{ $('mbox').innerHTML=`<h3>현장 감독</h3><p class="hint">놓지 않은 주사위 최대 4개의 눈을 정해요. (주사위를 눌러 눈 바꾸기)</p><div class="dicepick">${vals.map((v,k)=>`<button class="dbtn" data-k="${k}">${dieSVG(v,p.col)}</button>`).join('')}</div><div class="btns"><button class="btn" id="fOk">정하기</button><button class="btn gray" id="fX">나중에</button></div>`;
+    $('mbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; vals[k]=vals[k]%6+1; draw(); });
+    $('fOk').onclick=()=>{ closeModal(); act(()=>useForeman(p,vals)); }; $('fX').onclick=closeModal; };
+  draw(); showModal(); }
+
+// ---------- 카드 창 ----------
+function cardPanel(id,body){ const d=DEF[id]; const meta=d.kind==='bp'?`<div class="meta"><span class="tag" style="background:${TYPECOL[d.type]}">${TYPEKO[d.type]}</span> ${toolImg(d.tool)} ${TOOLKO[d.tool]} · 건설 ${RES_ICON.m}${d.m}${d.id==='megalith'?'*':''} ${RES_ICON.e}${d.e} · 명성 ${d.id==='beacon'?'2~5':d.id==='vault'?'?':d.pr}</div>`:`<div class="meta"><span class="tag" style="background:#9a62b8">계약자</span>${d.ex?` 추가 비용 ${RES_ICON.e}${d.ex}`:''}</div>`;
+  return `<div class="cpanel">${cardImg(id,'big')}<div class="cinfo"><h3>${esc(d.ko)}</h3>${meta}<p>${esc(d.tx)}</p>${body||''}</div></div>`; }
+function openView(id){ $('mbox').innerHTML=cardPanel(id)+`<div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+function openMarketBp(k){
+  const c=S.mk.bp[k]; if(c==null) return; const id=S.cd[c]; const me=P(ME());
+  const mt=myTurn()&&S.phase==='market'&&S.cur===me.i;
+  let b='';
+  if(mt&&canTake(me)) b+=`<button class="btn" id="mTake">손으로 가져오기</button>`;
+  const rep=S.phase==='work'&&myTurn()&&S.cur===me.i&&me.comp.findIndex(x=>S.cd[x.c]==='replicator'&&x.used<1);
+  if(rep>=0&&REPOK(id)&&S.phase==='work'&&myTurn()) b+=`<button class="btn grn" id="mRep">복제기로 작동하기</button>`;
+  $('mbox').innerHTML=cardPanel(id)+`<div class="btns">${b}<button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal();
+  if($('mTake')) $('mTake').onclick=()=>{ closeModal(); act(()=>doTake(me,k)); };
+  if($('mRep')) $('mRep').onclick=()=>{ closeModal(); openActivate(rep,c); };
+}
+function openMarketCt(k){
+  const c=S.mk.ct[k]; if(c==null) return; const id=S.cd[c]; const me=P(ME()); const d=DEF[id]; const tool=S.tools[k];
+  const mt=myTurn()&&S.phase==='market'&&S.cur===me.i&&canHire(me);
+  let sel=null;
+  const draw=()=>{ const cands=me.hand.filter(h=>D(h).tool===tool);
+    let b=`<p class="need">이 자리에서 고용하려면 ${toolImg(tool)} <b>${TOOLKO[tool]}</b> 도구 청사진 1장을 버려야 해요${d.ex?` + 에너지 ${d.ex}`:''}.</p>`;
+    if(mt){ b+=cands.length?`<div class="pick">${cands.map(h=>`<div class="pk ${sel===h?'on':''}" data-h="${h}">${cardImg(S.cd[h])}</div>`).join('')}</div>`:'<p class="hint">손에 맞는 도구의 청사진이 없어요.</p>';
+      const er=sel==null?'버릴 청사진을 고르세요':hireCheck(me,k,sel); b+=`<p class="err">${er||''}</p><div class="btns"><button class="btn" id="mHire" ${er?'disabled':''}>고용하기</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`; }
+    else b+=`<div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`;
+    $('mbox').innerHTML=cardPanel(id,b);
+    $('mbox').querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{ sel=+x.dataset.h; draw(); });
+    if($('mHire')) $('mHire').onclick=()=>{ closeModal(); act(async()=>await doHire(me,k,sel)); }; };
+  draw(); showModal();
+}
+function openRefresh(){ const me=P(ME()); const box=$('mbox');
+  box.innerHTML=`<h3>시장 새로 깔기</h3><p class="hint">자원 1개를 내고 청사진 4장 또는 계약자 4장을 모두 버린 뒤 새로 깔아요. (차례마다 1번, 행동 전에만)</p>
+   <div class="btns">${['bp','ct'].map(r=>['m','e','v'].filter(k=>me[k]>0).map(k=>`<button class="btn sm" data-r="${r}" data-k="${k}">${r==='bp'?'청사진':'계약자'} ← ${RES_ICON[k]} 1</button>`).join('')).join('<br>')}</div><div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`;
+  box.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ closeModal(); act(()=>doRefresh(me,b.dataset.r,b.dataset.k)); }); showModal(); }
+function openHand(h){
+  const me=P(ME()); const id=S.cd[h]; const work=myTurn()&&S.phase==='work'&&S.cur===me.i;
+  if(!work){ openView(id); return; }
+  const b={disc:null,db:null,geo:null}; let mode='build'; const tg=[];
+  const draw=()=>{ let body='';
+    const own=canOwn(me,id);
+    body+=`<div class="seg"><button data-m="build" class="${mode==='build'?'on':''}">짓기</button>${me.fac==='sdc'&&DEF[id].type==='train'?`<button data-m="sdc" class="${mode==='sdc'?'on':''}">SDC: 버리고 효과</button>`:''}${me.fac==='reliquarry'&&DEF[id].type==='monu'?`<button data-m="rel" class="${mode==='rel'?'on':''}">렐리쿼리: 버리고 금속 2</button>`:''}</div>`;
+    if(mode==='build'){
+      if(!own) body+='<p class="err">같은 이름의 건물이 이미 있어요.</p>';
+      const cst=buildFinal(me,h,b); const cands=me.hand.filter(x=>x!==h&&(me.fac==='standard'||D(x).tool===DEF[id].tool));
+      body+=`<p class="need">비용 ${RES_ICON.m}${cst.m} ${RES_ICON.e}${cst.e} + 함께 버릴 ${me.fac==='standard'?'청사진(도구 무관)':`${toolImg(DEF[id].tool)} ${TOOLKO[DEF[id].tool]} 청사진`} 1장</p>`;
+      body+=cands.length?`<div class="pick">${cands.map(x=>`<div class="pk ${b.disc===x?'on':''} ${b.db===x?'on2':''}" data-d="${x}">${cardImg(S.cd[x])}</div>`).join('')}</div>`:'<p class="hint">함께 버릴 같은 도구 청사진이 없어요.</p>';
+      if(me.fac==='deepblue') body+=`<p class="hint">딥 블루: 같은 도구 카드를 하나 더 누르면(초록 테두리) 비용이 2 줄어요.</p>`;
+      if(me.fac==='geolabs'){ const g=me.hand.filter(x=>x!==h&&x!==b.disc&&x!==b.db); body+=`<p class="hint">지오랩스(선택): 1장 더 버리고 청사진 1장 + 금속 1</p><div class="pick">${g.map(x=>`<div class="pk ${b.geo===x?'on3':''}" data-g="${x}">${cardImg(S.cd[x])}</div>`).join('')}</div>`; }
+      const er=buildCheck(me,h,b); body+=`<p class="err">${er||''}</p><div class="btns"><button class="btn" id="hB" ${er?'disabled':''}>짓기</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`;
+    } else if(mode==='sdc'){ const A=ACT[id]; if(A.tg) body+=`<p class="hint">대상 주사위:</p><div class="dicepick">${freeDice(me).map(k=>`<button class="dbtn ${tg.includes(k)?'on':''}" data-t="${k}">${dieSVG(me.dice[k].v,me.dice[k].x?'#fff':me.col)}</button>`).join('')}</div>`;
+      const er=sdcCheck(me,h,tg); body+=`<p class="hint">건설 비용(금속 ${DEF[id].m}, 에너지 ${DEF[id].e})만큼 자원도 얻어요.</p><p class="err">${er||''}</p><div class="btns"><button class="btn" id="hS" ${er?'disabled':''}>버리고 효과 쓰기</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`;
+    } else { body+=`<div class="btns"><button class="btn" id="hR">버리고 금속 2 얻기</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`; }
+    $('mbox').innerHTML=cardPanel(id,body);
+    $('mbox').querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{ mode=x.dataset.m; draw(); });
+    $('mbox').querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{ const c=+x.dataset.d;
+      if(b.disc===c){ b.disc=b.db; b.db=null; } else if(b.db===c) b.db=null; else if(b.disc==null) b.disc=c; else if(me.fac==='deepblue'&&D(c).tool===DEF[id].tool) b.db=c; else b.disc=c;
+      if(b.geo===b.disc||b.geo===b.db) b.geo=null; draw(); });
+    $('mbox').querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{ const c=+x.dataset.g; b.geo=b.geo===c?null:c; draw(); });
+    $('mbox').querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{ const k=+x.dataset.t; const A=ACT[id]; const i=tg.indexOf(k); if(i>=0) tg.splice(i,1); else { if(A.tg===1) tg.length=0; tg.push(k);} draw(); });
+    if($('hB')) $('hB').onclick=()=>{ closeModal(); act(()=>doBuild(me,h,b)); };
+    if($('hS')) $('hS').onclick=()=>{ closeModal(); act(async()=>await doSdc(me,h,tg)); };
+    if($('hR')) $('hR').onclick=()=>{ closeModal(); act(()=>doReliq(me,h)); };
+  };
+  draw(); showModal();
+}
+function openComp(ci){
+  const me=P(ME()); const en=me.comp[ci]; const id=S.cd[en.c];
+  const work=myTurn()&&S.phase==='work'&&S.cur===me.i;
+  if(!work||(!ACT[id]&&id!=='replicator')){ let extra=''; if(PASSIVE[id]) extra='<p class="hint">자동으로 효과가 적용되는 카드예요.</p>'; $('mbox').innerHTML=cardPanel(id,extra)+`<div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); return; }
+  if(id==='replicator'){ const ms=S.mk.bp.filter(c=>c!=null);
+    $('mbox').innerHTML=cardPanel(id,`<p class="hint">복제할 시장 카드를 고르세요 (에너지 1 추가).</p><div class="pick">${ms.map(c=>`<div class="pk ${REPOK(S.cd[c])?'':'dis'}" data-r="${c}">${cardImg(S.cd[c])}</div>`).join('')}</div><div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`);
+    $('mbox').querySelectorAll('[data-r]').forEach(x=>x.onclick=()=>{ const c=+x.dataset.r; if(!REPOK(S.cd[c])){ toast('작동 효과가 없는 카드예요'); return; } openActivate(ci,c); });
+    showModal(); return; }
+  openActivate(ci,null);
+}
+function openActivate(ci,rep){
+  const me=P(ME()); const en=me.comp[ci]; const id=rep!=null?S.cd[rep]:S.cd[en.c]; const A=ACT[id];
+  const a={dice:[],o:null,disc:[],tg:[],rep};
+  if(ui.sel!=null&&A.k===1) a.dice=[ui.sel];
+  if(ui.sel!=null&&A.tg) a.tg=[ui.sel];
+  if(A.opts&&!A.k){ }
+  const draw=()=>{ let body='';
+    if(rep!=null) body+=`<p class="hint">복제기로 작동 (에너지 1 추가)</p>`;
+    const fr=freeDice(me);
+    if(A.k){ body+=`<p class="need">주사위 ${A.k}개 고르기</p><div class="dicepick">${fr.map(k=>`<button class="dbtn ${a.dice.includes(k)?'on':''}" data-dk="${k}">${dieSVG(me.dice[k].v,me.dice[k].x?'#fff':me.col)}</button>`).join('')||'<span class="hint">놓을 주사위가 없어요</span>'}</div>`; }
+    const vals=a.dice.map(k=>me.dice[k].v);
+    if(A.opts){ const os=A.opts(me,vals); body+=`<div class="seg wrap">${os.map((o,k)=>`<button data-o="${k}" class="${a.o===k?'on':''}">${esc(o.l)}</button>`).join('')}</div>`; }
+    const o=A.opts&&a.o!=null?A.opts(me,vals)[a.o]:null;
+    const nd=A.disc&&(!A.k||a.dice.length===A.k)?A.disc(me,vals,o):0;
+    if(A.disc&&nd){ const cands=me.hand.filter(x=>!A.dok||A.dok(D(x))); body+=`<p class="need">버릴 청사진 ${nd}장${A.dok?' (훈련 종류)':''}</p><div class="pick">${cands.map(x=>`<div class="pk ${a.disc.includes(x)?'on':''}" data-x="${x}">${cardImg(S.cd[x])}</div>`).join('')||'<span class="hint">버릴 카드가 없어요</span>'}</div>`; }
+    if(A.tg){ body+=`<p class="need">${A.tg===1?'눈을 바꿀 주사위 1개':'다시 굴릴 주사위 (여러 개 가능)'}</p><div class="dicepick">${fr.map(k=>`<button class="dbtn ${a.tg.includes(k)?'on':''}" data-tg="${k}" ${A.tok(me.dice[k])?'':'disabled'}>${dieSVG(me.dice[k].v,me.dice[k].x?'#fff':me.col)}</button>`).join('')}</div>`; }
+    let cost=''; try{ const c=actCost(me,id,vals,o,rep!=null); cost=[c.m&&`${RES_ICON.m}${c.m}`,c.e&&`${RES_ICON.e}${c.e}`,c.v&&`${RES_ICON.v}${c.v}`].filter(Boolean).join(' '); }catch(e){}
+    if(cost) body+=`<p class="need">비용 ${cost}</p>`;
+    const aa=Object.assign({},a); if(!A.disc) aa.disc=[];
+    const er=actCheck(me,ci,aa);
+    body+=`<p class="err">${er||''}</p><div class="btns"><button class="btn" id="aGo" ${er?'disabled':''}>작동하기</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`;
+    $('mbox').innerHTML=cardPanel(id,body);
+    $('mbox').querySelectorAll('[data-dk]').forEach(x=>x.onclick=()=>{ const k=+x.dataset.dk; const i=a.dice.indexOf(k); if(i>=0) a.dice.splice(i,1); else { if(a.dice.length>=A.k) a.dice.shift(); a.dice.push(k);} a.disc=[]; draw(); });
+    $('mbox').querySelectorAll('[data-o]').forEach(x=>x.onclick=()=>{ a.o=+x.dataset.o; a.disc=[]; draw(); });
+    $('mbox').querySelectorAll('[data-x]').forEach(x=>x.onclick=()=>{ const c=+x.dataset.x; const i=a.disc.indexOf(c); if(i>=0) a.disc.splice(i,1); else { if(a.disc.length>=nd) a.disc.shift(); a.disc.push(c);} draw(); });
+    $('mbox').querySelectorAll('[data-tg]').forEach(x=>x.onclick=()=>{ const k=+x.dataset.tg; const i=a.tg.indexOf(k); if(i>=0) a.tg.splice(i,1); else { if(A.tg===1) a.tg.length=0; a.tg.push(k);} draw(); });
+    if($('aGo')) $('aGo').onclick=()=>{ closeModal(); act(async()=>await doAct(me,ci,aa)); };
+  };
+  draw(); showModal();
+}
+function viewOpp(k){
+  let html='';
+  if(k==='m'){ const m=S.mach; html=`<h3>기계</h3><p class="hint">상품 ${m.g} · 건물 ${m.comp.length} · 점수 ${machScore()}${m.last?` · 지난 주사위 빨${m.last.r} 파${m.last.b} 보${m.last.p} 노${m.last.y} 초${m.last.g}`:''}</p>
+    <p class="hint">빨강=훈련, 파랑=생산, 보라=특수, 노랑=자원 카드 수 이하로 나오면 상품 1개씩.</p><div class="grid">${m.comp.slice().sort((a,b)=>D(a).type.localeCompare(D(b).type)).map(c=>`<div class="gc" data-v="${S.cd[c]}">${cardImg(S.cd[c])}</div>`).join('')}</div>`; }
+  else { const p=P(+k); html=`<h3><span class="dot" style="background:${p.col}"></span> ${esc(p.name)} ${p.fac&&factionVisible(p)?`<button class="fchip" data-f="${p.fac}">${FAC[p.fac].ko}</button>`:''}</h3>
+    <p class="mini">${RES_ICON.g}${p.g} ${RES_ICON.pr}${prestige(p)} 점수 ${score(p)} · ${RES_ICON.m}${p.m} ${RES_ICON.e}${p.e} ${RES_ICON.v}${p.v} · 손 ${p.hand.length}장</p>
+    ${p.dice.length?`<p class="mini">본부: 연구 ${p.hq.r.join(',')||'-'} / 발전 ${p.hq.g.join(',')||'-'} / 광산 ${p.hq.m.join(',')||'-'}</p>`:''}
+    <div class="grid">${p.comp.map(c=>`<div class="gc ${c.used?'used':''}" data-v="${S.cd[c.c]}">${cardImg(S.cd[c.c])}${c.dice.length?`<div class="pd">${c.dice.map(v=>dieSVG(v,p.col,'xs')).join('')}</div>`:''}</div>`).join('')||'<p class="hint">건물이 없어요</p>'}</div>`; }
+  $('mbox').innerHTML=html+`<div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`;
+  $('mbox').querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>openView(x.dataset.v));
+  $('mbox').querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>showFaction(x.dataset.f));
+  showModal();
+}
+function showFaction(f){ const F=FAC[f]; $('mbox').innerHTML=`<img class="fimg" src="ff-img/f_${f}.jpg" alt="${F.ko}"><h3>${F.ko} ${'★'.repeat(F.cx)}</h3><p>${esc(F.tx)}</p><p class="hint">시작: 청사진 ${F.st[0]===F.st[1]?F.st[0]+'장':`${F.st[0]}장 뽑아 ${F.st[1]}장 남기기`}${F.st[2]?`, 금속 ${F.st[2]}`:''}${F.st[3]?`, 에너지 ${F.st[3]}`:''}${F.st[4]?`, 비타민 ${F.st[4]}`:''}</p><div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+function openFactionPick(){
+  const me=P(S.cur); if(!isLocal(me)) return;
+  if(!me.fac){ $('mbox').innerHTML=`<h3>세력 고르기</h3><p class="hint">2개 중 하나를 골라요. 별이 적을수록 쉬워요.</p><div class="fpick">${me.facOpts.map(f=>`<button class="fopt" data-f="${f}"><img src="ff-img/f_${f}.jpg" alt=""><b>${FAC[f].ko} ${'★'.repeat(FAC[f].cx)}</b><span>${esc(FAC[f].tx)}</span></button>`).join('')}</div>`;
+    $('mbox').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ closeModal(); act(()=>{ chooseFaction(me,b.dataset.f); return ''; }).then(()=>{ if(me.pick) openKeep(); else endMyTurn(); }); }); showModal(true); return; }
+  if(me.pick) openKeep(); else endMyTurn();
+}
+function openKeep(){ const me=P(S.cur); const sel=new Set();
+  const draw=()=>{ $('mbox').innerHTML=`<h3>시작 청사진 고르기</h3><p class="hint">${me.pick.length}장 중 ${me.keepN}장을 남겨요. (${sel.size}/${me.keepN})</p><div class="pick">${me.pick.map(c=>`<div class="pk ${sel.has(c)?'on':''}" data-c="${c}">${cardImg(S.cd[c])}</div>`).join('')}</div><div class="btns"><button class="btn" id="kOk" ${sel.size===me.keepN?'':'disabled'}>확정</button><button class="btn gray" id="kV">크게 보기</button></div>`;
+    $('mbox').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ const c=+b.dataset.c; if(sel.has(c)) sel.delete(c); else if(sel.size<me.keepN) sel.add(c); draw(); });
+    $('kOk').onclick=()=>{ closeModal(); act(()=>keepCards(me,[...sel])).then(()=>endMyTurn()); };
+    $('kV').onclick=()=>{ const ids=me.pick.map(c=>S.cd[c]); $('mbox').innerHTML=`<div class="grid big">${ids.map(i=>`<div>${cardImg(i)}<p class="mini">${esc(DEF[i].ko)}: ${esc(DEF[i].tx)}</p></div>`).join('')}</div><div class="btns"><button class="btn" id="kB">돌아가기</button></div>`; $('kB').onclick=draw; }; };
+  draw(); showModal(true); }
+function showResult(){ if(!S.res) return; const r=S.res;
+  $('mbox').innerHTML=`<h3>🏆 게임 끝!</h3><table class="res"><tr><th>순위</th><th>이름</th><th>상품</th><th>명성</th><th>점수</th></tr>${r.map((x,k)=>`<tr class="${x.i===ME()?'me':''}"><td>${k+1}</td><td>${esc(x.name)}</td><td>${x.g}</td><td>${x.pr}</td><td><b>${x.sc}</b></td></tr>`).join('')}</table>
+   <p class="hint">동점이면 금속 → 에너지 → 손 카드가 많은 쪽이 이겨요.${S.mach?' 기계 점수 = 상품 + 건물 수 + 기념물 수.':''}</p><div class="btns"><button class="btn" onclick="closeModal();openSetup()">새 게임</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+
+// ---------- 저장 ----------
+const SKEY='ffGame1';
+function saveLocal(){ if(ON()||!S) return; try{ localStorage.setItem(SKEY,JSON.stringify(S)); }catch(e){} }
+function loadLocal(){ try{ const s=JSON.parse(localStorage.getItem(SKEY)); return s&&!s.over?s:null; }catch(e){ return null; } }
+
+// ===== 탭·설정·시작 =====
+const RULES=`
+<h2>🏭 판타스틱 팩토리 (+ 매뉴팩션 확장)</h2>
+<p>공장 단지를 짓고, 주사위 일꾼을 배치해 <b>상품</b>을 만들어요. 점수 = <b>상품 수 + 건물 명성(오른쪽 위 숫자) 합</b>. 가장 점수가 높은 사람이 이겨요.</p>
+<h3>준비</h3>
+<ul><li>각자 주사위 4개, 본부판 1개, <b>금속 1·에너지 2</b>, 청사진 4장으로 시작해요. (세력을 쓰면 세력판의 시작 자원·카드를 받아요)</li>
+<li>시장에는 청사진 4장과 계약자 4장이 깔려요. 계약자 자리마다 <b>도구 표시</b>(플러그·톱니바퀴·렌치·망치)가 있어요.</li>
+<li>손의 청사진은 다른 사람에게 보이지 않아요.</li></ul>
+<h3>한 라운드 = 시장 단계 + 작업 단계</h3>
+<h4>① 시장 단계 (첫 플레이어부터 차례로)</h4>
+<ul><li><b>A. 청사진 가져오기</b>: 시장 청사진 1장을 손으로 (공짜).</li>
+<li><b>B. 계약자 고용</b>: 계약자 위 도구와 <b>같은 도구의 청사진</b>을 손에서 1장 버리고 고용 → 효과를 바로 쓰고 버려요. 왼쪽 위에 에너지가 그려진 계약자는 그만큼 추가로 내요.</li>
+<li>(선택) 행동 전에 <b>자원 1개</b>(금속·에너지·비타민)를 내고 청사진 줄 또는 계약자 줄 전체를 새로 깔 수 있어요. 차례마다 1번.</li>
+<li>차례가 끝나면 빈자리를 더미에서 채워요.</li></ul>
+<h4>② 작업 단계</h4>
+<p>원래는 모두 동시에 하지만, 이 게임에서는 <b>첫 플레이어부터 한 명씩</b> 진행해요(결과는 같아요). 주사위를 굴린 뒤 아래 행동을 원하는 순서로, 원하는 만큼 해요.</p>
+<ul><li><b>건물 짓기</b>: 손의 청사진 하나를 골라 <b>같은 도구의 다른 청사진 1장을 함께 버리고</b>, 왼쪽 위 비용(금속·에너지)을 내요. 같은 이름 건물은 하나만(비컨·오벨리스크는 여러 장 가능). 지은 라운드에 바로 작동할 수 있어요.</li>
+<li><b>본부에 주사위 놓기</b> (층마다 3칸)
+ <ul><li>연구: 아무 눈 → 청사진 1장 뽑기</li><li>발전: ⚀⚁⚂ → 눈만큼 에너지</li><li>광산: ⚃⚄⚅ → 금속 1</li>
+ <li><b>일치 보너스</b>: 같은 층에 같은 눈이 2개면 +1, 3개 모두 같으면 +2 (청사진·에너지·금속 1개씩 더).</li></ul></li>
+<li><b>건물 작동</b>: 카드 아래 그림처럼 화살표 왼쪽을 내고 오른쪽을 얻어요. 주사위 칸이 있으면 조건에 맞는 주사위를 놓아요. 카드마다 <b>라운드에 1번</b>.</li>
+<li>주사위 하나는 한 번만 쓸 수 있어요. 추가 주사위(흰색)는 라운드 끝에 사라져요.</li></ul>
+<p>작업을 마치면 <b>자원(금속+에너지+비타민)은 12개, 손 카드는 10장</b>까지만 남기고 버려요. 그다음 첫 플레이어 표시가 왼쪽으로 넘어가요.</p>
+<h3>카드 종류</h3>
+<ul><li><span class="tag" style="background:#2f6fc4">생산</span> 상품을 만들어요.</li><li><span class="tag" style="background:#f2a51c">자원</span> 금속·에너지 등을 만들어요.</li><li><span class="tag" style="background:#e5272d">훈련</span> 주사위 눈을 바꿔요.</li><li><span class="tag" style="background:#5f5f63">기념물</span> 작동은 없고 명성이 높아요.</li><li><span class="tag" style="background:#7a35a0">특수</span> 특별한 효과.</li></ul>
+<h3>게임 끝</h3>
+<p>누군가 <b>상품 12개 이상</b>이거나 <b>건물 10개 이상</b>이 되면, 그 라운드를 마치고 <b>한 라운드 더</b> 한 뒤 끝나요. (명성은 끝 조건에 들어가지 않아요)</p>
+<p>점수 = 상품 + 명성. 동점이면 금속 → 에너지 → 손 카드가 많은 사람이 이겨요.</p>
+<h3>매뉴팩션 확장</h3>
+<ul><li><b>새 청사진 45장·계약자 20장</b>이 기본 카드와 섞여요(설정에서 켜기).</li>
+<li><b>비타민</b> <i class="ic ic-v"></i>: 새 자원. 1개를 버려 놓지 않은 주사위 눈을 <b>1 올리거나 내려요</b>(6→1, 1→6으로 넘어가지는 않음). 몇 번이든 쓸 수 있어요. 본부에서는 만들 수 없고, 시장 새로 깔기 비용으로도 쓸 수 있어요. 12개 제한에 포함돼요.</li>
+<li><b>세력</b>: 시작할 때 세력 2개 중 1개를 골라요. 세력마다 특별한 능력과 다른 시작 자원·카드가 있어요(예: 9장 뽑아 2장 남기기). 능력은 라운드당 횟수 제한이 없어요. 별(★)이 적을수록 쉬워요.</li></ul>
+<h3>솔로 모드 (기계와 대결)</h3>
+<ul><li>인원을 <b>1인</b>으로 고르면 흰 주사위 4개로 '기계'와 겨뤄요. 기계는 난이도에 따라 2~5장의 (기념물이 아닌) 건물로 시작해요.</li>
+<li>내가 시장·작업 단계를 마치면 기계 차례: 빨·파·보·노·초 주사위를 굴려요.
+ <ul><li>초록 1~4: 시장의 그 번째 청사진을 가져가요. 5: 더미 맨 위 카드를 가져가고 시장 청사진 모두 버림. 6: 더미 맨 위 카드를 가져가고 시장 계약자 모두 버림.</li>
+ <li>빨강=훈련, 파랑=생산, 보라=특수, 노랑=자원 카드 수 이하의 눈이 나오면 각각 상품 1개.</li></ul></li>
+<li>상대에게 주는 계약자 효과는 무시해요. 기계는 상품 12개로만 게임 끝을 일으켜요.</li>
+<li>기계 점수 = 상품 + 건물 수 + 기념물 수(1점 더).</li></ul>
+<h3>이 화면에서 하는 법</h3>
+<ul><li><b>주사위</b>를 눌러 고른 다음 <b>본부 층</b>이나 <b>공장 카드</b>를 눌러요. 카드를 누르면 필요한 주사위·버릴 카드·선택지를 고르는 창이 떠요.</li>
+<li>손의 <b>청사진</b>을 누르면 짓기 창이 떠요(함께 버릴 카드 선택).</li>
+<li>주사위를 고른 상태에서 <b>비타민 ±</b> 버튼, 전문가·현장 감독 버튼도 주사위 아래에 나와요.</li>
+<li>상대 이름을 누르면 그 사람의 공장 단지를 볼 수 있어요.</li>
+<li><b>↶ 무르기</b>: 내 차례 안에서 한 행동을 되돌릴 수 있어요. 단, <b>카드를 뽑거나 공개하거나(연구·시장 채우기·계약자 효과 등), 주사위를 새로 굴려</b> 숨겨진 정보가 드러나면 그 이전 행동은 무를 수 없어요.</li>
+<li>시장 단계는 행동한 뒤 「차례 마치기」를 눌러야 끝나요(그 전까지 무르기 가능). 빈자리는 차례가 끝날 때 채워져요.</li>
+<li>👥 온라인: 4자리 방 코드로 친구와 대전(빈자리는 컴퓨터). 다른 사람이 골라야 하는 효과(만능 일꾼의 선물 등)를 그 사람이 다른 기기에 있으면 자동으로 골라 줘요.</li></ul>`;
+
+function renderRules(){ $('rules').innerHTML=RULES+`<h3>세력 한눈에 보기</h3><div class="flist">${FA.map(f=>`<div class="fl"><img src="ff-img/f_${f[0]}.jpg" alt="" loading="lazy"><div><b>${f[1]} ${'★'.repeat(f[2])}</b><p>${esc(f[4])}</p></div></div>`).join('')}</div>`; }
+let CF={set:'all',kind:'all'};
+function renderCards(){
+  const items=[];
+  for(const r of BP){ const d=DEF[r[0]]; items.push({id:d.id,k:'bp',d}); }
+  for(const r of CT){ const d=DEF[r[0]]; items.push({id:d.id,k:'ct',d}); }
+  const fil=items.filter(x=>(CF.set==='all'||(CF.set==='exp')===x.d.exp)&&(CF.kind==='all'||CF.kind===x.k||(x.k==='bp'&&CF.kind===x.d.type)));
+  const tot=items.reduce((a,x)=>a+x.d.n,0);
+  $('cards').innerHTML=`<div class="filt"><div class="seg">${[['all','전체'],['base','기본판'],['exp','매뉴팩션']].map(([v,l])=>`<button data-s="${v}" class="${CF.set===v?'on':''}">${l}</button>`).join('')}</div>
+   <div class="seg wrap">${[['all','전체'],['prod','생산'],['util','자원'],['train','훈련'],['monu','기념물'],['spec','특수'],['ct','계약자'],['fac','세력']].map(([v,l])=>`<button data-k="${v}" class="${CF.kind===v?'on':''}">${l}</button>`).join('')}</div>
+   <p class="hint">카드를 누르면 크게 볼 수 있어요. 전체 ${tot}장 (청사진 ${items.filter(x=>x.k==='bp').reduce((a,x)=>a+x.d.n,0)}장 · 계약자 ${items.filter(x=>x.k==='ct').reduce((a,x)=>a+x.d.n,0)}장) + 세력 12개</p></div>`+
+   (CF.kind==='fac'?`<div class="flist">${FA.map(f=>`<div class="fl"><img src="ff-img/f_${f[0]}.jpg" alt="" loading="lazy"><div><b>${f[1]} ${'★'.repeat(f[2])}</b><p>${esc(f[4])}</p><p class="hint">시작: 청사진 ${f[3][0]===f[3][1]?f[3][0]+'장':`${f[3][0]}장 뽑아 ${f[3][1]}장`}${f[3][2]?` · 금속 ${f[3][2]}`:''}${f[3][3]?` · 에너지 ${f[3][3]}`:''}${f[3][4]?` · 비타민 ${f[3][4]}`:''}</p></div></div>`).join('')}</div>`:
+   `<div class="clist">${fil.map(x=>`<div class="ci" data-v="${x.id}">${cardImg(x.id)}<div><b>${esc(x.d.ko)}</b> <small>×${x.d.n}${x.d.exp?' · 확장':''}</small><br>${x.k==='bp'?`<span class="tag" style="background:${TYPECOL[x.d.type]}">${TYPEKO[x.d.type]}</span> ${toolImg(x.d.tool)} ${RES_ICON.m}${x.d.m}${x.d.id==='megalith'?'*':''} ${RES_ICON.e}${x.d.e} · 명성 ${x.d.id==='beacon'?'2~5':x.d.id==='vault'?'?':x.d.pr}`:`<span class="tag" style="background:#9a62b8">계약자</span>${x.d.ex?` 추가 ${RES_ICON.e}${x.d.ex}`:''}`}<p>${esc(x.d.tx)}</p></div></div>`).join('')}</div>`);
+  $('cards').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ CF.set=b.dataset.s; renderCards(); });
+  $('cards').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ CF.kind=b.dataset.k; renderCards(); });
+  $('cards').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>openView(b.dataset.v));
+}
+function setTab(t){ ui.tab=t; document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('game').hidden=t!=='game'; $('rules').hidden=t!=='rules'; $('cards').hidden=t!=='cards';
+  if(t==='rules') renderRules(); if(t==='cards') renderCards(); if(t==='game') render();
+  if(t==='game'&&!S) render(); window.scrollTo(0,0); }
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+// ---------- 설정 ----------
+let SET={n:2,diff:3,exp:true,fac:true,speed:1};
+try{ Object.assign(SET,JSON.parse(localStorage.getItem('ffSet')||'{}')); }catch(e){}
+function openSetup(){
+  const d=$('setup'); const draw=()=>{
+    $('setupBody').innerHTML=`<label>내 이름</label><input id="sName" maxlength="8" value="${esc(SET.name||'나')}">
+     <label>인원</label><div class="seg">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${SET.n===n?'on':''}">${n===1?'솔로':n+'인'}</button>`).join('')}</div>
+     <p class="hint">${SET.n===1?'솔로: 「기계」와 대결해요.':`나 + 컴퓨터 ${SET.n-1}명`}</p>
+     ${SET.n===1?`<label>기계 난이도 (시작 건물 수)</label><div class="seg">${[[2,'쉬움'],[3,'보통'],[4,'어려움'],[5,'아주 어려움']].map(([v,l])=>`<button data-d="${v}" class="${SET.diff===v?'on':''}">${l}</button>`).join('')}</div>`:''}
+     <label><input type="checkbox" id="sExp" ${SET.exp?'checked':''}> 매뉴팩션 확장 카드 넣기 (비타민)</label>
+     <label><input type="checkbox" id="sFac" ${SET.fac?'checked':''}> 세력 사용 (2개 중 1개 고르기)</label>
+     <label>컴퓨터 진행 속도</label><div class="seg">${[[0,'즉시'],[2,'빠름'],[1,'보통']].map(([v,l])=>`<button data-sp="${v}" class="${SET.speed===v?'on':''}">${l}</button>`).join('')}</div>`;
+    $('setupBody').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ SET.name=$('sName').value; SET.n=+b.dataset.n; draw(); });
+    $('setupBody').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ SET.name=$('sName').value; SET.diff=+b.dataset.d; draw(); });
+    $('setupBody').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ SET.name=$('sName').value; SET.speed=+b.dataset.sp; OPT.speed=SET.speed; draw(); });
+  };
+  draw(); $('resumeBtn').hidden=!loadLocal(); if(!d.open) d.showModal();
+}
+$('startBtn').onclick=()=>{ SET.name=($('sName').value.trim()||'나').slice(0,8); SET.exp=$('sExp').checked; SET.fac=$('sFac').checked; OPT.speed=SET.speed;
+  try{ localStorage.setItem('ffSet',JSON.stringify(SET)); }catch(e){}
+  $('setup').close(); if(ON()) NP.leave();
+  const seats=[{name:SET.name,human:true}]; for(let k=1;k<SET.n;k++) seats.push({name:'컴퓨터'+(SET.n>2?' '+k:''),human:false});
+  newGame(seats,{exp:SET.exp,fac:SET.fac,solo:SET.n===1,diff:SET.diff}); ui.undo=[]; ui.sel=null; closeModal(); setTab('game'); flow(); };
+$('resumeBtn').onclick=()=>{ const s=loadLocal(); if(!s) return; $('setup').close(); S=s; OPT.speed=SET.speed; ui.undo=[]; setTab('game'); flow(); };
+$('cancelSetup').onclick=()=>$('setup').close();
+$('newBtn').onclick=()=>{ if(ON()){ if(NP.isHost) NP.showLobby(); else NP.openMenu(); return; } openSetup(); };
+$('bUndo').onclick=doUndo;
+$('logT').onclick=()=>{ ui.logOpen=!ui.logOpen; $('log').classList.toggle('open',ui.logOpen); render(); };
+$('modal').onclick=e=>{ if(e.target.id==='modal'&&!$('modal').dataset.lock) closeModal(); };
+
+// ---------- 온라인 ----------
+if(window.NP) NP.setup({key:'FFAC',title:'판타스틱 팩토리',min:2,max:5,def:2,
+  hostOptions:()=>`<label><input type="checkbox" id="npExp" ${SET.exp?'checked':''}> 매뉴팩션 확장 카드</label><label><input type="checkbox" id="npFac" ${SET.fac?'checked':''}> 세력 사용</label>`,
+  bindHostOptions(box){ const a=box.querySelector('#npExp'),b=box.querySelector('#npFac'); if(a) a.onchange=()=>{SET.exp=a.checked;}; if(b) b.onchange=()=>{SET.fac=b.checked;}; },
+  start(seats){ ui.run++; newGame(seats.map(s=>({name:s.name,human:s.human})),{exp:SET.exp,fac:SET.fac}); ui.undo=[]; ui.sel=null; closeModal(); setTab('game'); setTimeout(flow,0); },
+  getState(){ return S; },
+  setState(x){
+    if(!NP.isHost&&S&&x&&x.gid===S.gid){ if(x.tn<S.tn) return;
+      if(x.tn===S.tn&&S.cur===NP.me&&x.cur===NP.me&&x.phase===S.phase&&(S.phase!=='work'||(S.started&&x.started))&&!S.over) return; }
+    const was=S&&S.cur; S=x; if(!NP.isHost){ ui.run++; if(!(S&&S.cur===NP.me&&was===NP.me&&S.tn===(window._tn))) { ui.undo=[]; } window._tn=S.tn; }
+    render(); if(!NP.isHost&&S&&S.phase==='faction'&&S.cur===NP.me&&$('modal').hidden) openFactionPick(); if(S&&S.over) showResult(); },
+  actor(){ return S&&!S.over&&['faction','market','work'].includes(S.phase)?S.cur:null; },
+  over(){ return !!(S&&S.over); },
+  afterRemote(){ flow(); },
+  onDrop(i){ if(S){ P(i).ai=true; P(i).name+=' (컴퓨터)'; flow(); } },
+  resume(){ flow(); },
+  onLeave(){ ui.run++; S=null; openSetup(); }});
+
+// ---------- 시작 ----------
+const AUTO=/[?&]auto=1/.test(location.search);
+if(AUTO){ OPT.speed=0; const q=new URLSearchParams(location.search); const n=+(q.get('n')||3); const seats=[]; for(let k=0;k<n;k++) seats.push({name:'컴퓨터 '+k,human:false}); newGame(seats,{exp:true,fac:true}); setTab('game'); flow(); }
+else if(!/^#[A-Z0-9]{4}$/i.test(location.hash)) openSetup();
+
+</script>
+</body>
+</html>
