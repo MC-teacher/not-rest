@@ -370,14 +370,36 @@ function startGame(o){ RUNGEN++; PEND=null; $('over').hidden=true; if($('setup')
 
 // ---------------- 화면 ----------------
 const W=1206,H=1960;
+// 훈장 자리: 지역 안에서 길·거점과 가장 멀리 떨어진 곳을 찾아 놓아요
+const MED_SHAPES={1:[[[0,0]]],2:[[[-23,0],[23,0]],[[0,-23],[0,23]],[[-17,-17],[17,17]],[[-17,17],[17,-17]]],3:[[[-23,14],[23,14],[0,-26]],[[-23,-14],[23,-14],[0,26]],[[-46,0],[0,0],[46,0]],[[0,-46],[0,0],[0,46]]]};
+function medalLayout(bd){
+ if(bd._med) return bd._med;
+ const segs=bd.edges.map(([a,b])=>[bd.nodes[a],bd.nodes[b]]);
+ const dSeg=(x,y,[[x1,y1],[x2,y2]])=>{ const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy; let t=L?((x-x1)*dx+(y-y1)*dy)/L:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(x-x1-t*dx,y-y1-t*dy); };
+ const clear=(x,y)=>{ let m=Math.min(x-20,W-20-x,y-20,H-20-y)+20; for(const sg of segs) m=Math.min(m,dSeg(x,y,sg)-13);
+  for(const [k,[nx,ny,t]] of Object.entries(bd.nodes)){ const hw=(t==='B'||t==='R')?84:72; const ex=Math.max(0,Math.abs(x-nx)-hw), ey=Math.max(0,Math.abs(y-ny)-hw); m=Math.min(m,Math.hypot(ex,ey)); } return m-21; };
+ const inPoly=(x,y,P)=>{ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [xi,yi]=P[i],[xj,yj]=P[j]; if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; };
+ bd._med=bd.regs.map(r=>{ const pts=r.b.map(k=>bd.nodes[k]); const mx=pts.reduce((a,p)=>a+p[0],0)/pts.length, my=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+  const P=pts.slice().sort((a,b)=>Math.atan2(a[1]-my,a[0]-mx)-Math.atan2(b[1]-my,b[0]-mx));
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); let best=null;
+  for(const sh of MED_SHAPES[Math.min(3,r.m)]||MED_SHAPES[1]) for(let x=Math.min(...xs);x<=Math.max(...xs);x+=10) for(let y=Math.min(...ys);y<=Math.max(...ys);y+=10){
+   if(!sh.every(([dx,dy])=>inPoly(x+dx,y+dy,P))) continue;
+   const c=Math.min(...sh.map(([dx,dy])=>clear(x+dx,y+dy)));
+   const sc=Math.min(c,40)*10+Math.min(c,120)-Math.hypot(x-mx,y-my)*0.15;
+   if(!best||sc>best.sc) best={sc,cx:x,cy:y,p:sh.map(([dx,dy])=>[x+dx,y+dy]),h:Math.max(...sh.map(q=>q[1]))+21};
+  }
+  if(!best) best={cx:r.x,cy:r.y,p:[...Array(r.m)].map((_,j)=>[r.x-(r.m-1)*23+j*46,r.y]),h:21};
+  return best; });
+ return bd._med;
+}
 function boardSVG(bd,opt){
  opt=opt||{}; const flip=opt.flip;
  const X=(x,y)=>flip?[W-x,H-y]:[x,y];
  let h=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" id="${opt.id||''}"><rect width="${W}" height="${H}" rx="40" fill="${bd.col}"/>`;
- bd.regs.forEach((r,i)=>{ const [x,y]=X(r.x,r.y); const tkn=opt.taken&&opt.taken[i];
-  h+=`<g opacity="${tkn?0.35:1}">${[...Array(r.m)].map((_,j)=>`<circle cx="${x-(r.m-1)*22+j*44}" cy="${y}" r="20" fill="#ffd94a" stroke="#8a6a00" stroke-width="4"/><text x="${x-(r.m-1)*22+j*44}" y="${y+9}" text-anchor="middle" font-size="26">⭐</text>`).join('')}</g>`;
-  if(tkn) h+=`<text x="${x}" y="${y+60}" text-anchor="middle" font-size="34" font-weight="800" fill="${tkn==='B'?'#2f6fd6':'#d8352b'}">${tkn==='B'?'파랑':'빨강'}</text>`; });
  bd.edges.forEach(([a,b])=>{ const [x1,y1]=X(...bd.nodes[a]), [x2,y2]=X(...bd.nodes[b]); h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff8dc" stroke-width="26" stroke-linecap="round" opacity=".9"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c9b27a" stroke-width="8" stroke-dasharray="14 12"/>`; });
+ medalLayout(bd).forEach((pts,i)=>{ const tkn=opt.taken&&opt.taken[i]; const c0=X(pts.cx,pts.cy);
+  h+=`<g opacity="${tkn?0.35:1}">${pts.p.map(([px,py])=>{ const [x,y]=X(px,py); return `<circle cx="${x}" cy="${y}" r="21" fill="#ffd94a" stroke="#8a6a00" stroke-width="4"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26">⭐</text>`; }).join('')}</g>`;
+  if(tkn) h+=`<text x="${c0[0]}" y="${c0[1]+(pts.h+34)}" text-anchor="middle" font-size="30" font-weight="800" fill="${tkn==='B'?'#2f6fd6':'#d8352b'}" stroke="#fff" stroke-width="6" paint-order="stroke">${tkn==='B'?'파랑':'빨강'}</text>`; });
  Object.entries(bd.nodes).forEach(([k,[x0,y0,t]])=>{ const [x,y]=X(x0,y0); const sel=opt.slots&&opt.slots.includes(k);
   if(t==='B'||t==='R'){ const col=t==='B'?'#2f6fd6':'#d8352b';
    h+=`<g ${sel?`data-slot="${k}" style="cursor:pointer"`:''}><rect x="${x-80}" y="${y-80}" width="160" height="160" rx="30" fill="${col}" stroke="${sel?'#ffd94a':'#fff'}" stroke-width="${sel?16:8}"/><text x="${x}" y="${y+22}" text-anchor="middle" font-size="64">🏰</text>${bd.lim[k]?`<text x="${x}" y="${y+120}" text-anchor="middle" font-size="34" font-weight="800" fill="#222">${bd.lim[k].join('/')}만</text>`:''}</g>`; return; }

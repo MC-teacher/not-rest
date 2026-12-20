@@ -95,6 +95,38 @@ header .sp{flex:1}
 table.sc{border-collapse:collapse;width:100%;font-size:14px}
 table.sc td,table.sc th{border-bottom:1px solid #d8c99c;padding:4px 6px;text-align:center}
 table.sc td:first-child{text-align:left}
+
+/* ===== 보드게임 느낌 ===== */
+body{background:#8fc8e8 linear-gradient(180deg,#9fd3f0 0,#cfe9f5 140px,#8cc46a 141px,#6aa84a 60%,#4f8a37) fixed}
+header{background:linear-gradient(#2f5a1e,#24481a);border-bottom:3px solid #c9a35a}
+.panel{background:#fbf3dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .2 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+ border:6px solid #9a6a36;border-image:linear-gradient(135deg,#b98446,#7a4e22 40%,#a8743c 60%,#6e451d) 1;border-radius:0;box-shadow:0 6px 16px rgba(30,40,10,.35),inset 0 0 0 2px #e6cf96}
+.panel h3{font-family:Georgia,"Nanum Myeongjo","Batang",serif;color:#4a2e12;letter-spacing:.3px;border-bottom:2px dashed #c9a35a;padding-bottom:4px}
+.chip{background:linear-gradient(#fffaf0,#efe2bf);border:1.5px solid #b48a4e;box-shadow:0 1px 0 #8a6a3a}
+.stat span{background:linear-gradient(#fffaf0,#efe2bf);border:1.5px solid #b48a4e;box-shadow:0 1px 0 #8a6a3a;font-weight:700}
+#mapSvg{background:none;border-radius:16px;box-shadow:inset 0 0 0 4px #e9d9a8}
+.wheelbox{max-width:420px}
+.wact{background:linear-gradient(#fff8dc,#f3e2b0);border:2px solid #8a5a2b;box-shadow:0 2px 0 #6e451d}
+.wact .wsep{color:#8a5a2b}
+.farmboard{background:linear-gradient(#7fb85c,#5f9b42);border:5px solid #c9a35a;border-radius:14px;padding:8px 8px 6px;box-shadow:inset 0 0 0 2px #3f6f2a,0 3px 8px rgba(0,0,0,.25);overflow-x:auto}
+.farm{grid-template-columns:auto repeat(7,minmax(26px,44px)) auto;gap:4px}
+.farm .hint{color:#fff8dc;text-shadow:0 1px 1px #2a4a18;font-weight:700}
+.farm>.colh{background:#fff6d8;border:1.5px solid #8a5a2b;border-radius:6px;color:#4a2e12;text-shadow:none;font-size:10px;padding:1px 0}
+.patch{background:radial-gradient(ellipse at 50% 35%,#9a6b42,#6a4426 70%);border:2px solid #4a2e16;border-radius:46% 46% 40% 40%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25);font-size:10px;text-shadow:0 1px 1px #000}
+.patch.planted{background:radial-gradient(ellipse at 50% 70%,#7a5030,#5a3a20);border-color:#4a2e16}
+.patch svg{width:88%;height:88%}
+.rowbtn{background:#fff6d8;border:1.5px solid #8a5a2b;color:#4a2e12;font-weight:700}
+.slot{background:radial-gradient(#fff6d8,#efe2bf);border:2px dashed #9a6a36}
+.tile{border:3px solid #3a220f;box-shadow:0 2px 0 #3a220f,inset 0 0 0 1px rgba(255,255,255,.25);border-radius:12px}
+.tile.C{background:linear-gradient(135deg,#8a5a2b,#5e3a18)}.tile.U{background:linear-gradient(135deg,#c99a5e,#9a6a36)}.tile.X{background:linear-gradient(135deg,#9aa8b8,#6c7a8a)}
+.card{border-width:4px;border-radius:12px;box-shadow:0 3px 6px rgba(0,0,0,.2);background:#fffaf0}
+.card .h{background:linear-gradient(#e6f3d6,#d6eac0)}.card .c{background:linear-gradient(#fbf1dc,#f1e2bf)}
+.caltrack{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.caltrack>div{background:linear-gradient(#fffaf0,#efe0b8);border:2px solid #8a5a2b;border-radius:10px;padding:5px 6px;font-size:12px;position:relative}
+.caltrack>div b.n{font-family:Georgia,serif;font-size:18px;color:#7a2a1a}
+.water{display:flex;gap:3px;align-items:flex-end}
+.water span{flex:1;min-width:18px;text-align:center;color:#fff;font-weight:800;font-size:12px;border-radius:5px 5px 2px 2px;background:linear-gradient(#bfe3f7,#7fbde3);border:1.5px solid #3f7fae}
+.water span.on{background:linear-gradient(#2f7fd0,#1d5a9e);box-shadow:0 0 0 2px #ffe24a}
 </style>
 </head>
 <body>
@@ -825,39 +857,56 @@ function render(){
  if(window.NP) setTimeout(()=>NP.changed(),0);
 }
 function fieldColor(rw){ if(rw.startsWith('b:')) return {W:'#f6f3ea',Y:'#f3d24a',R:'#e05252',V:'#b48ae0',K:'#3c3a6a'}[rw[2]]; return {g1:'#cfe3a8',g2:'#c6df98',g3:'#bcd889',tool:'#a8c98a',plant2:'#8b6a3e',mkt1:'#d9c58f',water2:'#8fc4e8',enh:'#b9a27a',farm:'#a6d08c'}[rw]||'#9ccd7a'; }
+function tulipSVG(c,sz){ const col={W:'#f7f4ea',Y:'#f6cc28',R:'#de3b3b',V:'#a874d6',K:'#2c2a55',A:'#e08ad0'}[c]||'#de3b3b'; const dk={W:'#bdb6a0',Y:'#b8901a',R:'#9a2020',V:'#6e44a0',K:'#141235',A:'#a0509a'}[c]||'#900';
+ return `<svg viewBox="0 0 24 24" width="${sz||22}" height="${sz||22}"><path d="M12 22V12" stroke="#2f7a2a" stroke-width="2.2"/><path d="M12 18c-4-1-6-3-6-6 3 0 5 2 6 4" fill="#3f9a3a"/><path d="M6 5l2.5 3L12 3.5 15.5 8 18 5v5.5C18 14 15.5 16 12 16s-6-2-6-5.5z" fill="${col}" stroke="${dk}" stroke-width="1.2"/></svg>`; }
+function millSVG(x,y,col,s){ s=s||1; return `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="17" rx="15" ry="5" fill="rgba(0,0,0,.25)"/><path d="M-9 16 L-6 -6 L6 -6 L9 16 Z" fill="${col}" stroke="#2a1a0a" stroke-width="2"/><rect x="-3" y="6" width="6" height="10" rx="3" fill="#3a220f"/><path d="M-8 -6 Q0 -16 8 -6 Z" fill="#6b4423" stroke="#2a1a0a" stroke-width="2"/>
+ <g stroke="#2a1a0a" stroke-width="1.4"><path d="M0 -7 L-17 -24 L-13 -27 L2 -10Z" fill="#fffaf0"/><path d="M0 -7 L17 -24 L20 -20 L3 -5Z" fill="#fffaf0"/><path d="M0 -7 L17 10 L13 13 L-2 -4Z" fill="#fffaf0"/><path d="M0 -7 L-17 10 L-20 6 L-3 -9Z" fill="#fffaf0"/></g><circle cx="0" cy="-7" r="3" fill="#c9a35a" stroke="#2a1a0a" stroke-width="1.2"/></g>`; }
 function renderMap(){
  const pend=PEND&&isLocal(PEND.pi)&&PEND.req.kind==='node'?new Set(PEND.req.nodes):null;
- let h='';
- // 길
- MAP.nodes.forEach(n=>n.adj.forEach(m=>{ if(m>n.id){ const o=MAP.nodes[m]; h+=`<line x1="${n.x}" y1="${n.y}" x2="${o.x}" y2="${o.y}" stroke="#e8d9a6" stroke-width="5"/>`; } }));
- MAP.nodes.filter(n=>n.mk).forEach(n=>{ h+=`<line x1="0" y1="0" x2="${n.x}" y2="${n.y}" stroke="#e8d9a6" stroke-width="5"/>`; });
+ const TC={W:['#f7f4ea','#d9d2bc'],Y:['#f6cc28','#e0a91a'],R:['#e04848','#b52a2a'],V:['#b48ae0','#8a5cc0'],K:['#3c3a6a','#24224a']};
+ let h=`<defs><radialGradient id="mgBg" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#9fd06e"/><stop offset=".7" stop-color="#78b450"/><stop offset="1" stop-color="#5c9a3e"/></radialGradient>
+  ${Object.entries(TC).map(([k,[a,b]])=>`<pattern id="tf${k}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)"><rect width="12" height="12" fill="#4f8f34"/><rect y="1" width="12" height="7" rx="3.5" fill="${a}"/><circle cx="3" cy="4.5" r="2.4" fill="${b}"/><circle cx="9" cy="4.5" r="2.4" fill="${b}"/></pattern>`).join('')}
+  <pattern id="grass" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#86c25e"/><path d="M2 12l1-4 1 4M9 6l1-4 1 4" stroke="#5f9a3e" stroke-width="1.2" fill="none"/></pattern>
+  <pattern id="brick" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#c98a5a"/><path d="M0 5h16M8 0v5M0 5v5M16 5v5" stroke="#9a5e34" stroke-width="1"/></pattern></defs>`;
+ h+=`<rect x="-400" y="-400" width="800" height="800" rx="26" fill="url(#mgBg)"/>`;
+ // 운하 (물길)
+ [95,392].forEach(r=>{ h+=`<circle cx="0" cy="0" r="${r}" fill="none" stroke="#2f6fae" stroke-width="${r>300?14:10}" opacity=".9"/><circle cx="0" cy="0" r="${r}" fill="none" stroke="#8fd0f5" stroke-width="${r>300?6:4}" stroke-dasharray="14 10" opacity=".8"/>`; });
+ // 둑길
+ const road=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#8a6a3a" stroke-width="11" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ecd9a0" stroke-width="7" stroke-linecap="round"/>`;
+ MAP.nodes.forEach(n=>n.adj.forEach(m=>{ if(m>n.id){ const o=MAP.nodes[m]; h+=road(n.x,n.y,o.x,o.y); } }));
+ MAP.nodes.filter(n=>n.mk).forEach(n=>{ h+=road(n.x*0.6,n.y*0.6,n.x,n.y); });
  // 들판
- MAP.fields.forEach(f=>{ const c=fieldColor(f.rw); const dark=f.rw==='b:K';
-  h+=`<g><circle class="field" cx="${f.x}" cy="${f.y}" r="${f.id<12?30:f.id<30?27:26}" fill="${c}"/><text x="${f.x}" y="${f.y+5}" text-anchor="middle" font-size="14" fill="${dark?'#fff':'#222'}">${fieldIcon(f.rw)}</text></g>`; });
- // 시장
- h+=`<circle cx="0" cy="0" r="72" fill="#e9c98a" stroke="#8a5a2b" stroke-width="3"/>`;
+ MAP.fields.forEach(f=>{ const r=f.id<12?31:f.id<30?28:27; const bulb=f.rw.startsWith('b:');
+  if(bulb){ const c=f.rw[2]; h+=`<g><circle cx="${f.x}" cy="${f.y}" r="${r}" fill="url(#tf${c})" stroke="#fff6d8" stroke-width="3"/><circle cx="${f.x}" cy="${f.y}" r="${r}" fill="none" stroke="#3b6b2a" stroke-width="1.2"/></g>`; }
+  else { h+=`<g><circle cx="${f.x}" cy="${f.y}" r="${r}" fill="url(#grass)" stroke="#fff6d8" stroke-width="3"/><circle cx="${f.x}" cy="${f.y}" r="${r*0.62}" fill="#fff8e0" stroke="#8a5a2b" stroke-width="2"/><text x="${f.x}" y="${f.y+5}" text-anchor="middle" font-size="14" font-weight="800" fill="#4a2e12">${fieldIcon(f.rw)}</text></g>`; } });
+ // 시장 (마을 광장)
+ h+=`<circle cx="0" cy="0" r="80" fill="#2f6fae"/><circle cx="0" cy="0" r="72" fill="url(#brick)" stroke="#6b3a1a" stroke-width="4"/>`;
  for(let a=0;a<3;a++){ const ang=(a/3)*Math.PI*2-Math.PI/2; const x=Math.cos(ang)*40, y=Math.sin(ang)*40;
-  h+=`<line x1="0" y1="0" x2="${Math.cos(ang+Math.PI/3)*72}" y2="${Math.sin(ang+Math.PI/3)*72}" stroke="#8a5a2b" stroke-width="2"/>`;
-  h+=`<text x="${x}" y="${y-10}" text-anchor="middle" font-size="12" font-weight="700">${a+1}</text>`;
+  h+=`<line x1="0" y1="0" x2="${Math.cos(ang+Math.PI/3)*72}" y2="${Math.sin(ang+Math.PI/3)*72}" stroke="#6b3a1a" stroke-width="4"/>`;
+  h+=`<circle cx="${x}" cy="${y-12}" r="10" fill="#fff8e0" stroke="#6b3a1a" stroke-width="2"/><text x="${x}" y="${y-8}" text-anchor="middle" font-size="12" font-weight="900" fill="#6b3a1a">${a+1}</text>`;
   const ms=[...S.players.filter(p=>p.mk===a).map(p=>PCOL[p.i]),...S.neutral.filter(z=>z===a).map(()=>'#6b4a2a')];
-  ms.forEach((c,k)=>{ h+=`<circle cx="${x-14+k*14}" cy="${y+8}" r="7" fill="${c}" stroke="#fff" stroke-width="1.5"/>`; }); }
+  ms.forEach((c,k)=>{ const mx=x-14+k*14, my=y+10; h+=`<path d="M${mx-6} ${my+7} L${mx-4} ${my-3} A5 5 0 1 1 ${mx+4} ${my-3} L${mx+6} ${my+7}Z" fill="${c}" stroke="#fff" stroke-width="1.5"/>`; }); }
+ h+=`<circle cx="0" cy="0" r="9" fill="#c9a35a" stroke="#6b3a1a" stroke-width="2"/>`;
  // 풍차 자리
  MAP.nodes.forEach(n=>{ const o=S.wm[n.id]; const can=pend&&pend.has(n.id);
-  h+=`<g class="node ${can?'can':''}" data-node="${n.id}"><circle class="base" cx="${n.x}" cy="${n.y}" r="15" fill="${o!=null?PCOL[o]:'#fffbe9'}" stroke="#6b4a2a" stroke-width="2"/>`+
-   (o!=null?`<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="15">🌬️</text>`:`<text x="${n.x}" y="${n.y+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#6b4a2a">${n.cost}</text>`)+`</g>`; });
+  h+=`<g class="node ${can?'can':''}" data-node="${n.id}" ${can?'style="cursor:pointer"':''}>`;
+  if(o!=null) h+=millSVG(n.x,n.y-4,PCOL[o],1.05);
+  else h+=`<circle class="base" cx="${n.x}" cy="${n.y}" r="16" fill="#d8cfb8" stroke="${can?'#ffe24a':'#6b5a3a'}" stroke-width="${can?5:2.5}"/><circle cx="${n.x}" cy="${n.y}" r="10" fill="#f3c623" stroke="#9a7410" stroke-width="2"/><text x="${n.x}" y="${n.y+4.5}" text-anchor="middle" font-size="12" font-weight="900" fill="#5a3a00">${n.cost}</text>`;
+  if(can&&o==null) h+=`<circle cx="${n.x}" cy="${n.y}" r="22" fill="none" stroke="#ffe24a" stroke-width="3" stroke-dasharray="5 4"/>`;
+  h+=`</g>`; });
  $('mapSvg').innerHTML=h;
  $('mapSvg').querySelectorAll('.node.can').forEach(g=>g.onclick=()=>answer(+g.dataset.node));
- $('mapInfo').textContent=`지어진 풍차 ${Object.keys(S.wm).length}/36`;
+ $('mapInfo').textContent=`지어진 풍차 ${Object.keys(S.wm).length}/36 · 동그란 금화 = 건설 비용`;
 }
 function fieldIcon(rw){ if(rw.startsWith('b:')) return '🌷'; return {g1:'🪙1',g2:'🪙2',g3:'🪙3',tool:'🔨',plant2:'🌱2',mkt1:'🛒',water2:'💧2',enh:'⚙️',farm:'🧑‍🌾'}[rw]||'?'; }
 function cardHTML(f){ const F=FARM[f]; return `<span class="card g${F.grp}"><span class="h">🧑‍🌾 <b>도우미</b>: ${helperText(F)}</span><span class="c">📜 <b>계약</b>: ${contractText(F)}</span></span>`; }
 function renderBoard(){
  const T=S.trade, card=TRADE[T.stack[0]];
  let h=`<h3>📋 공용 보드 <small>수문 속도 ${S.flood} · 물 높이 ${S.water}/${WATER_MAX}</small></h3>`;
- h+=`<div class="row"><span class="chip">💧 물 높이: ${[...Array(WATER_MAX+1).keys()].map(k=>`<b style="padding:0 2px;${k===S.water?'background:#2f6fae;color:#fff;border-radius:4px':''}">${k}</b>`).join('')}</span><span class="chip">0~1 낮음(세기당🪙1) · 2~4 중간(🪙1 또는⭐1) · 5~8 높음(🪙2 또는⭐2)</span></div>`;
+ h+=`<p style="margin:2px 0 3px"><b>💧 물 높이</b> <span class="hint">0~1 낮음(세기당🪙1) · 2~4 중간(🪙1 또는⭐1) · 5~8 높음(🪙2 또는⭐2)</span></p><div class="water">${[...Array(WATER_MAX+1).keys()].map(k=>`<span class="${k===S.water?'on':''}" style="height:${16+k*3}px">${k}</span>`).join('')}</div>`;
  h+=`<div class="row" style="margin-top:6px"><span class="chip">🚪 수문: ${[1,2,3].map(k=>`<b style="padding:0 4px;${k===S.flood?'background:#3f8f3a;color:#fff;border-radius:4px':''}">${k}</b>`).join('')} · 1→2 🪙1⭐1 · 2→3 🪙2⭐3</span></div>`;
- h+=`<p style="margin:8px 0 3px"><b>📅 달력</b> <span class="hint">큰 바퀴가 한 바퀴 돌 때마다 한 칸 · Ⅳ에 닿으면 게임 끝 신호</span></p><div class="row">`;
- for(let k=1;k<=4;k++){ const c=CAL[k]; h+=`<span class="chip" style="flex-direction:column;align-items:flex-start;border-radius:10px"><b>${['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][k]} ${S.players.filter(p=>p.cal===k).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</b>공통: ${c.c.map(rwHTML).join(' ')}<br>고유: ${c.u.map(([r,mn],j)=>`<span style="${(S.calTaken[k]||[]).includes(j)||(mn&&S.n<mn)?'text-decoration:line-through;opacity:.45':''}">${rwHTML(r)}</span>`).join(' · ')}</span>`; }
+ h+=`<p style="margin:8px 0 3px"><b>📅 달력</b> <span class="hint">큰 바퀴가 한 바퀴 돌 때마다 한 칸 · Ⅳ에 닿으면 게임 끝 신호</span></p><div class="caltrack">`;
+ for(let k=1;k<=4;k++){ const c=CAL[k]; h+=`<div><b class="n">${['','Ⅰ','Ⅱ','Ⅲ','Ⅳ'][k]}</b> ${S.players.filter(p=>p.cal===k).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}<br>공통: ${c.c.map(rwHTML).join(' ')}<br>고유: ${c.u.map(([r,mn],j)=>`<span style="${(S.calTaken[k]||[]).includes(j)||(mn&&S.n<mn)?'text-decoration:line-through;opacity:.45':''}">${rwHTML(r)}</span>`).join(' · ')}</div>`; }
  h+=`</div>`;
  h+=`<p style="margin:8px 0 3px"><b>⚙️ 바퀴 개량 타일</b> <span class="hint">일반 무료 · 희귀 🪙1 · 고유 🪙2 · 새로 바꾸기 🪙1</span></p><div class="grid2">${S.offerT.map(t=>t==null?'':`<span class="tile ${TILES[t].tier}"><b>${TIER_N[TILES[t].tier]}</b>${actHTML(tileAct(t))}</span>`).join('')}</div>`;
  h+=`<p style="margin:8px 0 3px"><b>🧑‍🌾 농장 개량 카드</b> <span class="hint">새로 바꾸기 🪙1 · 덱 ${S.farmDeck.length}장</span></p><div class="grid2">${S.offerF.map(f=>f==null?'':cardHTML(f)).join('')}</div>`;
@@ -868,22 +917,42 @@ function renderBoard(){
 }
 // 물레: 큰 바퀴(왼쪽)·작은 바퀴(오른쪽)를 가로로 놓고, 두 바퀴의 이번 칸이 가운데에서 마주 보게 그립니다.
 const WANIM={}, WLAST={};
+function gearPath(cx,cy,R,teeth,th){ let d=''; for(let i=0;i<teeth;i++){ const a0=i/teeth*Math.PI*2, a1=(i+0.25)/teeth*Math.PI*2, a2=(i+0.5)/teeth*Math.PI*2, a3=(i+0.75)/teeth*Math.PI*2;
+  const pt=(a,r)=>`${(cx+Math.cos(a)*r).toFixed(1)},${(cy+Math.sin(a)*r).toFixed(1)}`;
+  d+=(i?'L':'M')+pt(a0,R)+' L'+pt(a1,R+th)+' L'+pt(a2,R+th)+' L'+pt(a3,R); } return d+'Z'; }
 function wheelInner(p,pick,rl,rs){
  const draw=(w,cx,cy,R,rot,face)=>{ let s='';
+  const spin=-(rot)*60; // 바퀴 전체 회전(도)
+  s+=`<g transform="rotate(${spin.toFixed(2)} ${cx} ${cy})"><path d="${gearPath(cx,cy,R+2,w==='L'?24:16,R>60?9:7)}" fill="#7a4e22" stroke="#3a220f" stroke-width="2"/></g>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R+2}" fill="#3a220f"/>`;
   for(let i=0;i<6;i++){
    const mid=face+(i-rot)*Math.PI/3, A0=mid-Math.PI/6, A1=mid+Math.PI/6;
    const x0=cx+Math.cos(A0)*R, y0=cy+Math.sin(A0)*R, x1=cx+Math.cos(A1)*R, y1=cy+Math.sin(A1)*R;
    const on=Math.abs(((i-rot)%6+6)%6)<0.5||Math.abs(((i-rot)%6+6)%6-6)<0.5;
    const e=p.enh[w][i]; const can=pick&&pick.has(w+i);
-   const fill=on?'#ffe68a':e!=null?{C:'#9b6a3a',U:'#d1a66e',X:'#a4b0bf'}[TILES[e].tier]:'#c9a06a';
-   s+=`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${fill}" stroke="${can?'#ffe24a':'#5a3a1a'}" stroke-width="${can?4:1.5}" ${can?`data-sp="${w}${i}" style="cursor:pointer"`:''}/>`;
-   s+=`<text x="${(cx+Math.cos(mid)*R*0.64).toFixed(1)}" y="${(cy+Math.sin(mid)*R*0.64+4).toFixed(1)}" text-anchor="middle" font-size="${R>60?12:10}" pointer-events="none">${shortAct(spaceAct(p,w,i))}</text>`; }
-  // 바퀴살·축
-  s+=`<circle cx="${cx}" cy="${cy}" r="${R*0.2}" fill="#6b4423" stroke="#3a220f" stroke-width="2"/>`;
+   const fill=e!=null?`url(#wt${TILES[e].tier})`:`url(#wood${i%2})`;
+   s+=`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${fill}" stroke="${can?'#ffe24a':'#3a220f'}" stroke-width="${can?4:2}" ${can?`data-sp="${w}${i}" style="cursor:pointer"`:''}/>`;
+   if(on) s+=`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="#fff3a0" opacity=".45" pointer-events="none"/>`;
+   const tx=cx+Math.cos(mid)*R*0.64, ty=cy+Math.sin(mid)*R*0.64;
+   s+=`<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${R>60?15:11}" fill="#fff8e0" stroke="#5a3a1a" stroke-width="1.5" pointer-events="none"/><text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="middle" font-size="${R>60?12:10}" font-weight="800" pointer-events="none">${shortAct(spaceAct(p,w,i))}</text>`; }
+  if(w==='L'){ // 빨간 선: 0번 칸이 시작되는 경계. 이 선이 화살표를 지나면 한 바퀴 → 달력 한 칸
+   const A=face+(0-rot)*Math.PI/3-Math.PI/6, xa=cx+Math.cos(A)*(R*0.22), ya=cy+Math.sin(A)*(R*0.22), xb=cx+Math.cos(A)*(R+10), yb=cy+Math.sin(A)*(R+10);
+   s+=`<line x1="${xa.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${yb.toFixed(1)}" stroke="#fff" stroke-width="8" stroke-linecap="round"/><line x1="${xa.toFixed(1)}" y1="${ya.toFixed(1)}" x2="${xb.toFixed(1)}" y2="${yb.toFixed(1)}" stroke="#e0201b" stroke-width="5" stroke-linecap="round"/>`;
+   const xm=cx+Math.cos(A)*(R+16), ym=cy+Math.sin(A)*(R+16);
+   s+=`<circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="8" fill="#e0201b" stroke="#fff" stroke-width="2"/><text x="${xm.toFixed(1)}" y="${(ym+3.5).toFixed(1)}" text-anchor="middle" font-size="9" fill="#fff" font-weight="900">📅</text>`; }
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R*0.22}" fill="url(#hub)" stroke="#3a220f" stroke-width="2.5"/>`;
+  for(let k=0;k<4;k++){ const a=k*Math.PI/2+0.4; s+=`<circle cx="${(cx+Math.cos(a)*R*0.12).toFixed(1)}" cy="${(cy+Math.sin(a)*R*0.12).toFixed(1)}" r="2" fill="#3a220f"/>`; }
   return s; };
- const gap=`<rect x="152" y="64" width="44" height="32" rx="6" fill="#e0201b"/><text x="174" y="78" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">이번</text><text x="174" y="90" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">행동</text>`+
-  `<polygon points="152,80 144,74 144,86" fill="#e0201b"/><polygon points="196,80 204,74 204,86" fill="#e0201b"/>`;
- return draw('L',76,80,72,rl,0)+draw('S',250,80,46,rs,Math.PI)+gap+`<text x="76" y="170" text-anchor="middle" font-size="10" fill="#555">큰 바퀴</text><text x="250" y="140" text-anchor="middle" font-size="10" fill="#555">작은 바퀴</text>`;
+ const defs=`<defs><linearGradient id="wood0" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d9a868"/><stop offset=".5" stop-color="#c58f4f"/><stop offset="1" stop-color="#b47e40"/></linearGradient>
+  <linearGradient id="wood1" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="#cf9b5a"/><stop offset=".5" stop-color="#e0b274"/><stop offset="1" stop-color="#bd8646"/></linearGradient>
+  <linearGradient id="wtC" x1="0" x2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#6b4423"/></linearGradient>
+  <linearGradient id="wtU" x1="0" x2="1"><stop offset="0" stop-color="#e0b878"/><stop offset="1" stop-color="#b98446"/></linearGradient>
+  <linearGradient id="wtX" x1="0" x2="1"><stop offset="0" stop-color="#c3cfdc"/><stop offset="1" stop-color="#8896a6"/></linearGradient>
+  <radialGradient id="hub"><stop offset="0" stop-color="#f3d38a"/><stop offset=".6" stop-color="#c9a35a"/><stop offset="1" stop-color="#8a6a2a"/></radialGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6fb"/><stop offset="1" stop-color="#e8f6fd"/></linearGradient></defs>`;
+ const bg=`<rect x="2" y="2" width="342" height="190" rx="16" fill="url(#sky)" stroke="#8a5a2b" stroke-width="4"/><path d="M2 160 Q90 140 180 158 T344 150 V192 H2Z" fill="#7fb85c"/><path d="M2 172 Q120 160 344 174 V192 H2Z" fill="#5f9b42"/>`;
+ const ptr=`<polygon points="160,92 148,84 148,100" fill="#e0201b" stroke="#fff" stroke-width="1.5"/><polygon points="186,92 198,84 198,100" fill="#e0201b" stroke="#fff" stroke-width="1.5"/><rect x="158" y="80" width="30" height="24" rx="5" fill="#e0201b" stroke="#fff" stroke-width="1.5"/><text x="173" y="90" text-anchor="middle" font-size="8" fill="#fff" font-weight="800">이번</text><text x="173" y="100" text-anchor="middle" font-size="8" fill="#fff" font-weight="800">행동</text>`;
+ return defs+bg+draw('L',80,92,70,rl,0)+draw('S',264,92,46,rs,Math.PI)+ptr+`<text x="80" y="186" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">큰 바퀴</text><text x="264" y="186" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">작은 바퀴</text>`;
 }
 function wheelSVG(p,pick){
  const L=WLAST[p.i];
@@ -891,8 +960,8 @@ function wheelSVG(p,pick){
  WLAST[p.i]={steps:p.steps};
  const A=WANIM[p.i]; let rl=p.lp,rs=p.sp;
  if(A){ const k=wheelK(A); if(k>=1) delete WANIM[p.i]; else { rl=A.fl+(A.tl-A.fl)*k; rs=A.fs+(A.ts-A.fs)*k; setTimeout(runWheelAnims,0); } }
- return `<div class="wheelbox"><svg viewBox="0 0 326 176" data-wpi="${p.i}">${wheelInner(p,pick,rl,rs)}</svg>
-  <div class="wact"><span>큰 바퀴 <b>${actHTML(spaceAct(p,'L',p.lp))}</b></span><span class="wsep">＋</span><span>작은 바퀴 <b>${actHTML(spaceAct(p,'S',p.sp))}</b></span></div></div>`;
+ return `<div class="wheelbox"><svg viewBox="0 0 346 194" data-wpi="${p.i}">${wheelInner(p,pick,rl,rs)}</svg>
+  <div class="hint" style="text-align:center;margin:2px 0">빨간 선 📅이 화살표를 지나면 큰 바퀴가 한 바퀴 → 달력 한 칸</div><div class="wact"><span>큰 바퀴 <b>${actHTML(spaceAct(p,'L',p.lp))}</b></span><span class="wsep">＋</span><span>작은 바퀴 <b>${actHTML(spaceAct(p,'S',p.sp))}</b></span></div></div>`;
 }
 function wheelK(A){ const t=Math.min(1,(performance.now()-A.t0)/A.dur); return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; }
 let WRAF=0;
@@ -904,14 +973,14 @@ function runWheelAnims(){ if(WRAF) return; WRAF=requestAnimationFrame(function s
   if(more) WRAF=requestAnimationFrame(step); }); }
 function shortAct(a){ const m={build:'🏗️',market:'🛒'+a.mv,plant:'🌱'+a.n,trade:'⛵',enh:'⚙️',farm:'🧑‍🌾',water:'💧'+a.s,gain:'🎁',remove:'🏚️'}[a.t]; return m+(a.other?'+':''); }
 function farmHTML(p,pickRows){
- let h=`<div class="farm"><span></span>${COL_VP.map((c,k)=>`<span class="hint" style="text-align:center">+${c[0]}/−${c[1]}</span>`).join('')}<span></span>`;
+ let h=`<div class="farmboard"><div class="farm"><span></span>${COL_VP.map((c,k)=>`<span class="hint colh" style="text-align:center">+${c[0]}/−${c[1]}</span>`).join('')}<span></span>`;
  for(let r=0;r<4;r++){
   const can=pickRows&&pickRows.has(r);
   h+=`<button class="rowbtn ${can?'can':''}" ${can?`data-row="${r}"`:''}>${r+1}줄</button>`;
-  for(let c=0;c<7;c++){ const x=p.patch[r][c]; h+=`<span class="patch ${x||''} ${x?'planted':''}" title="${PATCH[r][c]?rwText(PATCH[r][c]):''}">${x?'':PATCH[r][c]?shortRw(PATCH[r][c]):''}</span>`; }
+  for(let c=0;c<7;c++){ const x=p.patch[r][c]; h+=`<span class="patch ${x?'planted':''}" title="${PATCH[r][c]?rwText(PATCH[r][c]):''}">${x?tulipSVG(x,30):PATCH[r][c]?shortRw(PATCH[r][c]):''}</span>`; }
   h+=`<span class="hint">${ROW_VP[r][0]}/${ROW_VP[r][1]}</span>`;
  }
- return h+`</div><div class="hint">가로줄: 한 색으로 채우면 큰 점수/섞이면 작은 점수 · 세로줄: 4색이 모두 다르면 +, 같은 색이 있으면 −</div>`;
+ return h+`</div></div><div class="hint">가로줄: 한 색으로 채우면 큰 점수/섞이면 작은 점수 · 세로줄: 4색이 모두 다르면 +, 같은 색이 있으면 −</div>`;
 }
 function shortRw(r){ return {g1:'🪙1',g2:'🪙2',vp1:'⭐1',vp2:'⭐2',vp3:'⭐3',tool:'🔨',plant1:'🌱',farm:'🧑‍🌾',enh:'⚙️',score:'📜'}[r]||'?'; }
 function playerSummary(p){ const sc=finalScore(p);

@@ -97,6 +97,58 @@ dialog::backdrop{background:rgba(10,10,30,.6)}
 table.sc{border-collapse:collapse;width:100%;font-size:14px}
 table.sc td,table.sc th{border-bottom:1px solid #d9c79c;padding:4px 6px;text-align:center}
 table.sc td:first-child{text-align:left}
+
+/* ===== 보드게임 느낌 ===== */
+body{background:#0e1330 radial-gradient(1px 1px at 20% 30%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 70% 80%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 60%,#ffe9a8 50%,transparent 51%),radial-gradient(1px 1px at 85% 15%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 10%,#cfe 50%,transparent 51%),radial-gradient(ellipse at top,#2a3470,#0b0f26 70%);background-size:220px 220px,300px 300px,260px 260px,340px 340px,180px 180px,100% 100%;background-attachment:fixed}
+header{background:linear-gradient(#141a3e,#0b0f26);border-bottom:3px solid #c9a24a}
+header h1{font-family:Georgia,"Nanum Myeongjo","Batang",serif;color:#f3d98a;letter-spacing:.5px}
+.panel{background:#f4e9cf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+ border:3px solid #a8822e;border-radius:6px;box-shadow:0 0 0 2px #3a2a10,0 0 0 5px #c9a24a,0 8px 24px rgba(0,0,0,.55);margin-bottom:16px;padding:12px 13px}
+.panel h3{font-family:Georgia,"Nanum Myeongjo","Batang",serif;color:#3a2610;font-size:16px;border-bottom:1px solid #b89a5a;padding-bottom:5px;margin-bottom:8px}
+.panel.night{background:radial-gradient(1px 1px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 62% 72%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 38% 48%,#ffe9a8 50%,transparent 51%),radial-gradient(ellipse at 30% 0%,#2f3f86,#151a44 60%,#0d1130);background-size:90px 90px,130px 130px,110px 110px,100% 100%;color:#f3e6c4}
+.panel.night h3{color:#f3d98a;border-bottom-color:#7a6a3a}
+.panel.night h3 small,.panel.night .hint{color:#c9bb92}
+.chip{background:linear-gradient(#fffaf0,#eadcb8);border:1.5px solid #a8822e;box-shadow:0 1px 0 #6a5020;font-weight:600}
+.panel.night .chip{background:rgba(255,248,225,.1);border-color:#c9a24a;color:#f3e6c4;box-shadow:none}
+.card{background:linear-gradient(#1a2150,#11163a);color:#f3e6c4;border:2px solid #c9a24a;border-radius:9px;box-shadow:inset 0 0 0 2px #11163a,inset 0 0 0 3px #7a6a3a,0 3px 8px rgba(0,0,0,.5);padding:6px}
+.card .mj{background:none;padding:0;display:grid;grid-template-columns:52px 1fr;gap:6px;align-items:center;border-bottom:1px solid #5a4e2a;padding-bottom:5px;margin-bottom:3px}
+.card .mj b{font-family:Georgia,"Nanum Myeongjo",serif;color:#f3d98a;font-size:12.5px;line-height:1.25}
+.card .mj .mi{font-size:11.5px;color:#e6dcc0}
+.card .cs{border-top:1px dotted #5a4e2a;display:flex;align-items:center;gap:4px;font-size:11.5px}
+.card .cs svg{flex:none}
+.card .lib span{background:linear-gradient(#efe2c0,#d9c89a);color:#3a2610;border:1px solid #8a6a2a;font-weight:700}
+.tier{background:#c9a24a;color:#1a2150;font-weight:900}
+.scopeboard{position:relative;background:linear-gradient(90deg,#1b2350,#263170);border:3px solid #c9a24a;border-radius:12px;padding:8px 8px 8px 54px;box-shadow:inset 0 0 18px rgba(0,0,0,.5)}
+.scopeboard .sky{gap:4px}
+.scopeboard .sp{grid-template-columns:112px 1fr;position:relative}
+.scopeboard .sp .fx{background:linear-gradient(#2f3a7a,#1e2658);border:1.5px solid #c9a24a;color:#f3d98a;font-weight:700;border-radius:6px}
+.scopeboard .sp .mv{background:linear-gradient(#f4e6c2,#dcc58e);border:2px solid #6a4a1a;border-radius:6px;color:#3a2610;font-weight:600;box-shadow:0 2px 0 #4a3210}
+.scopeboard .sp .mv.up{background:linear-gradient(135deg,#ffe58a,#e0b030 50%,#fff0b0 70%,#d4a020);border-color:#8a6a10}
+.scopeboard .sp.x .fx,.scopeboard .sp.x .mv{background:repeating-linear-gradient(45deg,#3a2a1a 0 6px,#2a1d10 6px 12px);color:#9a8a6a;border-color:#5a4a2a;opacity:1}
+.scopeboard .sp.here .fx,.scopeboard .sp.here .mv{box-shadow:0 0 0 3px #ffd84a,0 0 12px #ffd84a}
+.scopeboard .scope{position:absolute;left:-52px;top:50%;transform:translateY(-50%);width:50px;height:30px}
+.scopeboard .pin{position:absolute;left:-36px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:#c9a24a;opacity:.6}
+.shelf{background:linear-gradient(#6b4220,#4e2e14);border:3px solid #3a200c;border-radius:8px;padding:5px;overflow-x:auto}
+.shelf .libg{gap:3px}
+.shelf .libg span{background:linear-gradient(90deg,#e9dab4,#f6ecd0 40%,#d8c592);color:#3a2610;border-radius:2px 5px 5px 2px;border-left:4px solid #8a2a1a;font-weight:700;min-height:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #2a1608}
+.shelf .libg span.done{background:#8a7050;color:#c9b88a;border-left-color:#5a3a20;text-decoration:none;opacity:.7}
+.shelf .libg span.bk{background:linear-gradient(90deg,#1f8f8a,#3fc6bf);color:#fff;border-left-color:#0e5a56}
+.cellar div{background:linear-gradient(#6a6a72,#4a4a52);border:2px solid #2a2a30;border-radius:22px 22px 4px 4px;box-shadow:inset 0 6px 0 rgba(255,255,255,.08),inset 0 -10px 18px rgba(0,0,0,.45);color:#f3e6c4;min-height:74px}
+.cellar svg{vertical-align:middle}
+.crew{display:flex;gap:4px;flex-wrap:wrap}
+.crew span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:radial-gradient(#2f3a7a,#151a44);border:2px solid #c9a24a;color:#f3d98a;box-shadow:0 2px 0 #6a5020}
+.crew span.gone{background:radial-gradient(#efe2c0,#cdb984);color:#7a6a3a;border-style:dashed}
+.temple{background:linear-gradient(#efe6d2,#dcd0b4);border:2px solid #9a8a6a;border-radius:6px;padding:0 6px 6px}
+.temple .ped{height:34px;background:linear-gradient(#e9dfc6,#cfc2a0);clip-path:polygon(50% 0,100% 100%,0 100%);margin:0 -6px 4px;display:grid;place-items:end center;font-family:Georgia,serif;font-weight:700;color:#5a4a2a;font-size:12px;padding-bottom:3px}
+.scale>div{background:linear-gradient(90deg,#d8ccb0,#f5eedc 30%,#f5eedc 70%,#d0c3a4);border:1px solid #9a8a6a;border-radius:3px;box-shadow:inset 0 -6px 0 #b8a888}
+.scale>div>b{font-family:Georgia,"Nanum Myeongjo",serif;color:#3a2610}
+.trib{gap:0;border:3px solid #3a200c;border-radius:6px;overflow-x:auto;flex-wrap:nowrap}
+.trib span{flex:none;border-radius:0;background:linear-gradient(#8a5a2e,#6a4220);border-right:1px solid #3a200c;min-width:28px;padding:3px 1px;font-weight:800}
+.trib span.neg{background:linear-gradient(#7a2a22,#5a1a14)}
+.trib span.pos{background:linear-gradient(#3a6a2e,#24481c)}
+.cbook{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:linear-gradient(90deg,#f4e9cf 0 49%,#8a6a3a 49% 51%,#f4e9cf 51%);border:3px solid #6a3a1a;border-radius:6px;padding:5px;box-shadow:0 3px 0 #3a200c}
+.cbook span{background:rgba(255,255,255,.55);border:1px solid #c4a86c;border-radius:4px;text-align:center;font-size:11px;padding:2px 0;color:#3a2610}
+.die{border-radius:5px;box-shadow:inset -2px -2px 0 rgba(0,0,0,.2),0 1px 0 #000}
 </style>
 </head>
 <body>
@@ -549,6 +601,21 @@ function startGame(seats){ RUNGEN++; PEND=null; $('over').hidden=true; if($('set
 // 화면
 // ======================================================================
 function viewer(){ return ON()?NP.me:Math.max(0,S.players.findIndex(p=>!p.ai)); }
+
+function hsh(str){ let h=2166136261; for(const c of str) h=Math.imul(h^c.charCodeAt(0),16777619); return h>>>0; }
+const MCOL={R:'#d8352b',Y:'#efc21c',B:'#2f7ad0',O:'#ec8a22',G:'#4fa34a',P:'#9b55c8'};
+function bodySVG(c){ const [a,b]=MIX[c.mc]; const A=MCOL[a],B=MCOL[b], id='g'+c.id; const n=c.name;
+ let art;
+ if(/유성우/.test(n)) art=`<circle cx="26" cy="26" r="24" fill="#0b0f26"/>${[0,1,2,3].map(k=>`<line x1="${12+k*8}" y1="${8+k*3}" x2="${30+k*8}" y2="${30+k*3}" stroke="${k%2?A:B}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${30+k*8}" cy="${30+k*3}" r="2.6" fill="#fff"/>`).join('')}`;
+ else if(/성운|은하/.test(n)) art=`<circle cx="26" cy="26" r="24" fill="#0b0f26"/><ellipse cx="26" cy="26" rx="20" ry="9" fill="${A}" opacity=".55" transform="rotate(-25 26 26)"/><ellipse cx="26" cy="26" rx="14" ry="6" fill="${B}" opacity=".7" transform="rotate(35 26 26)"/><circle cx="26" cy="26" r="4" fill="#fff"/>`;
+ else if(/달|금성|수성|화성|토성|목성|고리|대적점/.test(n)) art=`<circle cx="26" cy="26" r="24" fill="#0b0f26"/><circle cx="26" cy="26" r="15" fill="url(#${id})"/><path d="M14 22 Q26 18 38 24 M13 30 Q26 27 39 32" stroke="rgba(0,0,0,.2)" stroke-width="2" fill="none"/>${/토성|고리/.test(n)?`<ellipse cx="26" cy="27" rx="23" ry="6" fill="none" stroke="#f3d98a" stroke-width="2.5" transform="rotate(-15 26 27)"/>`:''}`;
+ else art=`<circle cx="26" cy="26" r="24" fill="#0b0f26"/><circle cx="26" cy="26" r="13" fill="url(#${id})" opacity=".55"/><path d="M26 6 L29 23 L46 26 L29 29 L26 46 L23 29 L6 26 L23 23Z" fill="#fff8d8"/><circle cx="26" cy="26" r="5" fill="#fff"/>`;
+ return `<svg viewBox="0 0 52 52" width="52" height="52"><defs><radialGradient id="${id}" cx="35%" cy="35%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${A}"/><stop offset="1" stop-color="${B}"/></radialGradient></defs>${art}<circle cx="26" cy="26" r="24" fill="none" stroke="#c9a24a" stroke-width="2"/></svg>`; }
+function consSVG(name,col){ let h=hsh(name); const r=()=>{ h=Math.imul(h^(h>>>15),2246822507)>>>0; return (h%1000)/1000; };
+ const pts=[...Array(4+Math.floor(r()*3))].map((_,k)=>[4+k*(26/5)+r()*4,5+r()*16]);
+ return `<svg viewBox="0 0 34 26" width="34" height="26"><rect width="34" height="26" rx="4" fill="#0b0f26"/><polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${MCOL[col]}" stroke-width="1" opacity=".8"/>${pts.map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="#fff"/>`).join('')}</svg>`; }
+const INQ_SVG=(w)=>`<svg viewBox="0 0 20 26" width="${w||16}" height="${(w||16)*1.3}"><path d="M10 1 L18 12 L17 25 H3 L2 12Z" fill="#b8241c" stroke="#3a0a06" stroke-width="1.2"/><ellipse cx="10" cy="12" rx="4" ry="4.5" fill="#2a0a06"/><circle cx="8.5" cy="11.5" r=".9" fill="#ffd84a"/><circle cx="11.5" cy="11.5" r=".9" fill="#ffd84a"/></svg>`;
+const SCOPE_SVG=`<svg class="scope" viewBox="0 0 50 30"><circle cx="6" cy="15" r="5" fill="#c9a24a" stroke="#5a4010" stroke-width="1.5"/><path d="M8 13 L40 6 L42 14 L10 18Z" fill="url(#brass)" stroke="#5a4010" stroke-width="1.5"/><rect x="38" y="3" width="8" height="13" rx="2" transform="rotate(-12 42 9)" fill="#e9c86a" stroke="#5a4010" stroke-width="1.5"/><path d="M14 15 L22 13" stroke="#8a2a1a" stroke-width="3"/><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#d4a020"/><stop offset="1" stop-color="#8a6a10"/></linearGradient></defs></svg>`;
 function render(){
  if(!S) return;
  renderBoard(); renderUni(); renderMe(); renderOthers(); renderAsk();
@@ -557,33 +624,33 @@ function render(){
  if(window.NP) setTimeout(()=>NP.changed(),0);
 }
 function cardHTML(id,cons){ const c=CARDS[id]; cons=cons||[];
- return `<div class="card"><div class="mj"><span class="tier">${['','Ⅰ','Ⅱ','Ⅲ'][c.tier]}</span><b>${esc(c.name)}</b><br><span class="cd ${c.mc}">${c.cost}</span> ${MIXN[c.mc].split('(')[0]} → ⭐${c.vp}${c.inq?' 👺':''}</div>
-  ${c.cs.map((x,ci)=>{ const tk=cons.find(t=>t.ci===ci); return `<div class="cs">✨ ${esc(x.n)} <span class="cd ${x.c}">${x.cost}</span> ⭐${x.vp}${x.rw?' + '+rwS(x.rw):''} ${tk?`<span class="tok" style="background:${PCOL[tk.o]}" title="${esc(nm(tk.o))}"></span>`:''}</div>`; }).join('')}
+ return `<div class="card"><div class="mj">${bodySVG(c)}<div><span class="tier">${['','Ⅰ','Ⅱ','Ⅲ'][c.tier]}</span><b>${esc(c.name)}</b><div class="mi"><span class="cd ${c.mc}">${c.cost}</span> → ⭐${c.vp}${c.inq?' '+INQ_SVG(12):''}</div></div></div>
+  ${c.cs.map((x,ci)=>{ const tk=cons.find(t=>t.ci===ci); return `<div class="cs">${consSVG(x.n,x.c)}<span style="flex:1">${esc(x.n)} <span class="cd ${x.c}">${x.cost}</span> ⭐${x.vp}${x.rw?' + '+rwS(x.rw):''}</span>${tk?`<span class="tok" style="background:${PCOL[tk.o]}" title="${esc(nm(tk.o))}"></span>`:''}</div>`; }).join('')}
   <div class="lib">${c.lib.map(r=>`<span>${rwS(r)}</span>`).join('')}</div></div>`; }
 function renderBoard(){
  let h=`<h3>🌌 밤하늘 <small>덱 ${S.deck.length}장 남음 ${S.turnsLeft!=null?'· 🏁 마지막 라운드 진행 중':''}</small></h3><div class="cards">${S.board.map(b=>b.id==null?'<div class="card hint">빈자리</div>':cardHTML(b.id,b.cons)).join('')}</div>`;
  const cm=S.comets.filter(c=>!c.book);
  h+=`<p style="margin:8px 0 3px"><b>☄️ 판 위 혜성</b></p><div class="row">${cm.length?cm.map(c=>`<span class="chip"><span class="dot" style="background:${PCOL[c.o]}"></span>${c.v}</span>`).join(''):'<span class="hint">없음</span>'}</div>`;
- h+=`<p style="margin:8px 0 3px"><b>📖 혜성의 책</b></p><div class="row">${BOOK.map((r,k)=>`<span class="chip" style="${S.book[k]!=null?`background:${PCOL[S.book[k]]};color:#fff`:''}">${k+1}: ${rwS(r)}</span>`).join('')}</div>`;
+ h+=`<p style="margin:8px 0 3px"><b>📖 혜성의 책</b></p><div class="cbook">${BOOK.map((r,k)=>`<span style="${S.book[k]!=null?`background:${PCOL[S.book[k]]};color:#fff`:''}">${k+1}<br>${rwS(r)}</span>`).join('')}</div>`;
  h+=`<p style="margin:8px 0 3px"><b>⭐ 점수</b></p><div class="row">${S.players.map(p=>`<span class="chip"><span class="dot" style="background:${PCOL[p.i]}"></span>${esc(p.name)} ${p.vp}점</span>`).join('')}</div>`;
- $('boardPanel').innerHTML=h;
+ $('boardPanel').innerHTML=h; $('boardPanel').classList.add('night');
 }
 function renderUni(){
  let h=`<h3>🏛️ 대학 <small>목표: 처음 ⭐7, 그다음 ⭐3</small></h3><div class="row">${S.obj.map(o=>`<span class="chip">🎯 ${objName(o)} ${o.got.map(i=>`<span class="dot" style="background:${PCOL[i]}"></span>`).join('')}</span>`).join('')}</div>`;
- h+=`<div class="scale" style="margin-top:6px">${S.uni.map((u,k)=>`<div><b>${SUBJ[u.subj].n}</b><div class="hint" style="font-size:11px">${SUBJ[u.subj].d}</div>${[3,2,1,0].map(r=>`<div class="st"><span>×${r+1} ${S.players.filter(p=>p.uni[k]===r+1).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span><span>${rwS(SCALES[u.tile][r])}</span></div>`).join('')}<div class="st"><span>계단 ${S.players.filter(p=>p.uni[k]===0).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span></div></div>`).join('')}</div>`;
- h+=`<p style="margin:8px 0 3px"><b>⚖️ 재판소 (평판)</b></p><div class="trib">${REP.map((v,k)=>`<span>${v>0?'+':''}${v}<br>${S.players.filter(p=>p.rep===k).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span>`).join('')}</div>`;
+ h+=`<div class="temple" style="margin-top:8px"><div class="ped">UNIVERSITAS</div><div class="scale">${S.uni.map((u,k)=>`<div><b>${SUBJ[u.subj].n}</b><div class="hint" style="font-size:11px">${SUBJ[u.subj].d}</div>${[3,2,1,0].map(r=>`<div class="st"><span>×${r+1} ${S.players.filter(p=>p.uni[k]===r+1).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span><span>${rwS(SCALES[u.tile][r])}</span></div>`).join('')}<div class="st"><span>계단 ${S.players.filter(p=>p.uni[k]===0).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span></div></div>`).join('')}</div></div>`;
+ h+=`<p style="margin:8px 0 3px"><b>⚖️ 재판소 (평판)</b></p><div class="trib">${REP.map((v,k)=>`<span class="${v<0?'neg':v>0?'pos':''}">${v>0?'+':''}${v}<br>${S.players.filter(p=>p.rep===k).map(p=>`<span class="dot" style="background:${PCOL[p.i]}"></span>`).join('')}</span>`).join('')}</div>`;
  $('uniPanel').innerHTML=h;
 }
 function boardHTML(p,full){
  let h=`<div class="row">${p.dice.map(dieH).join('')||'<span class="hint">주사위 없음</span>'}<span class="chip">📐 ${p.quad}</span><span class="chip">☄️ 남은 혜성 ${p.comets}</span><span class="chip">✨ 남은 별자리 ${p.cons}</span><span class="chip">🪐 주요 천체 ${p.majors}</span><span class="chip">⚖️ 평판 ${REP[p.rep]}</span><span class="chip">예상 ${finalScore(p).total}점</span></div>`;
  if(!full) return h;
- h+=`<p style="margin:6px 0 3px"><b>🔭 별하늘</b> <span class="hint">노란 테두리 = 망원경. 위로만 움직이고, 꼭대기 다음은 관측 칸</span></p><div class="sky">${[0,1,2,3,4,5,6].map(pos=>`<div class="sp ${pos===p.scope?'here':''} ${pos<2?'x':''}"><span class="fx">${pos<2?'✖ 막힘':fixedOptsAt(pos).map(x=>FIXN[x]).join(' / ')}</span><span class="mv ${pos<=5&&p.tiles[pos].up?'up':''}">${pos<=5?tileH(p.tiles[pos]):'타일 없음 → 📐 1개'}</span></div>`).join('')}</div>`;
+ h+=`<p style="margin:6px 0 3px"><b>🔭 별하늘</b> <span class="hint">노란 테두리 = 망원경. 위로만 움직이고, 꼭대기 다음은 관측 칸</span></p><div class="scopeboard"><div class="sky">${[0,1,2,3,4,5,6].map(pos=>`<div class="sp ${pos===p.scope?'here':''} ${pos<2?'x':''}">${pos===p.scope?SCOPE_SVG:'<i class="pin"></i>'}<span class="fx">${pos<2?'✖ 막힘':fixedOptsAt(pos).map(x=>FIXN[x]).join(' / ')}</span><span class="mv ${pos<=5&&p.tiles[pos].up?'up':''}">${pos<=5?tileH(p.tiles[pos]):'타일 없음 → 📐 1개'}</span></div>`).join('')}</div></div>`;
  const L=libLen(p);
- h+=`<p style="margin:6px 0 3px"><b>📚 서재</b> <span class="hint">파란 칸 = 책 토큰 위치</span></p><div class="libg" style="grid-template-columns:repeat(${L+1},minmax(34px,auto))">`;
+ h+=`<p style="margin:6px 0 3px"><b>📚 서재</b> <span class="hint">파란 칸 = 책 토큰 위치</span></p><div class="shelf"><div class="libg" style="grid-template-columns:repeat(${L+1},minmax(34px,auto))">`;
  for(let r=0;r<4;r++){ h+=`<span class="${p.books[r]===0?'bk':''}">📖</span>`; for(let j=1;j<=L;j++){ const cl=j<p.books[r]?'done':j===p.books[r]?'bk':''; h+=`<span class="${cl}">${rwS(libCell(p,r,j))}</span>`; } }
- h+=`</div>`;
- h+=`<p style="margin:6px 0 3px"><b>✨ 별자리 토큰 보상</b> (왼쪽부터)</p><div class="row">${CREW.map((r,k)=>`<span class="chip" style="${k<7-p.cons?'opacity:.35':''}">${rwS(r)}</span>`).join('')}</div>`;
- h+=`<p style="margin:6px 0 3px"><b>👺 감옥</b> <span class="hint">위: 심문 값 · 아래: 게임 끝 값</span></p><div class="cellar">${p.cel.map((n,k)=>`<div>${CEL_I[k]>0?'+':''}${CEL_I[k]}<br><b>${'👺'.repeat(n)||'·'}</b><br><small>${CEL_E[k]>0?'+':''}${CEL_E[k]}</small></div>`).join('')}</div>`;
+ h+=`</div></div>`;
+ h+=`<p style="margin:6px 0 3px"><b>✨ 별자리 토큰 보상</b> (왼쪽부터)</p><div class="crew">${CREW.map((r,k)=>`<span class="${k<7-p.cons?'gone':''}">${rwS(r)}</span>`).join('')}</div>`;
+ h+=`<p style="margin:6px 0 3px"><b>👺 감옥</b> <span class="hint">위: 심문 값 · 아래: 게임 끝 값</span></p><div class="cellar">${p.cel.map((n,k)=>`<div>${CEL_I[k]>0?'+':''}${CEL_I[k]}<br><b>${n?[...Array(n)].map(()=>INQ_SVG(15)).join(''):'·'}</b><br><small>${CEL_E[k]>0?'+':''}${CEL_E[k]}</small></div>`).join('')}</div>`;
  return h;
 }
 function renderMe(){ const p=P(viewer()); $('mePanel').innerHTML=`<h3><span class="dot" style="background:${PCOL[p.i]}"></span> ${esc(p.name)} ${S.cur===p.i&&!S.over?'— 내 차례':''} <small>⭐ ${p.vp}점</small></h3>${boardHTML(p,true)}`; }
