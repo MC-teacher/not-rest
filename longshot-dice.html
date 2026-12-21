@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>롱샷: 더 다이스 게임</title><style>
+:root{--bg:#dff1fb;--panel:#fff;--ink:#1d2730;--mut:#66717a;--acc:#2f6fc4;--grn:#3c9a4a;--red:#c8372d;}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#bfe6f8,#e8f6ee 60%,#d7ecc4);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);min-height:100vh;padding-bottom:84px}
+header{position:sticky;top:0;z-index:50;background:#22303b;color:#fff;display:flex;align-items:center;gap:6px;padding:6px 8px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 2px;white-space:nowrap}
+#npBtn{bottom:70px!important}
+header h1 a{color:#9fd2ff;text-decoration:none;font-size:13px;margin-right:4px}
+.tabs{display:flex;gap:4px;flex:1;min-width:0}
+.tabs button{white-space:nowrap}
+.tabs button,#newBtn{border:none;border-radius:8px;padding:6px 10px;background:#3b4b58;color:#fff;font:600 13px/1 inherit;cursor:pointer}
+.tabs button.on{background:#f2a51c;color:#22303b}
+#newBtn{background:#2f8a4a}
+main{max-width:980px;margin:0 auto;padding:8px}
+.panel{background:var(--panel);border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.panel h2{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#status{font-size:14px;padding:6px 10px}
+.endw{display:inline-block;margin-left:6px;background:#c8372d;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
+#opps{display:flex;flex-direction:column;gap:4px}
+.opp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1.5px solid #d4dde3;background:#f6fafc;border-radius:10px;padding:5px 8px;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.opp.cur{border-color:#f2a51c;background:#fff6e0}
+.opp small{background:#22303b;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
+.mini{font-size:12.5px;color:#34424d}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,0,0,.25);vertical-align:-1px}
+.ic{display:inline-block;width:17px;height:17px;vertical-align:-4px;background-size:contain;background-repeat:no-repeat;margin:0 1px}
+.ic-m{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23cdeefa' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M6 13h8l-1.6-6H7.6z' fill='%23aab3ba' stroke='%23222' stroke-width='1.2'/%3E%3C/svg%3E")}
+.ic-e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23f8c9d6' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M11.5 3 6 11h4l-1.5 6L14 8.5h-4z' fill='%23f5a623' stroke='%23222' stroke-width='1'/%3E%3C/svg%3E")}
+.ic-v{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg transform='rotate(-40 10 10)'%3E%3Crect x='3' y='6' width='14' height='8' rx='4' fill='%23fff' stroke='%23222' stroke-width='1.4'/%3E%3Cpath d='M10 6h3a4 4 0 0 1 0 8h-3z' fill='%23e0353a' stroke='%23222' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E")}
+.ic-g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2 17 6v8l-7 4-7-4V6z' fill='%23f7c31b' stroke='%23222' stroke-width='1.4'/%3E%3Cpath d='M3 6l7 4 7-4M10 10v8' fill='none' stroke='%23a8780a' stroke-width='1.3'/%3E%3C/svg%3E")}
+.ic-c{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='5' y='2.5' width='10' height='15' rx='2' fill='%234a90e2' stroke='%23222' stroke-width='1.4'/%3E%3C/svg%3E")}
+.ic-p{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5 17.5 6v8L10 18.5 2.5 14V6z' fill='%238e44ad' stroke='%23222' stroke-width='1.3'/%3E%3Cpath d='M7 6v5M10 6v5M13 6v5M6 11h8v3H6z' stroke='%23fff' stroke-width='1.3' fill='none'/%3E%3C/svg%3E")}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mc{position:relative;border-radius:8px;cursor:pointer}
+.mc.can img.cimg{outline:3px solid #2f8a4a;outline-offset:-1px}
+.mc .empty{aspect-ratio:400/560;border:2px dashed #b9c6ce;border-radius:8px}
+.mc.ct{padding-top:24px}
+.tl{position:absolute;top:0;left:50%;transform:translateX(-50%)}
+img.tool{width:22px;height:22px;vertical-align:middle}
+img.cimg{width:100%;display:block;border-radius:7px;aspect-ratio:400/560;object-fit:cover;background:#cfe3ee}
+#mkInfo{font-size:12px;color:var(--mut);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fchip{border:none;border-radius:999px;background:#22303b;color:#ffd36b;font:700 12px/1 inherit;padding:4px 9px;cursor:pointer}
+#meRes{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;margin:4px 0}
+#meRes .tot{background:#fff1c9;border-radius:6px;padding:0 6px}
+#meRes .lim{font-size:12px;color:var(--mut)}
+.work{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:start}
+#hq{position:relative;width:128px}
+.hqimg{width:100%;display:block;border-radius:8px}
+.hqd{position:absolute;width:24%;transform:translate(-50%,-50%);pointer-events:none}
+.hqd .die{width:100%;height:auto}
+.hqf{position:absolute;left:8%;width:88%;height:24%;background:transparent;border:2px solid transparent;border-radius:8px;cursor:pointer}
+.hqf:hover,.hqf:focus{border-color:#f2a51c;background:rgba(242,165,28,.12)}
+#dice{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center}
+.dbtn{border:none;background:none;padding:2px;border-radius:9px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center}
+.dbtn.on{background:#f2a51c}
+.dbtn:disabled{opacity:.35}
+.dbtn small{font-size:11px}
+svg.die{width:40px;height:40px;display:block}
+svg.die.xs{width:16px;height:16px}
+#diceTools{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.cc,.gc{position:relative;cursor:pointer}
+.cc.can img{outline:3px solid #2f8a4a;outline-offset:-1px}
+.cc.used img,.gc.used img{filter:grayscale(.75) brightness(.8)}
+.pd{position:absolute;left:2px;right:2px;bottom:18%;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}
+.uc{position:absolute;top:2px;right:2px;background:#22303b;color:#fff;font-size:10px;border-radius:5px;padding:0 3px}
+#hand{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px}
+.hc{flex:0 0 70px;cursor:pointer}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(34,48,59,.96);padding:8px;display:flex;gap:8px;justify-content:center;align-items:center}
+#actbar .btn{font-size:15px;padding:11px 16px}
+#bMain{flex:1;max-width:360px}
+.btn{border:none;border-radius:10px;padding:9px 14px;font:700 14px/1.1 inherit;background:var(--acc);color:#fff;cursor:pointer}
+.btn.sm{padding:6px 9px;font-size:12.5px}
+.btn.gray{background:#7c7a70}.btn.grn{background:var(--grn)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#hint{font-size:13px;color:#34424d;background:#fff8e6;border-radius:8px;padding:5px 8px;margin:4px 0}
+.hint{font-size:12.5px;color:var(--mut);margin:4px 0}
+#log{max-height:96px;overflow:auto;font-size:12.5px}
+#log.open{max-height:340px}
+.ll{padding:2px 6px;border-left:4px solid #ccd;margin:2px 0;background:#f6f8fa;border-radius:4px}
+#logT{cursor:pointer}
+/* 모달 */
+#modal{position:fixed;inset:0;z-index:200;background:rgba(10,20,30,.6);display:flex;align-items:center;justify-content:center;padding:10px}
+#modal[hidden]{display:none}
+#mbox{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#mbox h3{margin:2px 0 6px;font-size:18px}
+.cpanel{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cpanel img.big{width:220px;max-width:46vw;flex:none}
+.cinfo{flex:1;min-width:200px}
+.cinfo p{margin:6px 0}
+.meta{font-size:13px;color:#34424d}
+.tag{display:inline-block;color:#fff;border-radius:5px;padding:0 6px;font-size:12px;font-weight:700}
+.need{font-weight:700;font-size:13.5px;margin:8px 0 4px}
+.err{color:var(--red);font-size:13px;min-height:1em;margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick{display:flex;flex-wrap:wrap;gap:5px}
+.pk{width:66px;cursor:pointer;border-radius:8px;border:3px solid transparent}
+.pk.on{border-color:#f2a51c}.pk.on2{border-color:#2f8a4a}.pk.on3{border-color:#8d4fc0}.pk.dis{opacity:.35}
+.dicepick{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg button{border:1.5px solid #a9b8c2;background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.choices{display:flex;flex-direction:column;gap:6px}
+.ch{display:flex;align-items:center;gap:8px;border:1.5px solid #a9b8c2;background:#f7fafc;border-radius:10px;padding:8px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.ch img.sm{width:54px}
+.steppers .stp{display:flex;align-items:center;gap:8px;margin:6px 0}
+.steppers button{width:34px;height:34px;border-radius:8px;border:1.5px solid #a9b8c2;background:#fff;font-size:18px}
+.fpick{display:grid;gap:8px}
+.fopt{display:flex;flex-direction:column;gap:4px;border:2px solid #a9b8c2;border-radius:12px;padding:8px;background:#f7fafc;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.fopt img,.fimg{width:100%;border-radius:8px}
+.fopt span{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+table.res{width:100%;border-collapse:collapse;margin:6px 0}
+table.res td,table.res th{border-bottom:1px solid #dde;padding:5px;text-align:center}
+table.res tr.me{background:#fff3cf}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:300;background:#22303b;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+/* 규칙·카드 */
+#rules{background:#fff;border-radius:12px;padding:10px 14px}
+#rules h2{font-size:19px}#rules h3{margin:14px 0 4px;color:#2f6fc4}#rules h4{margin:8px 0 2px}
+#rules ul{padding-left:20px;margin:4px 0}#rules li{margin:3px 0}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.fl{display:flex;gap:8px;background:#f6fafc;border-radius:10px;padding:6px}
+.fl img{width:130px;border-radius:6px;flex:none;align-self:flex-start}
+.fl p{margin:2px 0;font-size:13px}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.ci{display:flex;gap:8px;background:#fff;border-radius:10px;padding:6px;cursor:pointer;font-size:13.5px}
+.ci > img.cimg{width:92px;flex:none}
+.ci p{margin:4px 0 0}
+.filt{background:#fff;border-radius:12px;padding:6px 10px;margin-bottom:8px}
+dialog{border:none;border-radius:16px;padding:16px;max-width:440px;width:94vw;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(5,15,25,.6)}
+dialog h2{margin:0 0 6px}
+dialog label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+dialog input[type=text],dialog input:not([type]){width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #a9b8c2;font:inherit}
+@media (max-width:560px){ header h1{font-size:14px} .tabs button,#newBtn{padding:6px 7px;font-size:12px} .work{grid-template-columns:104px 1fr} #hq{width:104px} svg.die{width:36px;height:36px} .cpanel img.big{width:150px} .hc{flex-basis:62px} }
+
+body{background:linear-gradient(#bfe3f0,#e9f3e2 60%,#cfe8c0)}
+header{background:#5a1f2c}
+.tabs button.on{background:#f2c14e;color:#3a1020}
+.hb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 1px #0008;vertical-align:middle}
+.hb.big{width:30px;height:30px;font-size:17px}
+.md{background:#2f8a4a;color:#fff;border-radius:6px;padding:2px 7px;font-weight:800}
+.track{display:flex;flex-direction:column;gap:2px;background:#7a5230;border-radius:10px;padding:5px}
+.lane{display:grid;grid-template-columns:30px 1fr;align-items:center;gap:3px}
+.lh{position:relative;cursor:pointer}.lh .od{position:absolute;right:0;bottom:-2px;width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.cells{display:grid;grid-template-columns:repeat(17,1fr);gap:1px}
+.tc{height:24px;background:#a67c52;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:10px;color:#fff}
+.tc.st{background:#5d7f9e}.tc.past{background:#6b4426}.tc.ln{box-shadow:inset 3px 0 0 #c0213a}.tc.fin{background:#f2f2f2;color:#333}
+.tk{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff;border:2px solid #fff;text-shadow:0 1px 1px #0008}
+.pod{margin-top:6px;font-size:13.5px}
+#mk{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.hcard{position:relative;cursor:pointer}.hcard img{width:100%;display:block;border-radius:7px}.hcard.done img{filter:grayscale(.7)}
+.hcard .own{position:absolute;left:3px;bottom:3px;background:#fff;color:#000;border-radius:6px;padding:0 5px;font-size:11px;font-weight:800}
+.hcard .own[style]{color:#fff}
+.hcard .bar{position:absolute;right:3px;bottom:3px;background:#000a;color:#fff;border-radius:6px;padding:0 4px;font-size:10px}
+.money{background:#e9f7df;border-radius:8px;padding:1px 8px;font-weight:800}
+.sheetw{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.sub{font-weight:800;font-size:13px;margin:6px 0 3px}
+.grid4{display:grid;grid-template-columns:repeat(4,36px);gap:4px}
+.gc{position:relative;width:36px;height:36px;border-radius:50%;border:2px solid #333;color:#fff;font-weight:800;font-size:16px;text-shadow:0 1px 1px #000a;cursor:pointer}
+.gc i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:28px;color:#111;text-shadow:0 0 2px #fff}
+.gc.mk i{color:#111}.gc.can{box-shadow:0 0 0 3px #ffd000,0 0 10px #ffd000}
+.wild{display:block;margin-top:6px;font-size:13px}
+table.hs{border-collapse:collapse;font-size:12.5px;width:100%}table.hs td,table.hs th{padding:2px 4px;border-bottom:1px solid #eee;text-align:center}
+.odds{font-size:11px;color:#555;white-space:nowrap}
+.bons{display:flex;flex-wrap:wrap;gap:4px}.bo{font-size:11.5px;background:#fff3d6;border:1px solid #e3c26b;border-radius:6px;padding:1px 6px}.bo.used{text-decoration:line-through;opacity:.45}
+.numrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.acts{display:flex;flex-wrap:wrap;gap:5px}
+.choices.row{flex-direction:row;flex-wrap:wrap}
+img.bigc{width:100%;max-width:460px;border-radius:12px;display:block;margin:0 auto 6px}
+.ci img{width:150px;flex:none;border-radius:8px}
+.tag{background:#5a1f2c}
+table.rt{border-collapse:collapse;font-size:12px}table.rt td,table.rt th{border:1px solid #ddd;padding:3px 5px}
+.ch img.sm{width:90px;border-radius:6px}
+@media (max-width:560px){ .sheetw{grid-template-columns:1fr} .tc{height:20px} .tk{width:16px;height:16px;font-size:10px} .lane{grid-template-columns:24px 1fr} }
+</style>
+<script src="netplay.js"></script></head><body>
+<header><h1><a href="index.html">◀</a>롱샷 다이스</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <button id="newBtn">새 게임</button></header>
+<main><section id="game">
+ <div class="panel" id="status"></div>
+ <div class="panel"><h2>경주 트랙</h2><div id="track"></div></div>
+ <div class="panel"><h2>상대</h2><div id="opps"></div></div>
+ <div class="panel"><h2>경주마 시장 <span class="hint">(누르면 크게)</span></h2><div id="mk"></div></div>
+ <div class="panel"><div class="meline" id="meName"></div><div id="hint"></div><div id="acts"></div><div id="sheet"></div></div>
+ <div class="panel"><h2 id="logT">기록 ▾ (눌러서 펼치기)</h2><div id="log"></div></div>
+</section><section id="rules" hidden></section><section id="cards" hidden></section></main>
+<div id="actbar"><button class="btn gray" id="bUndo" disabled>↶ 무르기</button><button class="btn" id="bMain" disabled>…</button></div>
+<div id="modal" hidden><div id="mbox"></div></div><div id="toast" hidden></div>
+<dialog id="setup"><h2>🏇 롱샷: 더 다이스 게임</h2><div class="hint">말을 사고 배팅하고 경주에 끼어들어 가장 많은 돈을 버는 게임. 컴퓨터 1~7명 또는 솔로 롤랜드와 대결해요.</div>
+ <div id="setupBody"></div><div class="btns"><button class="btn grn" id="startBtn">게임 시작</button><button class="btn" id="resumeBtn" hidden>이어하기</button><button class="btn gray" id="cancelSetup">닫기</button></div></dialog>
+<script>
+// ===== 롱샷: 더 다이스 게임 =====
+const HCOL=['#e23b3b','#f1c92b','#2f6fd0','#e85aa6','#34a853','#29b6d6','#f08a1c','#8a4fc0'];
+const HKO=['빨강','노랑','파랑','분홍','초록','하늘','주황','보라'];
+const PRICE=[10,10,8,8,6,6,4,4];
+const ODDS=[[5,4,3],[5,4,3],[6,5,4],[6,5,4],[7,6,5],[7,6,5],[9,8,7],[9,8,7]];
+const PRINTED=[[6],[5],[1],[2],[1,4],[2,3],[1,3],[2,4]]; // 2차 이동 바 기본 표시
+const TRACK=15, LINE=12; // 칸 1~15, 12칸부터 배팅 금지 라인 통과
+const PRIZE=[35,25,15];
+const GRID=[8,3,5,6,4,7,1,2,2,8,6,3,7,1,4,5];
+const BONUS=[['m7','$7 얻기'],['m7','$7 얻기'],['m7','$7 얻기'],['b22','말 2마리 각각 2칸 후진'],['f3bet','무료 $3 배팅'],['f22','말 2마리 각각 2칸 전진'],['b3','말 1마리 3칸 후진'],['f3bet','무료 $3 배팅'],['f3','말 1마리 3칸 전진'],['helm','아무 말 헬멧 액션'],['jer','아무 말 저지 액션'],['buy','아무 말 무료 구입']];
+const STARTS=[{x:[1,6,8,15],b:{4:2,8:4}},{x:[2,7,9,12],b:{4:3,6:3}},{x:[0,5,10,15],b:{1:3,5:3}},{x:[3,6,9,12],b:{2:2,7:4}},{x:[0,7,10,13],b:{3:2,6:4}},{x:[1,4,11,14],b:{5:3,8:3}},{x:[3,4,10,13],b:{1:2,6:4}},{x:[2,5,11,12],b:{3:3,7:3}}];
+const SETKO={a:'A 세트',b:'B 세트',c:'C 세트'};
+// 카드: 이름, 능력 종류(시점), 설명
+const CARD={
+ a1:['체인 리액션','conc','매점: 세로줄을 완성하면 매점 표의 아무 빈칸 하나에 X를 더 그려요(이걸로 또 줄을 완성할 수 있어요).'],
+ a2:['투 럭키','start','차례 시작: 경주마 주사위가 2이면 $2를 얻어요.'],
+ a3:['스캐터 샷','conc','매점: 주사위 숫자 대신 ±1 숫자에 표시할 수 있어요(예: 5 → 4 또는 6).'],
+ a4:['얼리 버드 스페셜','bet','배팅: 아직 배팅하지 않은 말에 하는 배팅($1~$3)은 무료예요.'],
+ a5:['찰리 호스','conc','매점: 가로줄을 완성하면 아무 말 1마리를 1칸 후진시켜요.'],
+ a6:['미라클 워커','buy','구입하면: A) 매점 빈칸 하나에 X, B) 아무 말 헬멧 표시, C) 아무 말 저지 표시 중 하나.'],
+ a7:['베터 세이프 댄 쏘리','score','점수 계산: 내가 배팅한 말 1마리마다 $2를 얻어요.'],
+ a8:['니트로 넬리','jer','저지: 저지 액션을 한 그 말을 1칸 앞으로 이동해요.'],
+ b1:['로우 유어 보트','conc','매점: 가로줄을 완성하면 $2를 얻어요.'],
+ b2:['메이크 잇 레인','buy','구입하면: 홀수 말 전부 또는 짝수 말 전부에 각각 무료 $1 배팅.'],
+ b3:['쿡 더 북스','bet','배팅: 대신 돈을 내지 않고 아무 말에게 $1 배팅할 수 있어요.'],
+ b4:['민트 컨디션','helm','헬멧: 헬멧을 표시한 그 말에 $2까지 돈을 내고 배팅할 수도 있어요.'],
+ b5:['바텀 달러','score','점수 계산: 배팅 금지 라인은 넘었지만 결승선을 못 넘은 말의 배팅금만큼 추가로 얻어요.'],
+ b6:['더티 런드리','jer','저지: 주사위 말 대신 내가 배팅해 둔 다른 말의 저지에 표시하고 그 말 카드에 X를 할 수 있어요.'],
+ b7:['치어 업 버터컵','start','차례 시작: 경주마 주사위의 말이 꼴찌(공동 꼴찌 포함)이면 그 말을 3칸 앞으로.'],
+ b8:['도넛 돌리','conc','매점 보너스로 말을 움직이면, 움직이는 말마다 1칸 더 움직일 수 있어요.'],
+ c1:['스트렁 얼롱','bet','배팅: 대신 주사위 말에 $1(유료) 배팅하고 그 말을 1칸 앞으로.'],
+ c2:['달러 메뉴','bet','배팅: 꼴찌(공동 포함) 말에 $3 배팅을 할 때 $1만 내요.'],
+ c3:['페이 잇 포워드','bet','배팅: 다른 말과 같은 칸에 있는 말에 $3 배팅을 하면 그 칸의 말 전부 1칸 앞으로.'],
+ c4:['플렉스 유어 쿼즈','bet','배팅: 주사위 말에 $4까지 배팅할 수 있어요. 점수 계산 때 결승선에 못 들어온 배팅한 말마다 $4를 내요.'],
+ c5:['더 스팅','bet','배팅: 꼴찌(공동 포함) 말에 $3 배팅하면 1등으로 달리는 말을 1칸 후진.'],
+ c6:['나이트 메어','bet','배팅: 주사위 말에 $1~$3를 더 배팅할 수 있고(최대 $6), 그 말에 배팅이 있는 다른 모든 사람은 $1씩 잃어요.'],
+ c7:['라인 유어 포켓','conc','매점: 줄을 완성하면, 마지막으로 표시한 숫자의 말에 무료 배팅($1~$3).'],
+ c8:['퍼플 레인','helm','헬멧: 헬멧·저지가 둘 다 표시된 말이 되면 그 말에 $1~$3(유료) 배팅할 수 있어요.'],
+};
+const CIMG=id=>'ls-img/'+id+'.jpg';
+let S=null;
+const P=i=>S.pl[i];
+const rnd=n=>Math.floor(Math.random()*n);
+const MDIE=[1,1,2,2,3,3];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function log(t,s){ S.log.push({t,s:s==null?-1:s}); if(S.log.length>250) S.log.splice(0,S.log.length-250); }
+const PN=p=>p.name;
+const H=h=>S.hs[h-1];
+const cardOf=h=>H(h).card;
+const owns=(p,cid)=>S.hs.some(x=>x.card===cid&&x.own===p.i);
+const ownsH=(p,h)=>H(h).own===p.i;
+function newGame(seats,opt){
+  S={gid:Math.random().toString(36).slice(2,8),opt,hs:[],pl:[],podium:[],round:0,first:0,order:[],oi:0,dice:null,over:false,log:[],tn:0,t:null,barrier:false,R:null,res:null};
+  for(let h=1;h<=8;h++){ const set=opt.set==='mix'?'abc'[rnd(3)]:opt.set; const bar=[0,0,0,0,0,0,0,0]; PRINTED[h-1].forEach(x=>bar[x-1]=1); S.hs.push({n:h,card:set+h,pos:0,fin:0,own:-1,bar}); }
+  const st=shuffle([...Array(8).keys()]);
+  const COL=['#d9473b','#2b74c8','#8d4fc0','#e0a81a','#3c9a4a','#16a3b8','#e46c1a','#7a5a3a'];
+  seats.forEach((s,i)=>{ const sc=STARTS[st[i]]; const conc=Array(16).fill(0); sc.x.forEach(k=>conc[k]=1);
+    const bets=[0,0,0,0,0,0,0,0]; Object.entries(sc.b).forEach(([h,a])=>bets[h-1]=a);
+    S.pl.push({i,name:s.name,ai:!s.human,col:COL[i%8],money:12,conc,bon:Array(12).fill(0),helm:Array(8).fill(0),jer:Array(8).fill(0),bets,wild:[0,0,0],start:st[i]}); });
+  if(opt.solo){ const sc=STARTS[st[1]]; const bets=[0,0,0,0,0,0,0,0]; Object.entries(sc.b).forEach(([h,a])=>bets[h-1]=a); S.R={money:20,bets}; }
+  log(`게임 시작! ${S.pl.map(PN).join(', ')}${S.R?' vs 롤랜드':''} · 경주마 ${opt.set==='mix'?'섞은 세트':SETKO[opt.set]}`);
+  newRound(); return S; }
+// ---- 말 ----
+const unfinished=()=>S.hs.filter(x=>!x.fin);
+function leadH(list){ list=(list||unfinished()).filter(x=>!x.fin); if(!list.length) return null; return list.slice().sort((a,b)=>b.pos-a.pos||a.n-b.n)[0]; }
+function lastH(list){ list=(list||unfinished()).filter(x=>!x.fin); if(!list.length) return null; return list.slice().sort((a,b)=>a.pos-b.pos||a.n-b.n)[0]; }
+const isLast=h=>{ const x=H(h); if(x.fin) return false; return unfinished().every(y=>y.pos>=x.pos); };
+// race=true: 주사위·2차 이동(결승 통과 가능)
+function moveH(h,n,race){ const x=H(h); if(x.fin||n===0) return 0; const p0=x.pos;
+  if(n<0){ x.pos=Math.max(0,x.pos+n); return x.pos-p0; }
+  let np=x.pos+n;
+  if(np>TRACK){ if(race&&S.podium.length<3){ S.podium.push(h); x.fin=S.podium.length; x.pos=TRACK+1; log(`🏁 ${h}번 말이 ${x.fin}등으로 결승선 통과!`); return np-p0; } np=TRACK; }
+  x.pos=np; return np-p0; }
+function moveLog(h,n,why,p){ const d=moveH(h,n,false); log(`${why}: ${h}번 말 ${n>0?'+':''}${n} (→ ${H(h).fin?'결승':H(h).pos+'칸'})`,p?p.i:null); return d; }
+function canBetH(p,h,helmAware){ const x=H(h); if(x.fin) return false; if(x.pos>=LINE&&!(helmAware!==false&&p.helm&&p.helm[h-1])) return false; return true; }
+// ---- 라운드 ----
+function newRound(){
+  S.round++; S.tn++; S.barrier=true;
+  const hd=1+rnd(8), md=MDIE[rnd(6)]; S.dice={h:hd,m:md};
+  log(`— ${S.round}라운드: 경주마 주사위 ${hd}, 이동 주사위 ${md} —`);
+  if(!H(hd).fin) moveH(hd,md,true);
+  const bar=H(hd).bar; for(let k=0;k<8;k++){ if(bar[k]&&!H(k+1).fin) moveH(k+1,1,true); }
+  const sec=bar.map((v,k)=>v?k+1:0).filter(Boolean); if(sec.length) log(`2차 이동(${hd}번 카드): ${sec.join(', ')}번 말 +1`);
+  if(S.podium.length>=3){ finish(); return; }
+  const n=S.pl.length; S.order=[...Array(n).keys()].map(k=>(S.first+k)%n); if(S.R) S.order.push(-1); S.oi=0; startTurn();
+}
+const curIdx=()=>S.order[S.oi];
+function startTurn(){ S.tn++; const i=curIdx(); if(i===-1){ S.t=null; return; } const p=P(i);
+  S.t={num:S.dice.h,wild:false,acted:false,startDone:false};
+  startAbilities(p);
+}
+function endTurn(){ S.oi++; if(S.oi>=S.order.length){ S.first=(S.first+1)%S.pl.length; newRound(); } else startTurn(); }
+// ---- 차례 시작 능력 ----
+function startAbilities(p){ const t=S.t; if(t.startDone) return; t.startDone=true; const d=S.dice.h;
+  if(owns(p,'a2')&&d===2){ p.money+=2; log(`${PN(p)}: 투 럭키 — $2`,p.i); }
+  if(owns(p,'b7')&&isLast(d)){ moveLog(d,3,`${PN(p)}: 치어 업 버터컵`,p); } }
+// ---- 매점 ----
+function lineDone(conc,k){ const r=Math.floor(k/4),c=k%4; const row=[0,1,2,3].every(j=>conc[r*4+j]); const col=[0,1,2,3].every(j=>conc[j*4+c]); return {row,col}; }
+async function markConc(p,k,why){ // 표시 + 줄 완성 처리
+  if(p.conc[k]) return; p.conc[k]=2; const num=GRID[k]; const L=lineDone(p.conc,k);
+  log(`${PN(p)}: ${why||'매점'} ${num} 표시${L.row||L.col?` → ${L.row&&L.col?'가로·세로':L.row?'가로':'세로'}줄 완성!`:''}`,p.i);
+  const n=(L.row?1:0)+(L.col?1:0);
+  for(let j=0;j<n;j++) await takeBonus(p);
+  if(L.row){ if(owns(p,'b1')){ p.money+=2; log(`→ 로우 유어 보트: $2`,p.i); } if(owns(p,'a5')){ const tg=unfinished().filter(x=>x.pos>0).map(x=>x.n); if(tg.length){ const h=await ask(p,{title:'찰리 호스',text:'1칸 후진시킬 말',choices:tg.map(h=>({l:`${h}번 말 (${H(h).pos}칸)`,v:h})).concat([{l:'안 하기',v:0}]),ai:()=>aiRivalBack(p,tg,1)}); if(h) moveLog(h,-1,'찰리 호스',p); } } }
+  if((L.row||L.col)&&owns(p,'c7')&&canBetH(p,num)){ const a=await ask(p,{title:'라인 유어 포켓',text:`${num}번 말에 무료 배팅`,choices:[1,2,3].map(a=>({l:`$${a}`,v:a})).concat([{l:'안 하기',v:0}]),ai:()=>3}); if(a){ p.bets[num-1]+=a; log(`→ ${num}번 말에 무료 $${a} 배팅`,p.i); } }
+  if(L.col&&owns(p,'a1')){ const free=p.conc.map((v,i)=>v?-1:i).filter(i=>i>=0); if(free.length){ const k2=await ask(p,{title:'체인 리액션',text:'매점 표 빈칸 하나에 X',choices:free.map(i=>({l:`${GRID[i]} (${Math.floor(i/4)+1}행 ${i%4+1}열)`,v:i})),ai:()=>aiConcPick(p,free)}); await markConc(p,k2,'체인 리액션'); } }
+}
+async function takeBonus(p){ const free=p.bon.map((v,i)=>v?-1:i).filter(i=>i>=0); if(!free.length) return;
+  const seen=new Set(); const ch=free.filter(i=>{ const k=BONUS[i][0]; if(seen.has(k)) return false; seen.add(k); return true; });
+  const b=await ask(p,{title:'매점 보너스',text:'완성한 줄의 보너스를 하나 골라요 (보너스마다 1번씩).',choices:ch.map(i=>({l:BONUS[i][1],v:i})),ai:()=>aiBonus(p,ch)});
+  p.bon[b]=1; const k=BONUS[b][0]; const ex=owns(p,'b8')?1:0;
+  log(`${PN(p)}: 매점 보너스 — ${BONUS[b][1]}`,p.i);
+  if(k==='m7') p.money+=7;
+  else if(k==='f3'||k==='b3'){ const tg=unfinished().map(x=>x.n); const h=await ask(p,{title:BONUS[b][1],choices:tg.map(h=>({l:`${h}번 말 (${H(h).pos}칸)`,v:h})),ai:()=>k==='f3'?aiOwnFwd(p,tg):aiRivalBack(p,tg,3)}); moveLog(h,(k==='f3'?3:-3)+(k==='f3'?ex:-ex),'보너스',p); }
+  else if(k==='f22'||k==='b22'){ let tg=unfinished().map(x=>x.n); const pick=[]; for(let j=0;j<2&&tg.length;j++){ const h=await ask(p,{title:`${BONUS[b][1]} (${j+1}/2)`,choices:tg.map(h=>({l:`${h}번 말 (${H(h).pos}칸)`,v:h})),ai:()=>k==='f22'?aiOwnFwd(p,tg):aiRivalBack(p,tg,2)}); pick.push(h); tg=tg.filter(x=>x!==h); }
+    pick.sort((a,b)=>a-b).forEach(h=>moveLog(h,(k==='f22'?2+ex:-(2+ex)),'보너스',p)); }
+  else if(k==='f3bet'){ const tg=[1,2,3,4,5,6,7,8].filter(h=>canBetH(p,h)); if(tg.length){ const h=await ask(p,{title:'무료 $3 배팅',choices:tg.map(h=>({l:`${h}번 말`,v:h})),ai:()=>aiBestBet(p,tg)}); p.bets[h-1]+=3; log(`→ ${h}번 말에 무료 $3 배팅`,p.i); } }
+  else if(k==='helm'){ const tg=[1,2,3,4,5,6,7,8].filter(h=>!p.helm[h-1]); if(tg.length){ const h=await ask(p,{title:'헬멧 액션',choices:tg.map(h=>({l:`${h}번 말`,v:h})),ai:()=>aiHelmPick(p,tg)}); await doHelmet(p,h,true); } }
+  else if(k==='jer'){ const tg=[1,2,3,4,5,6,7,8].filter(h=>!p.jer[h-1]); if(tg.length){ const h=await ask(p,{title:'저지 액션',choices:tg.map(h=>({l:`${h}번 말`,v:h})),ai:()=>aiJerPick(p,tg)}); await doJersey(p,h,true); } }
+  else if(k==='buy'){ const tg=unfinished().filter(x=>x.own<0).map(x=>x.n); if(tg.length){ const h=await ask(p,{title:'무료 구입',choices:tg.map(h=>({l:`${h}번 「${CARD[cardOf(h)][0]}」`,v:h,img:cardOf(h)})),ai:()=>aiBuyPick(p,tg,true)}); await doBuy(p,h,true); } }
+}
+// ---- 액션 ----
+function concChoices(p,num){ const nums=[num]; if(owns(p,'a3')){ if(num>1) nums.push(num-1); if(num<8) nums.push(num+1); } return p.conc.map((v,k)=>!v&&nums.includes(GRID[k])?k:-1).filter(k=>k>=0); }
+async function doHelmet(p,h,viaBonus){ if(p.helm[h-1]) return '이미 헬멧이 있어요'; p.helm[h-1]=1; log(`${PN(p)}: ${h}번 말 헬멧 표시`,p.i);
+  if(owns(p,'b4')&&canBetH(p,h)&&p.money>0){ const a=await ask(p,{title:'민트 컨디션',text:`${h}번 말에 $2까지 배팅(유료)`,choices:[1,2].filter(a=>a<=p.money).map(a=>({l:`$${a} 배팅`,v:a})).concat([{l:'안 하기',v:0}]),ai:()=>aiBetAmt(p,h,2)}); if(a){ p.money-=a; p.bets[h-1]+=a; log(`→ ${h}번 말에 $${a} 배팅`,p.i); } }
+  if(owns(p,'c8')&&p.jer[h-1]&&canBetH(p,h)&&p.money>0){ const a=await ask(p,{title:'퍼플 레인',text:`${h}번 말에 $1~3 배팅(유료)`,choices:[1,2,3].filter(a=>a<=p.money).map(a=>({l:`$${a} 배팅`,v:a})).concat([{l:'안 하기',v:0}]),ai:()=>aiBetAmt(p,h,3)}); if(a){ p.money-=a; p.bets[h-1]+=a; log(`→ ${h}번 말에 $${a} 배팅`,p.i); } }
+  return ''; }
+async function doJersey(p,h,viaBonus){ if(p.jer[h-1]) return '이미 저지가 있어요'; p.jer[h-1]=1;
+  const bar=H(h).bar; const free=bar.map((v,k)=>v?0:k+1).filter(Boolean);
+  let msg=`${PN(p)}: ${h}번 말 저지 표시`;
+  if(free.length){ const x=await ask(p,{title:`${h}번 카드 2차 이동 바`,text:`${h}번 말이 주사위에 나올 때 함께 1칸 움직일 말을 표시해요.`,choices:free.map(k=>({l:`${k}번 말`,v:k})),ai:()=>aiBarPick(p,free)}); bar[x-1]=1; msg+=`, ${h}번 카드에 ${x}번 표시`; }
+  log(msg,p.i);
+  if(owns(p,'a8')) moveLog(h,1,'니트로 넬리',p);
+  return ''; }
+async function doBuy(p,h,free){ const x=H(h); if(x.own>=0||x.own===-2) return '이미 주인이 있어요'; if(x.fin) return '경주를 끝낸 말은 살 수 없어요'; const pr=free?0:PRICE[h-1]; if(p.money<pr) return `$${pr}가 필요해요`;
+  p.money-=pr; x.own=p.i; log(`${PN(p)}: ${h}번 「${CARD[x.card][0]}」 ${free?'무료 ':''}구입${pr?` ($${pr})`:''}`,p.i);
+  if(x.card==='a6'){ const opts=[]; if(p.conc.some(v=>!v)) opts.push({l:'A) 매점 빈칸 하나에 X',v:'A'}); if(p.helm.some(v=>!v)) opts.push({l:'B) 아무 말 헬멧 표시',v:'B'}); if(p.jer.some(v=>!v)) opts.push({l:'C) 아무 말 저지 표시',v:'C'});
+    if(opts.length){ const o=await ask(p,{title:'미라클 워커',choices:opts,ai:()=>opts[0].v});
+      if(o==='A'){ const fr=p.conc.map((v,i)=>v?-1:i).filter(i=>i>=0); const k=await ask(p,{title:'매점 빈칸 고르기',choices:fr.map(i=>({l:`${GRID[i]} (${Math.floor(i/4)+1}행 ${i%4+1}열)`,v:i})),ai:()=>aiConcPick(p,fr)}); await markConc(p,k,'미라클 워커'); }
+      else if(o==='B'){ const tg=[1,2,3,4,5,6,7,8].filter(h=>!p.helm[h-1]); const hh=await ask(p,{title:'헬멧 표시',choices:tg.map(h=>({l:`${h}번 말`,v:h})),ai:()=>aiHelmPick(p,tg)}); p.helm[hh-1]=1; log(`→ ${hh}번 말 헬멧`,p.i); }
+      else { const tg=[1,2,3,4,5,6,7,8].filter(h=>!p.jer[h-1]); const hh=await ask(p,{title:'저지 표시',choices:tg.map(h=>({l:`${h}번 말`,v:h})),ai:()=>aiJerPick(p,tg)}); p.jer[hh-1]=1; log(`→ ${hh}번 말 저지`,p.i); } } }
+  if(x.card==='b2'){ const o=await ask(p,{title:'메이크 잇 레인',text:'무료 $1 배팅',choices:[{l:'홀수 말(1·3·5·7)',v:1},{l:'짝수 말(2·4·6·8)',v:0}],ai:()=>{ const s=par=>[1,2,3,4,5,6,7,8].filter(h=>h%2===par&&canBetH(p,h)).length; return s(1)>=s(0)?1:0; }});
+    const tg=[1,2,3,4,5,6,7,8].filter(h=>h%2===o&&canBetH(p,h)); tg.forEach(h=>p.bets[h-1]+=1); log(`→ ${tg.join(', ')}번 말에 무료 $1씩`,p.i); }
+  return ''; }
+function betMax(p,h){ let m=3; if(owns(p,'c4')&&h===S.dice.h) m=4; if(owns(p,'c6')&&h===S.dice.h) m=6; return m; }
+function betCost(p,h,a){ if(owns(p,'a4')&&p.bets[h-1]===0&&a<=3) return 0; if(owns(p,'c2')&&a===3&&isLast(h)) return 1; return a; }
+async function doBet(p,h,a){ if(!canBetH(p,h)) return '이 말에는 배팅할 수 없어요'; if(a<1||a>betMax(p,h)) return '배팅 금액이 맞지 않아요'; const c=betCost(p,h,a); if(p.money<c) return '돈이 부족해요';
+  const wasLast=isLast(h); const shared=unfinished().filter(x=>x.n!==h&&x.pos===H(h).pos&&x.pos>0).length>0;
+  p.money-=c; p.bets[h-1]+=a; log(`${PN(p)}: ${h}번 말에 $${a} 배팅${c!==a?` ($${c}만 냄)`:''}`,p.i);
+  if(owns(p,'c3')&&a===3&&shared){ const pos=H(h).pos; unfinished().filter(x=>x.pos===pos).map(x=>x.n).sort((a,b)=>a-b).forEach(k=>moveLog(k,1,'페이 잇 포워드',p)); }
+  if(owns(p,'c5')&&a===3&&wasLast){ const L=leadH(); if(L) moveLog(L.n,-1,'더 스팅',p); }
+  if(owns(p,'c6')&&h===S.dice.h&&a>3){ S.pl.forEach(q=>{ if(q!==p&&q.bets[h-1]>0&&q.money>0){ q.money--; log(`→ 나이트 메어: ${PN(q)} $1 잃음`,q.i); } }); }
+  return ''; }
+// 하나의 행동 (a={kind,num,...})
+async function doAction(p,a){ const t=S.t; if(t.acted) return '이미 행동했어요';
+  let num=S.dice.h; if(a.wild){ const w=p.wild.indexOf(0); if(w<0) return '와일드 넘버를 다 썼어요'; p.wild[w]=1; num=a.num; t.wild=true; log(`${PN(p)}: 와일드 넘버 사용 → ${num}`,p.i); }
+  let er='';
+  if(a.kind==='conc'){ const ks=concChoices(p,num); if(!ks.includes(a.k)) er='표시할 수 없는 칸이에요'; else await markConc(p,a.k); }
+  else if(a.kind==='helm'){ er=await doHelmet(p,num); }
+  else if(a.kind==='jer'){ let h=num; if(a.h&&a.h!==num){ if(!(owns(p,'b6')&&p.bets[a.h-1]>0)) return '그 말에는 저지를 할 수 없어요'; h=a.h; } er=await doJersey(p,h); }
+  else if(a.kind==='bet'){ er=await doBet(p,num,a.amt); }
+  else if(a.kind==='cook'){ if(!owns(p,'b3')) return '쿡 더 북스가 없어요'; if(!canBetH(p,a.h)) return '그 말에는 배팅할 수 없어요'; p.bets[a.h-1]+=1; log(`${PN(p)}: 쿡 더 북스 — ${a.h}번 말에 무료 $1`,p.i); }
+  else if(a.kind==='strung'){ if(!owns(p,'c1')) return '스트렁 얼롱이 없어요'; if(!canBetH(p,num)) return '배팅할 수 없는 말이에요'; if(p.money<1) return '돈이 부족해요'; p.money-=1; p.bets[num-1]+=1; log(`${PN(p)}: 스트렁 얼롱 — ${num}번 말에 $1 배팅`,p.i); moveLog(num,1,'스트렁 얼롱',p); }
+  else if(a.kind==='buy'){ er=await doBuy(p,num,false); }
+  else if(a.kind==='pass'){ if(anyLegal(p)) return '할 수 있는 행동이 있어요'; const u=p.wild.lastIndexOf(1); if(u>=0) p.wild[u]=0; log(`${PN(p)}: 할 수 있는 행동이 없어 쉬어요${u>=0?' (와일드 넘버 1개 되살림)':''}`,p.i); }
+  else return '?';
+  if(er) return er; t.acted=true; return ''; }
+function legalFor(p,num){ const L=[]; if(concChoices(p,num).length) L.push('conc'); if(!p.helm[num-1]) L.push('helm'); if(!p.jer[num-1]) L.push('jer');
+  if(canBetH(p,num)&&(p.money>=1||betCost(p,num,1)===0)) L.push('bet'); const x=H(num); if(x.own===-1&&!x.fin&&p.money>=PRICE[num-1]) L.push('buy'); return L; }
+function anyLegal(p){ if(legalFor(p,S.dice.h).length) return true; if(p.wild.includes(0)) for(let n=1;n<=8;n++) if(legalFor(p,n).length) return true; return false; }
+// ---- 점수 ----
+function scoreP(p){ const r={prize:0,bet:0,set:0,cash:p.money,abil:0};
+  S.podium.forEach((h,k)=>{ if(H(h).own===p.i) r.prize+=PRIZE[k]; });
+  for(let h=1;h<=8;h++){ const a=p.bets[h-1]; if(!a) continue; const x=H(h); if(x.fin) r.bet+=a*ODDS[h-1][x.fin-1]; else if(x.pos>=LINE) r.bet+=a; }
+  for(let h=1;h<=8;h++) if(p.helm[h-1]&&p.jer[h-1]) r.set+=5;
+  const nb=p.bets.filter(a=>a>0).length;
+  if(owns(p,'a7')) r.abil+=2*nb;
+  if(owns(p,'b5')) for(let h=1;h<=8;h++){ const x=H(h); if(p.bets[h-1]&&!x.fin&&x.pos>=LINE) r.abil+=p.bets[h-1]; }
+  if(owns(p,'c4')) for(let h=1;h<=8;h++){ if(p.bets[h-1]&&!H(h).fin) r.abil-=4; }
+  r.total=r.prize+r.bet+r.set+r.cash+r.abil; return r; }
+function scoreR(){ const R=S.R; let t=R.money, b=0, pz=0; S.podium.forEach((h,k)=>{ if(H(h).own===-2) pz+=PRIZE[k]; });
+  for(let h=1;h<=8;h++){ const a=R.bets[h-1]; if(!a) continue; const x=H(h); if(x.fin) b+=a*ODDS[h-1][x.fin-1]; else if(x.pos>=LINE) b+=a; }
+  return {prize:pz,bet:b,set:0,cash:R.money,abil:0,total:t+b+pz}; }
+function finish(){ S.over=true; S.t=null;
+  const rows=S.pl.map(p=>Object.assign({name:p.name,i:p.i},scoreP(p))); if(S.R) rows.push(Object.assign({name:'롤랜드',i:-2},scoreR()));
+  const best=i=>{ let b=9; S.podium.forEach((h,k)=>{ if(H(h).own===i) b=Math.min(b,k); }); return b; };
+  rows.sort((a,b)=>b.total-a.total||best(a.i)-best(b.i)); S.res=rows; log(`🏆 경주 끝! ${rows[0].name} 승리 ($${rows[0].total})`); }
+// ---- 롤랜드 (솔로) ----
+const ROL=[
+ ['MarkLeadOwned@','Bet2Lead','BuyLeadUnowned'],
+ ['MarkLastOwned@+1','Bet3OwnedLead','BuyLowestUnowned'],
+ ['MarkAllOwned@','Bet1EachOwned','BuyLeadUnowned'],
+ ['+2','Free2@','+4'],
+ ['MarkHighBet@','Bet2Two Lead','Buy@'],
+ ['GainXLead','Free1EachOwned','MarkLeadOwned@'],
+ ['MarkLeadOwned@','PlayerLeadOwned-2','Buy@'],
+ ['MarkLeadOwnedSelf','PlayerHighBet-2','Buy@'],
+];
+const ROLDEF=['Free2LeadIgnore','AdvHighBet2','+3'];
+const ROLKO={'MarkLeadOwned@':'주사위를 굴린 번호 카드의 2차 이동 바에 자기 말 중 선두 말 표시','Bet2Lead':'선두 말에 $2 배팅','BuyLeadUnowned':'주인 없는 말 중 선두 말 구입','MarkLastOwned@+1':'굴린 번호 카드에 자기 말 중 꼴찌 말 표시 + $1','Bet3OwnedLead':'자기 말 중 선두 말에 $3 배팅','BuyLowestUnowned':'주인 없는 말 중 가장 낮은 번호 구입','MarkAllOwned@':'굴린 번호 카드에 자기 말 전부 표시','Bet1EachOwned':'자기 말마다 $1 배팅','+2':'$2 얻기','Free2@':'굴린 번호 말에 무료 $2 배팅','+4':'$4 얻기','MarkHighBet@':'굴린 번호 카드에 가장 많이 배팅한 말 표시','Bet2Two Lead':'선두 말 2마리에 $2씩 배팅','Buy@':'굴린 번호 말 구입','GainXLead':'선두 말 카드의 X 표시마다 $1','Free1EachOwned':'자기 말마다 무료 $1 배팅','PlayerLeadOwned-2':'플레이어 말 중 선두 말 2칸 후진','MarkLeadOwnedSelf':'자기 선두 말 카드에 그 말 자신을 표시','PlayerHighBet-2':'플레이어가 가장 많이 배팅한 말 2칸 후진','Free2LeadIgnore':'선두 말에 무료 $2 배팅(배팅 금지 라인 무시)','AdvHighBet2':'가장 많이 배팅한 말 2칸 전진','+3':'$3 얻기'};
+function rolTry(code){ const R=S.R; const rh=()=>{ const v=1+rnd(8); S.barrier=true; return v; };
+  const owned=S.hs.filter(x=>x.own===-2&&!x.fin); const canR=h=>{ const x=H(h); return !x.fin&&x.pos<LINE; };
+  const bet=(h,a,free)=>{ if(!canR(h)) return false; if(!free&&R.money<a) return false; if(!free) R.money-=a; R.bets[h-1]+=a; return true; };
+  const mark=(card,h)=>{ const bar=H(card).bar; if(bar[h-1]) return false; bar[h-1]=1; return true; };
+  const hiBet=()=>{ let b=-1,bv=0; R.bets.forEach((a,k)=>{ if(a>bv&&!H(k+1).fin){ bv=a; b=k+1; } }); return b; };
+  switch(code){
+    case 'MarkLeadOwned@':{ const L=leadH(owned); if(!L) return null; const c=rh(); return mark(c,L.n)?`${c}번 카드에 ${L.n}번 말 표시`:null; }
+    case 'MarkLastOwned@+1':{ const L=lastH(owned); if(!L) return null; const c=rh(); if(!mark(c,L.n)) return null; R.money+=1; return `${c}번 카드에 ${L.n}번 말 표시, $1`; }
+    case 'MarkAllOwned@':{ if(!owned.length) return null; const c=rh(); const ok=owned.filter(x=>mark(c,x.n)).map(x=>x.n); return ok.length?`${c}번 카드에 ${ok.join(',')}번 표시`:null; }
+    case 'MarkHighBet@':{ const h=hiBet(); if(h<0) return null; const c=rh(); return mark(c,h)?`${c}번 카드에 ${h}번 말 표시`:null; }
+    case 'MarkLeadOwnedSelf':{ const L=leadH(owned); if(!L) return null; return mark(L.n,L.n)?`${L.n}번 카드에 ${L.n}번 말 표시`:null; }
+    case 'Bet2Lead':{ const L=leadH(); if(!L||!bet(L.n,2)) return null; return `${L.n}번 말에 $2 배팅`; }
+    case 'Bet3OwnedLead':{ const L=leadH(owned); if(!L||!bet(L.n,3)) return null; return `${L.n}번 말에 $3 배팅`; }
+    case 'Bet1EachOwned':{ const ok=owned.filter(x=>bet(x.n,1)).map(x=>x.n); return ok.length?`${ok.join(',')}번 말에 $1씩 배팅`:null; }
+    case 'Free1EachOwned':{ const ok=owned.filter(x=>bet(x.n,1,true)).map(x=>x.n); return ok.length?`${ok.join(',')}번 말에 무료 $1씩`:null; }
+    case 'Bet2Two Lead':{ const L=unfinished().filter(x=>canR(x.n)).sort((a,b)=>b.pos-a.pos||a.n-b.n).slice(0,2); if(L.length<2||R.money<4) return null; L.forEach(x=>bet(x.n,2)); return `${L.map(x=>x.n).join(',')}번 말에 $2씩 배팅`; }
+    case 'Free2@':{ const c=rh(); return bet(c,2,true)?`${c}번 말에 무료 $2 배팅`:null; }
+    case 'Free2LeadIgnore':{ const L=leadH(); if(!L) return null; R.bets[L.n-1]+=2; return `${L.n}번 말에 무료 $2 배팅`; }
+    case '+2': R.money+=2; return '$2'; case '+3': R.money+=3; return '$3'; case '+4': R.money+=4; return '$4';
+    case 'GainXLead':{ const L=leadH(); if(!L) return null; const n=L.bar.filter(Boolean).length; R.money+=n; return `${L.n}번 카드 X ${n}개 → $${n}`; }
+    case 'BuyLeadUnowned':{ const L=leadH(unfinished().filter(x=>x.own===-1&&PRICE[x.n-1]<=R.money)); if(!L) return null; R.money-=PRICE[L.n-1]; L.own=-2; return `${L.n}번 말 구입`; }
+    case 'BuyLowestUnowned':{ const L=unfinished().filter(x=>x.own===-1&&PRICE[x.n-1]<=R.money).sort((a,b)=>a.n-b.n)[0]; if(!L) return null; R.money-=PRICE[L.n-1]; L.own=-2; return `${L.n}번 말 구입`; }
+    case 'Buy@':{ const c=rh(); const x=H(c); if(x.own!==-1||x.fin||R.money<PRICE[c-1]) return null; R.money-=PRICE[c-1]; x.own=-2; return `${c}번 말 구입`; }
+    case 'PlayerLeadOwned-2':{ const L=leadH(S.hs.filter(x=>x.own>=0)); if(!L) return null; moveH(L.n,-2,false); return `내 선두 말 ${L.n}번 2칸 후진`; }
+    case 'PlayerHighBet-2':{ const p=P(0); let b=-1,bv=0; p.bets.forEach((a,k)=>{ if(a>bv&&!H(k+1).fin){ bv=a; b=k+1; } }); if(b<0) return null; moveH(b,-2,false); return `내가 가장 많이 배팅한 ${b}번 말 2칸 후진`; }
+    case 'AdvHighBet2':{ const h=hiBet(); if(h<0) return null; moveH(h,2,false); return `${h}번 말 2칸 전진`; }
+  } return null; }
+function rolandTurn(){ const col=3-S.dice.m; const code=ROL[S.dice.h-1][col]; let r=rolTry(code), used=code;
+  if(r==null){ used=ROLDEF[col]; r=rolTry(used); }
+  log(`롤랜드: [${S.dice.h}행·${S.dice.m}열] ${ROLKO[used]}${used!==code?' (기본 행동)':''} → ${r||'할 수 없음'}`);
+  endTurn(); }
+
+// ===== AI =====
+let PROB=null;
+function raceSim(n){ const out=[...Array(8)].map(()=>[0,0,0,0]); const base=S.hs.map(x=>({pos:x.pos,fin:x.fin,bar:x.bar.slice()}));
+  for(let s=0;s<n;s++){ const hs=base.map(x=>({pos:x.pos,fin:x.fin,bar:x.bar})); let pod=S.podium.length; const fin=hs.map(x=>x.fin);
+    const mv=(k,m)=>{ if(fin[k]) return; hs[k].pos+=m; if(hs[k].pos>TRACK){ if(pod<3){ pod++; fin[k]=pod; } else hs[k].pos=TRACK; } };
+    for(let g=0;g<60&&pod<3;g++){ const h=rnd(8), m=MDIE[rnd(6)]; mv(h,m); hs[h].bar.forEach((v,k)=>{ if(v) mv(k,1); }); }
+    for(let k=0;k<8;k++){ if(fin[k]) out[k][fin[k]-1]++; else if(hs[k].pos>=LINE) out[k][3]++; } }
+  return out.map(r=>r.map(v=>v/n)); }
+function probs(){ if(!PROB||PROB.tn!==S.tn) PROB={tn:S.tn,p:raceSim(250)}; return PROB.p; }
+function betEV(h,a){ const pr=probs()[h-1]; const o=ODDS[h-1]; return a*(pr[0]*o[0]+pr[1]*o[1]+pr[2]*o[2]+pr[3]); }
+function stake(p,h){ const pr=probs()[h-1]; let v=0; const o=ODDS[h-1]; if(p.bets[h-1]) v+=p.bets[h-1]*(o[0]); if(H(h).own===p.i) v+=35; return v; }
+function aiOwnFwd(p,tg){ return tg.slice().sort((a,b)=>stake(p,b)-stake(p,a)||H(b).pos-H(a).pos)[0]; }
+function aiRivalBack(p,tg,n){ const sc=h=>{ let v=0; S.pl.forEach(q=>{ if(q!==p) v+=stake(q,h); }); if(S.R&&H(h).own===-2) v+=35; return v-stake(p,h)*2+H(h).pos*0.5; }; return tg.slice().sort((a,b)=>sc(b)-sc(a))[0]; }
+function aiBestBet(p,tg){ return tg.slice().sort((a,b)=>betEV(b,1)-betEV(a,1))[0]; }
+function aiBetAmt(p,h,mx){ const ev=betEV(h,1); if(ev<1.3) return 0; return Math.min(mx,p.money); }
+function aiHelmPick(p,tg){ return tg.slice().sort((a,b)=>(p.jer[b-1]*5+betEV(b,1))-(p.jer[a-1]*5+betEV(a,1)))[0]; }
+function aiJerPick(p,tg){ return tg.slice().sort((a,b)=>(p.helm[b-1]*5+stake(p,b)*0.1)-(p.helm[a-1]*5+stake(p,a)*0.1))[0]; }
+function aiBarPick(p,free){ return free.slice().sort((a,b)=>stake(p,b)-stake(p,a))[0]; }
+function aiConcPick(p,ks){ let best=ks[0],bv=-1; for(const k of ks){ const c=p.conc.slice(); c[k]=2; const L=lineDone(c,k); const r=Math.floor(k/4),col=k%4; const near=[0,1,2,3].filter(j=>c[r*4+j]).length+[0,1,2,3].filter(j=>c[j*4+col]).length; const v=(L.row?10:0)+(L.col?10:0)+near; if(v>bv){ bv=v; best=k; } } return best; }
+function aiBonus(p,ch){ let best=ch[0],bv=-1; for(const i of ch){ const k=BONUS[i][0]; let v=0;
+  if(k==='m7') v=7; else if(k==='f3bet'){ const tg=[1,2,3,4,5,6,7,8].filter(h=>canBetH(p,h)); v=tg.length?betEV(aiBestBet(p,tg),3):0; }
+  else if(k==='buy'){ const tg=unfinished().filter(x=>x.own<0); v=tg.length?Math.max(...tg.map(x=>buyEV(p,x.n)+PRICE[x.n-1])):0; }
+  else if(k==='f3'||k==='f22'){ v=Math.max(...unfinished().map(x=>stake(p,x.n)))*0.12*(k==='f3'?3:4); }
+  else if(k==='b3'||k==='b22') v=3; else v=3;
+  if(v>bv){ bv=v; best=i; } } return best; }
+function buyEV(p,h){ const pr=probs()[h-1]; return 35*pr[0]+25*pr[1]+15*pr[2]+abilVal(H(h).card)-PRICE[h-1]; }
+function abilVal(c){ const rl=Math.max(1,10-S.round); return ({a2:rl*0.25*2,b7:2,a7:4,b5:2,c4:-3,a6:3,b2:3})[c]||(rl*0.25); }
+function buyPickV(p,h){ return buyEV(p,h); }
+function aiBuyPick(p,tg,free){ return tg.slice().sort((a,b)=>(buyEV(p,b)+(free?PRICE[b-1]:0))-(buyEV(p,a)+(free?PRICE[a-1]:0)))[0]; }
+function actionValue(p,kind,num){ const late=Math.min(1,S.round/12);
+  if(kind==='conc'){ const ks=concChoices(p,num); if(!ks.length) return -1; const k=aiConcPick(p,ks); const c=p.conc.slice(); c[k]=2; const L=lineDone(c,k); return 2.5+(L.row?7:0)+(L.col?7:0); }
+  if(kind==='helm'){ if(p.helm[num-1]) return -1; return (p.jer[num-1]?5:1.2)+(H(num).pos>=LINE-3&&!H(num).fin?betEV(num,2)*0.3:0); }
+  if(kind==='jer'){ if(p.jer[num-1]) return -1; return (p.helm[num-1]?5:1.2)+1.5*(1-late); }
+  if(kind==='bet'){ if(!canBetH(p,num)) return -1; const mx=Math.min(betMax(p,num),3+(betMax(p,num)>3?betMax(p,num)-3:0)); let best=-1; for(let a=1;a<=mx;a++){ const c=betCost(p,num,a); if(c>p.money) continue; const v=betEV(num,a)-c; if(v>best) best=v; } return best; }
+  if(kind==='buy'){ const x=H(num); if(x.own!==-1||x.fin||p.money<PRICE[num-1]) return -1; return buyEV(p,num); }
+  return -1; }
+function aiChoose(p){ const d=S.dice.h; let best=null,bv=-1e9;
+  const consider=(num,wild)=>{ for(const k of ['conc','helm','jer','bet','buy']){ const v=actionValue(p,k,num)-(wild?5:0); if(v>bv&&actionValue(p,k,num)>-1){ bv=v; best={kind:k,num,wild}; } } };
+  consider(d,false); if(p.wild.includes(0)) for(let n=1;n<=8;n++) if(n!==d) consider(n,true);
+  if(owns(p,'b3')){ const tg=[1,2,3,4,5,6,7,8].filter(h=>canBetH(p,h)); if(tg.length){ const h=aiBestBet(p,tg); const v=betEV(h,1); if(v>bv){ bv=v; best={kind:'cook',h}; } } }
+  if(!best) return {kind:'pass'};
+  if(best.kind==='bet'){ let ba=1,bb=-1e9; for(let a=1;a<=betMax(p,best.num);a++){ const c=betCost(p,best.num,a); if(c>p.money) continue; const v=betEV(best.num,a)-c; if(v>bb){ bb=v; ba=a; } } best.amt=ba; }
+  if(best.kind==='conc'){ best.k=aiConcPick(p,concChoices(p,best.num)); }
+  return best; }
+async function aiTurn(p,tick){ tick=tick||(async()=>{}); const a=aiChoose(p); const er=await doAction(p,a); if(er){ await doAction(p,{kind:'pass'}); } await tick(); }
+
+// ===== 화면 =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const ME=()=>ON()?NP.me:0;
+let OPT={speed:1};
+const ui={undo:[],tab:'game',busy:false,run:0,logOpen:false,wildNum:null};
+const isLocal=p=>p&&!p.ai&&(!ON()||p.i===NP.me);
+const curP=()=>S&&!S.over&&curIdx()>=0?P(curIdx()):null;
+const myTurn=()=>S&&!S.over&&S.t&&isLocal(curP())&&!ui.busy;
+const spd=ms=>OPT.speed===0?0:OPT.speed===2?ms*0.35:ms;
+async function ask(p,q){ if(!p||p.ai||window.TESTAI||(ON()&&p.i!==NP.me)) return q.ai(); return new Promise(res=>openAsk(q,res)); }
+function openAsk(q,res){ const box=$('mbox');
+  box.innerHTML=`<h3>${esc(q.title)}</h3>${q.text?`<p class="hint">${esc(q.text)}</p>`:''}<div class="choices">${q.choices.map((c,k)=>`<button class="ch" data-k="${k}">${c.img?`<img class="sm" src="${CIMG(c.img)}" alt="">`:''}<span>${esc(c.l)}</span></button>`).join('')}</div>`;
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ closeModal(); res(q.choices[+b.dataset.k].v); }); showModal(true); }
+function showModal(lock){ $('modal').hidden=false; $('modal').dataset.lock=lock?'1':''; }
+function closeModal(){ $('modal').hidden=true; }
+function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(el._t); el._t=setTimeout(()=>el.hidden=true,2400); }
+async function act(fn){ if(!myTurn()) return 'x'; const snap=JSON.stringify(S); S.barrier=false; ui.busy=true; let er='';
+  try{ er=await fn(); }catch(e){ console.error(e); er='오류: '+e.message; } ui.busy=false;
+  if(er){ S=JSON.parse(snap); toast(er); render(); return er; }
+  if(S.barrier){ ui.undo=[]; S.barrier=false; } else ui.undo.push(snap); render(); saveLocal(); if(window.NP) NP.changed(); return ''; }
+function doUndo(){ if(!myTurn()||!ui.undo.length) return; S=JSON.parse(ui.undo.pop()); ui.wildNum=null; render(); if(window.NP) NP.changed(); }
+async function flow(){ const my=++ui.run;
+  while(S&&!S.over){ if(my!==ui.run) return; if(ON()&&!NP.isHost){ render(); return; }
+    const i=curIdx();
+    if(i===-1){ render(); await sleep(spd(700)); if(my!==ui.run) return; rolandTurn(); render(); saveLocal(); await sleep(spd(400)); continue; }
+    const p=P(i);
+    if(p.ai||(ON()&&NP.ai(p.i))){ ui.busy=true; const tick=async()=>{ if(my!==ui.run) throw new Error('stop'); render(); await sleep(spd(500)); };
+      try{ await sleep(spd(350)); await aiTurn(p,tick); endTurn(); }catch(e){ if(e.message!=='stop') console.error(e); } ui.busy=false; if(my!==ui.run) return; render(); saveLocal(); if(window.NP) NP.changed(true); await sleep(spd(250)); continue; }
+    ui.undo=[]; ui.wildNum=null; render(); saveLocal(); if(window.NP) NP.changed(true); return; }
+  render(); if(S&&S.over) showResult(); }
+function finishMyTurn(){ if(!myTurn()||!S.t.acted) return; endTurn(); ui.undo=[]; ui.wildNum=null; render(); saveLocal();
+  if(ON()&&!NP.isHost){ NP.changed(); return; } if(window.NP) NP.changed(true); flow(); }
+// ---------- 그리기 ----------
+const hb=(h,cls)=>`<span class="hb ${cls||''}" style="background:${HCOL[h-1]}">${h}</span>`;
+const ownName=h=>{ const o=H(h).own; return o===-1?'':o===-2?'롤랜드':P(o).name; };
+const ownCol=h=>{ const o=H(h).own; return o===-1?'':o===-2?'#555':P(o).col; };
+function trackHTML(){ let h='<div class="track">';
+  for(let n=1;n<=8;n++){ const x=H(n); h+=`<div class="lane"><div class="lh" data-card="${n}">${hb(n)}${x.own!==-1?`<i class="od" style="background:${ownCol(n)}"></i>`:''}</div><div class="cells">`;
+    for(let c=0;c<=TRACK;c++){ h+=`<div class="tc ${c===0?'st':''} ${c>=LINE?'past':''} ${c===LINE?'ln':''}">${x.pos===c&&!x.fin?`<span class="tk" style="background:${HCOL[n-1]}">${n}</span>`:''}</div>`; }
+    h+=`<div class="tc fin">${x.fin?`<b>${x.fin}등</b>`:'🏁'}</div></div></div>`; }
+  return h+'</div>'; }
+function sheetHTML(p,mine){ const t=S.t; const num=mine&&t?(ui.wildNum||S.dice.h):0;
+  const cc=mine&&t&&!t.acted?concChoices(p,num):[];
+  let g=`<div class="grid4">${GRID.map((v,k)=>`<button class="gc ${p.conc[k]===1?'sx':p.conc[k]===2?'mk':''} ${cc.includes(k)?'can':''}" data-ck="${k}" style="background:${HCOL[v-1]}">${v}${p.conc[k]?'<i>✕</i>':''}</button>`).join('')}</div>`;
+  let b=`<div class="bons">${BONUS.map((x,i)=>`<span class="bo ${p.bon[i]?'used':''}">${esc(x[1])}</span>`).join('')}</div>`;
+  let rows=`<table class="hs"><tr><th>말</th><th>⛑</th><th>👕</th><th>배팅</th><th>배당 1·2·3등 / 라인</th></tr>${[1,2,3,4,5,6,7,8].map(h=>`<tr><td>${hb(h)}</td><td>${p.helm[h-1]?'✅':''}</td><td>${p.jer[h-1]?'✅':''}</td><td><b>${p.bets[h-1]?'$'+p.bets[h-1]:''}</b></td><td class="odds">×${ODDS[h-1].join(' ·×')} · ×1</td></tr>`).join('')}</table>`;
+  const w=`<span class="wild">와일드 ${p.wild.map(v=>v?'✖':'🧲').join(' ')}</span>`;
+  return `<div class="sheetw"><div><div class="sub">매점 표 <small>(가로·세로 완성 시 보너스)</small></div>${g}${w}</div><div>${rows}</div></div><div class="sub">매점 보너스 (각 1번)</div>${b}`; }
+function render(){
+  if(ui.tab!=='game') return;
+  if(!S){ $('status').innerHTML='위의 <b>새 게임</b>을 눌러 시작하세요.'; return; }
+  const me=P(ME()); const cur=curP(); const mine=myTurn()&&cur===me; const t=S.t;
+  const d=S.dice;
+  $('status').innerHTML=`<b>${S.round}라운드</b> · 주사위 ${hb(d.h,'big')} <span class="md">이동 ${d.m}</span> · ${S.over?'경주 끝':curIdx()===-1?'롤랜드 차례':mine?'<b>내 차례</b>':esc(cur.name)+' 차례'}`;
+  $('track').innerHTML=trackHTML()+`<div class="pod">🏆 ${[0,1,2].map(k=>`${k+1}등 $${PRIZE[k]}: ${S.podium[k]?hb(S.podium[k]):'—'}`).join(' · ')} <span class="hint">· 진한 칸(12~15)은 배팅 금지 라인을 넘은 칸</span></div>`;
+  $('track').querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>openCard(+b.dataset.card));
+  $('opps').innerHTML=S.pl.filter(p=>p!==me).map(p=>`<button class="opp ${cur===p?'cur':''}" data-op="${p.i}"><span class="dot" style="background:${p.col}"></span><b>${esc(p.name)}</b><span class="mini">💵$${p.money} · 말 ${S.hs.filter(x=>x.own===p.i).map(x=>x.n).join(',')||'없음'} · 배팅 ${p.bets.reduce((a,b)=>a+b,0)}</span></button>`).join('')
+    +(S.R?`<button class="opp ${curIdx()===-1?'cur':''}" data-op="R"><span class="dot" style="background:#555"></span><b>롤랜드</b><span class="mini">💵$${S.R.money} · 말 ${S.hs.filter(x=>x.own===-2).map(x=>x.n).join(',')||'없음'} · 배팅 ${S.R.bets.map((a,k)=>a?`${k+1}:$${a}`:'').filter(Boolean).join(' ')}</span></button>`:'');
+  $('opps').querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>viewOpp(b.dataset.op));
+  $('mk').innerHTML=S.hs.map(x=>`<div class="hcard ${x.fin?'done':''}" data-card="${x.n}"><img src="${CIMG(x.card)}" alt=""><span class="own" style="${x.own!==-1?`background:${ownCol(x.n)}`:''}">${x.own===-1?(x.fin?'완주':'$'+PRICE[x.n-1]):esc(ownName(x.n))}</span><span class="bar">${x.bar.map((v,k)=>v?k+1:'').filter(Boolean).join('·')}</span></div>`).join('');
+  $('mk').querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>openCard(+b.dataset.card));
+  $('meName').innerHTML=`<span class="dot" style="background:${me.col}"></span> ${esc(me.name)} <span class="money">💵 $${me.money}</span> <span class="mini">내 말: ${S.hs.filter(x=>x.own===me.i).map(x=>hb(x.n)+' '+esc(CARD[x.card][0])).join(' ')||'없음'}</span>`;
+  $('sheet').innerHTML=sheetHTML(me,mine);
+  $('sheet').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.ck; if(!mine||t.acted) return; const num=ui.wildNum||S.dice.h; if(!concChoices(me,num).includes(k)){ toast('지금 표시할 수 없는 칸이에요'); return; } doMy({kind:'conc',k}); });
+  // 행동
+  let A='';
+  if(mine){ const num=ui.wildNum||S.dice.h;
+    if(!t.acted){ const L=legalFor(me,num);
+      A+=`<div class="numrow">행동할 번호: ${hb(num,'big')} ${ui.wildNum?'<b>(와일드)</b>':''} ${me.wild.includes(0)?`<button class="btn sm gray" id="bWild">🧲 와일드 넘버 ${ui.wildNum?'취소':'쓰기'}</button>`:''}</div><div class="acts">`;
+      A+=`<button class="btn" data-a="conc" ${L.includes('conc')?'':'disabled'}>🏪 매점</button><button class="btn" data-a="helm" ${L.includes('helm')?'':'disabled'}>⛑ 헬멧</button><button class="btn" data-a="jer" ${L.includes('jer')?'':'disabled'}>👕 저지</button><button class="btn" data-a="bet" ${L.includes('bet')?'':'disabled'}>💰 배팅</button><button class="btn" data-a="buy" ${L.includes('buy')?'':'disabled'}>🐎 구입${!H(num).fin&&H(num).own===-1?` $${PRICE[num-1]}`:''}</button>`;
+      if(owns(me,'b3')) A+=`<button class="btn grn" data-a="cook">쿡 더 북스: 무료 $1</button>`;
+      if(owns(me,'c1')&&canBetH(me,num)) A+=`<button class="btn grn" data-a="strung">스트렁 얼롱</button>`;
+      if(owns(me,'b6')&&!me.jer.every(Boolean)) A+=`<button class="btn grn" data-a="dirty">더티 런드리 저지</button>`;
+      if(!anyLegal(me)) A+=`<button class="btn gray" data-a="pass">할 게 없어 쉬기</button>`;
+      A+='</div>'; }
+    else A=`<p class="hint">행동을 마쳤어요. 「차례 마치기」를 누르세요 (그 전까지 무르기 가능).</p>`; }
+  $('acts').innerHTML=A;
+  if($('bWild')) $('bWild').onclick=()=>{ if(ui.wildNum){ ui.wildNum=null; render(); return; } pickNum(); };
+  $('acts').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>actClick(b.dataset.a));
+  $('bUndo').disabled=!(mine&&ui.undo.length);
+  const m=$('bMain');
+  if(S.over){ m.textContent='결과 보기'; m.disabled=false; m.onclick=showResult; }
+  else if(!mine){ m.textContent=curIdx()===-1?'롤랜드 차례…':`${cur?cur.name:''} 차례…`; m.disabled=true; }
+  else { m.textContent='차례 마치기 ▶'; m.disabled=!t.acted; m.onclick=finishMyTurn; }
+  $('hint').innerHTML=!S.over&&mine&&!t.acted?`주사위 번호(${S.dice.h})로 행동 1가지를 골라요. 매점은 아래 매점 표에서 반짝이는 칸을 눌러도 돼요.`:(mine?'':ui.busy?'다른 사람이 생각하는 중…':'');
+  const L=S.log.slice(ui.logOpen?-90:-6); $('log').innerHTML=L.map(l=>`<div class="ll" style="${l.s>=0?`border-left:4px solid ${P(l.s).col}`:''}">${esc(l.t)}</div>`).join(''); $('log').scrollTop=1e6;
+  if(window.NP) NP.changed(); }
+function pickNum(){ $('mbox').innerHTML=`<h3>와일드 넘버</h3><p class="hint">주사위 대신 쓸 번호를 고르세요 (와일드 칸 1개 사용, 차례 시작 능력은 발동 안 함).</p><div class="choices row">${[1,2,3,4,5,6,7,8].map(n=>`<button class="ch" data-n="${n}">${hb(n,'big')}</button>`).join('')}</div><div class="btns"><button class="btn gray" onclick="closeModal()">취소</button></div>`;
+  $('mbox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ ui.wildNum=+b.dataset.n; closeModal(); render(); }); showModal(); }
+function doMy(a){ const me=P(ME()); if(ui.wildNum){ a.wild=true; a.num=ui.wildNum; } act(()=>doAction(me,a)).then(()=>{ if(S.t&&S.t.acted) ui.wildNum=null; render(); }); }
+function actClick(k){ const me=P(ME()); const num=ui.wildNum||S.dice.h;
+  if(k==='conc'){ const ks=concChoices(me,num); if(ks.length===1){ doMy({kind:'conc',k:ks[0]}); return; } choose('매점 칸 고르기',ks.map(i=>({l:`${GRID[i]} (${Math.floor(i/4)+1}행 ${i%4+1}열)`,v:i})),v=>doMy({kind:'conc',k:v})); return; }
+  if(k==='bet'){ const mx=betMax(me,num); const ch=[]; for(let a=1;a<=mx;a++){ const c=betCost(me,num,a); if(c<=me.money) ch.push({l:`$${a} 배팅${c!==a?` (낼 돈 $${c})`:''}`,v:a}); } choose(`${num}번 말 배팅`,ch,v=>doMy({kind:'bet',amt:v})); return; }
+  if(k==='cook'){ const tg=[1,2,3,4,5,6,7,8].filter(h=>canBetH(me,h)); choose('쿡 더 북스: 무료 $1 배팅할 말',tg.map(h=>({l:`${h}번 말`,v:h})),v=>doMy({kind:'cook',h:v})); return; }
+  if(k==='dirty'){ const tg=[1,2,3,4,5,6,7,8].filter(h=>!me.jer[h-1]&&(h===num||me.bets[h-1]>0)); choose('저지를 할 말 (주사위 말 또는 내가 배팅한 말)',tg.map(h=>({l:`${h}번 말`,v:h})),v=>doMy({kind:'jer',h:v})); return; }
+  doMy({kind:k}); }
+function choose(title,choices,cb){ $('mbox').innerHTML=`<h3>${esc(title)}</h3><div class="choices">${choices.map((c,k)=>`<button class="ch" data-k="${k}"><span>${esc(c.l)}</span></button>`).join('')}</div><div class="btns"><button class="btn gray" onclick="closeModal()">취소</button></div>`;
+  $('mbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ closeModal(); cb(choices[+b.dataset.k].v); }); showModal(); }
+function cardInfo(cid,h){ const c=CARD[cid]; const n=+cid.slice(1); return `<img class="bigc" src="${CIMG(cid)}" alt=""><h3>${hb(n)} ${esc(c[0])} <span class="tag">${SETKO[cid[0]]}</span></h3><p>${esc(c[2])}</p><p class="mini">가격 $${PRICE[n-1]} · 배당 1등 ×${ODDS[n-1][0]} / 2등 ×${ODDS[n-1][1]} / 3등 ×${ODDS[n-1][2]} / 라인 통과 ×1</p>${h?`<p class="mini">현재 2차 이동 바 표시: <b>${H(h).bar.map((v,k)=>v?k+1:'').filter(Boolean).join(', ')||'없음'}</b> (카드에 인쇄된 X: ${PRINTED[n-1].join(', ')}) · 주인: ${esc(ownName(h)||'없음')}</p>`:''}`; }
+function openCard(h){ $('mbox').innerHTML=cardInfo(cardOf(h),h)+`<div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+function viewOpp(k){ let h;
+  if(k==='R') h=`<h3>롤랜드</h3><p>💵 $${S.R.money} · 말 ${S.hs.filter(x=>x.own===-2).map(x=>x.n).join(', ')||'없음'}</p><p>배팅: ${S.R.bets.map((a,i)=>a?`${i+1}번 $${a}`:'').filter(Boolean).join(', ')||'없음'}</p><p class="hint">롤랜드가 산 말은 특수 능력이 없어요.</p>`;
+  else { const p=P(+k); h=`<h3><span class="dot" style="background:${p.col}"></span> ${esc(p.name)} <span class="money">💵 $${p.money}</span></h3>${sheetHTML(p,false)}`; }
+  $('mbox').innerHTML=h+`<div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+function showResult(){ if(!S.res) return; $('mbox').innerHTML=`<h3>🏆 경주 끝!</h3><p>순위: ${S.podium.map((h,k)=>`${k+1}등 ${hb(h)}`).join(' ')}</p><table class="res"><tr><th>이름</th><th>상금</th><th>배팅</th><th>기수</th><th>현금</th><th>능력</th><th>합계</th></tr>${S.res.map(r=>`<tr class="${r.i===ME()?'me':''}"><td>${esc(r.name)}</td><td>${r.prize}</td><td>${r.bet}</td><td>${r.set}</td><td>${r.cash}</td><td>${r.abil}</td><td><b>$${r.total}</b></td></tr>`).join('')}</table><div class="btns"><button class="btn" onclick="closeModal();openSetup()">새 게임</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+const SKEY='longshotGame1';
+function saveLocal(){ if(ON()||!S) return; try{ localStorage.setItem(SKEY,JSON.stringify(S)); }catch(e){} }
+function loadLocal(){ try{ const s=JSON.parse(localStorage.getItem(SKEY)); return s&&!s.over?s:null; }catch(e){ return null; } }
+
+const RULES=`
+<h2>🏇 롱샷: 더 다이스 게임</h2>
+<p>8마리 경주마의 경주! 말을 사고, 순위에 배팅하고, 경주에 영향을 주세요. 경주가 끝났을 때 <b>돈을 가장 많이 가진 사람</b>이 이겨요.</p>
+<h3>준비</h3><ul><li>경주마 카드 세트(A·B·C 또는 섞기) 하나로 시장을 만들어요. 말은 모두 출발선 뒤(0칸)에서 시작.</li><li>각자 <b>$12</b>와 플레이어 시트. 시작 카드에 따라 매점 표 4칸에 X, 말 2마리에 무료 배팅이 적혀 있어요.</li></ul>
+<h3>트랙</h3><ul><li>트랙은 1~15칸, 15칸을 넘어가면 결승선 통과. 1·2·3등은 우승마 단상($35·$25·$15)에 올라가요.</li><li><b>배팅 금지 라인</b>: 12칸부터(화면의 진한 칸)는 라인을 넘은 말이라 배팅할 수 없어요. 단 그 말에 <b>헬멧</b>이 있으면 결승 전까지 배팅 가능.</li><li>말은 <b>주사위 이동이나 2차 이동</b>으로만 결승선을 넘을 수 있어요. 행동·보너스·능력으로 앞으로 가면 15칸에서 멈춰요. 뒤로 가면 0칸에서 멈춰요.</li><li>여러 말이 함께 움직이면 낮은 번호부터.</li></ul>
+<h3>라운드</h3><ol><li>선 플레이어가 <b>경주마 주사위(1~8)</b>와 <b>이동 주사위(1·1·2·2·3·3)</b>를 굴려요.</li><li>그 번호의 말이 이동 주사위만큼 전진.</li><li>그 번호 말 카드의 <b>2차 이동 바</b>에 표시된 말들이 왼쪽부터 1칸씩 전진.</li><li>선 플레이어부터 모두 <b>행동 1가지</b>씩. 그다음 선이 왼쪽으로.</li></ol>
+<h3>행동 (주사위 번호로)</h3><ul>
+<li>🏪 <b>매점</b>: 매점 표에서 그 숫자 칸 하나에 표시. 가로·세로줄을 완성하면 <b>매점 보너스</b> 하나(각 1번씩): $7(3개), 말 2마리 2칸 후진/전진, 말 1마리 3칸 후진/전진, 무료 $3 배팅(2개), 아무 말 헬멧·저지 액션, 아무 말 무료 구입.</li>
+<li>⛑ <b>헬멧</b>: 그 말의 헬멧 칸 표시 → 배팅 금지 라인을 넘어도 배팅 가능.</li>
+<li>👕 <b>저지</b>: 그 말의 저지 칸 표시 + 그 말 카드의 2차 이동 바에 원하는 말 하나 표시(그 말이 주사위에 나오면 함께 1칸 전진).</li>
+<li>💰 <b>배팅</b>: 그 말에 $1~$3 배팅(돈을 내요, 이미 있으면 더해져요).</li>
+<li>🐎 <b>구입</b>: 주인 없는 그 말을 가격을 내고 사요. 산 말의 <b>특수 능력</b>은 주인만 써요.</li>
+<li>🧲 <b>와일드 넘버</b>(3번): 차례 시작에 쓰면 주사위 대신 원하는 번호로 행동해요.</li>
+<li>할 수 있는 행동이 하나도 없으면 쉬고, 쓴 와일드 넘버 하나를 되살려요.</li></ul>
+<h3>게임 끝과 점수</h3><p>세 번째 말이 결승선을 넘으면 바로 경주가 끝나요(남은 말은 15칸에서 멈춤).</p><ul><li><b>상금</b>: 내 말이 1·2·3등이면 $35·$25·$15.</li><li><b>배팅 수익</b>: 배팅금 × 그 말의 순위 배당(1·2·3등). 라인은 넘었지만 결승 못 한 말은 ×1, 나머지는 0.</li><li><b>기수 세트</b>: 헬멧·저지가 둘 다 있는 말마다 $5.</li><li><b>현금</b> + 능력 점수. 동점이면 더 높은 순위 말의 주인이 이겨요.</li></ul>
+<h3>솔로: 롤랜드 라이트</h3><ul><li>롤랜드는 $20, 시작 카드의 무료 배팅만 받고 매점은 없어요. 늘 내가 먼저, 그다음 롤랜드.</li><li>롤랜드는 이번 라운드 <b>경주마 주사위 = 행, 이동 주사위 = 열</b>로 표를 찾아 행동해요(🎲 표시가 있으면 경주마 주사위를 다시 굴려 번호를 정함). 못 하면 맨 아래 기본 행동.</li><li>롤랜드가 산 말은 능력이 없어요. 대상이 여럿이면 낮은 번호부터.</li></ul>
+<h3>이 화면에서 하는 법</h3><ul><li>행동 버튼 중 하나를 누르면 필요한 선택 창이 떠요. 행동한 뒤 「차례 마치기」를 눌러야 다음 사람으로 넘어가요(그 전까지 ↶ 무르기 가능).</li><li><b>주사위를 굴려</b> 새 정보가 드러나면 그 전 행동은 무를 수 없어요(롤랜드의 다시 굴림 포함).</li><li>말 번호(트랙 왼쪽)나 시장 카드를 누르면 카드와 지금 2차 이동 바 표시를 볼 수 있어요.</li><li>시작 카드 8장은 룰북 그림의 2장을 그대로, 나머지 6장은 같은 방식(행·열마다 X 하나, 무료 배팅 합 $6)으로 만들었어요.</li><li>👥 온라인: 4자리 방 코드로 친구와 대전(빈자리는 컴퓨터, 2~8명).</li></ul>`;
+function renderRules(){ $('rules').innerHTML=RULES+`<h3>롤랜드 행동 표 (행: 경주마 주사위 / 열: 이동 주사위 3·2·1)</h3><table class="rt"><tr><th></th><th>3</th><th>2</th><th>1</th></tr>${ROL.map((r,k)=>`<tr><td>${hb(k+1)}</td>${r.map(c=>`<td>${ROLKO[c]}</td>`).join('')}</tr>`).join('')}<tr><td>기본</td>${ROLDEF.map(c=>`<td>${ROLKO[c]}</td>`).join('')}</tr></table>`; }
+let CF='all';
+function renderCards(){ const ids=Object.keys(CARD).filter(c=>CF==='all'||c[0]===CF);
+  $('cards').innerHTML=`<div class="filt"><div class="seg">${[['all','전체'],['a','A 세트'],['b','B 세트'],['c','C 세트']].map(([v,l])=>`<button data-f="${v}" class="${CF===v?'on':''}">${l}</button>`).join('')}</div><p class="hint">경주마 카드 24장 (세트마다 1~8번). 누르면 크게 보여요.</p></div><div class="clist">${ids.map(c=>`<div class="ci" data-c="${c}"><img src="${CIMG(c)}" alt="" loading="lazy"><div><b>${hb(+c[1])} ${esc(CARD[c][0])}</b> <span class="tag">${SETKO[c[0]]}</span><p>${esc(CARD[c][2])}</p><p class="mini">$${PRICE[+c[1]-1]} · ×${ODDS[+c[1]-1].join('/')}</p></div></div>`).join('')}</div>`;
+  $('cards').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ CF=b.dataset.f; renderCards(); });
+  $('cards').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ $('mbox').innerHTML=cardInfo(b.dataset.c)+`<div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }); }
+function setTab(t){ ui.tab=t; document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('game').hidden=t!=='game'; $('rules').hidden=t!=='rules'; $('cards').hidden=t!=='cards'; if(t==='rules') renderRules(); if(t==='cards') renderCards(); if(t==='game') render(); window.scrollTo(0,0); }
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+let SET={n:3,set:'a',speed:1};
+try{ Object.assign(SET,JSON.parse(localStorage.getItem('lsSet')||'{}')); }catch(e){}
+function openSetup(){ const d=$('setup'); const draw=()=>{
+  $('setupBody').innerHTML=`<label>내 이름</label><input id="sName" maxlength="8" value="${esc(SET.name||'나')}">
+   <label>인원</label><div class="seg">${[1,2,3,4,5,6,7,8].map(n=>`<button data-n="${n}" class="${SET.n===n?'on':''}">${n===1?'솔로':n+'인'}</button>`).join('')}</div><p class="hint">${SET.n===1?'솔로: 롤랜드 라이트와 대결해요.':`나 + 컴퓨터 ${SET.n-1}명`}</p>
+   <label>경주마 카드 세트</label><div class="seg">${[['a','A (첫 게임 추천)'],['b','B'],['c','C'],['mix','번호마다 섞기']].map(([v,l])=>`<button data-s="${v}" class="${SET.set===v?'on':''}">${l}</button>`).join('')}</div>
+   <label>컴퓨터 진행 속도</label><div class="seg">${[[0,'즉시'],[2,'빠름'],[1,'보통']].map(([v,l])=>`<button data-sp="${v}" class="${SET.speed===v?'on':''}">${l}</button>`).join('')}</div>`;
+  const keep=()=>{ SET.name=$('sName').value; };
+  $('setupBody').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ keep(); SET.n=+b.dataset.n; draw(); });
+  $('setupBody').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ keep(); SET.set=b.dataset.s; draw(); });
+  $('setupBody').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ keep(); SET.speed=+b.dataset.sp; OPT.speed=SET.speed; draw(); }); };
+  draw(); $('resumeBtn').hidden=!loadLocal(); if(!d.open) d.showModal(); }
+$('startBtn').onclick=()=>{ SET.name=($('sName').value.trim()||'나').slice(0,8); OPT.speed=SET.speed; try{ localStorage.setItem('lsSet',JSON.stringify(SET)); }catch(e){}
+  $('setup').close(); if(ON()) NP.leave();
+  const seats=[{name:SET.name,human:true}]; for(let k=1;k<SET.n;k++) seats.push({name:'컴퓨터'+(SET.n>2?' '+k:''),human:false});
+  newGame(seats,{set:SET.set,solo:SET.n===1}); ui.undo=[]; closeModal(); setTab('game'); flow(); };
+$('resumeBtn').onclick=()=>{ const s=loadLocal(); if(!s) return; $('setup').close(); S=s; OPT.speed=SET.speed; ui.undo=[]; setTab('game'); flow(); };
+$('cancelSetup').onclick=()=>$('setup').close();
+$('newBtn').onclick=()=>{ if(ON()){ if(NP.isHost) NP.showLobby(); else NP.openMenu(); return; } openSetup(); };
+$('bUndo').onclick=doUndo;
+$('logT').onclick=()=>{ ui.logOpen=!ui.logOpen; $('log').classList.toggle('open',ui.logOpen); render(); };
+$('modal').onclick=e=>{ if(e.target.id==='modal'&&!$('modal').dataset.lock) closeModal(); };
+if(window.NP) NP.setup({key:'LSDG',title:'롱샷 다이스',min:2,max:8,def:3,
+  hostOptions:()=>`<label>경주마 세트 <select id="npSet">${[['a','A'],['b','B'],['c','C'],['mix','섞기']].map(([v,l])=>`<option value="${v}" ${SET.set===v?'selected':''}>${l}</option>`).join('')}</select></label>`,
+  bindHostOptions(box){ const s=box.querySelector('#npSet'); if(s) s.onchange=()=>{ SET.set=s.value; }; },
+  start(seats){ ui.run++; newGame(seats.map(s=>({name:s.name,human:s.human})),{set:SET.set,solo:false}); ui.undo=[]; closeModal(); setTab('game'); setTimeout(flow,0); },
+  getState(){ return S; },
+  setState(x){ if(!NP.isHost&&S&&x&&x.gid===S.gid){ if(x.tn<S.tn) return; if(x.tn===S.tn&&curIdx()===NP.me&&!S.over) return; } S=x; if(!NP.isHost){ ui.run++; ui.undo=[]; } render(); if(S&&S.over) showResult(); },
+  actor(){ return S&&!S.over&&S.t?curIdx():null; }, over(){ return !!(S&&S.over); },
+  afterRemote(){ flow(); }, resume(){ flow(); },
+  onDrop(i){ if(S){ P(i).ai=true; P(i).name+=' (컴퓨터)'; flow(); } }, onLeave(){ ui.run++; S=null; openSetup(); }});
+if(/[?&]auto=1/.test(location.search)){ OPT.speed=0; newGame([1,2,3,4].map(k=>({name:'컴퓨터 '+k,human:false})),{set:'mix',solo:false}); setTab('game'); flow(); }
+else if(!/^#[A-Z0-9]{4}$/i.test(location.hash)) openSetup();
+
+</script>
+</body></html>
