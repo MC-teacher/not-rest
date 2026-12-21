@@ -156,7 +156,7 @@ header{background:#24506b}
 .cube{position:absolute;width:6.5%;aspect-ratio:1;border-radius:3px;border:2px solid #fff;box-shadow:0 1px 3px #0008;transform:translate(-50%,-50%);transition:left .3s}
 .hand{display:flex;gap:6px;flex-wrap:wrap}
 .hcd{position:relative;border:3px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;width:23%;min-width:72px;max-width:120px;display:flex;flex-direction:column;align-items:stretch;font:inherit;color:inherit}
-.hcd img{width:100%;height:120px;object-fit:cover;object-position:left top;border-radius:7px;display:block}
+
 .hcd .cs{font-size:11px;line-height:1.3;text-align:center;background:#24506b;color:#fff;border-radius:0 0 7px 7px;padding:2px}
 .hcd.on{border-color:#f2a51c}.hcd:disabled{opacity:.35;cursor:not-allowed}
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
@@ -167,7 +167,7 @@ svg.die.xs{width:15px;height:15px;display:inline-block;vertical-align:-3px}
 .stat{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13.5px;margin:4px 0}
 .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .ci{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:10px;padding:6px;cursor:pointer;font-size:12.5px}
-.ci img{width:100%;height:170px;object-fit:contain;background:#eef4f7;border-radius:7px}
+.abl .ci img{width:100%;border-radius:7px}
 .ci p{margin:0}
 .abl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .abl .ci img{height:auto;object-fit:initial}
@@ -178,7 +178,22 @@ img.bigc{max-width:100%;max-height:60vh;border-radius:10px;display:block;margin:
 .anpick button{border:3px solid transparent;border-radius:10px;padding:2px;background:#f2f6f8;cursor:pointer;font:inherit;font-size:12px}
 .anpick button.on{border-color:#2f6fc4}.anpick img{width:100%;border-radius:7px;display:block}
 .win{font-size:20px;text-align:center}
-@media (max-width:560px){ .mine{grid-template-columns:1fr} .abw{max-width:240px} .hcd img{height:96px} svg.die{width:34px;height:34px} }
+@media (max-width:560px){ .mine{grid-template-columns:1fr} .abw{max-width:240px} svg.die{width:34px;height:34px} }
+.wcard{container-type:inline-size;width:100%}
+.wci{aspect-ratio:63/88;background:#d6e3ea;border:2.2cqw solid #fff;border-radius:6cqw;box-shadow:0 1px 4px #0004;display:flex;flex-direction:column;align-items:center;overflow:hidden;position:relative;color:#183e78}
+.wtop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;z-index:2}
+.wno{background:#fff;font:800 15cqw/1 sans-serif;padding:2cqw 4cqw 3cqw 3cqw;border-radius:0 0 7cqw 0;color:#24324a}
+.wsp{margin:4cqw 3cqw 0 0;color:#fff;font:800 9cqw/1 sans-serif;padding:2cqw 6cqw 2cqw 5cqw;clip-path:polygon(0 0,80% 0,100% 50%,80% 100%,0 100%,12% 50%)}
+.wart{width:100%;height:46%;flex:none;background-repeat:no-repeat;background-position:50% 0;border-bottom:1.5cqw solid #fff;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.wnm{font:800 9.5cqw/1.15 sans-serif;margin-top:1cqw;color:#24324a;white-space:nowrap}
+.wdi{display:flex;gap:2cqw;min-height:15cqw;align-items:center;margin-top:2cqw}
+.wdi svg.die.cd{width:14cqw;height:14cqw}
+.wmv{display:flex;gap:1.5cqw;margin-top:1cqw}
+.mvh{width:15cqw;height:13.5cqw}
+.wtx{font-size:5.4cqw;line-height:1.3;color:#3b4b5c;padding:2cqw 5cqw 0;text-align:center;overflow:hidden;flex:1}
+.pcw{display:inline-block;width:46px}
+.pcw .wtx,.pcw .wnm{display:none}
+.hcd .wcard{pointer-events:none}
 </style>
 <script src="netplay.js"></script></head><body>
 <header><h1><a href="index.html">◀</a>화이트 러너</h1>
@@ -342,7 +357,13 @@ const ME=()=>ON()?NP.me:0;
 let OPT={speed:1};
 const ui={undo:[],tab:'game',busy:false,run:0,logOpen:false,sel:[]};
 const IMG=f=>'wr-img/'+f+'.jpg';
-const CIMG=(an,n)=>IMG(ANIM[an].id+n);
+const CIMG=(an,n)=>IMG(ANIM[an].id+'-art');
+const ZOOM=[100,100,100,100];
+function cardHTML(an,n,w){ const c=CARDS[n-1]; const a=ANIM[an]; const sc=c.spd>0?'#d23a4a':c.spd<0?'#2f63a8':'#222';
+  const dice=[5,3,4].slice(0,c.dice).map(v=>die(v,'cd')).join(''); const mv=Array.from({length:c.mv},()=>`<svg class="mvh" viewBox="0 0 40 36"><polygon points="10,1 30,1 39,18 30,35 10,35 1,18" fill="#183e78"/><polygon points="15,10 15,26 28,18" fill="#fff"/></svg>`).join('');
+  return `<div class="wcard" style="--w:${w||'100%'}"><div class="wci"><div class="wtop"><b class="wno">${n}</b><span class="wsp" style="background:${sc}">${c.spd>0?'+':''}${c.spd}</span></div>
+   <div class="wart" style="background-image:url(${CIMG(an)});background-size:${ZOOM[n-1]}% auto"></div><div class="wnm">${esc(c.ko)}</div>
+   <div class="wdi">${dice}</div><div class="wmv">${mv}</div><div class="wtx">${esc(c.txt)}</div></div></div>`; }
 const BIMG=(an,sk)=>IMG(ANIM[an].id+(sk?'-skill':'-board'));
 const isLocal=p=>p&&!p.ai&&(!ON()||p.i===NP.me);
 const curP=()=>S&&!S.over&&curIdx()>=0?P(curIdx()):null;
@@ -405,11 +426,11 @@ function render(){
   const ph=S.over?'경주 끝':t.kind==='style'?'1. 스케이팅 스타일':t.kind==='fox'?'2. 스키 단계 (여우 능력)':'2. 스키 단계';
   $('status').innerHTML=`<b>${S.round}라운드</b> · ${ph} · ${S.over?`🏁 ${esc(P(S.winner).name)} 우승!`:mine?'<b>내 차례</b>':esc(cur.name)+' 차례'}${S.adv?' <span class="chip">고급 규칙</span>':''}`;
   const bd=$('board'); bd.innerHTML=boardSVG(); { const f=(cur||me); const [c]=HEX[f.pos]; const sv=bd.querySelector('svg'); const W=HX(12)+R+8; if(sv&&bd.scrollWidth>bd.clientWidth) bd.scrollLeft=Math.max(0,HX(c)/W*sv.clientWidth-bd.clientWidth/2); }
-  $('pls').innerHTML=S.order.map((i,k)=>{ const p=P(i); const done=t.kind!=='fox'&&k<S.oi; return `<div class="prow ${cur===p?'cur':''}" ${done?'style="opacity:.7"':''}>${tok(p)}<b>${esc(p.name)}</b><span class="chip">속도 ${p.spd} (+🎲${bonus(p)})</span><span class="chip">🌰 ${p.acorn}</span><span class="chip">${p.pos<=0?'출발 '+STARTNO[p.pos]:p.pos===GOAL?'골':p.pos+'번 칸'}</span>${p.card?`<img class="pc" src="${CIMG(p.an,p.card)}" alt="">${cardChip(p.card)}`:'<span class="hint">카드 아직</span>'}</div>`; }).join('');
+  $('pls').innerHTML=S.order.map((i,k)=>{ const p=P(i); const done=t.kind!=='fox'&&k<S.oi; return `<div class="prow ${cur===p?'cur':''}" ${done?'style="opacity:.7"':''}>${tok(p)}<b>${esc(p.name)}</b><span class="chip">속도 ${p.spd} (+🎲${bonus(p)})</span><span class="chip">🌰 ${p.acorn}</span><span class="chip">${p.pos<=0?'출발 '+STARTNO[p.pos]:p.pos===GOAL?'골':p.pos+'번 칸'}</span>${p.card?`<span class="pcw">${cardHTML(p.an,p.card)}</span>${cardChip(p.card)}`:'<span class="hint">카드 아직</span>'}</div>`; }).join('');
   // 내 패널
   let h=`<div class="mine"><div><div class="abw"><img src="${BIMG(me.an,S.adv)}" alt=""><span class="cube" style="left:${(17+9.2*me.spd).toFixed(1)}%;top:65%;background:${ANIM[me.an].col}"></span></div>
    <div class="stat">${tok(me)} <b>${esc(me.name)}</b> <span class="chip">속도 ${me.spd} → 보너스 주사위 ${bonus(me)}</span><span class="chip">🌰 도토리 ${me.acorn}</span></div>${S.adv?`<div class="hint">능력: ${esc(ANIM[me.an].skill)}</div>`:''}</div><div>`;
-  h+=`<div class="sub">내 스케이팅 카드 (늘 4장 모두 손에 있어요)</div><div class="hand">${CARDS.map(c=>{ const can=mine&&t.kind==='style'&&!t.done&&cardOK(me,c.n); return `<button class="hcd ${me.card===c.n?'on':''}" data-card="${c.n}" ${mine&&t.kind==='style'&&!t.done&&!cardOK(me,c.n)?'disabled':''}><img src="${CIMG(me.an,c.n)}" alt=""><span class="cs">${c.n} ${c.ko}<br>🎲${c.dice} ▶${c.mv} 속도${c.spd>=0?'+':''}${c.spd}</span></button>`; }).join('')}</div>`;
+  h+=`<div class="sub">내 스케이팅 카드 (늘 4장 모두 손에 있어요)</div><div class="hand">${CARDS.map(c=>{ const can=mine&&t.kind==='style'&&!t.done&&cardOK(me,c.n); return `<button class="hcd ${me.card===c.n?'on':''}" data-card="${c.n}" ${mine&&t.kind==='style'&&!t.done&&!cardOK(me,c.n)?'disabled':''}>${cardHTML(me.an,c.n)}</button>`; }).join('')}</div>`;
   let A='';
   if(mine){
     if(t.kind==='style'){ A=t.done?`<p class="hint">「${CARDS[me.card-1].ko}」를 냈어요. 확정하기 전까지 ↶ 무르기로 바꿀 수 있어요.</p>`:`<p class="hint">카드 1장을 눌러 공개하세요. 속도가 0 아래로 내려가는 카드는 못 내요. (지금 속도 ${me.spd})</p>`; }
@@ -448,7 +469,7 @@ function actClick(k){ const me=P(ME());
   if(k==='bear') return act(()=>bearSkill(me));
   if(k==='roll') return act(()=>roll(me)).then(()=>{ ui.sel=[]; render(); });
   if(k==='deer'){ const s=ui.sel.slice(); ui.sel=[]; return act(()=>deerReroll(me,s)); } }
-function openCardInfo(an,n){ const c=CARDS[n-1]; $('mbox').innerHTML=`<img class="bigc" src="${CIMG(an,n)}" alt=""><h3>${ANIM[an].em} ${n}. ${esc(c.ko)}</h3><p>스태미나 ${n} · 속도 ${c.spd>=0?'+':''}${c.spd} · 주사위 ${c.dice}개 · 최대 ${c.mv}칸 이동</p><p class="hint">${esc(c.txt)}</p><div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+function openCardInfo(an,n){ const c=CARDS[n-1]; $('mbox').innerHTML=`<div style="width:min(240px,70vw);margin:0 auto 8px">${cardHTML(an,n)}</div><h3>${ANIM[an].em} ${n}. ${esc(c.ko)}</h3><p>스태미나 ${n} · 속도 ${c.spd>=0?'+':''}${c.spd} · 주사위 ${c.dice}개 · 최대 ${c.mv}칸 이동</p><p class="hint">${esc(c.txt)}</p><div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
 function showResult(){ if(!S||!S.over) return; const w=P(S.winner);
   $('mbox').innerHTML=`<div class="win">🏁 ${tok(w)} <b>${esc(w.name)}</b> (${ANIM[w.an].full}) 우승!</div><p class="hint" style="text-align:center">${S.round}라운드 만에 백마의 숲 설원을 정복했어요.</p><table class="res"><tr><th>선수</th><th>위치</th><th>속도</th><th>남은 도토리</th></tr>${S.pl.slice().sort((a,b)=>b.pos-a.pos).map(p=>`<tr class="${p.i===ME()?'me':''}"><td>${ANIM[p.an].em} ${esc(p.name)}</td><td>${p.pos===GOAL?'골':p.pos<=0?'출발':p.pos+'번'}</td><td>${p.spd}</td><td>${p.acorn}</td></tr>`).join('')}</table><div class="btns"><button class="btn" onclick="closeModal();openSetup()">새 게임</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
 const SKEY='whiteRunner1';
@@ -497,8 +518,8 @@ ${ANIM.map(a=>`<li>${a.em} <b>${a.full}</b>: ${a.skill}</li>`).join('')}
 function tileSVG(sp){ return `<svg viewBox="0 0 88 80">${spaceSVG(sp,44,40,38)}</svg>`; }
 function renderRules(){ $('rules').innerHTML=RULES; }
 function renderCards(){
-  let h=`<div class="filt"><p class="hint">동물마다 스케이팅 카드 4장(모두 16장). 사진 속 카드가 겹쳐 있어 1~3번은 보이는 부분만 잘라 썼어요. 누르면 크게 보여요.</p></div>`;
-  ANIM.forEach((a,ai)=>{ h+=`<div class="panel"><h2>${a.em} ${a.full}</h2><div class="clist">${CARDS.map(c=>`<div class="ci" data-an="${ai}" data-n="${c.n}"><img src="${CIMG(ai,c.n)}" alt="" loading="lazy"><b>${c.n}. ${esc(c.ko)}</b><p>스태미나 ${c.n} · 속도 ${c.spd>=0?'+':''}${c.spd} · 🎲${c.dice} · 최대 ${c.mv}칸</p></div>`).join('')}</div></div>`; });
+  let h=`<div class="filt"><p class="hint">동물마다 스케이팅 카드 4장(모두 16장). 카드 그림은 동물 보드의 그림으로 만들었어요. 누르면 크게 보여요.</p></div>`;
+  ANIM.forEach((a,ai)=>{ h+=`<div class="panel"><h2>${a.em} ${a.full}</h2><div class="clist">${CARDS.map(c=>`<div class="ci" data-an="${ai}" data-n="${c.n}">${cardHTML(ai,c.n)}<b>${c.n}. ${esc(c.ko)}</b><p>스태미나 ${c.n} · 속도 ${c.spd>=0?'+':''}${c.spd} · 🎲${c.dice} · 최대 ${c.mv}칸</p></div>`).join('')}</div></div>`; });
   h+=`<div class="panel"><h2>동물 보드 (기본 면 / 능력 면)</h2><div class="abl">${ANIM.map((a,ai)=>`<div class="ci"><img src="${BIMG(ai,0)}" alt="" loading="lazy"><img src="${BIMG(ai,1)}" alt="" loading="lazy"><b>${a.em} ${a.full}</b><p>속도 트랙 0~7, 속도 2·4·6에서 보너스 주사위 +1. 도토리 1개 = 주사위 +1.</p><p><b>능력</b>: ${esc(a.skill)}</p></div>`).join('')}</div></div>`;
   h+=`<div class="panel"><h2>코스 타일 (A 9장 · B 9장 중 7장씩 사용, 재구성)</h2><div class="sub">A 타일 (앞쪽)</div><div class="tiles">${TILES.A.map(tileSVG).join('')}</div><div class="sub">B 타일 (뒤쪽)</div><div class="tiles">${TILES.B.map(tileSVG).join('')}</div><div class="sub">판에 인쇄된 칸</div><div class="tiles">${tileSVG({t:'diff',v:10})}${tileSVG({t:'diff',v:12})}${tileSVG({t:'goal'})}</div></div>`;
   $('cards').innerHTML=h;
