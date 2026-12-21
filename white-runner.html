@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>화이트 러너</title><style>
+:root{--bg:#dff1fb;--panel:#fff;--ink:#1d2730;--mut:#66717a;--acc:#2f6fc4;--grn:#3c9a4a;--red:#c8372d;}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#bfe6f8,#e8f6ee 60%,#d7ecc4);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);min-height:100vh;padding-bottom:84px}
+header{position:sticky;top:0;z-index:50;background:#22303b;color:#fff;display:flex;align-items:center;gap:6px;padding:6px 8px;flex-wrap:wrap}
+header h1{font-size:16px;margin:0 6px 0 2px;white-space:nowrap}
+#npBtn{bottom:70px!important}
+header h1 a{color:#9fd2ff;text-decoration:none;font-size:13px;margin-right:4px}
+.tabs{display:flex;gap:4px;flex:1;min-width:0}
+.tabs button{white-space:nowrap}
+.tabs button,#newBtn{border:none;border-radius:8px;padding:6px 10px;background:#3b4b58;color:#fff;font:600 13px/1 inherit;cursor:pointer}
+.tabs button.on{background:#f2a51c;color:#22303b}
+#newBtn{background:#2f8a4a}
+main{max-width:980px;margin:0 auto;padding:8px}
+.panel{background:var(--panel);border-radius:12px;padding:8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.panel h2{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#status{font-size:14px;padding:6px 10px}
+.endw{display:inline-block;margin-left:6px;background:#c8372d;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px}
+#opps{display:flex;flex-direction:column;gap:4px}
+.opp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1.5px solid #d4dde3;background:#f6fafc;border-radius:10px;padding:5px 8px;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.opp.cur{border-color:#f2a51c;background:#fff6e0}
+.opp small{background:#22303b;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
+.mini{font-size:12.5px;color:#34424d}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid rgba(0,0,0,.25);vertical-align:-1px}
+.ic{display:inline-block;width:17px;height:17px;vertical-align:-4px;background-size:contain;background-repeat:no-repeat;margin:0 1px}
+.ic-m{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23cdeefa' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M6 13h8l-1.6-6H7.6z' fill='%23aab3ba' stroke='%23222' stroke-width='1.2'/%3E%3C/svg%3E")}
+.ic-e{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23f8c9d6' stroke='%23222' stroke-width='1.5'/%3E%3Cpath d='M11.5 3 6 11h4l-1.5 6L14 8.5h-4z' fill='%23f5a623' stroke='%23222' stroke-width='1'/%3E%3C/svg%3E")}
+.ic-v{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg transform='rotate(-40 10 10)'%3E%3Crect x='3' y='6' width='14' height='8' rx='4' fill='%23fff' stroke='%23222' stroke-width='1.4'/%3E%3Cpath d='M10 6h3a4 4 0 0 1 0 8h-3z' fill='%23e0353a' stroke='%23222' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E")}
+.ic-g{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2 17 6v8l-7 4-7-4V6z' fill='%23f7c31b' stroke='%23222' stroke-width='1.4'/%3E%3Cpath d='M3 6l7 4 7-4M10 10v8' fill='none' stroke='%23a8780a' stroke-width='1.3'/%3E%3C/svg%3E")}
+.ic-c{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Crect x='5' y='2.5' width='10' height='15' rx='2' fill='%234a90e2' stroke='%23222' stroke-width='1.4'/%3E%3C/svg%3E")}
+.ic-p{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5 17.5 6v8L10 18.5 2.5 14V6z' fill='%238e44ad' stroke='%23222' stroke-width='1.3'/%3E%3Cpath d='M7 6v5M10 6v5M13 6v5M6 11h8v3H6z' stroke='%23fff' stroke-width='1.3' fill='none'/%3E%3C/svg%3E")}
+.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mc{position:relative;border-radius:8px;cursor:pointer}
+.mc.can img.cimg{outline:3px solid #2f8a4a;outline-offset:-1px}
+.mc .empty{aspect-ratio:400/560;border:2px dashed #b9c6ce;border-radius:8px}
+.mc.ct{padding-top:24px}
+.tl{position:absolute;top:0;left:50%;transform:translateX(-50%)}
+img.tool{width:22px;height:22px;vertical-align:middle}
+img.cimg{width:100%;display:block;border-radius:7px;aspect-ratio:400/560;object-fit:cover;background:#cfe3ee}
+#mkInfo{font-size:12px;color:var(--mut);margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.meline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fchip{border:none;border-radius:999px;background:#22303b;color:#ffd36b;font:700 12px/1 inherit;padding:4px 9px;cursor:pointer}
+#meRes{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:15px;margin:4px 0}
+#meRes .tot{background:#fff1c9;border-radius:6px;padding:0 6px}
+#meRes .lim{font-size:12px;color:var(--mut)}
+.work{display:grid;grid-template-columns:128px 1fr;gap:8px;align-items:start}
+#hq{position:relative;width:128px}
+.hqimg{width:100%;display:block;border-radius:8px}
+.hqd{position:absolute;width:24%;transform:translate(-50%,-50%);pointer-events:none}
+.hqd .die{width:100%;height:auto}
+.hqf{position:absolute;left:8%;width:88%;height:24%;background:transparent;border:2px solid transparent;border-radius:8px;cursor:pointer}
+.hqf:hover,.hqf:focus{border-color:#f2a51c;background:rgba(242,165,28,.12)}
+#dice{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;align-items:center}
+.dbtn{border:none;background:none;padding:2px;border-radius:9px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center}
+.dbtn.on{background:#f2a51c}
+.dbtn:disabled{opacity:.35}
+.dbtn small{font-size:11px}
+svg.die{width:40px;height:40px;display:block}
+svg.die.xs{width:16px;height:16px}
+#diceTools{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#comp{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:5px}
+.cc,.gc{position:relative;cursor:pointer}
+.cc.can img{outline:3px solid #2f8a4a;outline-offset:-1px}
+.cc.used img,.gc.used img{filter:grayscale(.75) brightness(.8)}
+.pd{position:absolute;left:2px;right:2px;bottom:18%;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}
+.uc{position:absolute;top:2px;right:2px;background:#22303b;color:#fff;font-size:10px;border-radius:5px;padding:0 3px}
+#hand{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px}
+.hc{flex:0 0 70px;cursor:pointer}
+#actbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(34,48,59,.96);padding:8px;display:flex;gap:8px;justify-content:center;align-items:center}
+#actbar .btn{font-size:15px;padding:11px 16px}
+#bMain{flex:1;max-width:360px}
+.btn{border:none;border-radius:10px;padding:9px 14px;font:700 14px/1.1 inherit;background:var(--acc);color:#fff;cursor:pointer}
+.btn.sm{padding:6px 9px;font-size:12.5px}
+.btn.gray{background:#7c7a70}.btn.grn{background:var(--grn)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+#hint{font-size:13px;color:#34424d;background:#fff8e6;border-radius:8px;padding:5px 8px;margin:4px 0}
+.hint{font-size:12.5px;color:var(--mut);margin:4px 0}
+#log{max-height:96px;overflow:auto;font-size:12.5px}
+#log.open{max-height:340px}
+.ll{padding:2px 6px;border-left:4px solid #ccd;margin:2px 0;background:#f6f8fa;border-radius:4px}
+#logT{cursor:pointer}
+/* 모달 */
+#modal{position:fixed;inset:0;z-index:200;background:rgba(10,20,30,.6);display:flex;align-items:center;justify-content:center;padding:10px}
+#modal[hidden]{display:none}
+#mbox{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:12px 14px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#mbox h3{margin:2px 0 6px;font-size:18px}
+.cpanel{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.cpanel img.big{width:220px;max-width:46vw;flex:none}
+.cinfo{flex:1;min-width:200px}
+.cinfo p{margin:6px 0}
+.meta{font-size:13px;color:#34424d}
+.tag{display:inline-block;color:#fff;border-radius:5px;padding:0 6px;font-size:12px;font-weight:700}
+.need{font-weight:700;font-size:13.5px;margin:8px 0 4px}
+.err{color:var(--red);font-size:13px;min-height:1em;margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick{display:flex;flex-wrap:wrap;gap:5px}
+.pk{width:66px;cursor:pointer;border-radius:8px;border:3px solid transparent}
+.pk.on{border-color:#f2a51c}.pk.on2{border-color:#2f8a4a}.pk.on3{border-color:#8d4fc0}.pk.dis{opacity:.35}
+.dicepick{display:flex;flex-wrap:wrap;gap:6px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg button{border:1.5px solid #a9b8c2;background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit}
+.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.choices{display:flex;flex-direction:column;gap:6px}
+.ch{display:flex;align-items:center;gap:8px;border:1.5px solid #a9b8c2;background:#f7fafc;border-radius:10px;padding:8px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.ch img.sm{width:54px}
+.steppers .stp{display:flex;align-items:center;gap:8px;margin:6px 0}
+.steppers button{width:34px;height:34px;border-radius:8px;border:1.5px solid #a9b8c2;background:#fff;font-size:18px}
+.fpick{display:grid;gap:8px}
+.fopt{display:flex;flex-direction:column;gap:4px;border:2px solid #a9b8c2;border-radius:12px;padding:8px;background:#f7fafc;text-align:left;font:inherit;cursor:pointer;color:inherit}
+.fopt img,.fimg{width:100%;border-radius:8px}
+.fopt span{font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+table.res{width:100%;border-collapse:collapse;margin:6px 0}
+table.res td,table.res th{border-bottom:1px solid #dde;padding:5px;text-align:center}
+table.res tr.me{background:#fff3cf}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:300;background:#22303b;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+/* 규칙·카드 */
+#rules{background:#fff;border-radius:12px;padding:10px 14px}
+#rules h2{font-size:19px}#rules h3{margin:14px 0 4px;color:#2f6fc4}#rules h4{margin:8px 0 2px}
+#rules ul{padding-left:20px;margin:4px 0}#rules li{margin:3px 0}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.fl{display:flex;gap:8px;background:#f6fafc;border-radius:10px;padding:6px}
+.fl img{width:130px;border-radius:6px;flex:none;align-self:flex-start}
+.fl p{margin:2px 0;font-size:13px}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.ci{display:flex;gap:8px;background:#fff;border-radius:10px;padding:6px;cursor:pointer;font-size:13.5px}
+.ci > img.cimg{width:92px;flex:none}
+.ci p{margin:4px 0 0}
+.filt{background:#fff;border-radius:12px;padding:6px 10px;margin-bottom:8px}
+dialog{border:none;border-radius:16px;padding:16px;max-width:440px;width:94vw;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(5,15,25,.6)}
+dialog h2{margin:0 0 6px}
+dialog label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+dialog input[type=text],dialog input:not([type]){width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #a9b8c2;font:inherit}
+@media (max-width:560px){ header h1{font-size:14px} .tabs button,#newBtn{padding:6px 7px;font-size:12px} .work{grid-template-columns:104px 1fr} #hq{width:104px} svg.die{width:36px;height:36px} .cpanel img.big{width:150px} .hc{flex-basis:62px} }
+
+body{background:linear-gradient(#cde9f5,#eef7fb 55%,#dbeef6)}
+header{background:#24506b}
+.tabs button.on{background:#bfe6f8;color:#123}
+#newBtn{background:#3d8f6a}
+#board{overflow-x:auto}#board svg{width:100%;min-width:540px;height:auto;display:block;border-radius:12px;background:#bfe0ef}
+.hexlab{font:800 15px sans-serif;fill:#2c4e6e}
+.pl{display:flex;flex-direction:column;gap:4px}
+.prow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1.5px solid #d4dde3;background:#f6fafc;border-radius:10px;padding:5px 8px;font-size:13.5px}
+.prow.cur{border-color:#f2a51c;background:#fff6e0}
+.tok{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:17px;border:3px solid;background:#fff;flex:none}
+.prow img.pc{height:46px;border-radius:5px}
+.chip{background:#e8f1f7;border-radius:7px;padding:1px 7px;font-size:12.5px;white-space:nowrap}
+.chip.b{background:#24506b;color:#fff}
+.mine{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:10px;align-items:start}
+.abw{position:relative;max-width:300px}.abw img{width:100%;display:block;border-radius:10px}
+.cube{position:absolute;width:6.5%;aspect-ratio:1;border-radius:3px;border:2px solid #fff;box-shadow:0 1px 3px #0008;transform:translate(-50%,-50%);transition:left .3s}
+.hand{display:flex;gap:6px;flex-wrap:wrap}
+.hcd{position:relative;border:3px solid transparent;border-radius:10px;padding:0;background:none;cursor:pointer;width:23%;min-width:72px;max-width:120px;display:flex;flex-direction:column;align-items:stretch;font:inherit;color:inherit}
+.hcd img{width:100%;height:120px;object-fit:cover;object-position:left top;border-radius:7px;display:block}
+.hcd .cs{font-size:11px;line-height:1.3;text-align:center;background:#24506b;color:#fff;border-radius:0 0 7px 7px;padding:2px}
+.hcd.on{border-color:#f2a51c}.hcd:disabled{opacity:.35;cursor:not-allowed}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;align-items:center}
+.dicebox{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0;align-items:center}
+.dbtn{border:3px solid transparent;border-radius:9px;background:none;padding:0;cursor:pointer}.dbtn.sel{border-color:#d6aa2c}
+svg.die{width:38px;height:38px;display:block}
+svg.die.xs{width:15px;height:15px;display:inline-block;vertical-align:-3px}
+.stat{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13.5px;margin:4px 0}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ci{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:10px;padding:6px;cursor:pointer;font-size:12.5px}
+.ci img{width:100%;height:170px;object-fit:contain;background:#eef4f7;border-radius:7px}
+.ci p{margin:0}
+.abl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.abl .ci img{height:auto;object-fit:initial}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tiles svg{width:64px;height:58px}
+img.bigc{max-width:100%;max-height:60vh;border-radius:10px;display:block;margin:0 auto 6px}
+.anpick{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.anpick button{border:3px solid transparent;border-radius:10px;padding:2px;background:#f2f6f8;cursor:pointer;font:inherit;font-size:12px}
+.anpick button.on{border-color:#2f6fc4}.anpick img{width:100%;border-radius:7px;display:block}
+.win{font-size:20px;text-align:center}
+@media (max-width:560px){ .mine{grid-template-columns:1fr} .abw{max-width:240px} .hcd img{height:96px} svg.die{width:34px;height:34px} }
+</style>
+<script src="netplay.js"></script></head><body>
+<header><h1><a href="index.html">◀</a>화이트 러너</h1>
+ <div class="tabs"><button data-tab="game" class="on">게임</button><button data-tab="rules">규칙 설명</button><button data-tab="cards">카드 정보</button></div>
+ <button id="newBtn">새 게임</button></header>
+<main><section id="game">
+ <div class="panel" id="status"></div>
+ <div class="panel"><div id="board"></div></div>
+ <div class="panel"><h2>선수들 <span class="hint">(현재 순서대로)</span></h2><div id="pls" class="pl"></div></div>
+ <div class="panel" id="mePanel"></div>
+ <div class="panel"><h2 id="logT">기록 ▾ (눌러서 펼치기)</h2><div id="log"></div></div>
+</section><section id="rules" hidden></section><section id="cards" hidden></section></main>
+<div id="actbar"><button class="btn gray" id="bUndo" disabled>↶ 무르기</button><button class="btn" id="bMain" disabled>…</button></div>
+<div id="modal" hidden><div id="mbox"></div></div><div id="toast" hidden></div>
+<dialog id="setup"><h2>⛷ 화이트 러너</h2><div class="hint">눈 덮인 백마의 숲, 100년에 한 번 열리는 크로스컨트리 스키 경주! 먼저 골에 닿으면 우승이에요.</div>
+ <div id="setupBody"></div><div class="btns"><button class="btn grn" id="startBtn">게임 시작</button><button class="btn" id="resumeBtn" hidden>이어하기</button><button class="btn gray" id="cancelSetup">닫기</button></div></dialog>
+<script>
+// ===== 화이트 러너: 규칙 엔진 =====
+const ANIM=[
+ {id:'fox',ko:'여우',full:'영리한 여우',col:'#d4564f',em:'🦊',skill:'도토리 1개: 스키 단계에서 카드 순서와 상관없이 맨 먼저 행동 (모든 카드 공개 후)'},
+ {id:'rabbit',ko:'토끼',full:'날쌘 토끼',col:'#3f9a55',em:'🐰',skill:'도토리 2개: 속도 +3 (주사위 굴리기 전)'},
+ {id:'bear',ko:'곰',full:'힘센 곰',col:'#4a6fa5',em:'🐻',skill:'도토리 1개: 이번 차례 이동 칸 수 +1 (주사위 굴리기 전)'},
+ {id:'deer',ko:'사슴',full:'끈기 있는 사슴',col:'#d6aa2c',em:'🦌',skill:'도토리 1개: 원하는 주사위를 골라 다시 굴리기 (굴린 뒤)'}];
+const CARDS=[
+ {n:1,ko:'퀵 스케이팅',spd:1,dice:3,mv:1,txt:'주로 평탄한 곳이나 오르막에서 쓰는 기본 주법. 속도를 붙이면서 한 칸씩 확실하게 나아가요.'},
+ {n:2,ko:'슈퍼 스케이팅',spd:0,dice:3,mv:2,txt:'평지나 완만한 오르막에서 쓰는 주법. 속도를 유지하며 두 칸까지 나아가요.'},
+ {n:3,ko:'스피드 스케이팅',spd:-1,dice:2,mv:3,txt:'평지나 완만한 내리막에서 쓰는 빠른 주법. 세 칸까지 나아가지만 속도가 1 떨어져요.'},
+ {n:4,ko:'웅크리기',spd:2,dice:0,mv:1,txt:'내리막에서 몸을 웅크려 공기 저항을 줄이는 자세. 주사위는 없지만 속도가 2 올라요.'}];
+const MAXSPD=7, MAXDICE=8, GOAL=19;
+// 판 위 칸: 위치값 → 헥스 좌표(c=열, k=반칸 행)
+const HEX={'-3':[0,2],'-2':[0,4],'-1':[1,3],'0':[1,5],1:[2,6],2:[3,5],3:[3,3],4:[3,1],5:[4,0],6:[5,1],7:[5,3],8:[5,5],9:[6,6],10:[7,5],11:[7,3],12:[7,1],13:[8,0],14:[9,1],15:[9,3],16:[9,5],17:[10,6],18:[11,5],19:[12,4]};
+const STARTPOS=[0,-1,-2,-3]; // 출발 1·2·3·4번 칸
+const STARTNO={0:1,'-1':2,'-2':3,'-3':4};
+const NEXT=p=>p===-3?[-1,-2]:p<=-1?[0]:p<GOAL?[p+1]:[];
+const ASLOT=[1,2,3,4,5,7,8], BSLOT=[10,11,13,14,16,17,18];
+const DIFF={6:10,9:10,12:12,15:12};
+// 코스 타일 (A 9장, B 9장 중 7장씩 사용) — 룰북에 전체 목록이 없어 재구성
+const TILES={
+ A:[{t:'up',v:7},{t:'up',v:8},{t:'up',v:9},{t:'down',v:3},{t:'down',v:4},{t:'down',v:5},{t:'flat',f:[1,3,5]},{t:'flat',f:[2,4,6]},{t:'flat',f:[4,5,6]}],
+ B:[{t:'up',v:9},{t:'up',v:10},{t:'up',v:11},{t:'down',v:5},{t:'down',v:6},{t:'down',v:7},{t:'flat',f:[5,6]},{t:'flat',f:[1,2]},{t:'flat',f:[3,4]}]};
+let S=null;
+const P=i=>S.pl[i];
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const d6=()=>1+rnd(6);
+function log(t,s){ S.log.push({t,s:s===undefined?-1:s}); if(S.log.length>300) S.log.shift(); }
+function space(p){ if(p<=0) return {t:'start'}; if(p===GOAL) return {t:'goal',v:15}; if(DIFF[p]) return {t:'diff',v:DIFF[p]}; return S.tiles[p]; }
+function meets(p,dice){ const s=space(p); if(s.t==='start') return true; const sum=dice.reduce((a,b)=>a+b,0);
+  if(s.t==='flat') return dice.some(d=>s.f.includes(d)); return sum>=s.v; }
+function spDesc(p){ const s=space(p); if(s.t==='start') return '출발 칸'; if(s.t==='goal') return '골 (합 15 이상)'; if(s.t==='diff') return `험한 설산길 (합 ${s.v} 이상)`; if(s.t==='up') return `오르막 (합 ${s.v} 이상)`; if(s.t==='down') return `내리막 (합 ${s.v} 이상)`; return `평지 (${s.f.join('·')} 중 하나라도)`; }
+function newGame(seats,opt){
+  opt=opt||{};
+  const ord=shuffle(seats.map((_,i)=>i));
+  const used=new Set(); const pl=seats.map((s,i)=>{ let a=s.an; if(a==null||used.has(a)){ a=[0,1,2,3].find(x=>!used.has(x)); } used.add(a); return {i,name:s.name,ai:!s.human,an:a,spd:0,acorn:1,used:0,card:null,pos:0}; });
+  // 첫 플레이어 = 무작위, 시계 방향 순서대로 출발 칸 1,2,3,4
+  const first=rnd(pl.length); for(let k=0;k<pl.length;k++) pl[(first+k)%pl.length].pos=STARTPOS[k];
+  const tiles={}; const A=shuffle(TILES.A.slice()), B=shuffle(TILES.B.slice());
+  ASLOT.forEach((p,k)=>tiles[p]=A[k]); BSLOT.forEach((p,k)=>tiles[p]=B[k]);
+  S={gid:Math.random().toString(36).slice(2,9),tn:0,pl,tiles,acornOn:{6:1,9:1,12:1,15:1},adv:!!opt.adv,round:0,phase:'style',order:[],oi:0,log:[],over:false,winner:-1,t:null,barrier:false};
+  log(`게임 시작! ${pl.map(p=>ANIM[p.an].em+p.name+'(출발 '+STARTNO[p.pos]+')').join(', ')}${S.adv?' · 고급 규칙(동물 능력) 사용':''}`);
+  startStyle(); return S; }
+function prog(p){ return p.pos; }
+function byProg(a,b){ return prog(P(b))-prog(P(a)); }
+function startStyle(){ S.round++; S.phase='style'; S.pl.forEach(p=>p.card=null); S.order=S.pl.map(p=>p.i).sort(byProg); S.oi=0; S.tn++; S.t={kind:'style'}; log(`— ${S.round}라운드: 스케이팅 스타일 (골에 가까운 순서) —`); }
+const curIdx=()=>!S||S.over?-1:S.t&&S.t.kind==='fox'?S.t.who:S.order.length?S.order[S.oi]:-1;
+function cardOK(p,n){ return p.spd+CARDS[n-1].spd>=0; }
+function playCard(p,n){ if(S.phase!=='style'||curIdx()!==p.i) return '지금은 카드를 낼 수 없어요'; if(!cardOK(p,n)) return '속도가 0 아래로 내려가는 카드는 낼 수 없어요';
+  const c=CARDS[n-1]; p.card=n; p.spd=Math.min(MAXSPD,p.spd+c.spd); S.t.done=true;
+  log(`${p.name}: ${n} ${c.ko} 공개 (속도 ${c.spd>=0?'+':''}${c.spd} → ${p.spd})`,p.i); return ''; }
+function endStyleTurn(){ S.oi++; S.tn++; if(S.oi>=S.order.length) startSki(); else S.t={kind:'style'}; }
+function startSki(){ S.phase='ski';
+  S.order=S.pl.map(p=>p.i).sort((a,b)=>(P(b).card-P(a).card)||byProg(a,b)); S.oi=0; S.tn++;
+  log(`— 스키 단계 (스태미나 큰 순서: ${S.order.map(i=>P(i).name).join(' → ')}) —`);
+  const fx=S.adv?S.pl.find(p=>p.an===0&&p.acorn>0&&S.order[0]!==p.i):null; if(fx){ S.t={kind:'fox',who:fx.i}; return; } beginSkiTurn(); }
+function foxDecide(p,yes){ if(!S.t||S.t.kind!=='fox'||S.t.who!==p.i) return '지금은 아니에요'; if(yes) foxFirst(p); S.tn++; beginSkiTurn(); return ''; }
+function foxFirst(p){ const k=S.order.indexOf(p.i); if(k<0||p.acorn<1) return; p.acorn--; p.used++; S.order.splice(k,1); S.order.unshift(p.i); S.oi=0; log(`${p.name}: 🦊 영리한 여우 — 도토리 1개로 맨 먼저 출발!`,p.i); }
+function beginSkiTurn(){ const p=P(curIdx()); const c=CARDS[p.card-1]; S.t={kind:'ski',eat:0,extraMv:0,rolled:false,dice:null,moved:false,rer:0}; }
+function diceCount(p){ const c=CARDS[p.card-1]; return Math.min(MAXDICE,c.dice+Math.floor(p.spd/2)+S.t.eat); }
+function rawDice(p){ const c=CARDS[p.card-1]; return c.dice+Math.floor(p.spd/2)+S.t.eat; }
+function eatAcorn(p,d){ const t=S.t; if(t.rolled) return '이미 굴렸어요'; if(d>0){ if(p.acorn<1) return '도토리가 없어요'; if(rawDice(p)>=MAXDICE) return '주사위는 최대 8개예요'; p.acorn--; p.used++; t.eat++; } else { if(t.eat<1) return ''; t.eat--; p.acorn++; p.used--; } return ''; }
+function rabbitSkill(p){ const t=S.t; if(t.rolled||p.an!==1||!S.adv) return '쓸 수 없어요'; if(p.acorn<2) return '도토리 2개가 필요해요'; p.acorn-=2; p.used+=2; p.spd=Math.min(MAXSPD,p.spd+3); log(`${p.name}: 🐰 날쌘 토끼 — 도토리 2개, 속도 +3 → ${p.spd}`,p.i); return ''; }
+function bearSkill(p){ const t=S.t; if(t.rolled||p.an!==2||!S.adv) return '쓸 수 없어요'; if(p.acorn<1) return '도토리가 없어요'; p.acorn--; p.used++; t.extraMv++; log(`${p.name}: 🐻 힘센 곰 — 도토리 1개, 이동 +1칸`,p.i); return ''; }
+function roll(p){ const t=S.t; if(t.rolled) return '이미 굴렸어요'; const n=diceCount(p); t.dice=[]; for(let k=0;k<n;k++) t.dice.push(d6()); t.rolled=true; S.barrier=true;
+  log(`${p.name}: 주사위 ${n}개 → [${t.dice.join(', ')}] (합 ${t.dice.reduce((a,b)=>a+b,0)})`,p.i); return ''; }
+function deerReroll(p,idx){ const t=S.t; if(!t.rolled||t.moved||p.an!==3||!S.adv) return '쓸 수 없어요'; if(p.acorn<1) return '도토리가 없어요'; if(!idx.length) return '다시 굴릴 주사위를 고르세요';
+  p.acorn--; p.used++; idx.forEach(k=>t.dice[k]=d6()); t.rer++; S.barrier=true; log(`${p.name}: 🦌 사슴 — 도토리 1개, 주사위 ${idx.length}개 다시 굴림 → [${t.dice.join(', ')}]`,p.i); return ''; }
+const occ=(pos,me)=>S.pl.some(q=>q!==me&&q.pos===pos);
+// 다음으로 갈 수 있는 칸(뛰어넘기 포함) 목록
+function targets(p){ const out=[]; const seen=new Set();
+  const walk=(n,jump)=>{ if(seen.has(n)) return; seen.add(n); if(n!==GOAL&&occ(n,p)){ NEXT(n).forEach(m=>walk(m,jump+1)); return; } out.push({pos:n,jump}); };
+  NEXT(p.pos).forEach(n=>walk(n,0)); return out; }
+function movesLeft(p){ return CARDS[p.card-1].mv+S.t.extraMv-(S.t.steps||0); }
+function validTargets(p){ return targets(p).filter(x=>meets(x.pos,S.t.dice||[])); }
+// 한 칸 이동 (choice: 갈 칸). 반환: '' 또는 오류
+function stepTo(p,pos){ const t=S.t; const v=validTargets(p).find(x=>x.pos===pos); if(!v) return '갈 수 없는 칸이에요';
+  p.pos=pos; t.steps=(t.steps||0)+1; log(`${p.name}: ${v.jump?`${v.jump}마리 뛰어넘어 `:''}${pos<=0?'출발 '+STARTNO[pos]+'번':pos===GOAL?'골':pos+'번'} 칸으로 (${spDesc(pos)})`,p.i);
+  if(pos===GOAL){ S.over=true; S.winner=p.i; t.stop=true; log(`🏁 ${p.name}(${ANIM[p.an].ko}) 골인! 우승!`,p.i); return ''; }
+  if(DIFF[pos]&&S.acornOn[pos]){ S.acornOn[pos]=0; p.acorn++; t.stop=true; log(`${p.name}: 험한 설산길에 처음 도착 — 여기서 멈추고 도토리 1개 획득 🌰`,p.i); }
+  return ''; }
+function canStep(p){ const t=S.t; return t.rolled&&!t.stop&&!S.over&&movesLeft(p)>0&&validTargets(p).length>0; }
+function endSkiTurn(){ const p=P(curIdx()); S.t.moved=true; if(S.over) return;
+  if(!(S.t.steps)) log(`${p.name}: 조건이 맞는 칸이 없어 이동하지 못했어요`,p.i);
+  S.oi++; S.tn++; if(S.oi>=S.order.length) startStyle(); else beginSkiTurn(); }
+
+// ===== 컴퓨터 =====
+function simMoves(p,card,spd,eat,extra,trials){ // 이번 차례 기대 이동 칸 수 (다른 말 위치 고정)
+  const c=CARDS[card-1]; const n=Math.min(MAXDICE,c.dice+Math.floor(spd/2)+eat); const mv=c.mv+extra; let tot=0, acornGain=0;
+  const save=p.pos;
+  for(let s=0;s<trials;s++){ const dice=[]; for(let k=0;k<n;k++) dice.push(d6()); let pos=save, m=0;
+    while(m<mv){ const tg=[]; const seen=new Set(); const walk=(x,j)=>{ if(seen.has(x)) return; seen.add(x); if(x!==GOAL&&S.pl.some(q=>q!==p&&q.pos===x)){ NEXT(x).forEach(y=>walk(y,j+1)); return; } tg.push(x); };
+      NEXT(pos).forEach(x=>walk(x,0)); const ok=tg.filter(x=>meets(x,dice)); if(!ok.length) break; const x=Math.max(...ok); m++; tot+=x-pos; pos=x;
+      if(x===GOAL){ tot+=6; break; } if(DIFF[x]&&S.acornOn[x]){ acornGain++; break; } }
+  }
+  return {mv:tot/trials,acorn:acornGain/trials}; }
+function aiCard(p){ let best=null,bv=-1e9;
+  for(let n=1;n<=4;n++){ if(!cardOK(p,n)) continue; const sp=Math.min(MAXSPD,p.spd+CARDS[n-1].spd);
+    const eat=Math.min(p.acorn, nearGoal(p)?p.acorn:0);
+    const r=simMoves(p,n,sp,eat,0,160);
+    const v=r.mv+r.acorn*0.9+0.42*Math.floor(sp/2)+0.08*sp+(Math.random()*0.15);
+    if(v>bv){ bv=v; best=n; } }
+  return best; }
+const nearGoal=p=>p.pos>=15;
+function aiPre(p,tick){ // 굴리기 전 결정: 능력, 도토리
+  if(S.adv&&p.an===1&&p.acorn>=2&&p.spd<=3){ rabbitSkill(p); }
+  const extraOpts=[]; let bestE=0,bestX=0,bv=-1e9;
+  const maxEat=Math.min(p.acorn,Math.max(0,MAXDICE-rawDice(p)));
+  for(let e=0;e<=maxEat;e++) for(let x=0;x<=(S.adv&&p.an===2?p.acorn-e:0);x++){ if(e+x>p.acorn) continue;
+    const r=simMoves(p,p.card,p.spd,e,x,120); const cost=nearGoal(p)?0.15:0.85; const v=r.mv+r.acorn*0.9-cost*(e+x);
+    if(v>bv+0.05){ bv=v; bestE=e; bestX=x; } }
+  for(let k=0;k<bestX;k++) bearSkill(p);
+  for(let k=0;k<bestE;k++) eatAcorn(p,1); }
+function evalDice(p,dice){ // 주어진 주사위로 이동 칸 수
+  let pos=p.pos,m=0,mv=CARDS[p.card-1].mv+S.t.extraMv,g=0;
+  while(m<mv){ const tg=[]; const seen=new Set(); const walk=(x)=>{ if(seen.has(x)) return; seen.add(x); if(x!==GOAL&&S.pl.some(q=>q!==p&&q.pos===x)){ NEXT(x).forEach(walk); return; } tg.push(x); };
+    NEXT(pos).forEach(walk); const ok=tg.filter(x=>meets(x,dice)); if(!ok.length) break; const x=Math.max(...ok); m++; g+=x-pos; pos=x; if(x===GOAL){ g+=6; break; } if(DIFF[x]&&S.acornOn[x]){ g+=0.9; break; } }
+  return g; }
+function aiReroll(p){ if(!(S.adv&&p.an===3&&p.acorn>0)) return null; const d=S.t.dice; const base=evalDice(p,d); const n=d.length; if(!n) return null;
+  let best=null,bv=base+(nearGoal(p)?0.2:0.8);
+  const masks=[]; if(n<=6){ for(let m=1;m<(1<<n);m++) masks.push(m); } else { const idx=d.map((v,k)=>k).sort((a,b)=>d[a]-d[b]); for(let k=1;k<=n;k++){ let m=0; idx.slice(0,k).forEach(i=>m|=1<<i); masks.push(m); } }
+  for(const m of masks){ let tot=0; const T=40; for(let s=0;s<T;s++){ const nd=d.map((v,k)=>m&(1<<k)?d6():v); tot+=evalDice(p,nd); } const v=tot/T; if(v>bv){ bv=v; best=m; } }
+  if(best==null) return null; const idx=[]; for(let k=0;k<n;k++) if(best&(1<<k)) idx.push(k); return idx; }
+function aiFox(p){ // 맨 먼저 행동할지
+  if(p.acorn<1) return false; const ahead=S.order.indexOf(p.i); if(ahead<=0) return false;
+  const mv=CARDS[p.card-1].mv; const tgt=Object.keys(S.acornOn).map(Number).find(x=>S.acornOn[x]&&x>p.pos&&x-p.pos<=mv+1);
+  if(tgt) return true; return p.acorn>=3; }
+function bestTarget(p){ const v=validTargets(p); return v.length?Math.max(...v.map(x=>x.pos)):null; }
+async function aiTurn(p,tick){ tick=tick||(async()=>{});
+  if(S.t.kind==='fox'){ foxDecide(p,aiFox(p)); return; }
+  if(S.t.kind==='style'){ playCard(p,aiCard(p)); await tick(); endStyleTurn(); return; }
+  aiPre(p); roll(p); await tick();
+  const rr=aiReroll(p); if(rr){ deerReroll(p,rr); await tick(); }
+  while(canStep(p)){ stepTo(p,bestTarget(p)); await tick(); }
+  endSkiTurn(); }
+
+// ===== 화면 =====
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ON=()=>!!(window.NP&&NP.online&&NP.seats);
+const ME=()=>ON()?NP.me:0;
+let OPT={speed:1};
+const ui={undo:[],tab:'game',busy:false,run:0,logOpen:false,sel:[]};
+const IMG=f=>'wr-img/'+f+'.jpg';
+const CIMG=(an,n)=>IMG(ANIM[an].id+n);
+const BIMG=(an,sk)=>IMG(ANIM[an].id+(sk?'-skill':'-board'));
+const isLocal=p=>p&&!p.ai&&(!ON()||p.i===NP.me);
+const curP=()=>S&&!S.over&&curIdx()>=0?P(curIdx()):null;
+const myTurn=()=>S&&!S.over&&S.t&&isLocal(curP())&&!ui.busy;
+const spd=ms=>OPT.speed===0?0:OPT.speed===2?ms*0.35:ms;
+function showModal(lock){ $('modal').hidden=false; $('modal').dataset.lock=lock?'1':''; }
+function closeModal(){ $('modal').hidden=true; }
+function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(el._t); el._t=setTimeout(()=>el.hidden=true,2400); }
+async function act(fn){ if(!myTurn()) return 'x'; const snap=JSON.stringify(S); S.barrier=false; ui.busy=true; let er='';
+  try{ er=await fn(); }catch(e){ console.error(e); er='오류: '+e.message; } ui.busy=false;
+  if(er){ S=JSON.parse(snap); toast(er); render(); return er; }
+  if(S.barrier){ ui.undo=[]; S.barrier=false; } else ui.undo.push(snap); render(); saveLocal(); if(window.NP) NP.changed(); return ''; }
+function doUndo(){ if(!myTurn()||!ui.undo.length) return; S=JSON.parse(ui.undo.pop()); ui.sel=[]; render(); if(window.NP) NP.changed(); }
+async function flow(){ const my=++ui.run;
+  while(S&&!S.over){ if(my!==ui.run) return; if(ON()&&!NP.isHost){ render(); return; }
+    const p=P(curIdx());
+    if(p.ai||(ON()&&NP.ai(p.i))){ ui.busy=true; const tick=async()=>{ if(my!==ui.run) throw new Error('stop'); render(); await sleep(spd(480)); };
+      try{ await sleep(spd(300)); await aiTurn(p,tick); }catch(e){ if(e.message!=='stop') console.error(e); } ui.busy=false; if(my!==ui.run) return; render(); saveLocal(); if(window.NP) NP.changed(true); await sleep(spd(200)); continue; }
+    ui.undo=[]; ui.sel=[]; render(); saveLocal(); if(window.NP) NP.changed(true); return; }
+  render(); if(S&&S.over) showResult(); }
+function passOn(){ ui.undo=[]; ui.sel=[]; render(); saveLocal(); if(ON()&&!NP.isHost){ NP.changed(); return; } if(window.NP) NP.changed(true); flow(); }
+function confirmCard(){ if(!myTurn()||S.t.kind!=='style'||!S.t.done) return; endStyleTurn(); passOn(); }
+async function doMove(){ if(!myTurn()||S.t.kind!=='ski'||!S.t.rolled) return; const p=curP(); ui.busy=true; const my=ui.run;
+  while(canStep(p)){ stepTo(p,bestTarget(p)); render(); if(window.NP) NP.changed(); await sleep(spd(420)); if(my!==ui.run){ ui.busy=false; return; } }
+  ui.busy=false; endSkiTurn(); passOn(); if(S.over) showResult(); }
+// ---------- 그리기 ----------
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+const die=(v,cls,col)=>`<svg class="die ${cls||''}" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="${col||'#fff'}" stroke="#2c4e6e" stroke-width="6"/>${PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#123"/>`).join('')}</svg>`;
+const R=38, HX=c=>46+c*57, HY=k=>44+k*32.9;
+function hexPts(x,y,r){ const a=[]; for(let i=0;i<6;i++){ const t=Math.PI/3*i; a.push((x+r*Math.cos(t)).toFixed(1)+','+(y+r*Math.sin(t)).toFixed(1)); } return a.join(' '); }
+function miniDie(x,y,v,s){ return `<g transform="translate(${x-s/2},${y-s/2}) scale(${s/100})"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#1d6c6c" stroke-width="7"/>${PIPS[v].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="10" fill="#123"/>`).join('')}</g>`; }
+function spaceSVG(sp,x,y,r,pos){ // 한 칸 그림
+  r=r||R; let fill='#fff',st='#9cc3d8',inner='';
+  if(sp.t==='start'){ fill='#cfe6f3'; st='#4b7db5'; inner=`<text x="${x}" y="${y+5}" text-anchor="middle" class="hexlab" style="fill:#4b7db5">${STARTNO[pos]}</text>`; }
+  else if(sp.t==='goal'){ fill='#c9a64a'; st='#a5852f'; inner=`<text x="${x}" y="${y+2}" text-anchor="middle" style="font:800 19px sans-serif;fill:#fff">15</text><text x="${x}" y="${y+16}" text-anchor="middle" style="font:800 9px sans-serif;fill:#fff">GOAL</text><text x="${x+4}" y="${y-18}" style="font-size:16px">🚩</text>`; }
+  else if(sp.t==='diff'){ fill='#c9a64a'; st='#a5852f'; inner=`<text x="${x}" y="${y+4}" text-anchor="middle" style="font:800 19px sans-serif;fill:#fff">${sp.v}</text><text x="${x}" y="${y+20}" text-anchor="middle" style="font-size:10px;fill:#fff">설산길</text>${pos&&S&&S.acornOn[pos]?`<text x="${x+r*0.55}" y="${y-r*0.45}" text-anchor="middle" style="font-size:15px">🌰</text>`:''}`; }
+  else if(sp.t==='up'){ fill='#5b7fb0'; st='#3d5f8e'; inner=`<text x="${x}" y="${y+7}" text-anchor="middle" style="font:800 22px sans-serif;fill:#fff">${sp.v}</text><text x="${x}" y="${y+22}" text-anchor="middle" style="font:700 9px sans-serif;fill:#dbe8ff">▲오르막</text>`; }
+  else if(sp.t==='down'){ fill='#78cfe0'; st='#3fa8bf'; inner=`<text x="${x}" y="${y+7}" text-anchor="middle" style="font:800 22px sans-serif;fill:#fff">${sp.v}</text><text x="${x}" y="${y+22}" text-anchor="middle" style="font:700 9px sans-serif;fill:#e6fbff">▼내리막</text>`; }
+  else if(sp.t==='flat'){ fill='#1e9c9a'; st='#147674'; const n=sp.f.length, s=n>2?17:20, w=n*(s+2); inner=sp.f.map((v,k)=>miniDie(x-w/2+s/2+1+k*(s+2),y-2,v,s)).join('')+`<text x="${x}" y="${y+21}" text-anchor="middle" style="font:700 9px sans-serif;fill:#e6fffd">평지</text>`; }
+  return `<polygon points="${hexPts(x,y,r-1.5)}" fill="${fill}" stroke="${st}" stroke-width="3"/>${inner}`; }
+function boardSVG(){ const W=HX(12)+R+8, Hh=HY(6)+R+4; let g='';
+  // 배경 나무
+  const tree=[[0.5,6],[2.2,1.2],[4.3,3],[6.2,2.4],[6.6,4.4],[8.4,4.7],[10.3,2.3],[11.6,1.2],[12.3,6.4],[1.7,0.4],[4.6,6.6],[8.5,2.4],[10.6,4.2],[2.4,3.9]];
+  g+=tree.map(([c,k],j)=>`<text x="${HX(c)}" y="${HY(k)}" text-anchor="middle" style="font-size:${j%3?16:20}px;opacity:.55">${j%2?'🌲':'🌳'}</text>`).join('');
+  g+=`<text x="${HX(0.95)}" y="${HY(0.95)}" text-anchor="middle" style="font:800 11px sans-serif;fill:#4b7db5">START</text>`;
+  const me=myTurn()?curP():null; const vt=me&&S.t.kind==='ski'&&S.t.rolled&&!S.t.moved&&canStep(me)?validTargets(me).map(x=>x.pos):[];
+  for(const k in HEX){ const pos=+k; const [c,kk]=HEX[k]; const x=HX(c),y=HY(kk); g+=spaceSVG(space(pos),x,y,R,pos);
+    if(vt.includes(pos)) g+=`<polygon points="${hexPts(x,y,R-1)}" fill="none" stroke="#ffd000" stroke-width="5"><animate attributeName="opacity" values="1;.3;1" dur="1s" repeatCount="indefinite"/></polygon>`; }
+  const cur=curP();
+  S.pl.forEach(p=>{ const [c,kk]=HEX[p.pos]; const x=HX(c),y=HY(kk); const a=ANIM[p.an];
+    g+=`<g>${cur===p?`<circle cx="${x}" cy="${y}" r="24" fill="none" stroke="#ffb400" stroke-width="4"/>`:''}<circle cx="${x}" cy="${y}" r="19" fill="#fff" stroke="${a.col}" stroke-width="5"/><text x="${x}" y="${y+7}" text-anchor="middle" style="font-size:20px">${a.em}</text></g>`; });
+  return `<svg viewBox="0 0 ${W} ${Hh}">${g}</svg>`; }
+const tok=p=>`<span class="tok" style="border-color:${ANIM[p.an].col}">${ANIM[p.an].em}</span>`;
+const cardChip=n=>{ const c=CARDS[n-1]; return `<span class="chip b">${n} ${c.ko}</span><span class="chip">🎲${c.dice} · ▶${c.mv} · 속도 ${c.spd>=0?'+':''}${c.spd}</span>`; };
+const bonus=p=>Math.floor(p.spd/2);
+function render(){
+  if(ui.tab!=='game') return;
+  if(!S){ $('status').innerHTML='위의 <b>새 게임</b>을 눌러 시작하세요.'; return; }
+  const me=P(ME()); const cur=curP(); const mine=myTurn()&&cur===me; const t=S.t;
+  const ph=S.over?'경주 끝':t.kind==='style'?'1. 스케이팅 스타일':t.kind==='fox'?'2. 스키 단계 (여우 능력)':'2. 스키 단계';
+  $('status').innerHTML=`<b>${S.round}라운드</b> · ${ph} · ${S.over?`🏁 ${esc(P(S.winner).name)} 우승!`:mine?'<b>내 차례</b>':esc(cur.name)+' 차례'}${S.adv?' <span class="chip">고급 규칙</span>':''}`;
+  const bd=$('board'); bd.innerHTML=boardSVG(); { const f=(cur||me); const [c]=HEX[f.pos]; const sv=bd.querySelector('svg'); const W=HX(12)+R+8; if(sv&&bd.scrollWidth>bd.clientWidth) bd.scrollLeft=Math.max(0,HX(c)/W*sv.clientWidth-bd.clientWidth/2); }
+  $('pls').innerHTML=S.order.map((i,k)=>{ const p=P(i); const done=t.kind!=='fox'&&k<S.oi; return `<div class="prow ${cur===p?'cur':''}" ${done?'style="opacity:.7"':''}>${tok(p)}<b>${esc(p.name)}</b><span class="chip">속도 ${p.spd} (+🎲${bonus(p)})</span><span class="chip">🌰 ${p.acorn}</span><span class="chip">${p.pos<=0?'출발 '+STARTNO[p.pos]:p.pos===GOAL?'골':p.pos+'번 칸'}</span>${p.card?`<img class="pc" src="${CIMG(p.an,p.card)}" alt="">${cardChip(p.card)}`:'<span class="hint">카드 아직</span>'}</div>`; }).join('');
+  // 내 패널
+  let h=`<div class="mine"><div><div class="abw"><img src="${BIMG(me.an,S.adv)}" alt=""><span class="cube" style="left:${(17+9.2*me.spd).toFixed(1)}%;top:65%;background:${ANIM[me.an].col}"></span></div>
+   <div class="stat">${tok(me)} <b>${esc(me.name)}</b> <span class="chip">속도 ${me.spd} → 보너스 주사위 ${bonus(me)}</span><span class="chip">🌰 도토리 ${me.acorn}</span></div>${S.adv?`<div class="hint">능력: ${esc(ANIM[me.an].skill)}</div>`:''}</div><div>`;
+  h+=`<div class="sub">내 스케이팅 카드 (늘 4장 모두 손에 있어요)</div><div class="hand">${CARDS.map(c=>{ const can=mine&&t.kind==='style'&&!t.done&&cardOK(me,c.n); return `<button class="hcd ${me.card===c.n?'on':''}" data-card="${c.n}" ${mine&&t.kind==='style'&&!t.done&&!cardOK(me,c.n)?'disabled':''}><img src="${CIMG(me.an,c.n)}" alt=""><span class="cs">${c.n} ${c.ko}<br>🎲${c.dice} ▶${c.mv} 속도${c.spd>=0?'+':''}${c.spd}</span></button>`; }).join('')}</div>`;
+  let A='';
+  if(mine){
+    if(t.kind==='style'){ A=t.done?`<p class="hint">「${CARDS[me.card-1].ko}」를 냈어요. 확정하기 전까지 ↶ 무르기로 바꿀 수 있어요.</p>`:`<p class="hint">카드 1장을 눌러 공개하세요. 속도가 0 아래로 내려가는 카드는 못 내요. (지금 속도 ${me.spd})</p>`; }
+    else if(t.kind==='fox'){ A=`<p><b>🦊 영리한 여우</b>: 도토리 1개를 먹고 이번 스키 단계에서 맨 먼저 출발할까요?</p><div class="acts"><button class="btn" data-a="foxY">도토리 1개로 먼저 출발</button><button class="btn gray" data-a="foxN">순서대로 하기</button></div>`; }
+    else if(t.kind==='ski'){ const c=CARDS[me.card-1];
+      if(!t.rolled){ const n=diceCount(me);
+        A=`<div class="stat"><span class="chip b">${c.ko}</span><span class="chip">카드 🎲${c.dice}</span><span class="chip">속도 보너스 🎲${bonus(me)}</span><span class="chip">도토리 🎲${t.eat}</span><b>→ 주사위 ${n}개</b> <span class="chip">이동 최대 ${c.mv+t.extraMv}칸</span></div>
+        <div class="acts"><button class="btn sm grn" data-a="eat" ${me.acorn&&rawDice(me)<MAXDICE?'':'disabled'}>🌰 도토리 먹기 (+🎲1)</button>${t.eat?`<button class="btn sm gray" data-a="uneat">먹기 취소</button>`:''}
+        ${S.adv&&me.an===1?`<button class="btn sm" data-a="rabbit" ${me.acorn>=2?'':'disabled'}>🐰 도토리 2개: 속도 +3</button>`:''}${S.adv&&me.an===2?`<button class="btn sm" data-a="bear" ${me.acorn>=1?'':'disabled'}>🐻 도토리 1개: 이동 +1칸</button>`:''}</div>
+        <div class="acts"><button class="btn" data-a="roll">🎲 주사위 ${n}개 굴리기</button></div><p class="hint">다음 칸: ${nextInfo(me)}</p>`; }
+      else { const dsum=t.dice.reduce((a,b)=>a+b,0);
+        A=`<div class="stat"><span class="chip b">${c.ko}</span><span class="chip">이동 최대 ${c.mv+t.extraMv}칸</span><span class="chip">합 ${dsum}</span></div><div class="dicebox">${t.dice.map((v,k)=>`<button class="dbtn ${ui.sel.includes(k)?'sel':''}" data-d="${k}">${die(v)}</button>`).join('')||'<span class="hint">굴릴 주사위가 없어요</span>'}</div>`;
+        if(S.adv&&me.an===3&&me.acorn>0&&t.dice.length) A+=`<div class="acts"><span class="hint">🦌 다시 굴릴 주사위를 눌러 고른 뒤</span><button class="btn sm" data-a="deer" ${ui.sel.length?'':'disabled'}>도토리 1개로 ${ui.sel.length}개 다시 굴리기</button></div>`;
+        A+=`<p class="hint">다음 칸: ${nextInfo(me)} ${canStep(me)?'→ <b>갈 수 있어요!</b> (반짝이는 칸)':'→ 조건이 안 맞아 이번엔 못 가요'}</p>`; } } }
+  h+=`<div id="acts">${A}</div></div></div>`;
+  $('mePanel').innerHTML=h;
+  $('mePanel').querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{ if(mine&&t.kind==='style'&&!t.done) act(()=>playCard(me,+b.dataset.card)); else openCardInfo(me.an,+b.dataset.card); });
+  $('mePanel').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ if(!(S.adv&&me.an===3&&mine)) return; const k=+b.dataset.d; ui.sel=ui.sel.includes(k)?ui.sel.filter(x=>x!==k):ui.sel.concat(k); render(); });
+  $('mePanel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>actClick(b.dataset.a));
+  $('bUndo').disabled=!(mine&&ui.undo.length);
+  const m=$('bMain');
+  if(S.over){ m.textContent='결과 보기'; m.disabled=false; m.onclick=showResult; }
+  else if(!mine){ m.textContent=ui.busy&&cur===me?'이동 중…':`${cur?cur.name:''} 차례…`; m.disabled=true; }
+  else if(t.kind==='style'){ m.textContent='카드 확정 ▶'; m.disabled=!t.done; m.onclick=confirmCard; }
+  else if(t.kind==='fox'){ m.textContent='위에서 골라 주세요'; m.disabled=true; }
+  else if(!t.rolled){ m.textContent='🎲 굴리기'; m.disabled=false; m.onclick=()=>actClick('roll'); }
+  else { m.textContent=canStep(me)?'⛷ 이동하기 ▶':'차례 마치기 ▶'; m.disabled=false; m.onclick=doMove; }
+  const L=S.log.slice(ui.logOpen?-120:-6); $('log').innerHTML=L.map(l=>`<div class="ll" style="${l.s>=0?`border-left:4px solid ${ANIM[P(l.s).an].col}`:''}">${esc(l.t)}</div>`).join(''); $('log').scrollTop=1e6;
+  if(window.NP) NP.changed(); }
+function nextInfo(p){ const tg=targets(p); if(!tg.length) return '없음'; return tg.map(x=>`${x.jump?`(${x.jump}마리 뛰어넘어) `:''}${spDesc(x.pos)}`).join(' / '); }
+function actClick(k){ const me=P(ME());
+  if(k==='foxY'||k==='foxN'){ act(()=>foxDecide(me,k==='foxY')).then(e=>{ if(!e) passOn(); }); return; }
+  if(k==='eat') return act(()=>eatAcorn(me,1));
+  if(k==='uneat') return act(()=>eatAcorn(me,-1));
+  if(k==='rabbit') return act(()=>rabbitSkill(me));
+  if(k==='bear') return act(()=>bearSkill(me));
+  if(k==='roll') return act(()=>roll(me)).then(()=>{ ui.sel=[]; render(); });
+  if(k==='deer'){ const s=ui.sel.slice(); ui.sel=[]; return act(()=>deerReroll(me,s)); } }
+function openCardInfo(an,n){ const c=CARDS[n-1]; $('mbox').innerHTML=`<img class="bigc" src="${CIMG(an,n)}" alt=""><h3>${ANIM[an].em} ${n}. ${esc(c.ko)}</h3><p>스태미나 ${n} · 속도 ${c.spd>=0?'+':''}${c.spd} · 주사위 ${c.dice}개 · 최대 ${c.mv}칸 이동</p><p class="hint">${esc(c.txt)}</p><div class="btns"><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+function showResult(){ if(!S||!S.over) return; const w=P(S.winner);
+  $('mbox').innerHTML=`<div class="win">🏁 ${tok(w)} <b>${esc(w.name)}</b> (${ANIM[w.an].full}) 우승!</div><p class="hint" style="text-align:center">${S.round}라운드 만에 백마의 숲 설원을 정복했어요.</p><table class="res"><tr><th>선수</th><th>위치</th><th>속도</th><th>남은 도토리</th></tr>${S.pl.slice().sort((a,b)=>b.pos-a.pos).map(p=>`<tr class="${p.i===ME()?'me':''}"><td>${ANIM[p.an].em} ${esc(p.name)}</td><td>${p.pos===GOAL?'골':p.pos<=0?'출발':p.pos+'번'}</td><td>${p.spd}</td><td>${p.acorn}</td></tr>`).join('')}</table><div class="btns"><button class="btn" onclick="closeModal();openSetup()">새 게임</button><button class="btn gray" onclick="closeModal()">닫기</button></div>`; showModal(); }
+const SKEY='whiteRunner1';
+function saveLocal(){ if(ON()||!S) return; try{ localStorage.setItem(SKEY,JSON.stringify(S)); }catch(e){} }
+function loadLocal(){ try{ const s=JSON.parse(localStorage.getItem(SKEY)); return s&&!s.over?s:null; }catch(e){ return null; } }
+
+const RULES=`
+<h2>⛷ 화이트 러너</h2>
+<p>눈 덮인 <b>백마의 숲</b>에서 100년에 한 번 열리는 스키 경주 「화이트 러너」! 여우·토끼·곰·사슴 중 하나가 되어 <b>골 칸에 가장 먼저 도착</b>하면 우승해요. 2~4명.</p>
+<h3>준비</h3><ul>
+<li>코스 타일을 A·B로 나눠 섞은 뒤 판의 A 자리(앞쪽 7칸)와 B 자리(뒤쪽 7칸)에 무작위로 놓아요. 남는 타일은 쓰지 않아요.</li>
+<li>각자 동물 하나를 골라 그 동물의 <b>스케이팅 카드 4장</b>(손에 들기), 동물 보드, 말을 가져요.</li>
+<li>속도 트랙의 <b>0</b>에 큐브, 도토리 1개(앞면)를 받아요. 골을 뺀 험한 설산길(노란 칸) 옆에 도토리를 1개씩 놓아요.</li>
+<li>최근에 스키를 탄 사람이 선. 선부터 시계 방향으로 출발 칸 1·2·3·4번에 말을 놓아요. (화면에서는 선을 무작위로 정해요.)</li></ul>
+<h3>스케이팅 카드</h3>
+<table class="rt"><tr><th>카드</th><th>스태미나(왼쪽 위)</th><th>속도 변화(오른쪽 위)</th><th>주사위</th><th>최대 이동</th></tr>
+${CARDS.map(c=>`<tr><td>${c.n}. ${c.ko}</td><td>${c.n}</td><td>${c.spd>=0?'+':''}${c.spd}</td><td>${c.dice}개</td><td>${c.mv}칸</td></tr>`).join('')}</table>
+<p class="hint">네 동물의 카드는 그림만 다르고 수치는 같아요. 쓴 카드는 차례 끝에 손으로 돌아와서 <b>매 라운드 4장 중 아무거나</b> 낼 수 있어요.</p>
+<h3>라운드 = 1. 스케이팅 스타일 → 2. 스키 단계</h3>
+<h4>1. 스케이팅 스타일</h4><ul>
+<li><b>골에 가까운 말부터</b> 차례로(첫 라운드는 출발 칸 번호 순) 카드 1장을 골라 앞면으로 공개해요.</li>
+<li>카드의 속도 변화만큼 속도 트랙의 큐브를 옮겨요(0~7). <b>속도가 0 아래로 내려가는 카드는 낼 수 없어요.</b></li></ul>
+<h4>2. 스키 단계</h4><ul>
+<li>공개한 카드의 <b>스태미나가 큰 사람부터</b> 차례를 해요. 같으면 골에 더 가까운 말이 먼저.</li>
+<li>굴릴 주사위 = 카드의 주사위 + <b>속도 보너스</b>(속도 2·4·6에서 1개씩, 즉 속도÷2) + 먹은 도토리 수. <b>최대 8개</b>.</li>
+<li>🌰 <b>도토리</b>: 굴리기 전에 먹으면(뒤집기) 1개당 주사위 +1.</li>
+<li>주사위를 한꺼번에 굴리고, 그 결과가 <b>다음 칸의 조건</b>에 맞으면 앞으로 1칸. 같은 결과로 다음 칸도 맞으면 계속 가요. 단, 카드의 <b>최대 이동 칸 수</b>까지만.</li>
+<li>조건이 맞고 이동 횟수가 남았으면 <b>반드시 가야 해요</b>(멈출 수 없음).</li>
+<li>한 칸에는 말 하나만. 앞 칸에 다른 말이 있으면 그 너머 칸의 조건이 맞을 때 <b>뛰어넘을 수 있어요</b>. 몇 마리를 넘든 1칸 이동으로 셉니다.</li>
+<li>조건이 안 맞거나 이동을 다 쓰면 차례 끝. 카드는 손으로 돌아와요.</li></ul>
+<h3>칸의 종류</h3><ul>
+<li><b>▲ 오르막</b>(진한 파랑): 주사위 <b>합이 숫자 이상</b>이면 들어갈 수 있어요.</li>
+<li><b>▼ 내리막</b>(하늘색): 오르막처럼 <b>합이 숫자 이상</b>이면 들어가요(숫자가 작아요).</li>
+<li><b>평지</b>(청록): 주사위 중 <b>하나라도</b> 그려진 눈이 나오면 들어가요.</li>
+<li><b>험한 설산길</b>(노랑 10·12): 합이 숫자 이상이면 들어가요. <b>처음 도착한 말</b>은 이동이 남아도 거기서 멈추고 옆의 도토리를 가져가요.</li>
+<li><b>골</b>(15): 합 15 이상이면 들어가요. 골에 들어가는 순간 게임 끝, 그 사람이 우승!</li></ul>
+<h3>고급 규칙: 동물 능력 (설정에서 켜기)</h3><ul>
+${ANIM.map(a=>`<li>${a.em} <b>${a.full}</b>: ${a.skill}</li>`).join('')}
+<li>능력은 도토리가 있는 만큼 한 차례에 여러 번 쓸 수 있어요.</li></ul>
+<h3>이 화면에서 하는 법</h3><ul>
+<li>스케이팅 스타일: 내 카드를 눌러 공개 → 「카드 확정」. 확정 전에는 ↶ 무르기로 바꿀 수 있어요.</li>
+<li>스키 단계: 도토리·능력을 정한 뒤 「주사위 굴리기」. 굴리기 전 선택은 무를 수 있지만, <b>주사위를 굴려 결과가 공개되면 무를 수 없어요</b>(사슴의 다시 굴리기도 마찬가지).</li>
+<li>굴린 뒤 「이동하기」를 누르면 조건이 맞는 만큼 자동으로 나아가요(반짝이는 칸이 다음에 갈 수 있는 칸).</li>
+<li>👥 온라인: 4자리 방 코드로 친구와 대전(2~4명, 빈자리는 컴퓨터).</li>
+<li>참고: 코스 타일 18장의 정확한 목록이 룰북에 없어, 그림 예시(오르막 9, 내리막 3, 평지 눈 3개)를 바탕으로 A는 쉽게, B는 어렵게 재구성했어요.</li></ul>`;
+function tileSVG(sp){ return `<svg viewBox="0 0 88 80">${spaceSVG(sp,44,40,38)}</svg>`; }
+function renderRules(){ $('rules').innerHTML=RULES; }
+function renderCards(){
+  let h=`<div class="filt"><p class="hint">동물마다 스케이팅 카드 4장(모두 16장). 사진 속 카드가 겹쳐 있어 1~3번은 보이는 부분만 잘라 썼어요. 누르면 크게 보여요.</p></div>`;
+  ANIM.forEach((a,ai)=>{ h+=`<div class="panel"><h2>${a.em} ${a.full}</h2><div class="clist">${CARDS.map(c=>`<div class="ci" data-an="${ai}" data-n="${c.n}"><img src="${CIMG(ai,c.n)}" alt="" loading="lazy"><b>${c.n}. ${esc(c.ko)}</b><p>스태미나 ${c.n} · 속도 ${c.spd>=0?'+':''}${c.spd} · 🎲${c.dice} · 최대 ${c.mv}칸</p></div>`).join('')}</div></div>`; });
+  h+=`<div class="panel"><h2>동물 보드 (기본 면 / 능력 면)</h2><div class="abl">${ANIM.map((a,ai)=>`<div class="ci"><img src="${BIMG(ai,0)}" alt="" loading="lazy"><img src="${BIMG(ai,1)}" alt="" loading="lazy"><b>${a.em} ${a.full}</b><p>속도 트랙 0~7, 속도 2·4·6에서 보너스 주사위 +1. 도토리 1개 = 주사위 +1.</p><p><b>능력</b>: ${esc(a.skill)}</p></div>`).join('')}</div></div>`;
+  h+=`<div class="panel"><h2>코스 타일 (A 9장 · B 9장 중 7장씩 사용, 재구성)</h2><div class="sub">A 타일 (앞쪽)</div><div class="tiles">${TILES.A.map(tileSVG).join('')}</div><div class="sub">B 타일 (뒤쪽)</div><div class="tiles">${TILES.B.map(tileSVG).join('')}</div><div class="sub">판에 인쇄된 칸</div><div class="tiles">${tileSVG({t:'diff',v:10})}${tileSVG({t:'diff',v:12})}${tileSVG({t:'goal'})}</div></div>`;
+  $('cards').innerHTML=h;
+  $('cards').querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>openCardInfo(+b.dataset.an,+b.dataset.n)); }
+function setTab(t){ ui.tab=t; document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $('game').hidden=t!=='game'; $('rules').hidden=t!=='rules'; $('cards').hidden=t!=='cards'; if(t==='rules') renderRules(); if(t==='cards') renderCards(); if(t==='game') render(); window.scrollTo(0,0); }
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+let SET={n:4,an:0,adv:false,speed:1};
+try{ Object.assign(SET,JSON.parse(localStorage.getItem('wrSet')||'{}')); }catch(e){}
+function openSetup(){ const d=$('setup'); const draw=()=>{
+  $('setupBody').innerHTML=`<label>내 이름</label><input id="sName" maxlength="8" value="${esc(SET.name||'나')}">
+   <label>인원</label><div class="seg">${[2,3,4].map(n=>`<button data-n="${n}" class="${SET.n===n?'on':''}">${n}인</button>`).join('')}</div><p class="hint">나 + 컴퓨터 ${SET.n-1}명</p>
+   <label>내 동물</label><div class="anpick">${ANIM.map((a,k)=>`<button data-an="${k}" class="${SET.an===k?'on':''}"><img src="${BIMG(k,0)}" alt="">${a.em} ${a.ko}</button>`).join('')}</div>
+   <label>규칙</label><div class="seg"><button data-adv="0" class="${!SET.adv?'on':''}">기본 규칙</button><button data-adv="1" class="${SET.adv?'on':''}">고급 규칙 (동물 능력)</button></div>
+   <label>컴퓨터 진행 속도</label><div class="seg">${[[0,'즉시'],[2,'빠름'],[1,'보통']].map(([v,l])=>`<button data-sp="${v}" class="${SET.speed===v?'on':''}">${l}</button>`).join('')}</div>`;
+  const keep=()=>{ SET.name=$('sName').value; };
+  $('setupBody').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ keep(); SET.n=+b.dataset.n; draw(); });
+  $('setupBody').querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{ keep(); SET.an=+b.dataset.an; draw(); });
+  $('setupBody').querySelectorAll('[data-adv]').forEach(b=>b.onclick=()=>{ keep(); SET.adv=b.dataset.adv==='1'; draw(); });
+  $('setupBody').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ keep(); SET.speed=+b.dataset.sp; OPT.speed=SET.speed; draw(); }); };
+  draw(); $('resumeBtn').hidden=!loadLocal(); if(!d.open) d.showModal(); }
+$('startBtn').onclick=()=>{ SET.name=($('sName').value.trim()||'나').slice(0,8); OPT.speed=SET.speed; try{ localStorage.setItem('wrSet',JSON.stringify(SET)); }catch(e){}
+  $('setup').close(); if(ON()) NP.leave();
+  const rest=shuffle([0,1,2,3].filter(a=>a!==SET.an));
+  const seats=[{name:SET.name,human:true,an:SET.an}]; for(let k=1;k<SET.n;k++) seats.push({name:'컴퓨터'+(SET.n>2?' '+k:''),human:false,an:rest[k-1]});
+  newGame(seats,{adv:SET.adv}); ui.undo=[]; closeModal(); setTab('game'); flow(); };
+$('resumeBtn').onclick=()=>{ const s=loadLocal(); if(!s) return; $('setup').close(); S=s; OPT.speed=SET.speed; ui.undo=[]; setTab('game'); flow(); };
+$('cancelSetup').onclick=()=>$('setup').close();
+$('newBtn').onclick=()=>{ if(ON()){ if(NP.isHost) NP.showLobby(); else NP.openMenu(); return; } openSetup(); };
+$('bUndo').onclick=doUndo;
+$('logT').onclick=()=>{ ui.logOpen=!ui.logOpen; $('log').classList.toggle('open',ui.logOpen); render(); };
+$('modal').onclick=e=>{ if(e.target.id==='modal'&&!$('modal').dataset.lock) closeModal(); };
+if(window.NP) NP.setup({key:'WRUN',title:'화이트 러너',min:2,max:4,def:4,
+  hostOptions:()=>`<label><input type="checkbox" id="npAdv" ${SET.adv?'checked':''}> 고급 규칙 (동물 능력)</label>`,
+  bindHostOptions(box){ const s=box.querySelector('#npAdv'); if(s) s.onchange=()=>{ SET.adv=s.checked; }; },
+  start(seats){ ui.run++; const an=shuffle([0,1,2,3]); newGame(seats.map((s,k)=>({name:s.name,human:s.human,an:an[k]})),{adv:SET.adv}); ui.undo=[]; closeModal(); setTab('game'); setTimeout(flow,0); },
+  getState(){ return S; },
+  setState(x){ if(!NP.isHost&&S&&x&&x.gid===S.gid){ if(x.tn<S.tn) return; if(x.tn===S.tn&&curIdx()===NP.me&&!S.over) return; } S=x; if(!NP.isHost){ ui.run++; ui.undo=[]; } render(); if(S&&S.over) showResult(); },
+  actor(){ return S&&!S.over&&S.t?curIdx():null; }, over(){ return !!(S&&S.over); },
+  afterRemote(){ flow(); }, resume(){ flow(); },
+  onDrop(i){ if(S){ P(i).ai=true; P(i).name+=' (컴퓨터)'; flow(); } }, onLeave(){ ui.run++; S=null; openSetup(); }});
+if(/[?&]auto=1/.test(location.search)){ OPT.speed=0; newGame([0,1,2,3].map(k=>({name:'컴퓨터 '+(k+1),human:false,an:k})),{adv:true}); setTab('game'); flow(); }
+else if(!/^#[A-Z0-9]{4}$/i.test(location.hash)) openSetup();
+
+</script>
+</body></html>
